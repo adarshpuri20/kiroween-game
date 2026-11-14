@@ -8,6 +8,7 @@ import {
   drawAttribution,
   drawCountdown,
   drawGameOver,
+  drawOverlay,
   drawPaused,
   drawStageCleared,
 } from "../../../game/render/overlays";
@@ -133,4 +134,17 @@ describe("hud", () => {
     const bar = on.named("fillRect").at(-1)!;
     expect(bar.args[2]).toBeCloseTo(80);
   });
+});
+
+// Bug condition exploration (playtest-fixes task 1). The HTML panel shows the result text, so the
+// canvas overlay for gameOver and stageCleared must draw only the dim layer. Fails on unfixed code.
+describe("drawOverlay under the HTML panel (bug condition)", () => {
+  for (const screen of ["gameOver", "stageCleared"] as const) {
+    it(`draws only the dim layer on ${screen}`, () => {
+      const ctx = createRecordingCtx();
+      drawOverlay(ctx, makeState({ screen }), "Gaslamp", size, DEFAULT_CONFIG);
+      expect(ctx.named("fillText")).toEqual([]);
+      expect(ctx.named("fillRect").length).toBeGreaterThan(0);
+    });
+  }
 });

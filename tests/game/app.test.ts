@@ -119,7 +119,7 @@ describe("app", () => {
     expect(t.resizes).toEqual([[960, 640, 2]]);
     t.frames(2);
     expect(t.draws.length).toBe(2);
-    expect(t.els["attribution"]!.hidden).toBe(true);
+    expect(t.els["attribution"]!.hidden).toBe(false);
   });
 
   it("Enter and Space start the round unless a control handles the key", () => {

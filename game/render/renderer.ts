@@ -6,8 +6,9 @@ import type { GameConfig } from "../config";
 import type { GameState } from "../sim/state";
 import { drawHud } from "./hud";
 import { type CanvasSize, type FitTransform, type Extent, fitTransform, toScreen } from "./layout";
-import { drawAttribution, drawOverlay } from "./overlays";
+import { drawOverlay } from "./overlays";
 import { palette } from "./palette";
+import { actorRadius, streetCoreWidth } from "./sizes";
 import {
   drawBone,
   drawDenWait,
@@ -18,7 +19,7 @@ import {
 } from "./sprites";
 import { type CanvasFactory, type StaticLayer, buildStaticLayer, drawStaticLayer } from "./static-layer";
 
-/** Room for the HUD at the top, and the attribution label at the bottom. */
+/** Room for the HUD at the top, and the HTML attribution label at the bottom. */
 export const RENDER_MARGIN = { side: 24, top: 84, bottom: 32 } as const;
 
 export type RendererOptions = {
@@ -112,7 +113,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   function drawPickups(ctx: CanvasRenderingContext2D, state: GameState): void {
-    const core = Math.max(6, 9 * fit.scale);
+    const core = streetCoreWidth(fit.scale);
     const boneSize = Math.max(4, core * 0.6);
     for (let i = 0; i < treatXY.length; i++) {
       if (state.treatsEaten[i]) continue;
@@ -128,7 +129,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   function drawActors(ctx: CanvasRenderingContext2D, prev: GameState, state: GameState, alpha: number): void {
-    const r = Math.max(7, 6 * fit.scale);
+    const r = actorRadius(fit.scale);
     const w = mover(prev, state, "woody", alpha);
     drawWoody(ctx, w.x, w.y, r, state.woody.heading.x < 0 ? -1 : 1);
     const f = mover(prev, state, "wolfy", alpha);
@@ -167,7 +168,6 @@ export function createRenderer(options: RendererOptions): Renderer {
       drawActors(ctx, prev, state, alpha);
       drawHud(ctx, state, stageName, size, config);
       drawOverlay(ctx, state, stageName, size, config);
-      drawAttribution(ctx, size);
     },
   };
 }

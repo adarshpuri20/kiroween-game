@@ -1,6 +1,7 @@
-// Feature: game-loop, Property 28: Attribution on every Screen
-// **Validates: Requirements 3.4, 14.12, 18.17**
-// The start screen is HTML outside the renderer; the renderer handles the five Screen values.
+// Feature: playtest-fixes, Property 28 (revised): the canvas draws no attribution on any Screen.
+// The attribution is shown once, as the HTML #attribution element (Forest's decision, 2026-11-14).
+// **Validates: Requirements 2.7, 3.4**
+// The renderer handles the five Screen values.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../game/config";
@@ -48,8 +49,8 @@ const stateArb = (sim: SimContext) =>
       return { state, alpha: r.alpha };
     });
 
-describe("Property 28: Attribution on every Screen", () => {
-  it("draws the attribution on every Screen and leaves the Game_State unchanged", () => {
+describe("Property 28: no canvas attribution on any Screen", () => {
+  it("draws no attribution on the canvas on any Screen and leaves the Game_State unchanged", () => {
     fc.assert(
       fc.property(
         syntheticMazeArb.chain((maze) => {
@@ -73,7 +74,7 @@ describe("Property 28: Attribution on every Screen", () => {
           const copy = structuredClone(s.state);
           renderer.draw(ctx, s.state, s.state, s.alpha);
           const drawn = ctx.named("fillText").some((c) => c.args[0] === ATTRIBUTION_TEXT);
-          return drawn && ATTRIBUTION_TEXT === "© OpenStreetMap contributors" && isEqual(s.state, copy);
+          return !drawn && ATTRIBUTION_TEXT === "© OpenStreetMap contributors" && isEqual(s.state, copy);
         },
       ),
       propConfig("Property 28: Attribution on every Screen"),

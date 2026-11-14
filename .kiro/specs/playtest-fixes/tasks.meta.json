@@ -1,0 +1,217 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration tests": {
+      "status": "passed",
+      "failingExample": "Expected failures on unfixed code: shell-model panel property fails on [\"countdown\",0] and [0,0,0] (no `panel`); sizes module missing; Woody radius 7 at 1280x720; renderer draws \"© OpenStreetMap contributors\" on all 5 screens.",
+      "lastRunTimestamp": 1794649549074
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration tests": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649351239
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649357380
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649560969
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing the fix)": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649351519
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649588567
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649671169
+      }
+    ],
+    "3.1 Add the shared text module and the sizes module": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649351698
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649701896
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649736587
+      }
+    ],
+    "3.2 Use the sizes in the renderer": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649351855
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649740634
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649784797
+      }
+    ],
+    "3.3 Add the panel model": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649351969
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649740900
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649785146
+      }
+    ],
+    "3.4 Wire the panel into the HTML shell": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649352160
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649788875
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649883025
+      }
+    ],
+    "3.5 Fix the CSS and the canvas overlay": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649352299
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649789016
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649883390
+      }
+    ],
+    "3.6 Verify bug condition exploration tests now pass": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649352435
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649908581
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649962497
+      }
+    ],
+    "3.7 Verify preservation tests still pass": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649352799
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649909084
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649962723
+      }
+    ],
+    "4. Run the full verification and record each result": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649352991
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649965277
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794650020904
+      }
+    ],
+    "5. Verify a clean `npm ci` in Docker for the happy-dom devDependency": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649353313
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794650023021
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794650140738
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649353478
+      },
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794650166787
+      }
+    ],
+    "3. Fix the playtest defects (panel, canvas fit, sprite size, attribution)": [
+      {
+        "executionId": "eb741cb2-8480-4c21-9237-747196eec915",
+        "chatSessionId": "sess_7cd52341-f23c-45af-a78a-8b884319fef8",
+        "timestamp": 1794649962811
+      }
+    ]
+  }
+}

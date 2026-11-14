@@ -57,12 +57,12 @@ describe("renderer", () => {
     expect(count(ctx, "ellipse")).toBe(all - 3);
   });
 
-  it("sets the DPR transform and draws the attribution", () => {
+  it("sets the DPR transform and does not draw the attribution on the canvas", () => {
     const { renderer, ctx } = setup();
     const s = base();
     renderer.draw(ctx, s, s, 1);
     expect(ctx.named("setTransform")[0]?.args).toEqual([2, 0, 0, 2, 0, 0]);
-    expect(ctx.texts()).toContain(ATTRIBUTION_TEXT);
+    expect(ctx.texts()).not.toContain(ATTRIBUTION_TEXT);
   });
 
   it("interpolates Woody within an epoch but not across a reset", () => {

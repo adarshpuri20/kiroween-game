@@ -54,7 +54,6 @@ export function createApp(deps: AppDeps): App | null {
   const store = createHighScoreStore(deps.getStorage);
   const makeRenderer = deps.makeRenderer ?? createRenderer;
   const meterOn = isFpsMeterEnabled(deps.search ?? "");
-  const attribution = deps.doc.getElementById("attribution");
 
   let appState: AppState = { screen: "start", selectedStageId: "", startError: null, sim: null };
   let round: Round | null = null;
@@ -67,8 +66,6 @@ export function createApp(deps: AppDeps): App | null {
 
   function refresh(): void {
     shell?.apply(shellModel(appState, { registry, highScoreOf: (id) => store.read(id) }));
-    // The canvas draws its own attribution while a round runs.
-    if (attribution) attribution.hidden = appState.screen === "running";
   }
 
   function fail(message: string): void {

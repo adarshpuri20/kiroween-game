@@ -32,6 +32,9 @@ export type Shell = {
 /** DOM ids of the elements this shell needs. */
 export const SHELL_IDS = {
   canvas: "game",
+  panel: "panel",
+  panelTitle: "panel-title",
+  resultLines: "result-lines",
   stagePickerGroup: "stage-picker-group",
   stageSelect: "stage-select",
   play: "play",
@@ -66,7 +69,11 @@ export function createShell(doc: DocumentLike, handlers: ShellHandlers): Shell |
   const live = get(SHELL_IDS.liveRegion);
   const error = get(SHELL_IDS.errorArea);
   const scoreLine = get(SHELL_IDS.highScoreLine);
+  const panel = get(SHELL_IDS.panel);
+  const panelTitle = get(SHELL_IDS.panelTitle);
+  const resultLines = get(SHELL_IDS.resultLines);
   if (!canvas || !select || !live || !error || !scoreLine) return null;
+  if (!panel || !panelTitle || !resultLines) return null;
 
   const visible = new Map<ControlId, ElementLike>();
   for (const id of Object.keys(VISIBILITY_ID) as ControlId[]) {
@@ -104,9 +111,26 @@ export function createShell(doc: DocumentLike, handlers: ShellHandlers): Shell |
     }
   }
 
+  let renderedLines = "";
+
+  function renderResultLines(lines: readonly string[]): void {
+    const key = JSON.stringify(lines);
+    if (key === renderedLines) return;
+    renderedLines = key;
+    resultLines!.textContent = "";
+    for (const line of lines) {
+      const p = doc.createElement("p");
+      p.textContent = line;
+      resultLines!.appendChild(p);
+    }
+  }
+
   return {
     apply(model: ShellModel): void {
       renderOptions(model);
+      panel.hidden = !model.panel.visible;
+      panelTitle.textContent = model.panel.title;
+      renderResultLines(model.panel.resultLines);
       const selected = model.options.find((o) => o.selected);
       if (selected) select.value = selected.id;
       canvas.setAttribute(

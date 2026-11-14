@@ -1,6 +1,7 @@
 // Pure model of the HTML shell: which controls show, where focus goes and what the
 // live region and error area say. The edge (shell.ts) applies it. No DOM, no I/O.
 
+import { NEW_HIGH_SCORE_TEXT } from "../messages";
 import { resolveStage, STAGE_REGISTRY } from "../stages";
 import type { StageEntry } from "../stages";
 import type { GameState } from "../sim/state";
@@ -28,7 +29,17 @@ export type ShellDeps = {
   highScoreOf?: (stageId: string) => number;
 };
 
+export type PanelModel = {
+  visible: boolean;
+  title: string;
+  resultLines: readonly string[];
+};
+
+const HIDDEN_PANEL: PanelModel = { visible: false, title: "", resultLines: [] };
+const START_TITLE = "Woody's Maze Chase";
+
 export type ShellModel = {
+  panel: PanelModel;
   visibleControls: readonly ControlId[];
   focusTarget: ControlId | null;
   liveMessage: string;
@@ -60,6 +71,7 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
   if (appState.screen === "start") {
     const errorMessage = appState.startError ?? "";
     return {
+      panel: { visible: true, title: START_TITLE, resultLines: [] },
       visibleControls: [
         "stagePicker",
         "play",
@@ -75,8 +87,12 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
   }
 
   const screen = appState.sim?.screen ?? null;
-  if (screen === "gameOver") {
+  const sim = appState.sim;
+  if (screen === "gameOver" && sim) {
+    const lines = [`Final score ${sim.score}`, `High score ${Math.max(sim.highScore, sim.score)}`];
+    if (sim.score > sim.highScoreAtStart) lines.push(NEW_HIGH_SCORE_TEXT);
     return {
+      panel: { visible: true, title: "Game over", resultLines: lines },
       visibleControls: ["playAgain", "changeNeighbourhood"],
       focusTarget: "playAgain",
       liveMessage: "Game over",
@@ -85,7 +101,23 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
       highScoreLine,
     };
   }
+  if (screen === "stageCleared" && sim) {
+    return {
+      panel: {
+        visible: true,
+        title: "Stage cleared!",
+        resultLines: [`Score ${sim.score}`, selected ? selected.label : ""].filter((l) => l !== ""),
+      },
+      visibleControls: [],
+      focusTarget: null,
+      liveMessage: "Stage cleared",
+      errorMessage: "",
+      options,
+      highScoreLine,
+    };
+  }
   return {
+    panel: HIDDEN_PANEL,
     visibleControls: [],
     focusTarget: null,
     liveMessage: screen === "stageCleared" ? "Stage cleared" : "",

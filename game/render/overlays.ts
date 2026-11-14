@@ -2,13 +2,15 @@
 import type { GameConfig } from "../config";
 import type { GameState } from "../sim/state";
 import type { CanvasSize } from "./layout";
+import { NEW_HIGH_SCORE_TEXT } from "../messages";
 import { palette } from "./palette";
+
+export { NEW_HIGH_SCORE_TEXT } from "../messages";
 
 export const ATTRIBUTION_TEXT = "\u00a9 OpenStreetMap contributors";
 export const PAUSED_TEXT = "Paused. Press P or Esc to resume.";
-export const NEW_HIGH_SCORE_TEXT = "New high score!";
 
-function dim(ctx: CanvasRenderingContext2D, size: CanvasSize): void {
+export function drawDim(ctx: CanvasRenderingContext2D, size: CanvasSize): void {
   ctx.fillStyle = "rgba(26, 11, 46, 0.72)";
   ctx.fillRect(0, 0, size.width, size.height);
 }
@@ -39,14 +41,14 @@ export function drawCountdown(ctx: CanvasRenderingContext2D, state: GameState, s
 
 export function drawPaused(ctx: CanvasRenderingContext2D, size: CanvasSize): void {
   ctx.save();
-  dim(ctx, size);
+  drawDim(ctx, size);
   lines(ctx, size, [{ text: PAUSED_TEXT, font: "bold 28px sans-serif" }]);
   ctx.restore();
 }
 
 export function drawStageCleared(ctx: CanvasRenderingContext2D, state: GameState, stageName: string, size: CanvasSize): void {
   ctx.save();
-  dim(ctx, size);
+  drawDim(ctx, size);
   lines(ctx, size, [
     { text: "Stage cleared!", font: "bold 48px sans-serif" },
     { text: `Score ${state.score}`, font: "28px sans-serif" },
@@ -62,7 +64,7 @@ export function shownHighScore(state: GameState): number {
 
 export function drawGameOver(ctx: CanvasRenderingContext2D, state: GameState, stageName: string, size: CanvasSize): void {
   ctx.save();
-  dim(ctx, size);
+  drawDim(ctx, size);
   const entries = [
     { text: "Game over", font: "bold 48px sans-serif" },
     { text: `Final score ${state.score}`, font: "28px sans-serif" },
@@ -92,10 +94,11 @@ export function drawOverlay(
       drawPaused(ctx, size);
       break;
     case "stageCleared":
-      drawStageCleared(ctx, state, stageName, size);
-      break;
     case "gameOver":
-      drawGameOver(ctx, state, stageName, size);
+      // The HTML panel shows the result text; the canvas only dims.
+      ctx.save();
+      drawDim(ctx, size);
+      ctx.restore();
       break;
     default:
       break;

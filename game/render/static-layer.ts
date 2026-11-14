@@ -4,6 +4,7 @@
 import type { Maze } from '../../maze/types';
 import { palette } from './palette';
 import { toScreen, type FitTransform } from './layout';
+import { streetCoreWidth } from './sizes';
 
 export type LayerCanvas = {
   width: number;
@@ -20,8 +21,6 @@ export type StaticLayer = {
   cssHeight: number;
 };
 
-/** Street width in metres (the drawn width scales with the Maze fit, with a pixel floor). */
-const STREET_METRES = 9;
 const GLOW_EXTRA = 8;
 
 function tracePolylines(ctx: CanvasRenderingContext2D, maze: Maze, t: FitTransform): void {
@@ -37,7 +36,7 @@ function tracePolylines(ctx: CanvasRenderingContext2D, maze: Maze, t: FitTransfo
 
 /** Draw the glow and the dark street core of every Corridor onto `ctx` (CSS pixels). */
 export function drawStreets(ctx: CanvasRenderingContext2D, maze: Maze, t: FitTransform): void {
-  const core = Math.max(6, STREET_METRES * t.scale);
+  const core = streetCoreWidth(t.scale);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
