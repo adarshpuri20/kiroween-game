@@ -4,6 +4,11 @@
   --text: #f5eefc;
   --focus: #ffd166;
   --error: #ffb4a8;
+  --pumpkin: #ff9a3c;
+  --pumpkin-hot: #ffb15e;
+  --bone: #fff3d6;
+  --on-pumpkin: #1a0b2e;
+  --display-font: "Arial Black", "Segoe UI Black", "Helvetica Neue", Impact, system-ui, sans-serif;
 }
 
 /* Wins over any display rule, such as .field { display: flex }. */
@@ -42,6 +47,22 @@ canvas {
   background: var(--bg);
 }
 
+/* Layer order: WebGL canvas 0, #game (HUD overlay) 1, panels and attribution 2. */
+.stage > canvas:not(#game) {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+#game {
+  position: relative;
+  z-index: 1;
+}
+
+.stage.is-3d #game {
+  background: transparent;
+}
+
 /* Centred and limited in size so the bottom-right attribution corner stays clear. */
 .panel {
   position: absolute;
@@ -58,7 +79,11 @@ canvas {
   align-items: center;
   gap: 12px;
   background: var(--panel);
+  color: var(--bone);
+  border: 2px solid var(--pumpkin);
   border-radius: 8px;
+  box-shadow: 0 0 24px rgba(255, 154, 60, 0.35);
+  z-index: 2;
 }
 
 /* Bottom-right corner, clear of the centred panel and its focus outlines. */
@@ -68,13 +93,18 @@ canvas {
   bottom: 8px;
   margin: 0;
   font-size: 14px;
-  color: var(--text);
+  color: var(--bone);
+  z-index: 2;
 }
 
 h1 {
   margin: 0;
+  font-family: var(--display-font);
+  font-weight: 900;
   font-size: 2rem;
   text-align: center;
+  color: var(--pumpkin);
+  text-shadow: 0 0 12px rgba(255, 154, 60, 0.8), 0 0 28px rgba(255, 154, 60, 0.45);
 }
 
 .result-lines {
@@ -108,10 +138,36 @@ button,
 select {
   font: inherit;
   padding: 8px 16px;
-  color: var(--text);
+  color: var(--bone);
   background: var(--bg);
-  border: 2px solid var(--text);
+  border: 2px solid var(--bone);
   border-radius: 6px;
+}
+
+button {
+  font-family: var(--display-font);
+  font-weight: 800;
+  color: var(--on-pumpkin);
+  background: var(--pumpkin);
+  border-color: var(--pumpkin);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+button:hover {
+  background: var(--pumpkin-hot);
+  transform: translateY(-1px);
+}
+
+/* Reduce_Motion: no panel transitions or animations. */
+.reduce-motion button,
+.reduce-motion .panel {
+  transition: none;
+  animation: none;
+}
+
+.reduce-motion button:hover {
+  transform: none;
 }
 
 button:focus-visible,

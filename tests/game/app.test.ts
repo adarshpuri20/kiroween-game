@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createApp, type AppDeps } from "../../game/app";
-import type { Renderer } from "../../game/render/renderer";
+import type { Renderer, RendererOptions } from "../../game/render/renderer";
 import type { StageEntry } from "../../game/stages";
 import { SHELL_IDS } from "../../game/ui/shell";
 import type { ElementLike } from "../../game/ui/shell";
@@ -10,6 +10,7 @@ class FakeElement implements ElementLike {
   hidden = false;
   textContent: string | null = "";
   value = "";
+  checked = false;
   focused = 0;
   children: FakeElement[] = [];
   listeners: Record<string, () => void> = {};
@@ -28,9 +29,11 @@ class FakeElement implements ElementLike {
 const presetText = readFileSync(new URL("../../maze/presets/gaslamp.json", import.meta.url), "utf8");
 const goodRegistry: StageEntry[] = [{ displayName: "Gaslamp", loadPresetText: () => presetText }];
 
-function setup(registry: StageEntry[] = goodRegistry) {
+function setup(registry: StageEntry[] = goodRegistry, initialSaved?: string) {
   const els: Record<string, FakeElement> = {};
-  for (const id of [...Object.values(SHELL_IDS), "attribution"]) els[id] = new FakeElement();
+  for (const id of [...Object.values(SHELL_IDS), "attribution", "reduce-motion"]) els[id] = new FakeElement();
+  const rootClasses = new Set<string>();
+  const rendererOptions: RendererOptions[] = [];
   const listeners: Record<string, ((e: unknown) => void)[]> = {};
   let pending: ((ts: number) => void) | null = null;
   let nextHandle = 1;
@@ -44,7 +47,15 @@ function setup(registry: StageEntry[] = goodRegistry) {
   };
   const storage = new Map<string, string>();
   const deps: AppDeps = {
-    doc: { getElementById: (id) => els[id] ?? null, createElement: () => new FakeElement() },
+    doc: {
+      documentElement: {
+        classList: {
+          toggle: (name: string, force?: boolean) => void (force ? rootClasses.add(name) : rootClasses.delete(name)),
+        },
+      },
+      getElementById: (id) => els[id] ?? null,
+      createElement: () => new FakeElement(),
+    },
     eventTarget: {
       addEventListener: (t, l) => void (listeners[t] ??= []).push(l as (e: unknown) => void),
       removeEventListener: (t, l) => {
@@ -67,13 +78,20 @@ function setup(registry: StageEntry[] = goodRegistry) {
     ctx2d: { clearRect: () => undefined } as unknown as CanvasRenderingContext2D,
     measure: () => ({ cssWidth: 960, cssHeight: 640, dpr: 2 }),
     registry,
-    makeRenderer: () => renderer,
+    makeRenderer: (options) => {
+      rendererOptions.push(options);
+      return renderer;
+    },
   };
+  if (initialSaved !== undefined) storage.set("woody.reduceMotion", initialSaved);
   const app = createApp(deps)!;
   let ts = 0;
   return {
     app,
     els,
+    storage,
+    rootClasses,
+    rendererOptions,
     draws,
     resizes,
     isScheduled: () => pending !== null,
@@ -165,6 +183,52 @@ describe("app", () => {
     expect(sim.tick).toBe(0);
     expect(sim.score).toBe(0);
     expect(sim.lives).toBe(3);
+  });
+
+  describe("Reduce_Motion checkbox", () => {
+    it("starts unchecked by default and follows a saved value", () => {
+      const off = setup();
+      expect(off.els["reduce-motion"]!.checked).toBe(false);
+      expect(off.rootClasses.has("reduce-motion")).toBe(false);
+      const on = setup(goodRegistry, "true");
+      expect(on.els["reduce-motion"]!.checked).toBe(true);
+      expect(on.rootClasses.has("reduce-motion")).toBe(true);
+    });
+
+    it("a change saves the value and the next frame reads it", () => {
+      const t = setup();
+      t.els[SHELL_IDS.play]!.listeners["click"]!();
+      const read = t.rendererOptions[0]!.reduceMotion!;
+      expect(read()).toBe(false);
+      t.els["reduce-motion"]!.checked = true;
+      t.els["reduce-motion"]!.listeners["change"]!();
+      expect(t.storage.get("woody.reduceMotion")).toBe("true");
+      expect(read()).toBe(true);
+      expect(t.rootClasses.has("reduce-motion")).toBe(true);
+      t.els["reduce-motion"]!.checked = false;
+      t.els["reduce-motion"]!.listeners["change"]!();
+      expect(read()).toBe(false);
+      expect(t.rootClasses.has("reduce-motion")).toBe(false);
+    });
+
+    it("Space on the checkbox does not start the round and a change event toggles it", () => {
+      const t = setup();
+      expect(t.key("Space", "INPUT")).toBe(false);
+      expect(t.app.getAppState().screen).toBe("start");
+      t.els["reduce-motion"]!.checked = true;
+      t.els["reduce-motion"]!.listeners["change"]!();
+      expect(t.storage.get("woody.reduceMotion")).toBe("true");
+    });
+
+    it("produces identical Game_State sequences with the setting on and off", () => {
+      const run = (saved: string) => {
+        const t = setup(goodRegistry, saved);
+        t.els[SHELL_IDS.play]!.listeners["click"]!();
+        t.frames(300);
+        return t.app.getAppState().sim;
+      };
+      expect(run("true")).toEqual(run("false"));
+    });
   });
 
   it("refits the renderer on window resize", () => {

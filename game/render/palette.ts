@@ -10,6 +10,8 @@ export const palette = {
   woody: '#f2c27b',
   wolfy: '#8aa0c8',
   frightenedWolfy: '#7fe0d0',
+  asphalt: '#1c1626',
+  buildingWall: '#75639a',
 } as const;
 
 export type PaletteColour = keyof typeof palette;

@@ -1,0 +1,109 @@
+// Shared materials, created once per scene. Palette colours come from render/palette.ts.
+// Actors and pickups use fog: false so they never fade into the fog. No GL context is needed to construct these.
+import {
+  AdditiveBlending,
+  BackSide,
+  Color,
+  DoubleSide,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  PointsMaterial,
+  ShaderMaterial,
+  UniformsLib,
+  UniformsUtils,
+} from "three";
+import { palette } from "../render/palette";
+import type { WolfyMaterial } from "./actors";
+import { WALL_FRAGMENT_SHADER, WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./window-texture";
+
+export const SKY_COLOUR = "#120826";
+export const FOG_COLOUR = "#2a1347";
+
+export type Materials = {
+  ground: MeshLambertMaterial;
+  asphalt: MeshLambertMaterial;
+  sidewalk: MeshLambertMaterial;
+  glow: MeshBasicMaterial;
+  wall: ShaderMaterial;
+  roof: MeshLambertMaterial;
+  lampPost: MeshLambertMaterial;
+  lampGlow: MeshBasicMaterial;
+  treat: MeshLambertMaterial;
+  pumpkin: MeshLambertMaterial;
+  bat: MeshBasicMaterial;
+  sky: MeshBasicMaterial;
+  stars: PointsMaterial;
+  moon: MeshBasicMaterial;
+  moonHalo: MeshBasicMaterial;
+  woody: Record<"body" | "dark" | "face", MeshLambertMaterial>;
+  wolfy: Record<"body" | "dark" | "eye" | "glowEye", MeshLambertMaterial | MeshBasicMaterial>;
+  wolfyTint: Record<WolfyMaterial, MeshLambertMaterial>;
+};
+
+const actor = (colour: string, emissive = "#000000"): MeshLambertMaterial =>
+  new MeshLambertMaterial({ color: colour, emissive, fog: false });
+
+export function createMaterials(): Materials {
+  const wall = new ShaderMaterial({
+    uniforms: UniformsUtils.merge([
+      UniformsLib.fog,
+      {
+        uRise: { value: 1 },
+        uWall: { value: new Color(palette.buildingWall) },
+        uWindowLit: { value: new Color().setRGB(WINDOW_LIT_RGB[0], WINDOW_LIT_RGB[1], WINDOW_LIT_RGB[2]) },
+        uWindowDark: { value: new Color("#1a1030") },
+      },
+    ]),
+    vertexShader: WALL_VERTEX_SHADER,
+    fragmentShader: WALL_FRAGMENT_SHADER,
+    fog: true,
+  });
+  return {
+    ground: new MeshLambertMaterial({ color: "#0e0620", side: DoubleSide }),
+    asphalt: new MeshLambertMaterial({ color: palette.asphalt, side: DoubleSide }),
+    sidewalk: new MeshLambertMaterial({
+      color: "#3a2f52", side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    }),
+    glow: new MeshBasicMaterial({
+      color: palette.streetGlow, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    }),
+    wall,
+    roof: new MeshLambertMaterial({ color: "#3b2f58" }),
+    lampPost: new MeshLambertMaterial({ color: "#2a2236" }),
+    lampGlow: new MeshBasicMaterial({
+      color: "#ffb347", transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false,
+    }),
+    treat: actor(palette.bone, "#6b6250"),
+    pumpkin: actor(palette.pumpkin, "#a04e10"),
+    bat: new MeshBasicMaterial({ color: "#0a0414", side: DoubleSide, fog: false }),
+    sky: new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }),
+    stars: new PointsMaterial({ color: "#f5eefc", size: 2, sizeAttenuation: false, fog: false }),
+    moon: new MeshBasicMaterial({ color: "#f3efd8", fog: false }),
+    moonHalo: new MeshBasicMaterial({
+      color: "#9fb4ff", transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false, fog: false,
+    }),
+    woody: { body: actor(palette.woody), dark: actor("#a8703a"), face: actor("#1a0b2e") },
+    wolfy: {
+      body: actor("#3d3a5c"),
+      dark: actor("#26233d"),
+      eye: new MeshBasicMaterial({ color: "#ffffff", fog: false }),
+      glowEye: new MeshBasicMaterial({ color: "#b6ff3c", fog: false }),
+    },
+    wolfyTint: {
+      normal: actor("#3d3a5c"),
+      pale: actor(palette.frightenedWolfy, "#2a5a52"),
+      paleFlash: actor("#ffffff", "#bbbbbb"),
+      paleBright: actor("#c8fff4", "#60b0a0"),
+      sleepy: actor("#4a4e78"),
+    },
+  };
+}
+
+/** Releases every material (called from the renderer's dispose). */
+export function disposeMaterials(m: Materials): void {
+  const walk = (o: unknown): void => {
+    if (o && typeof (o as { dispose?: unknown }).dispose === "function") (o as { dispose(): void }).dispose();
+    else if (o && typeof o === "object") Object.values(o).forEach(walk);
+  };
+  walk(m);
+}

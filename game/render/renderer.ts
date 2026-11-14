@@ -4,9 +4,10 @@ import { type MazeIndex, positionToXY } from "../../planner/maze-index";
 import type { Position } from "../../planner/types";
 import type { GameConfig } from "../config";
 import type { GameState } from "../sim/state";
-import { drawHud } from "./hud";
-import { type CanvasSize, type FitTransform, type Extent, fitTransform, toScreen } from "./layout";
-import { drawOverlay } from "./overlays";
+import { RENDER_MARGIN, mazeExtent } from "./extent";
+import { drawHudLayer } from "./hud-layer";
+import { interpolatedXY } from "./interpolate";
+import { type CanvasSize, type FitTransform, fitTransform, toScreen } from "./layout";
 import { palette } from "./palette";
 import { actorRadius, streetCoreWidth } from "./sizes";
 import {
@@ -19,8 +20,7 @@ import {
 } from "./sprites";
 import { type CanvasFactory, type StaticLayer, buildStaticLayer, drawStaticLayer } from "./static-layer";
 
-/** Room for the HUD at the top, and the HTML attribution label at the bottom. */
-export const RENDER_MARGIN = { side: 24, top: 84, bottom: 32 } as const;
+export { RENDER_MARGIN, mazeExtent };
 
 export type RendererOptions = {
   maze: Maze;
@@ -29,6 +29,8 @@ export type RendererOptions = {
   stageName: string;
   /** Offscreen canvas factory. Defaults to `document.createElement("canvas")`. */
   createCanvas?: CanvasFactory;
+  /** Shared Reduce_Motion setting, read every frame. Defaults to off. */
+  reduceMotion?: () => boolean;
 };
 
 export type Renderer = {
@@ -43,30 +45,10 @@ export type Renderer = {
   readonly dpr: number;
 };
 
-type XY = { x: number; y: number };
+/** Contract shared by Renderer_2D and Renderer_3D. */
+export type FrameRenderer = Renderer;
 
-function mazeExtent(maze: Maze): Extent {
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const c of maze.corridors) {
-    for (const [x, y] of c.polyline) {
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-  }
-  for (const j of maze.junctions) {
-    if (j.x < minX) minX = j.x;
-    if (j.x > maxX) maxX = j.x;
-    if (j.y < minY) minY = j.y;
-    if (j.y > maxY) maxY = j.y;
-  }
-  if (minX > maxX) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
-  return { minX, minY, maxX, maxY };
-}
+type XY = { x: number; y: number };
 
 function defaultCanvasFactory(width: number, height: number) {
   const canvas = document.createElement("canvas");
@@ -75,13 +57,10 @@ function defaultCanvasFactory(width: number, height: number) {
   return canvas;
 }
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
 export function createRenderer(options: RendererOptions): Renderer {
   const { maze, index, config, stageName } = options;
   const createCanvas = options.createCanvas ?? defaultCanvasFactory;
+  const reduceMotion = options.reduceMotion ?? (() => false);
   const extent = mazeExtent(maze);
   const treatXY: XY[] = maze.treats.map((t) =>
     positionToXY(index, { kind: "corridor", corridorId: t.corridorId, distance: t.distance }),
@@ -105,11 +84,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   function mover(prev: GameState, state: GameState, which: "woody" | "wolfy", alpha: number): XY {
-    const cur = screenOf(positionToXY(index, state[which].pos as Position));
-    if (prev.resetEpoch !== state.resetEpoch) return cur;
-    const before = screenOf(positionToXY(index, prev[which].pos as Position));
-    const t = Math.min(1, Math.max(0, alpha));
-    return { x: lerp(before.x, cur.x, t), y: lerp(before.y, cur.y, t) };
+    return screenOf(interpolatedXY(index, prev, state, which, alpha));
   }
 
   function drawPickups(ctx: CanvasRenderingContext2D, state: GameState): void {
@@ -120,7 +95,7 @@ export function createRenderer(options: RendererOptions): Renderer {
       const p = screenOf(treatXY[i] as XY);
       drawBone(ctx, p.x, p.y, boneSize);
     }
-    const pulse = (Math.sin(state.tick / 15) + 1) / 2;
+    const pulse = reduceMotion() ? 0 : (Math.sin(state.tick / 15) + 1) / 2;
     for (let i = 0; i < powerUpXY.length; i++) {
       if (state.powerUpsTaken[i]) continue;
       const p = screenOf(powerUpXY[i] as XY);
@@ -166,8 +141,7 @@ export function createRenderer(options: RendererOptions): Renderer {
       if (layer) drawStaticLayer(ctx, layer);
       drawPickups(ctx, state);
       drawActors(ctx, prev, state, alpha);
-      drawHud(ctx, state, stageName, size, config);
-      drawOverlay(ctx, state, stageName, size, config);
+      drawHudLayer(ctx, state, stageName, size, config);
     },
   };
 }

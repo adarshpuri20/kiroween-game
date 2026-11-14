@@ -7,6 +7,8 @@ export type Runner = (step: Step) => number;
 export const STEPS: Step[] = [
   { name: "typecheck", args: ["run", "typecheck"] },
   { name: "test", args: ["test"] },
+  { name: "build", args: ["run", "build"] },
+  { name: "check:bundle", args: ["run", "check:bundle"] },
 ];
 
 export function runSteps(steps: Step[], run: Runner): number {

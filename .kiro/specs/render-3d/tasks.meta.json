@@ -1,0 +1,615 @@
+{
+  "pbtResults": {
+    "2.1 Create the shared Reduce_Motion setting": {
+      "status": "passed",
+      "lastRunTimestamp": 1794653407537
+    },
+    "3.1 Create the PRNG and world mapping": {
+      "status": "passed",
+      "lastRunTimestamp": 1794653407714
+    },
+    "5.1 Create the street ribbon builder": {
+      "status": "passed",
+      "lastRunTimestamp": 1794653568309
+    },
+    "3.2 Create the camera fit, projection, drift and pixel-ratio cap": {
+      "status": "passed",
+      "lastRunTimestamp": 1794653749702
+    },
+    "5.2 Create the footprint grid and grouping": {
+      "status": "passed",
+      "lastRunTimestamp": 1794653760252
+    },
+    "3.3 Create the Intro_Shot progress functions": {
+      "status": "passed",
+      "lastRunTimestamp": 1794653917934
+    },
+    "6.2 Create pickup visibility": {
+      "status": "passed",
+      "lastRunTimestamp": 1794653919139
+    },
+    "6.3 Create actor logic (facing, forms, wobble, flash, screen height)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794654247724
+    }
+  },
+  "executionHistory": {
+    "1.1 Add `three` and `@types/three` as exact-pinned devDependencies": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653131487
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653139400
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653215539
+      }
+    ],
+    "1.2 Verify a clean `npm ci` and `npm test` in Docker": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653131697
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653221296
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653358473
+      }
+    ],
+    "2.1 Create the shared Reduce_Motion setting": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653131820
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653364091
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653435918
+      }
+    ],
+    "2.2 Extract shared interpolation, extent and HUD layer": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653131921
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653490332
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653638656
+      }
+    ],
+    "2.3 Wire the Reduce_Motion checkbox into the start panel": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653132053
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653643053
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653845171
+      }
+    ],
+    "3.1 Create the PRNG and world mapping": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653132191
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653364584
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653485577
+      }
+    ],
+    "3.2 Create the camera fit, projection, drift and pixel-ratio cap": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653132530
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653643239
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653844784
+      }
+    ],
+    "3.3 Create the Intro_Shot progress functions": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653132714
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653850421
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654106182
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653132924
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655991075
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794656092056
+      }
+    ],
+    "5.1 Create the street ribbon builder": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653133087
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653490731
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653638968
+      }
+    ],
+    "5.2 Create the footprint grid and grouping": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653133232
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653643354
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653844285
+      }
+    ],
+    "5.3 Create building heights, lit windows and merged geometry": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653133368
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653850967
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654105097
+      }
+    ],
+    "6.1 Create lamps, stars and bats": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653133484
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653851529
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654104571
+      }
+    ],
+    "6.2 Create pickup visibility": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653133636
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653851994
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654105837
+      }
+    ],
+    "6.3 Create actor logic (facing, forms, wobble, flash, screen height)": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653133800
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654112018
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654287679
+      }
+    ],
+    "7.1 Create `buildSceneData`": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653134049
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654294120
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654375325
+      }
+    ],
+    "7.2 Create the scene, materials, stats and budget test": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653134238
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654377383
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654675953
+      }
+    ],
+    "8. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653134465
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794656095932
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794656194654
+      }
+    ],
+    "9.1 Create context-loss watching": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653134631
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654678756
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654772764
+      }
+    ],
+    "9.2 Create `gl-renderer.ts`, `vignette.ts` and `index.ts`": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653134781
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654775277
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654969510
+      }
+    ],
+    "10.1 Create the selector and lazy loader": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653134933
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654971623
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655049559
+      }
+    ],
+    "10.2 Wire the factory and context-loss swap into `app.ts` and `main.ts`": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653135043
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655051504
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655206309
+      }
+    ],
+    "10.3 Add the start-screen idle draw loop": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653135260
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655209108
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655593888
+      }
+    ],
+    "11.1 Style the panels in Halloween palette and keep text accessible": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653135386
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654679263
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654773282
+      }
+    ],
+    "12.1 Extend the existing FPS meter with p95": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653135481
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654112492
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654288107
+      }
+    ],
+    "13.1 Create the bundle check script and import-rule tests": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653135615
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653364985
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653436057
+      }
+    ],
+    "13.2 Build, measure the bundle and report": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653135739
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655596348
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655742959
+      }
+    ],
+    "14.1 Clean `npm ci`, tests and build in Docker": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653135906
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655745392
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655987628
+      }
+    ],
+    "15. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653136059
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794656196958
+      },
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794656347454
+      }
+    ],
+    "1. Add the Three.js dependency safely": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653358601
+      }
+    ],
+    "2. Shared 2D-side foundations": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794653845268
+      }
+    ],
+    "5. Streets and buildings builders": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654105160
+      }
+    ],
+    "3. Pure camera, world and intro modules": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654106329
+      }
+    ],
+    "6. Atmosphere, pickups and actor logic": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654287797
+      }
+    ],
+    "12. Dev-only p95 frame meter": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654288215
+      }
+    ],
+    "7. Scene data and Three scene assembly": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654676058
+      }
+    ],
+    "11. Panel styling and attribution": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654773378
+      }
+    ],
+    "9. WebGL renderer and the lazy chunk entry": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794654969617
+      }
+    ],
+    "10. Selector, loader and app wiring": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655594141
+      }
+    ],
+    "13. Bundle and import guards": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655743261
+      }
+    ],
+    "14. Final Docker verification": [
+      {
+        "executionId": "5f4effa3-e11e-4625-a07f-eb42c19c4657",
+        "chatSessionId": "sess_0475b45d-6b21-4161-be69-f5c4fe91718f",
+        "timestamp": 1794655987960
+      }
+    ]
+  }
+}

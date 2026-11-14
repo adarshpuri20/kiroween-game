@@ -7,6 +7,8 @@ export interface ElementLike {
   hidden: boolean;
   textContent: string | null;
   value?: string;
+  /** Present on checkbox inputs. */
+  checked?: boolean;
   focus(): void;
   setAttribute(name: string, value: string): void;
   appendChild(child: ElementLike): unknown;
@@ -14,6 +16,8 @@ export interface ElementLike {
 }
 
 export interface DocumentLike {
+  /** The root element; receives the `reduce-motion` class. Optional so test fakes stay small. */
+  documentElement?: { classList: { toggle(name: string, force?: boolean): unknown } };
   getElementById(id: string): ElementLike | null;
   createElement(tag: string): ElementLike;
 }

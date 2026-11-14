@@ -17,5 +17,7 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL("../dist", import.meta.url)),
     emptyOutDir: true,
+    // Three.js sits in its own lazy chunk; the gzip budget is checked by scripts/check-bundle.ts.
+    chunkSizeWarningLimit: 600,
   },
 });

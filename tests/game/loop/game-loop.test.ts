@@ -4,6 +4,7 @@ import {
   createFrameMeter,
   createGameLoop,
   isFpsMeterEnabled,
+  percentile95,
   type FrameStats,
   type Scheduler,
 } from "../../../game/loop/game-loop";
@@ -194,7 +195,58 @@ describe("frame meter", () => {
       ts += 10;
       s = m.record(ts);
     }
-    expect(s).toEqual({ averageMs: 10, worstMs: 10, frames: 120 });
+    expect(s).toEqual({ averageMs: 10, worstMs: 10, p95Ms: 10, frames: 120 });
+  });
+
+  it("p95 uses nearest rank on a known sequence and refreshes every 30 frames", () => {
+    expect(percentile95([5])).toBe(5);
+    expect(percentile95(Array.from({ length: 100 }, (_, i) => i + 1))).toBe(95);
+    const m = createFrameMeter();
+    m.record(0);
+    let ts = 0;
+    let s = null as ReturnType<typeof m.record>;
+    for (let i = 0; i < 29; i++) {
+      ts += 10;
+      s = m.record(ts);
+    }
+    expect(s?.p95Ms).toBe(10);
+    ts += 50;
+    s = m.record(ts); // 30th stats frame: not refreshed yet
+    expect(s?.p95Ms).toBe(10);
+    ts += 10;
+    s = m.record(ts); // 31st: refreshed, 31 frames, rank 30 is 10
+    expect(s?.p95Ms).toBe(10);
+    expect(s?.worstMs).toBe(50);
+  });
+
+  it("p95 of a short window with one slow frame", () => {
+    const m = createFrameMeter();
+    m.record(0);
+    const s = m.record(100);
+    expect(s?.p95Ms).toBe(100);
+  });
+
+  it("calls no meter callback without one, and sim output is unchanged with it", () => {
+    const withMeter = setup(playing());
+    const sched = fakeScheduler();
+    const bareDraws: Draw[] = [];
+    const bare = createGameLoop({
+      ctx,
+      initial: playing(),
+      scheduler: sched.scheduler,
+      store: { write: () => undefined },
+      drain: () => [],
+      draw: (prev, state, alpha) => void bareDraws.push({ prev, state, alpha }),
+    });
+    withMeter.loop.start();
+    bare.start();
+    for (let t = 0; t <= 400; t += 16) {
+      withMeter.sched.frame(t);
+      sched.frame(t);
+    }
+    expect(withMeter.stats.length).toBeGreaterThan(0);
+    expect(withMeter.loop.getState()).toEqual(bare.getState());
+    expect(withMeter.draws).toEqual(bareDraws);
   });
 
   it("loop reports stats only when a callback is given", () => {

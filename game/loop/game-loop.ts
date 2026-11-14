@@ -7,7 +7,23 @@ import { step } from "../sim/step";
 import type { HighScoreStore } from "../storage/high-score-store";
 import { advance } from "./accumulator";
 
-export type FrameStats = { averageMs: number; worstMs: number; frames: number };
+export type FrameStats = {
+  averageMs: number;
+  worstMs: number;
+  /** 95th percentile (nearest rank) of the window. Refreshed every `P95_EVERY` frames. */
+  p95Ms: number;
+  frames: number;
+  /** Set by the app when the active renderer exposes scene statistics. */
+  renderer?: { drawCalls: number; triangles: number };
+};
+
+const P95_EVERY = 30;
+
+/** Nearest-rank 95th percentile of a non-empty list. Sorts a copy. */
+export function percentile95(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.max(0, Math.ceil(0.95 * sorted.length) - 1)] ?? 0;
+}
 
 export type Scheduler = {
   request(callback: (timestampMs: number) => void): number;
@@ -54,6 +70,8 @@ export type FrameMeter = {
 export function createFrameMeter(window = METER_WINDOW): FrameMeter {
   const times: number[] = [];
   let last: number | null = null;
+  let recorded = 0;
+  let p95 = 0;
   return {
     record(timestampMs) {
       if (last === null) {
@@ -69,7 +87,9 @@ export function createFrameMeter(window = METER_WINDOW): FrameMeter {
         sum += t;
         if (t > worst) worst = t;
       }
-      return { averageMs: sum / times.length, worstMs: worst, frames: times.length };
+      if (recorded % P95_EVERY === 0) p95 = percentile95(times);
+      recorded++;
+      return { averageMs: sum / times.length, worstMs: worst, p95Ms: p95, frames: times.length };
     },
   };
 }

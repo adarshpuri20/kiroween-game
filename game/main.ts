@@ -1,5 +1,11 @@
 // Entry point: the only module that touches the real browser globals.
-import { createApp } from "./app";
+import { createApp, type App } from "./app";
+import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
+import { chooseRenderer, createRendererFactory, detectWebgl, type Render3dModuleLike } from "./render-select";
+import { load3d } from "./render3d-loader";
+import { createReduceMotion } from "./settings/reduce-motion";
+import { STAGE_REGISTRY } from "./stages";
+import { createStartPreview } from "./start-preview";
 
 function boot(): void {
   const canvas = document.getElementById("game");
@@ -7,7 +13,86 @@ function boot(): void {
   const ctx2d = canvas.getContext("2d");
   if (!ctx2d) return;
 
-  createApp({
+  const reduceMotion = createReduceMotion({
+    getStorage: () => window.localStorage,
+    prefersReduced: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
+
+  const search = window.location.search;
+  const stage = canvas.parentElement;
+  const webglAvailable = detectWebgl(() => document.createElement("canvas"));
+  const choice = chooseRenderer(webglAvailable, search);
+  // Start fetching the lazy 3D chunk while the player reads the start screen.
+  if (choice === "3d") load3d().catch(() => undefined);
+
+  let glCanvas: HTMLCanvasElement | null = null;
+  const mountGlCanvas = (): HTMLCanvasElement => {
+    if (glCanvas) return glCanvas;
+    const el = document.createElement("canvas");
+    el.id = "gl3d";
+    el.setAttribute("aria-hidden", "true");
+    stage?.insertBefore(el, canvas);
+    stage?.classList.add("is-3d");
+    glCanvas = el;
+    return el;
+  };
+  const unmountGlCanvas = (): void => {
+    glCanvas?.remove();
+    glCanvas = null;
+    stage?.classList.remove("is-3d");
+  };
+
+  let app: App | null = null;
+  const make2d = (options: RendererOptions): Renderer => createRenderer(options);
+  const makeRenderer = createRendererFactory({
+    search,
+    webglAvailable,
+    load3d: load3d as () => Promise<Render3dModuleLike>,
+    make2d,
+    mountGlCanvas,
+    unmountGlCanvas,
+    reduceMotion: reduceMotion.get,
+    onContextLost: () => app?.onContextLost(),
+  });
+
+  // Start-screen camera drift (4.8) exists only in 3D; in 2D no idle loop is wired.
+  const preview =
+    choice === "3d"
+      ? createStartPreview({
+          registry: STAGE_REGISTRY,
+          getSelectedStageId: () => app?.getAppState().selectedStageId ?? "",
+          makeRenderer,
+          ctx2d,
+          measure: () => {
+            const rect = canvas.getBoundingClientRect();
+            return { cssWidth: rect.width, cssHeight: rect.height, dpr: window.devicePixelRatio || 1 };
+          },
+          reduceMotion: reduceMotion.get,
+        })
+      : null;
+
+  app = createApp({
+    ...(preview
+      ? {
+          idleScheduler: {
+            request: (callback: FrameRequestCallback) => window.requestAnimationFrame(callback),
+            cancel: (handle: number) => window.cancelAnimationFrame(handle),
+          },
+          drawStartFrame: preview.drawFrame,
+          releasePreview: preview.release,
+          visibility: {
+            isHidden: () => document.hidden,
+            subscribe: (onChange: () => void) => {
+              document.addEventListener("visibilitychange", onChange);
+              return () => document.removeEventListener("visibilitychange", onChange);
+            },
+          },
+        }
+      : {}),
+    reduceMotion,
+    makeRenderer,
+    make2d,
+    unmountGlCanvas,
     doc: document as unknown as Parameters<typeof createApp>[0]["doc"],
     eventTarget: window as unknown as Parameters<typeof createApp>[0]["eventTarget"],
     getStorage: () => window.localStorage,
@@ -20,9 +105,12 @@ function boot(): void {
       const rect = canvas.getBoundingClientRect();
       return { cssWidth: rect.width, cssHeight: rect.height, dpr: window.devicePixelRatio || 1 };
     },
-    search: window.location.search,
+    search,
     onFrameStats: (stats) => {
-      document.title = `avg ${stats.averageMs.toFixed(1)} ms, worst ${stats.worstMs.toFixed(1)} ms`;
+      const base = `p95 ${stats.p95Ms.toFixed(1)} ms, avg ${stats.averageMs.toFixed(1)} ms, worst ${stats.worstMs.toFixed(1)} ms`;
+      document.title = stats.renderer
+        ? `${base}, ${stats.renderer.drawCalls} calls, ${stats.renderer.triangles} tris`
+        : base;
     },
   });
 }

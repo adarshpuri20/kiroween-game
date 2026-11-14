@@ -28,6 +28,21 @@ describe('palette contrast', () => {
     }
   });
 
+  it('keeps the 3D asphalt at least 3:1 against the building walls', () => {
+    expect(contrastRatio(palette.asphalt, palette.buildingWall)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps panel and HUD text pairs at 4.5:1', () => {
+    expect(contrastRatio('#ff9a3c', '#2a1347')).toBeGreaterThanOrEqual(4.5); // title on panel
+    expect(contrastRatio('#1a0b2e', '#ff9a3c')).toBeGreaterThanOrEqual(4.5); // button text
+    expect(contrastRatio('#fff3d6', '#2a1347')).toBeGreaterThanOrEqual(4.5); // bone text on panel
+    // HUD strip rgba(26,11,46,0.72) over the brightest possible scene (white): 0.72*c + 0.28*255.
+    const blend = (c: number): number => Math.round(0.72 * c + 0.28 * 255);
+    const hex = (n: number): string => n.toString(16).padStart(2, '0');
+    const strip = `#${hex(blend(26))}${hex(blend(11))}${hex(blend(46))}`;
+    expect(contrastRatio('#fff3d6', strip)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('has sprite colours at least 3:1 against the background and the street core', () => {
     for (const name of SPRITE_COLOURS) {
       expect(contrastRatio(palette[name], palette.background)).toBeGreaterThanOrEqual(3);

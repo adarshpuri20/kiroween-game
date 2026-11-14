@@ -5,6 +5,12 @@ inclusion: always
 
 **Vibe:** spooky Halloween night in a real city, playful not gory, suitable for all ages. It should feel like a polished modern arcade game, not a prototype.
 
+## 3D direction (Forest, 2026-11-14 02:12)
+- The game is shown as a **tilted 3D diorama** of the real neighbourhood at night (Three.js), camera about 50° from vertical, the **whole maze always visible**. No chase camera.
+- City blocks between streets rise as buildings with lit windows; streets are asphalt ribbons with glowing edges; amber gaslamps at junctions; moon, fog, stars.
+- Characters and pickups are original low-poly models built in code. The 2D canvas renderer stays as the fallback when WebGL is unavailable.
+- HUD and menus stay HTML/CSS over the 3D canvas.
+
 ## Visual language
 - **Palette:** deep night purple/indigo background, pumpkin orange for rewards, sickly lime-green for monster eyes and danger, bone white for treats, warm gaslight amber for streets. Keep text contrast ≥ 4.5:1.
 - **Atmosphere:** soft vignette and drifting fog, a moon, subtle flickering gaslamp glow at junctions (the Gaslamp Quarter is named for its lamps), occasional bats or leaves drifting. Atmosphere never hides the maze or the characters.

@@ -174,6 +174,12 @@ describe("source scan: game-loop rules", () => {
     expect(hits([...sim, ...planner], pattern)).toEqual([]);
   });
 
+  it("uses no Math.random under /game/render3d", () => {
+    const r3d = game.filter((s) => s.rel.startsWith("game/render3d/"));
+    expect(r3d.length).toBeGreaterThan(5);
+    expect(hits(r3d, /Math\.random/)).toEqual([]);
+  });
+
   it("makes no console. call in /game or /planner", () => {
     expect(hits([...game, ...planner], /\bconsole\s*\./)).toEqual([]);
   });
