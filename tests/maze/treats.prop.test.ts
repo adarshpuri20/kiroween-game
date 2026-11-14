@@ -103,7 +103,7 @@ describe("Property 16: Treat placement formula", () => {
       ),
       { ...PROP_CONFIG, numRuns: 500 },
     );
-  }, 20_000);
+  });
 
   it("treatDistances handles L close to multiples of S, and L <= S (Validates: Requirements 8.1, 8.2)", () => {
     fc.assert(

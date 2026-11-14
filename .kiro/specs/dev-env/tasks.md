@@ -22,7 +22,7 @@ Rule for every Check_Record entry: write the exact command, the environment, the
     - Record native `npm ci` in `docs/dev-env-checks.md`.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.6, 2.7, 8.1_
 
-- [~] 2. Checkpoint - Run `npm test`
+- [x] 2. Checkpoint - Run `npm test`
   - Run `npm test`. Ensure all tests pass, ask the user if questions arise.
 
 - [x] 3. Docker image and dev container
@@ -37,7 +37,7 @@ Rule for every Check_Record entry: write the exact command, the environment, the
     - Run `npm test`.
     - _Requirements: 1.2, 1.4, 1.5, 1.6_
 
-- [~] 4. Checkpoint - Run `npm test`
+- [x] 4. Checkpoint - Run `npm test`
   - Run `npm test`. Ensure all tests pass, ask the user if questions arise.
 
 - [x] 5. Environment variables
@@ -59,7 +59,7 @@ Rule for every Check_Record entry: write the exact command, the environment, the
     - Run `npm test`.
     - _Requirements: 5.1, 5.2, 5.5, 5.7_
 
-- [~] 6. Checkpoint - Run `npm test`
+- [x] 6. Checkpoint - Run `npm test`
   - Run `npm test`. Ensure all tests pass, ask the user if questions arise.
 
 - [x] 7. OS-neutral verify script
@@ -80,7 +80,7 @@ Rule for every Check_Record entry: write the exact command, the environment, the
     - Run `npm test`.
     - _Requirements: 2.2, 2.7, 3.5, 3.6, 5.6, 6.2, 6.3, 6.6_
 
-- [~] 8. Checkpoint - Run `npm test`
+- [x] 8. Checkpoint - Run `npm test`
   - Run `npm test`. Ensure all tests pass, ask the user if questions arise.
 
 - [x] 9. README "Run it"
@@ -90,21 +90,21 @@ Rule for every Check_Record entry: write the exact command, the environment, the
     - Run `npm test`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 2.7_
 
-- [ ] 10. Docker verification
-  - [-] 10.1 Build the image and run the tests in it
+- [x] 10. Docker verification
+  - [x] 10.1 Build the image and run the tests in it
     - First run `docker --version` and `docker info`. If Docker is not installed or the daemon is not running, STOP this task. Do not skip it, do not mark it done and do not mark later tasks done. Write "not run: Docker not available" with the error text in `docs/dev-env-checks.md`, report the situation to Forest and wait for him to start Docker.
     - If Docker is available, run `docker build -t woodys-maze-chase .` and then `docker run --rm woodys-maze-chase`. Both must succeed, with all tests passing.
     - Record `docker build` (this covers container `npm ci`) and `docker run` in `docs/dev-env-checks.md` with the command, environment, date and real outcome. If either fails, record the failure, fix the cause in the Dockerfile or lock file, and run again.
     - _Requirements: 2.5, 3.7, 8.1, 8.3_
 
-  - [~] 10.2 Check npm version and `verify` inside the container
+  - [x] 10.2 Check npm version and `verify` inside the container
     - Same Docker rule as 10.1: if Docker is not available, stop and report to Forest instead of skipping.
     - Run `docker run --rm woodys-maze-chase npm --version`; it must print `11.6.2`. If it differs, add a Dockerfile step that installs the pinned npm locally in the image (not a global tool install in project scripts), rebuild, and rerun.
     - Run `docker run --rm woodys-maze-chase npm run verify`; it must exit 0.
     - Record both checks in `docs/dev-env-checks.md`.
     - _Requirements: 4.3, 6.5, 8.1, 8.3_
 
-- [~] 11. Final checkpoint - Run `npm test`
+- [x] 11. Final checkpoint - Run `npm test`
   - Run `npm ci`, `npm run verify` and `npm test` natively one last time and update the native rows in `docs/dev-env-checks.md`. Confirm `docs/kiro-usage-log.md` is unchanged (`git status`). Leave the Independent_Linux_Check row as "not run". Do not report the spec as complete until Claude fills that row. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 8.2, 8.5, 8.6_
 

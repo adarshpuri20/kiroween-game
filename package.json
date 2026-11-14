@@ -18,6 +18,8 @@
     "build": "vite build --config game/vite.config.ts"
   },
   "devDependencies": {
+    "@emnapi/core": "2.0.0-beta.2",
+    "@emnapi/runtime": "2.0.0-beta.2",
     "@types/node": "26.6.6",
     "fast-check": "4.10.2",
     "tsx": "4.23.15",
