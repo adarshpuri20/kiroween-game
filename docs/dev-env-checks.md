@@ -33,10 +33,12 @@
 - **Test:** "Property 12: Frightened catch scores 200 once > a frightened catch adds 200 once, sends Wolfy to the Den for 180 Ticks, costs no life, then releases in the right mode".
 - **Error:** expected '2-25' to be '8-25' (Object.is equality).
 - **fast-check seed:** 1776253171.
-- **Path:** the test output in this session showed `49:43:1:1:1`; Forest's filing message gave `49:63:1:1:1`. The Bug Fix session must confirm the path from a fresh replay of seed 1776253171.
+- **Path:** `49:43:1:1:1`, confirmed by replaying seed 1776253171 in the Bug Fix session (`49:63` in the filing message was a misreading).
 - **Counterexample:** synthetic maze with corridor `15-22`, gap 0.5, refillAt 0, refill 1.
-- **Status:** filed for a separate game-loop Bug Fix session; not fixed in dev-env. It is a real counterexample, not a timeout. The seed varies per run, which is why other full runs passed.
+- **Status:** Resolved, 2026-11-14. Root cause was the test oracle, not game code: when Woody takes a Power_Up in the release Tick, `step.ts` starts a fresh Frightened_Timer before Wolfy replans, so Wolfy is correctly released frightened (Requirement 8.3, 12.5); the test expected a normal-mode route. The oracle now also treats a Power_Up taken in the release Tick as frightened; every assertion is kept.
+- **Regression test:** `tests/game/sim/catch-frightened.regression.test.ts` pins seed 1776253171 and path `49:43:1:1:1`; the shared check lives in `tests/support/frightened-catch-property.ts`. Claude verified that the pinned seed fails with the old oracle and passes with the corrected one.
 - **Decision:** Forest, 2026-11-14: file as a game-loop bug and finish dev-env task 11 with the failure recorded.
+- **Decision:** Forest (via Claude), 2026-11-14: keep the game behaviour (it matches the spec) and the corrected oracle; no spec change.
 
 ## Cross-spec changes
 
