@@ -269,116 +269,116 @@ Rules for every task:
     - Run `npx vitest run tests/maze`
     - _Requirements: 3.9, 10.5, 10.7, 11.8, 12.4, 12.5, 12.6, 12.7, 12.8, 12.13, 15.1, 15.2_
 
-- [~] 14. Checkpoint - Ensure all tests pass
+- [x] 14. Checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 15. Property tests on the generator (synthetic extracts and the real Gaslamp preset)
-  - [~] 15.1 Write property test for connectivity
+- [x] 15. Property tests on the generator (synthetic extracts and the real Gaslamp preset)
+  - [x] 15.1 Write property test for connectivity
     - File: `tests/maze/connected.prop.test.ts`
     - **Property 1: Maze graph is connected**
     - **Validates: Requirements 6.8, 6.9, 6.10, 6.13, 13.1**
 
-  - [~] 15.2 Write property test for reachability
+  - [x] 15.2 Write property test for reachability
     - File: `tests/maze/reachable.prop.test.ts`
     - **Property 2: Everything is reachable from the Puppy_Start**
     - **Validates: Requirements 8.7, 8.8, 9.5, 13.2**
 
-  - [~] 15.3 Write property test for simplification invariants
+  - [x] 15.3 Write property test for simplification invariants
     - File: `tests/maze/invariants.prop.test.ts`
     - **Property 3: Simplification invariants hold**
     - **Validates: Requirements 6.1, 6.2, 6.5, 6.6, 6.11, 6.12, 12.1, 13.3, 13.9**
 
-  - [~] 15.4 Write property test for determinism
+  - [x] 15.4 Write property test for determinism
     - File: `tests/maze/determinism.prop.test.ts`
     - **Property 5: Same input and same Seed give byte-identical output**
     - **Validates: Requirements 11.3, 11.5, 13.4**
 
-  - [~] 15.5 Write property test for Seed independence
+  - [x] 15.5 Write property test for Seed independence
     - File: `tests/maze/seed.prop.test.ts`
     - **Property 6: The Seed changes only the seed field**
     - **Validates: Requirements 11.1, 11.2, 11.6, 12.11, 13.5**
 
-  - [~] 15.6 Write property test for the serialisation round trip
+  - [x] 15.6 Write property test for the serialisation round trip
     - File: `tests/maze/serialize.prop.test.ts`
     - **Property 7: Serialisation round trip**
     - **Validates: Requirements 12.3, 12.4, 12.5, 12.12, 13.6**
 
-  - [~] 15.7 Write property test for generation never throwing
+  - [x] 15.7 Write property test for generation never throwing
     - File: `tests/maze/no-throw.prop.test.ts`
     - **Property 8: Generation never throws**
     - Include non-seed values for the `generateMaze` side of Property 10 (`Invalid_Seed_Error`, no Maze)
     - **Validates: Requirements 4.4, 10.6, 10.9, 11.8, 13.7**
 
-  - [~] 15.8 Write property test for too-small graphs
+  - [x] 15.8 Write property test for too-small graphs
     - File: `tests/maze/too-small.prop.test.ts`
     - **Property 9: Too-small graphs give Maze_Too_Small_Error**
     - On the real preset set `minJunctions` to the real Junction count plus 1; also cover exactly `minJunctions` Junctions returning a Maze and extracts with no kept ways
     - **Validates: Requirements 3.9, 6.14, 9.6, 10.5, 10.7, 10.8, 13.8**
 
-  - [~] 15.9 Write property test for clipping inside the Bbox
+  - [x] 15.9 Write property test for clipping inside the Bbox
     - File: `tests/maze/bbox.prop.test.ts`
     - **Property 12: Clipping keeps everything inside the Bbox**
     - **Validates: Requirements 1.4, 4.1, 4.2**
 
-  - [~] 15.10 Write property test for geometry and rounding
+  - [x] 15.10 Write property test for geometry and rounding
     - File: `tests/maze/geometry.prop.test.ts`
     - **Property 13: Corridor geometry and rounding**
     - **Validates: Requirements 5.7, 5.8, 7.3, 7.5, 7.6**
 
-  - [~] 15.11 Write property test for identifiers and order independence
+  - [x] 15.11 Write property test for identifiers and order independence
     - File: `tests/maze/ids.prop.test.ts`
     - **Property 14: Identifiers are derived from OSM data only**
     - **Validates: Requirements 5.10, 5.11, 5.12, 5.13, 5.14, 5.15**
 
-  - [~] 15.12 Write property test for treat placement
+  - [x] 15.12 Write property test for treat placement
     - File: `tests/maze/treats.prop.test.ts`
     - **Property 16: Treat placement formula**
     - Check both the `treats` function over arbitrary `L` and `S` and the Treats of generated Mazes
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7**
 
-  - [~] 15.13 Write property test for power-up selection
+  - [x] 15.13 Write property test for power-up selection
     - File: `tests/maze/power-ups.prop.test.ts`
     - **Property 17: Power-ups follow farthest-point selection**
     - **Validates: Requirements 9.1, 9.2, 9.3, 9.4**
 
-  - [~] 15.14 Write property test for Puppy_Start and Den
+  - [x] 15.14 Write property test for Puppy_Start and Den
     - File: `tests/maze/start-den.prop.test.ts`
     - **Property 18: Puppy_Start and Den**
     - **Validates: Requirements 10.1, 10.2, 10.3, 10.4**
 
-  - [~] 15.15 Write property test for Fetch_Time independence
+  - [x] 15.15 Write property test for Fetch_Time independence
     - File: `tests/maze/fetch-time.prop.test.ts`
     - **Property 21: Fetch_Time does not affect the Maze**
     - **Validates: Requirements 2.15**
 
-  - [~] 15.16 Write property test for invalid Maze JSON
+  - [x] 15.16 Write property test for invalid Maze JSON
     - File: `tests/maze/parse-maze.prop.test.ts`
     - **Property 23: Invalid Maze JSON is rejected with the field name**
     - **Validates: Requirements 12.6, 12.7, 12.8, 12.13**
 
-- [~] 16. Checkpoint - Ensure all tests pass
+- [x] 16. Checkpoint - Ensure all tests pass
   - Run `npm test`, `npm run test:prop` and `npm run typecheck`. Confirm `test:prop` runs only `.prop.test.ts` files. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 17. Stats script
-  - [~] 17.1 Create `maze/scripts/stats.ts`
+- [x] 17. Stats script
+  - [x] 17.1 Create `maze/scripts/stats.ts`
     - Export a pure `parseStatsArgs(argv)` that returns the first positional argument as the preset path, or the default `maze/presets/gaslamp.json` when none is given (the only place the Gaslamp path appears in the script)
     - Build the Maze with `buildMazeFromFile(path, 0)` and print `Junctions: <n>`, `Corridors: <n>`, `Total corridor length (m): <x.x>` and `Treats: <n>`, then exit 0
     - Unreadable file: print `Could not read preset file: <path>` to stderr and exit 1; any other generator error: print the cause, print no statistics, exit 1
     - Put the logic in an exported function that returns output text and exit code, so tests can call it; make no network request
     - _Requirements: 15.3, 15.4, 15.5, 15.6, 15.7, 15.8_
 
-  - [~] 17.2 Write unit tests for the stats script and its path argument
+  - [x] 17.2 Write unit tests for the stats script and its path argument
     - Output labels and one-decimal length with the real preset; non-zero exit and no statistics for an unreadable file and for a generator error
     - Path argument: `parseStatsArgs` with no argument gives `maze/presets/gaslamp.json`; with a given path it returns that path; the script run on a given nonexistent path prints `Could not read preset file: <path>` and exits non-zero
     - Run `npx vitest run tests/maze/scripts/stats.test.ts`
     - _Requirements: 15.3, 15.5, 15.6, 15.7, 15.8_
 
-  - [~] 17.3 Run the stats script on the real preset
+  - [x] 17.3 Run the stats script on the real preset
     - Run `npm run stats` (local, no network, no argument) and check the four labelled lines and exit status zero
     - _Requirements: 15.1, 15.3, 15.4, 15.8_
 
-- [ ] 18. Conventions checks
-  - [~] 18.1 Write the source scan test
+- [x] 18. Conventions checks
+  - [x] 18.1 Write the source scan test
     - File: `tests/maze/source-scan.test.ts`
     - No `Math.random`, `Date.now`, `new Date`, `performance.now` in `/maze/*.ts` (not `scripts/`); no `node:fs`, `node:path` or `fetch(` in the pure modules; no `overpass` outside `scripts/fetch-preset.ts` and the preset file; no `gaslamp` (any case) in `/maze/*.ts` outside `scripts/`, so Gaslamp appears only as data and as script defaults; no source file over 330 lines
     - Run `npx vitest run tests/maze/source-scan.test.ts`
@@ -394,7 +394,7 @@ Rules for every task:
     - Explain `npm run fetch:preset`, the one-request rule, and the OSM attribution and ODbL notice
     - _Requirements: 2.1, 2.8, 2.9_
 
-- [~] 19. Final checkpoint - Ensure all tests pass
+- [x] 19. Final checkpoint - Ensure all tests pass
   - Run `npm run typecheck`, `npm test`, `npm run test:prop` and `npm run stats`. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

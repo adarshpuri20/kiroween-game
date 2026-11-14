@@ -32,3 +32,7 @@ A small, polished, playable MVP on localhost: pick a neighbourhood, play a full 
 
 ## Out of scope
 MCP server, the other three monsters, typed addresses, final art and sound, hosting.
+
+## Measurement added 2026-11-13 20:35 PT (Claude)
+`npm run stats` on the fetched Gaslamp preset, identical on Windows and on a clean Linux copy: 38 junctions, 60 corridors, total corridor length 6,049.6 m, 475 treats.
+Woody_Speed per the game-loop design formula: round(1.25 × 6,049.6 / 150) = round(50.41) = **50 m/s**. Clear time = 1.25 × 6,049.6 / 50 = 151.2 s, inside the 120–180 s window. Treat-length cross-check: 475 × 12 = 5,700 m ≤ 6,049.6 m. Use 50 m/s and set `WOODY_SPEED_IS_PROVISIONAL = false` in game-loop task 13.
