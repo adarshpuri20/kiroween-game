@@ -1,0 +1,286 @@
+{
+  "pbtResults": {
+    "7.2 Write property test for verify stop-on-failure": {
+      "status": "passed",
+      "lastRunTimestamp": 1794637929724
+    }
+  },
+  "executionHistory": {
+    "1.1 Add the pins and create the Check_Record": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634528107
+      },
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634536214
+      },
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634634428
+      }
+    ],
+    "1.2 Regenerate the cross-platform lock file": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634528310
+      },
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634658420
+      },
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636446504
+      }
+    ],
+    "2. Checkpoint - Run `npm test`": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634528462
+      }
+    ],
+    "3.1 Create the Dockerfile, `.dockerignore` and dev container": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634528620
+      },
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636483844
+      },
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636517869
+      }
+    ],
+    "3.2 Write the pin consistency test": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634528705
+      },
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636544186
+      },
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636627802
+      }
+    ],
+    "4. Checkpoint - Run `npm test`": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634528802
+      }
+    ],
+    "5.1 Add `env.ts`, `.env.example` and the fetch script change": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529041
+      },
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636544727
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637799259
+      }
+    ],
+    "5.2 Write property test for endpoint resolution": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529168
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637818356
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637881296
+      }
+    ],
+    "5.3 Write the `.env.example` test": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529309
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637819338
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637881439
+      }
+    ],
+    "6. Checkpoint - Run `npm test`": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529384
+      }
+    ],
+    "7.1 Add `scripts/verify.ts` and the npm script": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529500
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637819934
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637881926
+      }
+    ],
+    "7.2 Write property test for verify stop-on-failure": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529609
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637902421
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637962642
+      }
+    ],
+    "7.3 Write the static config test": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529716
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637903423
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637963617
+      }
+    ],
+    "8. Checkpoint - Run `npm test`": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529851
+      }
+    ],
+    "9.1 Add the \"Run it\" section": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634529962
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637903814
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637963885
+      }
+    ],
+    "10.1 Build the image and run the tests in it": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634530081
+      },
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637983804
+      }
+    ],
+    "10.2 Check npm version and `verify` inside the container": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634530201
+      }
+    ],
+    "11. Final checkpoint - Run `npm test`": [
+      {
+        "executionId": "0ed0ce60-3cc3-4277-9658-17256861b532",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794634530341
+      }
+    ],
+    "1. Pin Node and npm, fix the lock file": [
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636446791
+      }
+    ],
+    "3. Docker image and dev container": [
+      {
+        "executionId": "8f8613fa-618f-4fd9-b7a9-ace18c00f4c9",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794636627912
+      }
+    ],
+    "5. Environment variables": [
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637881623
+      }
+    ],
+    "7. OS-neutral verify script": [
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637963690
+      }
+    ],
+    "9. README \"Run it\"": [
+      {
+        "executionId": "0edbe970-e857-4638-bd83-ac63b60f62d0",
+        "chatSessionId": "sess_9d9df91d-dc95-4325-8dbf-749e2af8c6f1",
+        "timestamp": 1794637963961
+      }
+    ]
+  }
+}

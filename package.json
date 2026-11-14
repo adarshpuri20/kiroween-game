@@ -3,10 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.11.1"
+  },
+  "packageManager": "npm@11.6.2",
   "scripts": {
     "test": "vitest run",
     "test:prop": "vitest run .prop.test.ts",
     "typecheck": "tsc --noEmit",
+    "verify": "tsx scripts/verify.ts",
     "fetch:preset": "tsx maze/scripts/fetch-preset.ts",
     "stats": "tsx maze/scripts/stats.ts"
   },

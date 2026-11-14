@@ -3,10 +3,9 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPresetJson, isEmptyResponse, isOverpassResponse } from "../preset";
 import type { Bbox } from "../types";
+import { resolveEndpoint } from "./env";
 import { parseFetchArgs, type FetchArgs } from "./fetch-args";
 
-/** The only reference to the Overpass endpoint in the repository. */
-export const DEFAULT_ENDPOINT = "https://overpass-api.de/api/interpreter";
 export const USER_AGENT = "kiroween-game-maze-core/1.0.0 (preset fetch)";
 
 export type FetchLike = (
@@ -54,7 +53,7 @@ async function requestOverpass(args: FetchArgs, query: string, deps: FetchDeps):
   const request = (async (): Promise<Fetched> => {
     let res: Awaited<ReturnType<FetchLike>>;
     try {
-      res = await deps.fetch(args.endpoint ?? DEFAULT_ENDPOINT, {
+      res = await deps.fetch(resolveEndpoint(args.endpoint, process.env), {
         method: "POST",
         headers: { "User-Agent": USER_AGENT, "Content-Type": "application/x-www-form-urlencoded" },
         body: `data=${encodeURIComponent(query)}`,

@@ -14,5 +14,5 @@
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": ["maze", "tests", "vitest.config.ts"]
+  "include": ["maze", "scripts", "tests", "vitest.config.ts"]
 }

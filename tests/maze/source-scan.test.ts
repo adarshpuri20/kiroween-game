@@ -74,7 +74,7 @@ describe("source scan: /maze conventions", () => {
   });
 
   it("mentions overpass only in scripts/fetch-preset.ts and preset.ts", () => {
-    const allowed = new Set(["maze/scripts/fetch-preset.ts", "maze/preset.ts"]);
+    const allowed = new Set(["maze/scripts/fetch-preset.ts", "maze/scripts/env.ts", "maze/preset.ts"]);
     const others = allMaze.filter((s) => !allowed.has(s.rel));
     expect(hits(others, /overpass/i)).toEqual([]);
   });

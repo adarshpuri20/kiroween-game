@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ATTRIBUTION } from "../../../maze/options";
 import { ODBL_NOTICE, buildPresetJson, isEmptyResponse } from "../../../maze/preset";
+import { DEFAULT_OVERPASS_ENDPOINT as DEFAULT_ENDPOINT } from "../../../maze/scripts/env";
 import {
-  DEFAULT_ENDPOINT,
   USER_AGENT,
   buildQuery,
   presetOutputPath,

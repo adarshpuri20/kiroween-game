@@ -1,0 +1,6 @@
+{
+  "name": "woodys-maze-chase",
+  "build": { "dockerfile": "../Dockerfile", "context": ".." },
+  "forwardPorts": [5173],
+  "remoteUser": "node"
+}
