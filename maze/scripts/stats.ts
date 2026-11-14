@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMazeFromFile } from "../build-from-file";
+import { buildMazeFromFile } from "../node";
 import type { GenerateError, PresetError } from "../errors";
 
 /** The only place the Gaslamp preset path appears in the script. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMazeFromFile } from "../../maze/build-from-file";
+import { buildMazeFromFile } from "../../maze/node";
 import { generateMaze } from "../../maze/generate";
 import { serializeMaze } from "../../maze/serialize";
 import { GASLAMP_PATH, GASLAMP_PRESET } from "./support/gaslamp";

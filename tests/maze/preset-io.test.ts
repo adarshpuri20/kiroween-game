@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readPresetText } from "../../maze/preset-io";
+import { readPresetText } from "../../maze/node";
 
 describe("readPresetText", () => {
   it("reports a missing file as a Preset_Error naming the path", () => {

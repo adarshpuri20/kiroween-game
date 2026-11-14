@@ -10,7 +10,7 @@ const TESTS_DIR = join(ROOT, "tests");
 const SELF = resolve(__filename);
 
 /** Edge modules that may touch the file system. */
-const EDGE_MODULES = new Set(["preset-io.ts", "build-from-file.ts"]);
+const EDGE_MODULES = new Set(["preset-io.ts", "build-from-file.ts", "node.ts"]);
 const MAX_LINES = 330;
 
 function listTs(dir: string): string[] {

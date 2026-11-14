@@ -1,0 +1,212 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test (graph test first)": {
+      "status": "passed",
+      "failingExample": "game/main.ts -> game/app.ts -> game/stages.ts -> maze/index.ts -> maze/build-from-file.ts -> maze/preset-io.ts -> node:fs",
+      "lastRunTimestamp": 1794647842923
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test (graph test first)": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647779483
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647785203
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647850870
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647779638
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647908244
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648016942
+      }
+    ],
+    "3.1 Add `maze/node.ts`": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647779919
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648022339
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648036295
+      }
+    ],
+    "3.2 Remove `buildMazeFromFile` from `maze/index.ts`": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647780100
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648039700
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648077200
+      }
+    ],
+    "3.3 Update `maze/scripts/stats.ts`": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647780391
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648040275
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648077707
+      }
+    ],
+    "3.4 Update existing tests and the source scan": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647780567
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648040670
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648078320
+      }
+    ],
+    "3.5 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647780770
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648140663
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648187022
+      }
+    ],
+    "3.6 Verify preservation tests still pass": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647781035
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648141060
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648187457
+      }
+    ],
+    "4.1 Run `npm test`; all tests (729 existing plus new) pass": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647781179
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648191038
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648241233
+      }
+    ],
+    "4.2 Run `npm run typecheck`; no errors": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647781375
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648243686
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648256832
+      }
+    ],
+    "4.3 Run `npm run build`; output contains no \"externalized\" text": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794647781591
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648258655
+      },
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648275331
+      }
+    ],
+    "3. Fix: move Node-only exports out of the browser-safe barrel": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648187735
+      }
+    ],
+    "4. Checkpoint - Final verification": [
+      {
+        "executionId": "713644f6-4346-4ed8-9702-8f23752d0565",
+        "chatSessionId": "sess_3177a612-5c65-4bc7-aa6d-0f39ac0db699",
+        "timestamp": 1794648275671
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readPresetText } from "../../../maze/preset-io";
+import { readPresetText } from "../../../maze/node";
 import { parsePreset } from "../../../maze/preset";
 import type { Preset } from "../../../maze/types";
 

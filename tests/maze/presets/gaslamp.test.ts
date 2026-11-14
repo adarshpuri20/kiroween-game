@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { neighbourhoodId } from "../../../maze/neighbourhood-id";
 import { ATTRIBUTION } from "../../../maze/options";
 import { ODBL_NOTICE, parsePreset } from "../../../maze/preset";
-import { readPresetText } from "../../../maze/preset-io";
+import { readPresetText } from "../../../maze/node";
 
 const PRESET_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "../../../maze/presets/gaslamp.json");
 
