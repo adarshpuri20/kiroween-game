@@ -1,0 +1,88 @@
+// Game configuration: every tunable value of the simulation lives here.
+// No console, no clock, no randomness.
+
+/**
+ * Woody's speed in metres per second.
+ *
+ * Formula: round(k * L_total / T) with k = 1.25, T = 150 s.
+ *
+ * CONFIRMED from `npm run stats` on the fetched Gaslamp preset (seed 0):
+ * L_total = 6049.6 m, N_treats = 475 (475 * 12 = 5700 m <= L_total),
+ * round(1.25 * 6049.6 / 150) = round(50.41) = 50 m/s.
+ * Clear time 1.25 * 6049.6 / 50 = 151.2 s (inside 120 to 180 s).
+ * See docs/game-loop-speed-confirmation.md.
+ */
+export const WOODY_SPEED = 50;
+export const WOODY_SPEED_IS_PROVISIONAL = false;
+
+export type GameConfig = {
+  tickRate: number; // Ticks per second (60)
+  woodySpeed: number; // metres per second
+  wolfySpeedRatio: number; // Wolfy normal speed as a fraction of woodySpeed
+  frightenedSpeedRatio: number; // Wolfy Frightened speed as a fraction of woodySpeed
+  catchRadius: number; // metres
+  turnToleranceDeg: number; // degrees
+  lives: number;
+  seconds: {
+    countdownStep: number;
+    countdownSteps: number;
+    grace: number;
+    frightened: number;
+    denWait: number;
+    stageClear: number;
+    replan: number;
+  };
+  points: { treat: number; powerUp: number; wolfyCatch: number };
+  seed: number;
+};
+
+export const DEFAULT_CONFIG: GameConfig = {
+  tickRate: 60,
+  woodySpeed: WOODY_SPEED,
+  wolfySpeedRatio: 0.9,
+  frightenedSpeedRatio: 0.5,
+  catchRadius: 3.0,
+  turnToleranceDeg: 60,
+  lives: 3,
+  seconds: {
+    countdownStep: 1,
+    countdownSteps: 3,
+    grace: 2,
+    frightened: 8,
+    denWait: 3,
+    stageClear: 3,
+    replan: 1,
+  },
+  points: { treat: 10, powerUp: 50, wolfyCatch: 200 },
+  seed: 0,
+};
+
+/** Converts seconds to whole Ticks: Math.round(seconds * tickRate). */
+export function ticks(config: GameConfig, seconds: number): number {
+  return Math.round(seconds * config.tickRate);
+}
+
+/** Metres moved in one Tick at the given speed (metres per second). */
+export function stepMetres(config: GameConfig, speed: number): number {
+  return speed / config.tickRate;
+}
+
+/** Wolfy's normal speed in metres per second. */
+export function wolfySpeed(config: GameConfig): number {
+  return config.woodySpeed * config.wolfySpeedRatio;
+}
+
+/** Wolfy's Frightened speed in metres per second. */
+export function frightenedSpeed(config: GameConfig): number {
+  return config.woodySpeed * config.frightenedSpeedRatio;
+}
+
+/**
+ * True when the catch radius is at least half the largest closing distance
+ * per Tick, so two movers heading towards each other cannot step over each other.
+ */
+export function assertNoTunnelling(config: GameConfig): boolean {
+  const maxWolfy = Math.max(wolfySpeed(config), frightenedSpeed(config));
+  const closingPerTick = stepMetres(config, config.woodySpeed + maxWolfy);
+  return config.catchRadius >= closingPerTick / 2;
+}

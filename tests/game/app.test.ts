@@ -1,0 +1,176 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { createApp, type AppDeps } from "../../game/app";
+import type { Renderer } from "../../game/render/renderer";
+import type { StageEntry } from "../../game/stages";
+import { SHELL_IDS } from "../../game/ui/shell";
+import type { ElementLike } from "../../game/ui/shell";
+
+class FakeElement implements ElementLike {
+  hidden = false;
+  textContent: string | null = "";
+  value = "";
+  focused = 0;
+  children: FakeElement[] = [];
+  listeners: Record<string, () => void> = {};
+  focus(): void {
+    this.focused += 1;
+  }
+  setAttribute(): void {}
+  appendChild(child: ElementLike): void {
+    this.children.push(child as FakeElement);
+  }
+  addEventListener(type: string, listener: () => void): void {
+    this.listeners[type] = listener;
+  }
+}
+
+const presetText = readFileSync(new URL("../../maze/presets/gaslamp.json", import.meta.url), "utf8");
+const goodRegistry: StageEntry[] = [{ displayName: "Gaslamp", loadPresetText: () => presetText }];
+
+function setup(registry: StageEntry[] = goodRegistry) {
+  const els: Record<string, FakeElement> = {};
+  for (const id of [...Object.values(SHELL_IDS), "attribution"]) els[id] = new FakeElement();
+  const listeners: Record<string, ((e: unknown) => void)[]> = {};
+  let pending: ((ts: number) => void) | null = null;
+  let nextHandle = 1;
+  const draws: number[] = [];
+  const resizes: number[][] = [];
+  const renderer: Renderer = {
+    size: { width: 800, height: 600 },
+    dpr: 1,
+    draw: () => void draws.push(1),
+    resize: (_c, w, h, d) => void resizes.push([w, h, d]),
+  };
+  const storage = new Map<string, string>();
+  const deps: AppDeps = {
+    doc: { getElementById: (id) => els[id] ?? null, createElement: () => new FakeElement() },
+    eventTarget: {
+      addEventListener: (t, l) => void (listeners[t] ??= []).push(l as (e: unknown) => void),
+      removeEventListener: (t, l) => {
+        listeners[t] = (listeners[t] ?? []).filter((x) => x !== l);
+      },
+    },
+    getStorage: () => ({
+      getItem: (k) => storage.get(k) ?? null,
+      setItem: (k, v) => void storage.set(k, v),
+    }),
+    scheduler: {
+      request: (cb) => {
+        pending = cb;
+        return nextHandle++;
+      },
+      cancel: () => {
+        pending = null;
+      },
+    },
+    ctx2d: { clearRect: () => undefined } as unknown as CanvasRenderingContext2D,
+    measure: () => ({ cssWidth: 960, cssHeight: 640, dpr: 2 }),
+    registry,
+    makeRenderer: () => renderer,
+  };
+  const app = createApp(deps)!;
+  let ts = 0;
+  return {
+    app,
+    els,
+    draws,
+    resizes,
+    isScheduled: () => pending !== null,
+    frames(count: number): void {
+      for (let i = 0; i < count; i++) {
+        const cb = pending;
+        if (!cb) return;
+        ts += 1000 / 60;
+        cb(ts);
+      }
+    },
+    key(code: string, tagName = "BODY") {
+      let prevented = false;
+      for (const l of listeners["keydown"] ?? []) {
+        l({ code, repeat: false, target: { tagName }, preventDefault: () => (prevented = true) });
+      }
+      return prevented;
+    },
+    fire(type: string): void {
+      for (const l of listeners[type] ?? []) l({});
+    },
+  };
+}
+
+describe("app", () => {
+  it("shows the start screen first with the stage picker and high score line", () => {
+    const t = setup();
+    expect(t.app.getAppState().screen).toBe("start");
+    expect(t.els[SHELL_IDS.highScoreLine]!.textContent).toBe("High score: 0");
+    expect(t.els[SHELL_IDS.stageSelect]!.children.length).toBe(1);
+    expect(t.els["attribution"]!.hidden).toBe(false);
+  });
+
+  it("Play starts a countdown round on the selected Stage", () => {
+    const t = setup();
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    const s = t.app.getAppState();
+    expect(s.screen).toBe("running");
+    expect(s.sim?.screen).toBe("countdown");
+    expect(s.sim?.lives).toBe(3);
+    expect(s.selectedStageId).toBe(t.els[SHELL_IDS.stageSelect]!.children[0]!.value);
+    expect(t.isScheduled()).toBe(true);
+    expect(t.resizes).toEqual([[960, 640, 2]]);
+    t.frames(2);
+    expect(t.draws.length).toBe(2);
+    expect(t.els["attribution"]!.hidden).toBe(true);
+  });
+
+  it("Enter and Space start the round unless a control handles the key", () => {
+    for (const code of ["Enter", "Space"]) {
+      const t = setup();
+      expect(t.key(code, "BUTTON")).toBe(false);
+      expect(t.app.getAppState().screen).toBe("start");
+      expect(t.key(code)).toBe(true);
+      expect(t.app.getAppState().screen).toBe("running");
+    }
+  });
+
+  it("keeps the start screen with a message when the Maze cannot be built", () => {
+    const t = setup([{ displayName: "Broken", loadPresetText: () => "not json" }]);
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    const s = t.app.getAppState();
+    expect(s.screen).toBe("start");
+    expect(s.startError).toMatch(/Could not build the maze/);
+    expect(t.els[SHELL_IDS.errorArea]!.hidden).toBe(false);
+    expect(t.els[SHELL_IDS.errorArea]!.textContent).toBe(s.startError);
+    expect(t.isScheduled()).toBe(false);
+  });
+
+  it("Change neighbourhood returns to the start screen", () => {
+    const t = setup();
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    t.frames(1);
+    t.els[SHELL_IDS.changeNeighbourhood]!.listeners["click"]!();
+    expect(t.app.getAppState().screen).toBe("start");
+    expect(t.isScheduled()).toBe(false);
+    expect(t.els[SHELL_IDS.play]!.hidden).toBe(false);
+    expect(t.els["attribution"]!.hidden).toBe(false);
+  });
+
+  it("Play again resets score, lives and the countdown", () => {
+    const t = setup();
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    t.frames(200);
+    expect(t.app.getAppState().sim?.screen).toBe("playing");
+    t.els[SHELL_IDS.playAgain]!.listeners["click"]!();
+    const sim = t.app.getAppState().sim!;
+    expect(sim.screen).toBe("countdown");
+    expect(sim.tick).toBe(0);
+    expect(sim.score).toBe(0);
+    expect(sim.lives).toBe(3);
+  });
+
+  it("refits the renderer on window resize", () => {
+    const t = setup();
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    t.fire("resize");
+    expect(t.resizes.length).toBe(2);
+  });
+});

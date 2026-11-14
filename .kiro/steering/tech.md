@@ -15,6 +15,7 @@ inclusion: always
 - **One reference environment:** a Docker image (`Dockerfile`) and a dev container (`.devcontainer/`) on a pinned Node version. Hosting, the MCP server and any judge's fresh clone use it. `npm ci` followed by `npm test` must pass inside it.
 - Node is pinned in three places that must agree: `.nvmrc`, `package.json` `engines`, and the Docker base image tag. npm is pinned with `packageManager`.
 - The lock file must be cross-platform: it must include every OS-specific optional package, and `npm ci` must pass on Linux as well as Windows.
+- After any dependency change (`npm install …`), a clean `npm ci` must pass in Docker before the change is committed. npm on Windows has dropped Linux-only optional packages from the lock file before.
 - Configuration comes from environment variables only. `.env.example` lists every variable with a safe default; real `.env` files are never committed.
 - No OS-specific paths or shell syntax in code or npm scripts (no backslashes, no PowerShell-only or bash-only commands).
 

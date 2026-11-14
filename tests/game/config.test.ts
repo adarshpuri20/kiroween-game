@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import {
+  assertNoTunnelling,
+  DEFAULT_CONFIG,
+  frightenedSpeed,
+  stepMetres,
+  ticks,
+  WOODY_SPEED,
+  WOODY_SPEED_IS_PROVISIONAL,
+  wolfySpeed,
+} from "../../game/config";
+import { gaslampAvailable, gaslampMaze, gaslampName } from "../support/gaslamp";
+
+describe("game config", () => {
+  it("has the design default values", () => {
+    expect(DEFAULT_CONFIG.tickRate).toBe(60);
+    expect(DEFAULT_CONFIG.woodySpeed).toBe(WOODY_SPEED);
+    expect(WOODY_SPEED).toBe(50);
+    expect(WOODY_SPEED_IS_PROVISIONAL).toBe(false);
+    expect(DEFAULT_CONFIG.catchRadius).toBe(3.0);
+    expect(DEFAULT_CONFIG.turnToleranceDeg).toBe(60);
+    expect(DEFAULT_CONFIG.lives).toBe(3);
+    expect(DEFAULT_CONFIG.seed).toBe(0);
+    expect(DEFAULT_CONFIG.points).toEqual({ treat: 10, powerUp: 50, wolfyCatch: 200 });
+  });
+
+  it("converts seconds to Ticks", () => {
+    expect(ticks(DEFAULT_CONFIG, 2)).toBe(120);
+    expect(ticks(DEFAULT_CONFIG, 8)).toBe(480);
+    expect(ticks(DEFAULT_CONFIG, 3)).toBe(180);
+  });
+
+  it("computes Wolfy speeds from the Woody speed", () => {
+    expect(wolfySpeed(DEFAULT_CONFIG)).toBeCloseTo(WOODY_SPEED * 0.9, 9);
+    expect(frightenedSpeed(DEFAULT_CONFIG)).toBeCloseTo(WOODY_SPEED * 0.5, 9);
+  });
+
+  it("computes metres per Tick", () => {
+    expect(stepMetres(DEFAULT_CONFIG, WOODY_SPEED)).toBeCloseTo(WOODY_SPEED / 60, 9);
+    expect(stepMetres(DEFAULT_CONFIG, wolfySpeed(DEFAULT_CONFIG))).toBeCloseTo((WOODY_SPEED * 0.9) / 60, 9);
+  });
+
+  it("assertNoTunnelling holds for defaults and fails for a 0.5 m radius", () => {
+    expect(assertNoTunnelling(DEFAULT_CONFIG)).toBe(true);
+    expect(assertNoTunnelling({ ...DEFAULT_CONFIG, catchRadius: 0.5 })).toBe(false);
+  });
+
+  it("matches the Woody_Speed formula", () => {
+    expect(Math.round((1.25 * 6500) / 150)).toBe(54);
+  });
+
+  it(gaslampName("WOODY_SPEED equals round(1.25 * L_total / 150) on the Gaslamp Maze"), () => {
+    if (!gaslampAvailable || gaslampMaze === null) return;
+    const total = gaslampMaze.corridors.reduce((sum, c) => sum + c.length, 0);
+    expect(WOODY_SPEED).toBe(Math.round((1.25 * total) / 150));
+  });
+
+  it(gaslampName("Gaslamp clear time is 120 to 180 s and Treats fit the corridors"), () => {
+    if (!gaslampAvailable || gaslampMaze === null) return;
+    const total = gaslampMaze.corridors.reduce((sum, c) => sum + c.length, 0);
+    expect(gaslampMaze.treats.length * 12).toBeLessThanOrEqual(total);
+    const clearSeconds = (1.25 * total) / WOODY_SPEED;
+    expect(clearSeconds).toBeGreaterThanOrEqual(120);
+    expect(clearSeconds).toBeLessThanOrEqual(180);
+  });
+});

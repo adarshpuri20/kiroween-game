@@ -13,13 +13,16 @@
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify.ts",
     "fetch:preset": "tsx maze/scripts/fetch-preset.ts",
-    "stats": "tsx maze/scripts/stats.ts"
+    "stats": "tsx maze/scripts/stats.ts",
+    "dev": "vite --config game/vite.config.ts",
+    "build": "vite build --config game/vite.config.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
     "fast-check": "4.10.2",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
+    "vite": "8.3.8",
     "vitest": "5.1.0"
   }
 }

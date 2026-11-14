@@ -1,0 +1,114 @@
+// Screen overlays and the attribution label. Canvas calls only, sizes in CSS pixels.
+import type { GameConfig } from "../config";
+import type { GameState } from "../sim/state";
+import type { CanvasSize } from "./layout";
+import { palette } from "./palette";
+
+export const ATTRIBUTION_TEXT = "\u00a9 OpenStreetMap contributors";
+export const PAUSED_TEXT = "Paused. Press P or Esc to resume.";
+export const NEW_HIGH_SCORE_TEXT = "New high score!";
+
+function dim(ctx: CanvasRenderingContext2D, size: CanvasSize): void {
+  ctx.fillStyle = "rgba(26, 11, 46, 0.72)";
+  ctx.fillRect(0, 0, size.width, size.height);
+}
+
+function lines(ctx: CanvasRenderingContext2D, size: CanvasSize, entries: { text: string; font: string }[]): void {
+  ctx.fillStyle = palette.text;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const gap = 44;
+  const top = size.height / 2 - ((entries.length - 1) * gap) / 2;
+  entries.forEach((e, i) => {
+    ctx.font = e.font;
+    ctx.fillText(e.text, size.width / 2, top + i * gap);
+  });
+}
+
+/** The number shown during the countdown: 3, 2, 1, from the remaining countdown Ticks. */
+export function countdownNumber(state: GameState, config: GameConfig): number {
+  const per = config.tickRate * config.seconds.countdownStep;
+  return Math.max(1, Math.ceil(state.timers.countdown / per));
+}
+
+export function drawCountdown(ctx: CanvasRenderingContext2D, state: GameState, size: CanvasSize, config: GameConfig): void {
+  ctx.save();
+  lines(ctx, size, [{ text: String(countdownNumber(state, config)), font: "bold 120px sans-serif" }]);
+  ctx.restore();
+}
+
+export function drawPaused(ctx: CanvasRenderingContext2D, size: CanvasSize): void {
+  ctx.save();
+  dim(ctx, size);
+  lines(ctx, size, [{ text: PAUSED_TEXT, font: "bold 28px sans-serif" }]);
+  ctx.restore();
+}
+
+export function drawStageCleared(ctx: CanvasRenderingContext2D, state: GameState, stageName: string, size: CanvasSize): void {
+  ctx.save();
+  dim(ctx, size);
+  lines(ctx, size, [
+    { text: "Stage cleared!", font: "bold 48px sans-serif" },
+    { text: `Score ${state.score}`, font: "28px sans-serif" },
+    { text: stageName, font: "24px sans-serif" },
+  ]);
+  ctx.restore();
+}
+
+/** The high score shown on game over. It is never lower than the final score. */
+export function shownHighScore(state: GameState): number {
+  return Math.max(state.highScore, state.score);
+}
+
+export function drawGameOver(ctx: CanvasRenderingContext2D, state: GameState, stageName: string, size: CanvasSize): void {
+  ctx.save();
+  dim(ctx, size);
+  const entries = [
+    { text: "Game over", font: "bold 48px sans-serif" },
+    { text: `Final score ${state.score}`, font: "28px sans-serif" },
+    { text: `High score ${shownHighScore(state)}`, font: "28px sans-serif" },
+    { text: stageName, font: "24px sans-serif" },
+  ];
+  if (state.score > state.highScoreAtStart) {
+    entries.push({ text: NEW_HIGH_SCORE_TEXT, font: "bold 32px sans-serif" });
+  }
+  lines(ctx, size, entries);
+  ctx.restore();
+}
+
+/** Draws the overlay that belongs to the current Screen, if any. */
+export function drawOverlay(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  stageName: string,
+  size: CanvasSize,
+  config: GameConfig,
+): void {
+  switch (state.screen) {
+    case "countdown":
+      drawCountdown(ctx, state, size, config);
+      break;
+    case "paused":
+      drawPaused(ctx, size);
+      break;
+    case "stageCleared":
+      drawStageCleared(ctx, state, stageName, size);
+      break;
+    case "gameOver":
+      drawGameOver(ctx, state, stageName, size);
+      break;
+    default:
+      break;
+  }
+}
+
+/** Attribution label, bottom-right, 14 px, palette text colour. Drawn on every Screen. */
+export function drawAttribution(ctx: CanvasRenderingContext2D, size: CanvasSize = { width: ctx.canvas.width, height: ctx.canvas.height }): void {
+  ctx.save();
+  ctx.font = "14px sans-serif";
+  ctx.fillStyle = palette.text;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "bottom";
+  ctx.fillText(ATTRIBUTION_TEXT, size.width - 8, size.height - 8);
+  ctx.restore();
+}

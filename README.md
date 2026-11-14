@@ -4,7 +4,7 @@ Woody the puppy runs through a maze built from real streets, chased by four mons
 
 Built spec-first with [Kiro](https://kiro.dev): see `/.kiro` for steering, specs, hooks and agents, and `docs/kiro-usage-log.md` for how each part was made.
 
-**Status:** in development. Right now you can run the tests; the playable game comes with later specs.
+**Status:** in development. The game loop is playable in the browser on the built-in Gaslamp (Downtown San Diego) maze. The monster agents and the MCP server come with later specs.
 
 ## Run it
 
@@ -19,12 +19,28 @@ Pick one path. Both use only commands that run unchanged on Windows, macOS and L
    npm ci
    ```
 
-3. Run the tests:
+3. Start the game on the Vite development server (it prints a localhost address to open in your browser):
+
+   ```
+   npm run dev
+   ```
+
+4. Build the game for hosting:
+
+   ```
+   npm run build
+   ```
+
+5. Run all tests, then only the property tests:
 
    ```
    npm test
+   npm run test:prop
    ```
 
+Run each command on its own line. The examples are written for Windows PowerShell, which rejects `&&`. The same commands work unchanged on macOS and Linux.
+
+The game makes no network request during play. The Gaslamp maze comes from the cached preset in `maze/presets/`.
 ### Docker
 
 From the repository root:
@@ -37,10 +53,13 @@ docker run --rm woodys-maze-chase
 The build installs dependencies with `npm ci`. The container runs `npm test` as a non-root user and ends with all tests passing.
 
 ## Attribution
-Map data © OpenStreetMap contributors, available under the Open Database License (ODbL).
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL). The cached Gaslamp preset in `maze/presets/` is derived from that data, and the game shows the same attribution on screen.
+
+## Original art and audio
+Woody the puppy and Wolfy the werewolf are original designs drawn for this project. The game uses no names, art, sprites or audio taken from other games or studio films, and no copyrighted music.
 
 ## Pre-existing code
-None. This project was started on 2026-11-13, during the Kiroween 2026 submission period.
+None beyond frameworks, libraries and starter templates. This project was started on 2026-11-13, during the Kiroween 2026 submission period.
 
 ## License
 MIT. See `LICENSE`.

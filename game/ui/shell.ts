@@ -1,0 +1,127 @@
+// Edge: applies the pure shell model to the real DOM. No game rules here.
+// The DOM is reached through a minimal structural interface so tests can use a fake.
+
+import type { ControlId, ShellModel } from "./shell-model";
+
+export interface ElementLike {
+  hidden: boolean;
+  textContent: string | null;
+  value?: string;
+  focus(): void;
+  setAttribute(name: string, value: string): void;
+  appendChild(child: ElementLike): unknown;
+  addEventListener(type: string, listener: () => void): void;
+}
+
+export interface DocumentLike {
+  getElementById(id: string): ElementLike | null;
+  createElement(tag: string): ElementLike;
+}
+
+export type ShellHandlers = {
+  onPlay: () => void;
+  onPlayAgain: () => void;
+  onChangeNeighbourhood: () => void;
+  onSelectStage: (stageId: string) => void;
+};
+
+export type Shell = {
+  apply(model: ShellModel): void;
+};
+
+/** DOM ids of the elements this shell needs. */
+export const SHELL_IDS = {
+  canvas: "game",
+  stagePickerGroup: "stage-picker-group",
+  stageSelect: "stage-select",
+  play: "play",
+  playAgain: "play-again",
+  changeNeighbourhood: "change-neighbourhood",
+  highScoreLine: "high-score-line",
+  errorArea: "error-area",
+  liveRegion: "live-region",
+} as const;
+
+/** Control ids that are shown or hidden, mapped to the element that carries `hidden`. */
+const VISIBILITY_ID: Record<ControlId, string> = {
+  stagePicker: SHELL_IDS.stagePickerGroup,
+  play: SHELL_IDS.play,
+  playAgain: SHELL_IDS.playAgain,
+  changeNeighbourhood: SHELL_IDS.changeNeighbourhood,
+  highScoreLine: SHELL_IDS.highScoreLine,
+  errorArea: SHELL_IDS.errorArea,
+};
+
+/** Control ids that can take focus, mapped to the focusable element. */
+const FOCUS_ID: Record<ControlId, string> = {
+  ...VISIBILITY_ID,
+  stagePicker: SHELL_IDS.stageSelect,
+};
+
+/** Looks up every element and wires the handlers. Returns null when the page lacks one. */
+export function createShell(doc: DocumentLike, handlers: ShellHandlers): Shell | null {
+  const get = (id: string): ElementLike | null => doc.getElementById(id);
+  const canvas = get(SHELL_IDS.canvas);
+  const select = get(SHELL_IDS.stageSelect);
+  const live = get(SHELL_IDS.liveRegion);
+  const error = get(SHELL_IDS.errorArea);
+  const scoreLine = get(SHELL_IDS.highScoreLine);
+  if (!canvas || !select || !live || !error || !scoreLine) return null;
+
+  const visible = new Map<ControlId, ElementLike>();
+  for (const id of Object.keys(VISIBILITY_ID) as ControlId[]) {
+    const el = get(VISIBILITY_ID[id]);
+    if (!el) return null;
+    visible.set(id, el);
+  }
+  const focusable = new Map<ControlId, ElementLike>();
+  for (const id of Object.keys(FOCUS_ID) as ControlId[]) {
+    const el = get(FOCUS_ID[id]);
+    if (!el) return null;
+    focusable.set(id, el);
+  }
+
+  focusable.get("play")?.addEventListener("click", handlers.onPlay);
+  focusable.get("playAgain")?.addEventListener("click", handlers.onPlayAgain);
+  focusable.get("changeNeighbourhood")?.addEventListener("click", handlers.onChangeNeighbourhood);
+  select.addEventListener("change", () => {
+    handlers.onSelectStage(select.value ?? "");
+  });
+
+  let renderedOptions = "";
+
+  function renderOptions(model: ShellModel): void {
+    const key = JSON.stringify(model.options);
+    if (key === renderedOptions) return;
+    renderedOptions = key;
+    select!.textContent = "";
+    for (const option of model.options) {
+      const el = doc.createElement("option");
+      el.value = option.id;
+      el.textContent = option.label;
+      if (option.selected) el.setAttribute("selected", "selected");
+      select!.appendChild(el);
+    }
+  }
+
+  return {
+    apply(model: ShellModel): void {
+      renderOptions(model);
+      const selected = model.options.find((o) => o.selected);
+      if (selected) select.value = selected.id;
+      canvas.setAttribute(
+        "aria-label",
+        selected ? `Maze game board, Stage ${selected.label}` : "Maze game board",
+      );
+
+      const shown = new Set<ControlId>(model.visibleControls);
+      for (const [id, el] of visible) el.hidden = !shown.has(id);
+
+      scoreLine.textContent = model.highScoreLine;
+      error.textContent = model.errorMessage;
+      live.textContent = model.liveMessage;
+
+      if (model.focusTarget !== null) focusable.get(model.focusTarget)?.focus();
+    },
+  };
+}
