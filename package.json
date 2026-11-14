@@ -13,10 +13,13 @@
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify.ts",
     "fetch:preset": "tsx maze/scripts/fetch-preset.ts",
+    "names:export": "tsx scripts/names-export.ts",
     "stats": "tsx maze/scripts/stats.ts",
     "dev": "vite --config game/vite.config.ts",
     "build": "vite build --config game/vite.config.ts",
-    "check:bundle": "tsx scripts/check-bundle.ts"
+    "check:bundle": "tsx scripts/check-bundle.ts",
+    "mcp": "tsx mcp-server/stdio.ts",
+    "mcp:http": "tsx mcp-server/http.ts"
   },
   "devDependencies": {
     "@emnapi/core": "2.0.0-beta.2",
@@ -30,5 +33,9 @@
     "typescript": "7.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
   }
 }

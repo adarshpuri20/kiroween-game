@@ -15,12 +15,14 @@ export function interpolatedXY(
   index: MazeIndex,
   prev: GameState,
   state: GameState,
-  which: "woody" | "wolfy",
+  which: "woody" | number, // "woody", or a monster index into `monsters`
   alpha: number,
 ): { x: number; y: number } {
-  const cur = positionToXY(index, state[which].pos as Position);
+  const posOf = (s: GameState): Position =>
+    which === "woody" ? s.woody.pos : (s.monsters[which] ?? s.monsters[0]!).pos;
+  const cur = positionToXY(index, posOf(state));
   if (prev.resetEpoch !== state.resetEpoch) return cur;
-  const before = positionToXY(index, prev[which].pos as Position);
+  const before = positionToXY(index, posOf(prev));
   const t = Math.min(1, Math.max(0, alpha));
   return { x: lerp(before.x, cur.x, t), y: lerp(before.y, cur.y, t) };
 }

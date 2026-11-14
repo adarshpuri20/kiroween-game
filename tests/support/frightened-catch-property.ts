@@ -4,7 +4,8 @@ import fc from "fast-check";
 import { expect } from "vitest";
 import { frightenedSpeed, stepMetres, wolfySpeed } from "../../game/config";
 import { createRound, type GameState } from "../../game/sim/state";
-import { planFlee, planRoute } from "../../planner/index";
+import { buildSnapshot, monsterView } from "../../game/sim/snapshot";
+import { planMonster } from "../../planner/plan-monster";
 import type { Position } from "../../planner/types";
 import { makeCtx, runSim } from "./sim-run";
 import { syntheticMazeArb } from "./synthetic-maze";
@@ -56,12 +57,18 @@ export function checkFrightenedCatch({
       dir: 1,
       heading: { x: 1, y: 0 },
       arrivedBy: null,
+      trail: [],
     },
-    wolfy: {
-      pos: { kind: "corridor", corridorId: corridor.id, distance: Math.min(corridor.length - 0.1, woodyAt + gap) },
-      plan: [],
-      last: null,
-    },
+    monsters: round.monsters.map((m, i) =>
+      i === 0
+        ? {
+            ...m,
+            mode: "frightened" as const,
+            pos: { kind: "corridor" as const, corridorId: corridor.id, distance: Math.min(corridor.length - 0.1, woodyAt + gap) },
+          }
+        : // The other three stay held for the whole run, so only monster 0 is under test.
+          { ...m, denWait: 100000 },
+    ),
     timers: { ...round.timers, countdown: 0, grace: 0, frightened: 480 },
   };
 
@@ -71,7 +78,9 @@ export function checkFrightenedCatch({
   if (refillAt > 0) {
     const modified: GameState = {
       ...first.final,
-      timers: { ...first.final.timers, frightened: refill, replan: 0 },
+      // A Power_Up taken during Den_Wait: the timer restarts and the monster is flagged to leave frightened.
+      monsters: first.final.monsters.map((m, i) => (i === 0 ? { ...m, frightenOnRelease: true } : m)),
+      timers: { ...first.final.timers, frightened: refill },
     };
     states = [...states, ...runSim(ctx, modified, DEN_WAIT + 1 - refillAt).states];
   } else {
@@ -87,16 +96,17 @@ export function checkFrightenedCatch({
   expect(afterCatch.score).toBe(CATCH + base);
   expect(afterCatch.lives).toBe(initial.lives);
   expect(afterCatch.screen).toBe("playing");
-  expect(afterCatch.timers.frightened).toBe(0);
+  expect(afterCatch.timers.frightened).toBe(479); // the shared timer keeps running (10.4)
+  expect(afterCatch.monsters[0]!.mode).toBe("normal");
   expect(afterCatch.resetEpoch).toBe(initial.resetEpoch);
 
   // Ticks 1 to 180: Wolfy waits in the Den (12.2, 12.3), no second award, no life lost (12.6, 12.8).
   for (let i = 1; i <= DEN_WAIT; i++) {
     const s = states[i - 1]!;
     // The timer runs down in the Tick of the catch, so 180 Ticks of waiting leave 180 - i.
-    expect(s.timers.denWait).toBe(DEN_WAIT - i);
-    expect(s.wolfy.pos).toEqual(den);
-    expect(s.wolfy.plan).toHaveLength(0);
+    expect(s.monsters[0]!.denWait).toBe(DEN_WAIT - i);
+    expect(s.monsters[0]!.pos).toEqual(den);
+    expect(s.monsters[0]!.plan).toHaveLength(0);
     expect(s.lives).toBe(initial.lives);
     expect(s.screen).toBe("playing");
     expect(s.score).toBe(CATCH + TREAT * count(s.treatsEaten) + POWER_UP * count(s.powerUpsTaken));
@@ -104,7 +114,6 @@ export function checkFrightenedCatch({
 
   // Release (12.4, 12.5): replan is due at once, in the mode of the running Frightened_Timer.
   const atEnd = states[DEN_WAIT - 1]!;
-  expect(atEnd.timers.replan).toBe(0);
   const released = states[DEN_WAIT]!;
   const woodyCaught =
     released.score !==
@@ -115,15 +124,26 @@ export function checkFrightenedCatch({
   // A Power_Up that Woody takes in the release Tick itself starts a fresh Frightened_Timer before
   // Wolfy replans in that Tick (step.ts, 8.x), so Wolfy is then released frightened.
   const tookPowerUpOnRelease = count(released.powerUpsTaken) > count(atEnd.powerUpsTaken);
-  const wasFrightened = atEnd.timers.frightened > 0 || tookPowerUpOnRelease;
-  const woodyPos = released.woody.pos;
-  const plan = wasFrightened ? planFlee(ctx.index, den, woodyPos, null) : planRoute(ctx.index, den, woodyPos);
-  expect(plan.ok).toBe(true);
+  // Released frightened only when a Power_Up was taken after the catch and the timer still runs (10.5).
+  const wasFrightened = (atEnd.monsters[0]!.frightenOnRelease && atEnd.timers.frightened > 0) || tookPowerUpOnRelease;
+  // Wolfy tracks Woody_Trail (monster-agents 2.1), so the expected plan comes from planMonster
+  // with the snapshot of the release Tick.
+  const self = {
+    ...monsterView(atEnd.monsters[0]!),
+    pos: den,
+    mode: wasFrightened ? ("frightened" as const) : ("normal" as const),
+    last: null,
+    released: true,
+  };
+  const made = planMonster("scentTracker", ctx.index, self, buildSnapshot(released, ctx));
+  expect(made.ok).toBe(true);
+  const plan = made.ok ? { ok: true as const, value: made.value.plan } : { ok: false as const };
   if (!plan.ok || plan.value.steps.length === 0) return;
   const speed = wasFrightened ? frightenedSpeed(ctx.config) : wolfySpeed(ctx.config);
   const firstStep = plan.value.steps[0]!;
   expect(stepMetres(ctx.config, speed)).toBeLessThan(8);
   // Wolfy is released: it has left the Den along the first step of the plan of the right mode.
-  expect(released.wolfy.pos.kind).toBe("corridor");
-  if (released.wolfy.pos.kind === "corridor") expect(released.wolfy.pos.corridorId).toBe(firstStep.corridorId);
+  const releasedPos = released.monsters[0]!.pos;
+  expect(releasedPos.kind).toBe("corridor");
+  if (releasedPos.kind === "corridor") expect(releasedPos.corridorId).toBe(firstStep.corridorId);
 }

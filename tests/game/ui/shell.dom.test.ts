@@ -88,7 +88,7 @@ describe("HTML shell on the real page", () => {
 
   it("keeps the HTML attribution visible on every screen, including while a round runs", () => {
     let pending: ((ts: number) => void) | null = null;
-    const fake: Renderer = { size: { width: 800, height: 600 }, dpr: 1, draw: noop, resize: noop };
+    const fake: Renderer = { size: { width: 800, height: 600 }, dpr: 1, draw: noop, resize: noop, monsterAnchors: () => [] };
     const app = createApp({
       doc: doc(),
       eventTarget: { addEventListener: noop, removeEventListener: noop },

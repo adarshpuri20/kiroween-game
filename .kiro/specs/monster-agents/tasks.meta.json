@@ -1,0 +1,782 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Record the baseline Frame_Budget for the Gaslamp scene": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794669999154
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670025446
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670320062
+      }
+    ],
+    "1.2 Pin the MCP SDK and zod, add scripts, prove a clean `npm ci` in Docker": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794669999507
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670482364
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670967797
+      }
+    ],
+    "2.1 Planner types, seeded PRNG, strict plan equality, labels type and Intent templates": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670000178
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670483380
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670968525
+      }
+    ],
+    "2.2 Woody look-ahead helpers": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670000629
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671012557
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671274926
+      }
+    ],
+    "2.3 Wolfy, the scent tracker": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670001239
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671323685
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671631672
+      }
+    ],
+    "2.4 Drac, the interceptor": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670001543
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671324002
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671631981
+      }
+    ],
+    "2.5 Mummie, the ambusher": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670001898
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671324463
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671632259
+      }
+    ],
+    "2.6 Franky, the wanderer and charger": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670002210
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671324872
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671632525
+      }
+    ],
+    "2.7 `planMonster`: validation, frightened rule, dispatch and public exports": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670002494
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671636032
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671848304
+      }
+    ],
+    "2.8 Junction labels from the preset names file": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670003068
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671012803
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671275780
+      }
+    ],
+    "2.9 Source-scan and size guard for the planner": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670003489
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671892690
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672090684
+      }
+    ],
+    "3. Checkpoint - planner complete": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670004962
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674566608
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674863161
+      }
+    ],
+    "4.1 Game_State shape, config and migration off `wolfy`": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670006178
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672149372
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672762057
+      }
+    ],
+    "4.2 Per-monster movement and speeds": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670006728
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672806913
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673441116
+      }
+    ],
+    "4.3 Snapshot, trail and applied beat plans": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670007591
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673826880
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674507303
+      }
+    ],
+    "4.4 Release clock, beat counter and `step` with plans as data": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670008105
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675552330
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675903602
+      }
+    ],
+    "4.5 Per-monster catches, escalating scores and separate Den_Wait": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670008931
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794676006879
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794676643115
+      }
+    ],
+    "4.6 Four-monster determinism": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670010102
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794676708694
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677087542
+      }
+    ],
+    "5. Checkpoint - Simulation complete": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670010718
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794679292863
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794679846882
+      }
+    ],
+    "6.1 Configuration and CORS (pure)": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670011308
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671013097
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671276997
+      }
+    ],
+    "6.2 Presets, tools and server factory": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670011684
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671893045
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672091335
+      }
+    ],
+    "6.3 Stdio transport entry and integration test": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670012115
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672807256
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673442745
+      }
+    ],
+    "6.4 Streamable HTTP transport entry and integration test": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670013189
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672807484
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673443244
+      }
+    ],
+    "6.5 Kiro MCP config and `.env.example`": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670013681
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673827119
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675542430
+      }
+    ],
+    "7.1 Beat plan helpers (pure)": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670014061
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675552693
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675904206
+      }
+    ],
+    "7.2 MCP client over `fetch`": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670014464
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794671893300
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672091663
+      }
+    ],
+    "7.3 Coordinator, app wiring and fallback behaviour": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670015020
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794676709162
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677087056
+      }
+    ],
+    "8.1 Badge model, element and layout rectangles": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670015365
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673451490
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673819740
+      }
+    ],
+    "8.2 Show the badge in the shell": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670015718
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677090784
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677705967
+      }
+    ],
+    "9.1 Bubble model (pure)": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670016191
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672807671
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673443699
+      }
+    ],
+    "9.2 Bubble layer (HTML)": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670016458
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673827358
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674509225
+      }
+    ],
+    "9.3 Anchors from both renderers and wiring": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670017103
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677710553
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794678149860
+      }
+    ],
+    "10.1 Generalise the rig to four monsters": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670017462
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672808001
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673444592
+      }
+    ],
+    "10.2 Drac model": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670017719
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673827589
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674508017
+      }
+    ],
+    "10.3 Mummie model": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670017964
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794673827776
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674508421
+      }
+    ],
+    "10.4 Franky model": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670018209
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674566081
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674822600
+      }
+    ],
+    "10.5 IP review test for the three new designs": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670018458
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675552988
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675904625
+      }
+    ],
+    "10.6 Wire the three models into the scene, sizes and Frame_Budget": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670018748
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794676007357
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794676643497
+      }
+    ],
+    "10.7 Renderer_2D sprites": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670019069
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674566343
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794674838960
+      }
+    ],
+    "11.1 Browser-graph test covers `/mcp-server` and `node:`": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670019419
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794678153073
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794678267564
+      }
+    ],
+    "11.2 Full verification and bundle size": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670019652
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794678271619
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794679289922
+      }
+    ],
+    "12. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670019913
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794679850958
+      },
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794680336300
+      }
+    ],
+    "1. Baseline and dependency pins": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794670968062
+      }
+    ],
+    "2. Planner: four Personalities behind one function": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794672090882
+      }
+    ],
+    "6. MCP server": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794675542646
+      }
+    ],
+    "10. Monster looks in 3D and 2D": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794676643788
+      }
+    ],
+    "7. Game client: plan ahead, deadline and local fallback": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677087231
+      }
+    ],
+    "4. Simulation: four monsters": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677087731
+      }
+    ],
+    "8. Agents badge": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794677706139
+      }
+    ],
+    "9. Intent bubbles": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794678150062
+      }
+    ],
+    "11. Browser graph, bundle and full verification": [
+      {
+        "executionId": "7c101c55-6d2d-462f-8256-84515c18fcf1",
+        "chatSessionId": "sess_b1b1c6d3-6956-4621-b375-d820a08d87e0",
+        "timestamp": 1794679290340
+      }
+    ]
+  }
+}

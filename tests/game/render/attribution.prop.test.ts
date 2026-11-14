@@ -44,7 +44,8 @@ const stateArb = (sim: SimContext) =>
         treatsEaten: r.eaten,
         powerUpsTaken: r.taken,
         treatsLeft: r.eaten.filter((e) => !e).length,
-        timers: { ...base.timers, frightened: r.frightened, denWait: r.denWait, countdown: r.countdown },
+        monsters: base.monsters.map((m, i) => (i === 0 ? { ...m, denWait: r.denWait } : m)),
+        timers: { ...base.timers, frightened: r.frightened, countdown: r.countdown },
       };
       return { state, alpha: r.alpha };
     });

@@ -14,6 +14,7 @@ import {
 } from "three";
 import { palette } from "../render/palette";
 import type { WolfyMaterial } from "./actors";
+import { createMonsterMaterials, type MonsterMaterials } from "./monster-rigs";
 import { WALL_FRAGMENT_SHADER, WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./window-texture";
 
 export const SKY_COLOUR = "#120826";
@@ -45,6 +46,8 @@ export type Materials = {
   woody: Record<"body" | "dark" | "face", MeshLambertMaterial>;
   wolfy: Record<"body" | "dark" | "eye" | "glowEye", MeshLambertMaterial | MeshBasicMaterial>;
   wolfyTint: Record<WolfyMaterial, MeshLambertMaterial>;
+  /** Materials of Drac, Mummie and Franky (slots 1 to 3). */
+  monsters: MonsterMaterials;
 };
 
 const actor = (colour: string, emissive = "#000000"): MeshLambertMaterial =>
@@ -103,6 +106,7 @@ export function createMaterials(): Materials {
       paleBright: actor("#c8fff4", "#60b0a0"),
       sleepy: actor("#4a4e78"),
     },
+    monsters: createMonsterMaterials(),
   };
 }
 

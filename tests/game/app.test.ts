@@ -44,6 +44,7 @@ function setup(registry: StageEntry[] = goodRegistry, initialSaved?: string) {
     dpr: 1,
     draw: () => void draws.push(1),
     resize: (_c, w, h, d) => void resizes.push([w, h, d]),
+    monsterAnchors: () => [],
   };
   const storage = new Map<string, string>();
   const deps: AppDeps = {

@@ -11,6 +11,10 @@ import {
   actorScaleFactor, discDiameter, WOLFY_DISC_COLOUR, WOODY_DISC_COLOUR,
 } from "../../../game/render3d/readability";
 import { applyView, buildScene, updateScene } from "../../../game/render3d/scene";
+import { MONSTER_HEIGHTS, monsterFootprint, MONSTER_SCALES } from "../../../game/render3d/monster-rigs";
+import { MONSTER_DISC_COLOURS } from "../../../game/render3d/readability";
+import { positionToXY } from "../../../planner/maze-index";
+import type { Mesh } from "three";
 import { countScene } from "../../../game/render3d/scene-stats";
 import { toLocal } from "../../../game/render3d/world";
 import { createRound, type GameState } from "../../../game/sim/state";
@@ -31,12 +35,16 @@ function states(): { prev: GameState; state: GameState } | null {
   const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
   const c = maze.corridors[0]!;
   const at = (distance: number) => ({ kind: "corridor" as const, corridorId: c.id, distance });
-  const prev = { ...base, woody: { ...base.woody, pos: at(1) }, wolfy: { ...base.wolfy, pos: at(2) } };
+  const prev = {
+    ...base,
+    woody: { ...base.woody, pos: at(1) },
+    monsters: base.monsters.map((m, i) => (i === 0 ? { ...m, pos: at(2) } : m)),
+  };
   const state = {
     ...prev,
     tick: 30,
     woody: { ...prev.woody, pos: at(4), heading: { x: 0, y: 1 } },
-    wolfy: { ...prev.wolfy, pos: at(6) },
+    monsters: prev.monsters.map((m, i) => (i === 0 ? { ...m, pos: at(6) } : m)),
   };
   return { prev: deepFreeze(prev), state: deepFreeze(state) };
 }
@@ -61,7 +69,7 @@ describe("updateScene", () => {
     const scene = buildScene(gaslampMaze);
     for (const alpha of [0, 0.3, 1]) {
       updateScene(scene, s.prev, s.state, alpha, false, 30);
-      for (const [which, rig] of [["woody", scene.woody], ["wolfy", scene.wolfy]] as const) {
+      for (const [which, rig] of [["woody", scene.woody], [0, scene.wolfy]] as const) {
         const want = interpolatedXY(scene.index, s.prev, s.state, which, alpha);
         const got = toLocal(rig.root.position);
         expect(got.x).toBeCloseTo(want.x, 9);
@@ -109,7 +117,7 @@ describe("updateScene", () => {
       expect(pos.z).toBeCloseTo(p.z, 3);
       expect(scl.x * 2).toBeCloseTo(discDiameter(foot, f), 3);
     });
-    expect(scene.discs.colours).toEqual([WOODY_DISC_COLOUR, WOLFY_DISC_COLOUR]);
+    expect(scene.discs.colours.slice(0, 2)).toEqual([WOODY_DISC_COLOUR, WOLFY_DISC_COLOUR]);
     expect(scene.scene.children).toContain(scene.discs.mesh);
   });
 
@@ -124,5 +132,79 @@ describe("updateScene", () => {
     const stats = countScene(scene.scene);
     expect(stats.drawCalls).toBeLessThanOrEqual(40);
     expect(stats.triangles).toBeLessThanOrEqual(120_000);
+  });
+});
+
+// monster-agents task 10.6: four monsters in the scene.
+describe("updateScene with four monsters", () => {
+  function movingStates(): { prev: GameState; state: GameState } | null {
+    if (!gaslampAvailable || !gaslampMaze) return null;
+    const maze = gaslampMaze;
+    const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
+    const c = maze.corridors[0]!;
+    const at = (distance: number) => ({ kind: "corridor" as const, corridorId: c.id, distance });
+    const prev = { ...base, monsters: base.monsters.map((m, i) => ({ ...m, pos: at(2 + i) })) };
+    const state = { ...prev, tick: 30, monsters: prev.monsters.map((m, i) => ({ ...m, pos: at(5 + 2 * i) })) };
+    return { prev: deepFreeze(prev), state: deepFreeze(state) };
+  }
+
+  it(gaslampName("each monster faces its movement, uses its own scale and draws one disc colour"), () => {
+    const s = movingStates();
+    if (!s || !gaslampMaze) return;
+    const scene = buildScene(gaslampMaze);
+    const size = { width: 1280, height: 720 };
+    applyView(scene, fitCamera(scene.data.extent, size, RENDER3D_MARGIN, TILT_DEG), size);
+    updateScene(scene, s.prev, s.state, 0.5, true, 30);
+    for (let i = 0; i < 4; i++) {
+      const before = positionToXY(scene.index, s.prev.monsters[i]!.pos);
+      const after = positionToXY(scene.index, s.state.monsters[i]!.pos);
+      expect(scene.monsters[i]!.root.rotation.y).toBeCloseTo(Math.atan2(after.y - before.y, after.x - before.x), 9);
+      const rig = scene.monsters[i]!;
+      const p = rig.root.position;
+      const f = actorScaleFactor(
+        scene.view!.pose, size, p.x, p.z, MONSTER_HEIGHTS[i]!, monsterFootprint(i, "active"),
+      );
+      expect(rig.inner.scale.y).toBeCloseTo(MONSTER_SCALES[i]! * f, 9);
+      expect(scene.discs.colours[i + 1]).toBe(MONSTER_DISC_COLOURS[i]);
+    }
+  });
+
+  it(gaslampName("a second update creates no geometry, material or mesh and keeps facing when still"), () => {
+    const s = movingStates();
+    if (!s || !gaslampMaze) return;
+    const scene = buildScene(gaslampMaze);
+    updateScene(scene, s.prev, s.state, 0.5, false, 30);
+    const meshes = () => {
+      const list: unknown[] = [];
+      scene.scene.traverse((o) => {
+        const m = o as Mesh;
+        if (m.isMesh) list.push(m, m.geometry, m.material);
+      });
+      return list;
+    };
+    const before = meshes();
+    const yaw = scene.monsters.map((r) => r.root.rotation.y);
+    updateScene(scene, s.state, s.state, 0.5, false, 31);
+    const after = meshes();
+    expect(after).toHaveLength(before.length);
+    after.forEach((o, i) => expect(o).toBe(before[i]));
+    scene.monsters.forEach((r, i) => expect(r.root.rotation.y).toBe(yaw[i]));
+  });
+
+  it(gaslampName("frightened tint leaves Franky's spark and Drac's face untinted"), () => {
+    const s = movingStates();
+    if (!s || !gaslampMaze) return;
+    const scene = buildScene(gaslampMaze);
+    const state = deepFreeze({ ...s.state, timers: { ...s.state.timers, frightened: 100 } });
+    updateScene(scene, s.prev, state, 0.5, false, 30);
+    const k = scene.materials.monsters;
+    const frank = scene.monsters[3]!.forms.frightened;
+    expect(frank.visible).toBe(true);
+    const mats: unknown[] = [];
+    frank.traverse((o) => { if ((o as Mesh).isMesh) mats.push((o as Mesh).material); });
+    expect(mats).toContain(k.franky.spark);
+    expect(mats).not.toContain(k.franky.body);
+    expect(scene.monsters[3]!.tints.frightened!.material).toBe(scene.materials.wolfyTint.pale);
+    expect(k.franky.spark.color.getHexString()).toBe("4fc3ff");
   });
 });

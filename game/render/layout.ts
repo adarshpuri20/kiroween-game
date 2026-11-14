@@ -43,6 +43,37 @@ export function fitTransform(extent: Extent, canvasCss: CanvasSize, margin: Marg
   };
 }
 
+export type Rect = { x: number; y: number; width: number; height: number };
+
+/** Agents badge rectangle (CSS px): second HUD row, right of the centre timer, left of the hearts. */
+export function badgeRect(canvas: CanvasSize): Rect {
+  return { x: canvas.width / 2 + 100, y: 38, width: 140, height: 24 };
+}
+
+/** Rectangles (CSS px) of what hud.ts draws, with room for the widest expected text. */
+export function hudRects(canvas: CanvasSize): {
+  score: Rect;
+  highScore: Rect;
+  stageName: Rect;
+  timers: Rect;
+  lives: Rect;
+} {
+  const w = canvas.width;
+  return {
+    score: { x: 16, y: 12, width: 150, height: 22 },
+    highScore: { x: 16, y: 36, width: 190, height: 22 },
+    stageName: { x: w / 2 - 120, y: 12, width: 240, height: 22 },
+    timers: { x: w / 2 - 80, y: 38, width: 160, height: 34 },
+    // "Lives n" text plus up to ten hearts.
+    lives: { x: w - 232, y: 12, width: 224, height: 54 },
+  };
+}
+
+/** True when two rectangles share area (touching edges do not count). */
+export function rectsOverlap(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
 /** Map a Local_Plane point to canvas CSS pixels. */
 export function toScreen(t: FitTransform, x: number, y: number): { x: number; y: number } {
   return { x: x * t.scale + t.offsetX, y: t.offsetY - y * t.scale };

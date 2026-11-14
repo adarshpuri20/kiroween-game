@@ -32,7 +32,7 @@ function frame(width: number, height: number) {
     screen: "playing",
     treatsEaten: base.treatsEaten.map(() => true),
     powerUpsTaken: base.powerUpsTaken.map(() => true),
-    timers: { ...base.timers, frightened: 0, denWait: 0 },
+    timers: { ...base.timers, frightened: 0 },
   };
   renderer.draw(ctx, state, state, 1);
   return ctx;

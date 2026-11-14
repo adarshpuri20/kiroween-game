@@ -37,7 +37,7 @@ describe("Property 25: Live high score", () => {
                 pos: { kind: "corridor", corridorId: treat.corridorId, distance: Math.max(0.001, treat.distance - 2) },
                 dir: 1,
                 heading: { x: 1, y: 0 },
-                arrivedBy: null,
+                arrivedBy: null, trail: [],
               },
             };
           }

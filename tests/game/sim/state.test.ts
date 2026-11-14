@@ -51,8 +51,19 @@ describe("createRound", () => {
     expect(s.resetEpoch).toBe(0);
     expect(s.woody.pos).toEqual({ kind: "junction", junctionId: 1 });
     expect(s.woody.heading).toEqual({ x: 0, y: 0 });
-    expect(s.wolfy.pos).toEqual({ kind: "junction", junctionId: 3 });
-    expect(s.wolfy.plan).toEqual([]);
+    expect(s.monsters.map((m) => m.name)).toEqual(["wolfy", "drac", "mummie", "franky"]);
+    for (const m of s.monsters) {
+      expect(m.pos).toEqual({ kind: "junction", junctionId: 3 });
+      expect(m.plan).toEqual([]);
+      expect(m.released).toBe(false);
+      expect(m.mode).toBe("normal");
+      expect(m.denWait).toBe(0);
+      expect(m.intentSeq).toBe(0);
+    }
+    expect(s.woody.trail).toEqual([]);
+    expect(s.chain).toBe(0);
+    expect(s.releaseClock).toBe(0);
+    expect(s.beat).toEqual({ index: 0, phase: 0 });
     expect(s.treatsLeft).toBe(3);
     expect(s.treatsEaten).toEqual([false, false, false]);
     expect(s.powerUpsTaken).toEqual([false]);
@@ -69,13 +80,16 @@ describe("resetPositions and restartStage", () => {
       treatsEaten: [true, false, false],
       treatsLeft: 2,
       input: "left" as const,
-      timers: { countdown: 0, grace: 5, frightened: 9, denWait: 4, replan: 7, stageClear: 0 },
+      monsters: createRound(ctx, 0).monsters.map((m) => ({ ...m, denWait: 4, released: true })),
+      chain: 2,
+      timers: { countdown: 0, grace: 5, frightened: 9, stageClear: 0 },
     };
     const r = resetPositions(played, ctx);
     expect(r.resetEpoch).toBe(1);
     expect(r.screen).toBe("countdown");
     expect(r.timers.frightened).toBe(0);
-    expect(r.timers.denWait).toBe(0);
+    expect(r.monsters.every((m) => m.denWait === 0 && !m.released)).toBe(true);
+    expect(r.chain).toBe(0);
     expect(r.input).toBeNull();
     expect(r.treatsEaten).toEqual([true, false, false]);
   });

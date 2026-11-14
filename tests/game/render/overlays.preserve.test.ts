@@ -13,6 +13,7 @@ import {
   shownHighScore,
 } from "../../../game/render/overlays";
 import type { GameState } from "../../../game/sim/state";
+import { heldMonsters } from "../../support/monsters";
 import { propConfig } from "../../support/prop-config";
 import { createRecordingCtx } from "../../support/recording-ctx";
 
@@ -27,13 +28,16 @@ function makeState(over: Partial<GameState> = {}): GameState {
     highScore: 500,
     highScoreAtStart: 500,
     lives: 3,
-    woody: { pos: { kind: "junction", junctionId: 0 }, dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null },
-    wolfy: { pos: { kind: "junction", junctionId: 0 }, plan: [], last: null },
+    woody: { pos: { kind: "junction", junctionId: 0 }, dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null, trail: [] },
+    monsters: heldMonsters(),
+    beat: { index: 0, phase: 0 },
+    chain: 0,
+    releaseClock: 0,
     treatsEaten: [],
     powerUpsTaken: [],
     treatsLeft: 0,
     input: null,
-    timers: { countdown: 180, grace: 0, frightened: 0, denWait: 0, replan: 0, stageClear: 0 },
+    timers: { countdown: 180, grace: 0, frightened: 0, stageClear: 0 },
     ...over,
   };
 }

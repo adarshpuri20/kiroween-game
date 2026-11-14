@@ -8,6 +8,7 @@ import type { Maze } from "../../../maze/types";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
 import { propConfig } from "../../support/prop-config";
 import { makeCtx, runSim, simEventsArb } from "../../support/sim-run";
+import { withMonster0 } from "../../support/monsters";
 import { syntheticMazeArb } from "../../support/synthetic-maze";
 
 const TREAT = 10;
@@ -43,7 +44,7 @@ function checkTick(prev: GameState, next: GameState, tally: { catches: number })
     // A catch award needs a playing Tick, ends Frightened, starts Den_Wait and costs no life.
     tally.catches += 1;
     // Events apply before the Tick runs, so a resume and a catch can share a Tick; prev.screen is not checked.
-    if (next.timers.frightened !== 0 || next.timers.denWait <= 0) return "catch did not end Frightened or start Den_Wait";
+    if (next.monsters.every((m) => m.denWait <= 0)) return "catch did not start a Den_Wait";
     if (next.lives !== prev.lives) return "frightened catch changed lives";
     return null;
   }
@@ -110,20 +111,21 @@ describe("Property 6: Score accounting", () => {
       fc.property(arb, ({ maze, corridor, gap, events }) => {
         const ctx = makeCtx(maze);
         const woodyAt = 1;
-        const initial: GameState = {
+        let initial: GameState = {
           ...playing(createRound(ctx, 0)),
           woody: {
             pos: { kind: "corridor", corridorId: corridor.id, distance: woodyAt },
             dir: 1,
             heading: { x: 1, y: 0 },
             arrivedBy: null,
-          },
-          wolfy: {
-            pos: { kind: "corridor", corridorId: corridor.id, distance: Math.min(corridor.length - 0.1, woodyAt + gap) },
-            plan: [],
-            last: null,
+            trail: [],
           },
         };
+        initial = withMonster0(initial, {
+          mode: "frightened",
+          released: true,
+          pos: { kind: "corridor", corridorId: corridor.id, distance: Math.min(corridor.length - 0.1, woodyAt + gap) },
+        });
         const frightened = { ...initial, timers: { ...initial.timers, frightened: 480 } };
         const err = checkRun(ctx, frightened, events, tally);
         expect(err).toBeNull();

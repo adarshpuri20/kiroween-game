@@ -21,7 +21,15 @@ describe("game config", () => {
     expect(DEFAULT_CONFIG.turnToleranceDeg).toBe(60);
     expect(DEFAULT_CONFIG.lives).toBe(3);
     expect(DEFAULT_CONFIG.seed).toBe(0);
-    expect(DEFAULT_CONFIG.points).toEqual({ treat: 10, powerUp: 50, wolfyCatch: 200 });
+    expect(DEFAULT_CONFIG.points).toEqual({ treat: 10, powerUp: 50, catchChain: [200, 400, 800, 1600] });
+    expect(DEFAULT_CONFIG.seconds.releaseInterval).toBe(2);
+    expect(DEFAULT_CONFIG.mummieSpeedRatio).toBe(0.8);
+    expect(DEFAULT_CONFIG.chargeBoost).toBe(1.1);
+    expect(DEFAULT_CONFIG.planDeadlineMs).toBe(150);
+    expect(DEFAULT_CONFIG.planner).toEqual({
+      chargeRange: 120, chargeStopRange: 180, lookAhead: 60, trailReach: 8, wanderEpochBeats: 6,
+    });
+    expect(DEFAULT_CONFIG.trail).toEqual({ everyTicks: 15, max: 8 });
   });
 
   it("converts seconds to Ticks", () => {

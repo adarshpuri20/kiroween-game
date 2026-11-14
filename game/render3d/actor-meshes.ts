@@ -9,19 +9,15 @@ import {
   WOLFY_HEIGHT,
   WOODY_HEIGHT,
   WOODY_PARTS,
+  type MonsterPartSet,
   type Part,
+  type PartMaterial,
   type WolfyForm,
   type WolfyMaterial,
 } from "./actors";
 import type { Materials } from "./materials";
 import { mergeParts, partGeometry } from "./mesh-parts";
 import { ACTOR_RENDER_ORDER } from "./readability";
-
-const FORM_PARTS: Record<"active" | "frightened" | "den", readonly Part[]> = {
-  active: WOLFY_ACTIVE_PARTS,
-  frightened: WOLFY_FRIGHTENED_PARTS,
-  den: WOLFY_DEN_PARTS,
-};
 
 function add(parent: Group, geometry: BufferGeometry | null, material: Material, name: string): Mesh | null {
   if (!geometry) return null;
@@ -66,31 +62,56 @@ export function createWoody(m: Materials): WoodyRig {
   return { root, inner, tail };
 }
 
-export function createWolfy(m: Materials): WolfyRig {
+/** The Three material for each part material a monster uses. */
+export type ActorLook = Partial<Record<PartMaterial, Material>>;
+
+const ACTIVE_ORDER: readonly PartMaterial[] = ["body", "bodyDark", "fang", "spark", "glowEye"];
+const OTHER_ORDER: readonly PartMaterial[] = ["fang", "spark", "eye"];
+const isTint = (p: Part): boolean => p.material === "body" || p.material === "bodyDark";
+
+/**
+ * Builds a monster rig from its three part lists. Active form: one merged mesh per part material. Frightened and den
+ * forms: one tinted mesh (body and bodyDark, swapped by `applyWolfyForm`) plus one mesh per remaining material
+ * (eye, and fang or spark, which are left out of the tint). At most 4 meshes per visible form.
+ */
+export function createMonster(
+  m: Materials, name: string, set: MonsterPartSet, look: ActorLook, scale: number, meshPrefix = name,
+): WolfyRig {
   const root = new Group();
-  root.name = "wolfy";
+  root.name = name;
   const inner = new Group();
-  inner.scale.setScalar(WOLFY_SCALE);
+  inner.scale.setScalar(scale);
   root.add(inner);
   const forms = {} as WolfyRig["forms"];
   const tints: WolfyRig["tints"] = { frightened: null, den: null };
   for (const key of ["active", "frightened", "den"] as const) {
     const g = new Group();
-    g.name = `wolfy-${key}`;
-    const parts = FORM_PARTS[key];
+    g.name = `${name}-${key}`;
+    const parts = set[key];
     if (key === "active") {
-      add(g, mergeParts(parts, 1, (p) => p.material === "body"), m.wolfy.body, "wolfyBody");
-      add(g, mergeParts(parts, 1, (p) => p.material === "bodyDark"), m.wolfy.dark, "wolfyDark");
-      add(g, mergeParts(parts, 1, (p) => p.material === "glowEye"), m.wolfy.glowEye, "wolfyEyes");
+      for (const mat of ACTIVE_ORDER) {
+        const material = look[mat];
+        if (material) add(g, mergeParts(parts, 1, (p) => p.material === mat), material, `${meshPrefix}-${mat}`);
+      }
     } else {
-      const tint = (p: Part): boolean => p.material === "body" || p.material === "bodyDark";
-      tints[key] = add(g, mergeParts(parts, 1, tint), m.wolfyTint.pale, "wolfyTint");
-      add(g, mergeParts(parts, 1, (p) => !tint(p)), m.wolfy.eye, "wolfyEyes");
+      tints[key] = add(g, mergeParts(parts, 1, isTint), m.wolfyTint.pale, `${meshPrefix}-tint`);
+      for (const mat of OTHER_ORDER) {
+        const material = look[mat];
+        if (material) add(g, mergeParts(parts, 1, (p) => p.material === mat), material, `${meshPrefix}-${mat}`);
+      }
     }
     inner.add(g);
     forms[key] = g;
   }
   return { root, inner, forms, tints };
+}
+
+export function createWolfy(m: Materials, name = "wolfy"): WolfyRig {
+  const look: ActorLook = { body: m.wolfy.body, bodyDark: m.wolfy.dark, glowEye: m.wolfy.glowEye, eye: m.wolfy.eye };
+  const set: MonsterPartSet = {
+    active: WOLFY_ACTIVE_PARTS, frightened: WOLFY_FRIGHTENED_PARTS, den: WOLFY_DEN_PARTS,
+  };
+  return createMonster(m, name, set, look, WOLFY_SCALE, "wolfy");
 }
 
 function groupKey(form: WolfyForm): "active" | "frightened" | "den" {

@@ -50,7 +50,7 @@ describe("Property 4: Opposite press reverses at once", () => {
             pos: { kind: "corridor", corridorId: corridor.id, distance },
             dir,
             heading,
-            arrivedBy: null,
+            arrivedBy: null, trail: [],
           },
         };
         const snapshot = JSON.stringify(before);

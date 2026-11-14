@@ -1,4 +1,4 @@
-// Screen transitions of the Simulation: countdown, stage clear, life loss, Wolfy catch,
+// Screen transitions of the Simulation: countdown, stage clear, life loss (catches are in catches.ts),
 // timers, high-score finalize. Pure; never mutates its inputs; never throws.
 import { ticks } from "../config";
 import { type Effect, type GameState, type SimContext, type Timers, restartStage, resetPositions } from "./state";
@@ -51,50 +51,24 @@ export function loseLife(state: GameState, ctx: SimContext): GameState {
     ...state,
     lives,
     input: null,
-    timers: { ...state.timers, frightened: 0, denWait: 0, grace: 0, replan: 0 },
+    timers: { ...state.timers, frightened: 0, grace: 0 },
   };
   if (lives === 0) return { ...cleared, screen: "gameOver" };
   return resetPositions(cleared, ctx);
-}
-
-/**
- * Woody caught a frightened Wolfy: +200, Wolfy goes to the Den, Frightened ends and
- * Den_Wait starts. No life is lost.
- */
-export function catchFrightenedWolfy(state: GameState, ctx: SimContext): GameState {
-  return {
-    ...state,
-    score: state.score + ctx.config.points.wolfyCatch,
-    wolfy: { pos: { kind: "junction", junctionId: ctx.maze.den }, plan: [], last: null },
-    timers: {
-      ...state.timers,
-      frightened: 0,
-      denWait: ticks(ctx.config, ctx.config.seconds.denWait),
-      replan: 0,
-    },
-  };
 }
 
 function down(n: number): number {
   return n > 0 ? n - 1 : 0;
 }
 
-/**
- * End-of-Tick timers of the `playing` Screen. Frightened keeps counting during Den_Wait (8.5),
- * so Wolfy is released frightened if the timer still runs (12.5). Replan is forced to 0 when
- * Den_Wait ends or Frightened ends, so Wolfy replans in the right mode at once.
- */
+/** End-of-Tick timers of the `playing` Screen. Each monster's Den_Wait counts down in `step`. */
 export function tickPlayingTimers(timers: Timers): Timers {
-  const denWait = down(timers.denWait);
-  const frightened = down(timers.frightened);
-  const modeChanged = (timers.denWait > 0 && denWait === 0) || (timers.frightened > 0 && frightened === 0);
-  return {
-    ...timers,
-    grace: down(timers.grace),
-    frightened,
-    denWait,
-    replan: modeChanged ? 0 : down(timers.replan),
-  };
+  return { ...timers, grace: down(timers.grace), frightened: down(timers.frightened) };
+}
+
+/** Counts every monster's Den_Wait down by one Tick. */
+export function tickDenWaits(monsters: GameState["monsters"]): GameState["monsters"] {
+  return monsters.map((m) => (m.denWait > 0 ? { ...m, denWait: m.denWait - 1 } : m));
 }
 
 /** Raises `highScore` to `score` when it is higher and emits the `highScore` Effect. */

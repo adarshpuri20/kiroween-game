@@ -38,11 +38,27 @@ const woodyOn = (corridorId: string, distance: number) => ({
   dir: 1 as const,
   heading: { x: 1, y: 0 },
   arrivedBy: null,
+  trail: [] as Position[],
 });
 
-function playing(ctx: SimContext, over: Partial<GameState> = {}, timers: Partial<Timers> = {}): GameState {
+type Monster0 = { pos: Position; plan: []; last: null };
+type Over = Partial<GameState> & { wolfy?: Monster0 }; // `wolfy` places monster 0
+
+/** A playing state; `wolfy` places monster 0 as released (mode follows the Frightened timer). */
+function playing(ctx: SimContext, over: Over = {}, timers: Partial<Timers> = {}): GameState {
   const base = createRound(ctx, 0);
-  return { ...base, screen: "playing", ...over, timers: { ...base.timers, countdown: 0, ...timers } };
+  const { wolfy, ...rest } = over;
+  const monsters = base.monsters.map((m, i) =>
+    i === 0
+      ? {
+          ...m,
+          ...(wolfy ?? {}),
+          mode: (timers.frightened ?? 0) > 0 ? ("frightened" as const) : ("normal" as const),
+          released: wolfy !== undefined,
+        }
+      : m,
+  );
+  return { ...base, screen: "playing", monsters, ...rest, timers: { ...base.timers, countdown: 0, ...timers } };
 }
 
 const NORMAL = stepMetres(DEFAULT_CONFIG, wolfySpeed(DEFAULT_CONFIG));
@@ -55,16 +71,17 @@ function distanceOf(p: Position): number {
 
 describe("step", () => {
   it("runs one playing Tick in order: Woody sweeps, Wolfy moves, timers drop, tick + 1", () => {
-    const s = playing(two, { woody: woodyOn("A", 19.5), wolfy: { pos: on("B", 50), plan: [], last: null } }, { replan: 0 });
+    const s = playing(two, { woody: woodyOn("A", 19.5), wolfy: { pos: on("B", 50), plan: [], last: null } });
     const before = structuredClone(s);
     const r = step(s, two, []);
     expect(s).toEqual(before); // input not mutated
     expect(r.state.score).toBe(10);
     expect(r.state.treatsLeft).toBe(1);
     expect(distanceOf(r.state.woody.pos)).toBeCloseTo(19.5 + WOODY, 9);
-    expect(r.state.wolfy.pos.kind === "corridor" && r.state.wolfy.pos.corridorId).toBe("B");
-    expect(distanceOf(r.state.wolfy.pos)).toBeCloseTo(50 - NORMAL, 9);
-    expect(r.state.timers.replan).toBe(59);
+    const wolfyPos = r.state.monsters[0]!.pos;
+    expect(wolfyPos.kind === "corridor" && wolfyPos.corridorId).toBe("B");
+    expect(distanceOf(wolfyPos)).toBeCloseTo(50 - NORMAL, 9);
+    expect(r.state.beat).toEqual({ index: 0, phase: 1 });
     expect(r.state.tick).toBe(1);
     expect(r.state.treatsEaten).not.toBe(s.treatsEaten);
     expect(r.state.powerUpsTaken).toBe(s.powerUpsTaken);
@@ -86,7 +103,7 @@ describe("step", () => {
     expect(r.state.screen).toBe("stageCleared");
     expect(r.state.lives).toBe(3);
     expect(r.state.treatsLeft).toBe(0);
-    expect(r.state.wolfy).toBe(s.wolfy);
+    expect(r.state.monsters).toBe(s.monsters);
   });
 
   it("a Power_Up switches Wolfy to frightened in the same Tick", () => {
@@ -95,22 +112,23 @@ describe("step", () => {
       wolfy: { pos: on("B", 50), plan: [], last: null },
       treatsEaten: [true, false],
       treatsLeft: 1,
-    }, { frightened: 100, replan: 30 });
+    }, { frightened: 100 });
     const r = step(s, two, []);
     expect(r.state.powerUpsTaken).toEqual([true]);
     expect(r.state.score).toBe(50);
+    expect(r.state.chain).toBe(0);
     expect(r.state.timers.frightened).toBe(479); // restarted at 480, not stacked on 100
-    expect(distanceOf(r.state.wolfy.pos)).toBeCloseTo(50 + FRIGHT, 9); // flees away from Woody
+    expect(distanceOf(r.state.monsters[0]!.pos)).toBeCloseTo(50 + FRIGHT, 9); // flees away from Woody
   });
 
   it("frightened expiry resumes chasing at once", () => {
-    const s = playing(two, { woody: woodyOn("A", 10), wolfy: { pos: on("B", 50), plan: [], last: null } }, { frightened: 1, replan: 30 });
+    const s = playing(two, { woody: woodyOn("A", 10), wolfy: { pos: on("B", 50), plan: [], last: null } }, { frightened: 1 });
     const r1 = step(s, two, []);
-    expect(distanceOf(r1.state.wolfy.pos)).toBeCloseTo(50 + FRIGHT, 9);
+    expect(distanceOf(r1.state.monsters[0]!.pos)).toBeCloseTo(50 + FRIGHT, 9);
     expect(r1.state.timers.frightened).toBe(0);
-    expect(r1.state.timers.replan).toBe(0);
     const r2 = step(r1.state, two, []);
-    expect(distanceOf(r2.state.wolfy.pos)).toBeCloseTo(50 + FRIGHT - NORMAL, 9);
+    expect(r2.state.monsters[0]!.mode).toBe("normal");
+    expect(distanceOf(r2.state.monsters[0]!.pos)).toBeCloseTo(50 + FRIGHT - NORMAL, 9);
   });
 
   it("a frightened catch scores 200, sends Wolfy to the Den and costs no life", () => {
@@ -119,14 +137,14 @@ describe("step", () => {
       wolfy: { pos: on("B", 42), plan: [], last: null },
       treatsEaten: [true, false],
       treatsLeft: 1,
-    }, { frightened: 100, replan: 30 });
+    }, { frightened: 100 });
     const r = step(s, two, []);
     expect(r.state.score).toBe(200);
     expect(r.state.lives).toBe(3);
     expect(r.state.screen).toBe("playing");
-    expect(r.state.wolfy.pos).toEqual({ kind: "junction", junctionId: 3 });
-    expect(r.state.timers.frightened).toBe(0);
-    expect(r.state.timers.denWait).toBe(179);
+    expect(r.state.monsters[0]!.pos).toEqual({ kind: "junction", junctionId: 3 });
+    expect(r.state.timers.frightened).toBe(99); // the shared timer keeps running (10.4)
+    expect(r.state.monsters[0]!.denWait).toBe(179);
   });
 
   it("a normal catch costs one life and restarts the countdown", () => {
@@ -135,7 +153,7 @@ describe("step", () => {
       wolfy: { pos: on("B", 42), plan: [], last: null },
       treatsEaten: [true, false],
       treatsLeft: 1,
-    }, { replan: 30 });
+    });
     const r = step(s, two, []);
     expect(r.state.lives).toBe(2);
     expect(r.state.screen).toBe("countdown");

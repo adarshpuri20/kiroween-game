@@ -1,8 +1,9 @@
 // Edge: the requestAnimationFrame loop. Every browser global is injected, so it runs under Node.
 // Converts frame time to Ticks, runs the Simulation, applies Effects and draws once per frame.
-import type { SimContext, GameState } from "../sim/state";
+import type { Effect, SimContext, GameState } from "../sim/state";
 import type { InputEvent } from "../sim/events";
 import { applyEvents } from "../sim/apply-events";
+import type { BeatPlans } from "../sim/apply-plans";
 import { step } from "../sim/step";
 import type { HighScoreStore } from "../storage/high-score-store";
 import { advance } from "./accumulator";
@@ -39,6 +40,8 @@ export type GameLoopOptions = {
   drain: () => readonly InputEvent[];
   /** Draws one frame. The caller binds the canvas context and the Renderer. */
   draw: (prev: GameState, state: GameState, alpha: number) => void;
+  /** Supplies the Beat's plans for `step` (plan-ahead Coordinator). Absent: the Simulation plans locally. */
+  beatPlans?: (state: GameState) => BeatPlans | undefined;
   /** Frame-time meter, off by default. Called once per frame when enabled. */
   onFrameStats?: (stats: FrameStats) => void;
   /** Longest frame time that is counted, in ms. */
@@ -106,7 +109,7 @@ export function createGameLoop(options: GameLoopOptions): GameLoop {
   let handle: number | null = null;
   let pending: InputEvent[] = [];
 
-  function applyEffects(effects: readonly { kind: "highScore"; neighbourhoodId: string; value: number }[]): void {
+  function applyEffects(effects: readonly Effect[]): void {
     for (const effect of effects) {
       if (effect.kind === "highScore") store.write(effect.neighbourhoodId, effect.value);
     }
@@ -138,7 +141,7 @@ export function createGameLoop(options: GameLoopOptions): GameLoop {
       // With no Tick this frame, events wait for the next one instead of being lost.
       for (let i = 0; i < result.ticks; i++) {
         prev = state;
-        const out = step(state, ctx, i === 0 ? pending : []);
+        const out = step(state, ctx, i === 0 ? pending : [], options.beatPlans?.(state));
         state = out.state;
         applyEffects(out.effects);
         if (i === 0) pending = [];

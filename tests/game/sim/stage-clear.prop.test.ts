@@ -74,13 +74,14 @@ function nearClear(ctx: SimContext, sc: Scenario): GameState {
       dir: 1,
       heading: { x: 1, y: 0 },
       arrivedBy: null,
+      trail: [],
     },
-    wolfy: { pos: sc.wolfy, plan: [], last: null },
+    monsters: base.monsters.map((m, i) => (i === 0 ? { ...m, pos: sc.wolfy, denWait: sc.denWait } : m)),
     treatsEaten: ctx.maze.treats.map((_, i) => i !== sc.lastTreat),
     powerUpsTaken: sc.powerMask,
     treatsLeft: 1,
     input: sc.buffered,
-    timers: { ...base.timers, countdown: 0, frightened: sc.frightened, denWait: sc.denWait },
+    timers: { ...base.timers, countdown: 0, frightened: sc.frightened },
   };
 }
 
@@ -103,7 +104,7 @@ function checkScenario(sc: Scenario, ctx: SimContext): void {
           const s = wait.states[i]!;
           expect(s.screen).toBe("stageCleared");
           expect(s.woody).toEqual(first.woody);
-          expect(s.wolfy).toEqual(first.wolfy);
+          expect(s.monsters).toEqual(first.monsters);
           expect(s.score).toBe(first.score);
           expect(s.lives).toBe(first.lives);
           expect(s.treatsEaten).toEqual(first.treatsEaten);
@@ -123,9 +124,9 @@ function checkScenario(sc: Scenario, ctx: SimContext): void {
         expect(r.powerUpsTaken).toEqual(sc.maze.powerUps.map(() => false));
         expect(r.treatsLeft).toBe(sc.maze.treats.length);
         expect(r.woody.pos).toEqual({ kind: "junction", junctionId: sc.maze.puppyStart });
-        expect(r.wolfy.pos).toEqual({ kind: "junction", junctionId: sc.maze.den });
+        expect(r.monsters.every((m) => m.pos.kind === "junction" && m.pos.junctionId === sc.maze.den)).toBe(true);
         expect(r.timers.frightened).toBe(0);
-        expect(r.timers.denWait).toBe(0);
+        expect(r.monsters.every((m) => m.denWait === 0)).toBe(true);
         expect(r.input).toBeNull();
         expect(r.resetEpoch).toBe(first.resetEpoch + 1);
         expect(r.timers.countdown).toBe(180);

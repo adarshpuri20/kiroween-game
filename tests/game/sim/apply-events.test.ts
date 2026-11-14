@@ -46,6 +46,7 @@ function onCorridor(ctx: SimContext, screen: GameState["screen"] = "playing"): G
       dir: 1,
       heading: { x: 1, y: 0 },
       arrivedBy: { corridorId: "a", end: "start" },
+      trail: [],
     },
   };
 }

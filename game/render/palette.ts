@@ -8,10 +8,22 @@ export const palette = {
   bone: '#fff3d6',
   pumpkin: '#ff9a3c',
   woody: '#f2c27b',
-  wolfy: '#8aa0c8',
+  // Wolfy's 2D sprite colour is its Actor_Disc red.
+  wolfy: '#ff4040',
   frightenedWolfy: '#7fe0d0',
+  // Disc and 2D sprite colours of the other monsters (Wolfy's disc colour stays #ff4040 in readability.ts).
+  drac: '#a35cff',
+  mummie: '#e8c547',
+  franky: '#3f7bff',
+  // Monster eyes and the Franky chest spark.
+  eyeLime: '#b8f53c',
+  spark: '#9fe0ff',
   asphalt: '#1c1626',
   buildingWall: '#75639a',
+  // Agents badge: dark text on pale green (MCP) or amber (local).
+  badgeText: '#1a0b2e',
+  badgeGreen: '#a8f0b8',
+  badgeAmber: '#ffcf70',
 } as const;
 
 export type PaletteColour = keyof typeof palette;
@@ -26,6 +38,9 @@ export const SPRITE_COLOURS: readonly PaletteColour[] = [
   'woody',
   'wolfy',
   'frightenedWolfy',
+  'drac',
+  'mummie',
+  'franky',
 ];
 
 function channel(value: number): number {

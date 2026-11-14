@@ -58,7 +58,7 @@ describe("Property 12: facing", () => {
 });
 
 function stateWith(frightened: number, denWait: number): GameState {
-  return { timers: { frightened, denWait } } as unknown as GameState;
+  return { monsters: [{ denWait }], timers: { frightened } } as unknown as GameState;
 }
 
 describe("Property 13: Wolfy form selection", () => {

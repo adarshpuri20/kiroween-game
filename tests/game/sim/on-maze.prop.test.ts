@@ -51,7 +51,7 @@ function checkRun(ctx: SimContext, initial: GameState, events: Parameters<typeof
   all.forEach((s, i) => {
     for (const [who, pos] of [
       ["woody", s.woody.pos],
-      ["wolfy", s.wolfy.pos],
+      ...s.monsters.map((m) => [m.name, m.pos] as const),
     ] as const) {
       const problem = problemWith(ctx.index, pos);
       if (problem !== null) throw new Error(`Tick ${i}: ${who}: ${problem}`);

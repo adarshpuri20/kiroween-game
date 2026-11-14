@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -180,8 +180,11 @@ describe("source scan: game-loop rules", () => {
     expect(hits(r3d, /Math\.random/)).toEqual([]);
   });
 
-  it("makes no console. call in /game or /planner", () => {
-    expect(hits([...game, ...planner], /\bconsole\s*\./)).toEqual([]);
+  it("makes no console. call in /game or /planner, except the Dev_Build warning in main.ts", () => {
+    const rest = [...game, ...planner].filter((s) => s.rel !== "game/main.ts");
+    expect(hits(rest, /\bconsole\s*\./)).toEqual([]);
+    const main = game.filter((s) => s.rel === "game/main.ts");
+    expect(hits(main, /\bconsole\s*\.\s*(?!warn\b)/)).toEqual([]);
   });
 
   it("makes no fetch( or XMLHttpRequest use in /game", () => {
@@ -228,6 +231,41 @@ describe("source scan: game-loop rules", () => {
           if (target !== "maze/types" || !ref.typeOnly) bad.push(`${s.rel}:${ref.line}: ${ref.spec}`);
         } else if (relative(plannerDir, resolve(dirname(s.abs), ref.spec)).startsWith("..")) {
           bad.push(`${s.rel}:${ref.line}: ${ref.spec} (outside /planner and /maze/types)`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  // Feature: monster-agents, determinism scan. Requirements 1.7, 1.8, 1.10, 7.11, 17.6, 18.4
+  it("uses no randomness, clock or console in /planner, /game/sim or the /mcp-server plan code", () => {
+    const entryFiles = new Set(["mcp-server/stdio.ts", "mcp-server/http.ts"]);
+    const mcpPlan = existsSync(join(ROOT, "mcp-server"))
+      ? under("mcp-server").filter((s) => !entryFiles.has(s.rel))
+      : [];
+    const pattern = /Math\.random|Date\.now|new\s+Date\b|performance\.now|\bconsole\b/;
+    expect(hits([...planner, ...sim, ...mcpPlan], pattern)).toEqual([]);
+  });
+
+  it("keeps every /planner file at or under 300 lines (about)", () => {
+    const over: string[] = [];
+    for (const s of planner) {
+      const lines = s.raw.split(/\r?\n/);
+      if (lines[lines.length - 1] === "") lines.pop();
+      if (lines.length > 300) over.push(`${s.rel}: ${lines.length} lines`);
+    }
+    expect(over).toEqual([]);
+  });
+
+  it("imports nothing from /game or node: in /planner", () => {
+    const bad: string[] = [];
+    for (const s of planner) {
+      for (const ref of importsOf(s)) {
+        const fromGame =
+          ref.spec.startsWith(".") &&
+          relative(ROOT, resolve(dirname(s.abs), ref.spec)).split(sep)[0] === "game";
+        if (fromGame || ref.spec.startsWith("node:") || /^game(\/|$)/.test(ref.spec)) {
+          bad.push(`${s.rel}:${ref.line}: ${ref.spec}`);
         }
       }
     }

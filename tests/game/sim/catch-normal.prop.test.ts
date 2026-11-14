@@ -55,7 +55,7 @@ const scenarioArb: fc.Arbitrary<Scenario> = syntheticMazeArb
  * Power_Up this Tick) and Wolfy stands on the same Corridor within 1 m of him. After one Tick the
  * gap is at most 1 + 0.83 + 0.75 m (one Tick of Woody and of Wolfy at the configured speeds), inside the 3 m catch radius.
  */
-function catchState(ctx: SimContext, sc: Scenario, timers: Partial<GameState["timers"]>): GameState {
+function catchState(ctx: SimContext, sc: Scenario, timers: Partial<GameState["timers"]>, denWait = 0): GameState {
   const base = createRound(ctx, sc.highScore);
   const corridors = ctx.maze.corridors.filter((c) => c.length >= 6);
   const corridor = corridors[sc.corridorPick % corridors.length]!;
@@ -72,13 +72,18 @@ function catchState(ctx: SimContext, sc: Scenario, timers: Partial<GameState["ti
       dir: sc.woodyDir,
       heading: { x: 1, y: 0 },
       arrivedBy: null,
+      trail: [],
     },
-    wolfy: { pos: { kind: "corridor", corridorId: corridor.id, distance: wolfyAt }, plan: [], last: null },
+    monsters: base.monsters.map((m, i) =>
+      i === 0
+        ? { ...m, denWait, mode: (timers.frightened ?? 0) > 0 ? ("frightened" as const) : ("normal" as const), released: denWait === 0 && !((timers.grace ?? 0) > 0), pos: { kind: "corridor" as const, corridorId: corridor.id, distance: wolfyAt } }
+        : m,
+    ),
     treatsEaten: eaten,
     powerUpsTaken: sc.powerMask,
     treatsLeft: eaten.filter((e) => !e).length,
     input: sc.buffered,
-    timers: { ...base.timers, countdown: 0, grace: 0, frightened: 0, denWait: 0, replan: 0, ...timers },
+    timers: { ...base.timers, countdown: 0, grace: 0, frightened: 0, ...timers },
   };
 }
 
@@ -99,7 +104,7 @@ describe("Property 10: Normal catch costs one life and resets", () => {
         expect(next.treatsLeft).toBe(start.treatsLeft - newlyEaten);
         expect(next.powerUpsTaken).toEqual(start.powerUpsTaken);
         expect(next.timers.frightened).toBe(0);
-        expect(next.timers.denWait).toBe(0);
+        expect(next.monsters.every((m) => m.denWait === 0)).toBe(true);
         expect(next.input).toBeNull();
 
         if (sc.lives === 1) {
@@ -115,8 +120,10 @@ describe("Property 10: Normal catch costs one life and resets", () => {
         // Lives remain: both movers reset and the countdown starts.
         expect(next.screen).toBe("countdown");
         expect(next.woody.pos).toEqual({ kind: "junction", junctionId: sc.maze.puppyStart });
-        expect(next.wolfy.pos).toEqual({ kind: "junction", junctionId: sc.maze.den });
-        expect(next.wolfy.plan).toEqual([]);
+        for (const m of next.monsters) {
+          expect(m.pos).toEqual({ kind: "junction", junctionId: sc.maze.den });
+          expect(m.plan).toEqual([]);
+        }
         expect(next.resetEpoch).toBe(start.resetEpoch + 1);
         expect(next.timers.countdown).toBe(COUNTDOWN_TICKS);
 
@@ -131,7 +138,7 @@ describe("Property 10: Normal catch costs one life and resets", () => {
         for (const s of grace.states) {
           expect(s.lives).toBe(next.lives);
           expect(s.screen).toBe("playing");
-          expect(s.wolfy.pos).toEqual({ kind: "junction", junctionId: sc.maze.den });
+          expect(s.monsters[0]!.pos).toEqual({ kind: "junction", junctionId: sc.maze.den });
         }
         expect(grace.final.timers.grace).toBe(0);
       }),
@@ -165,12 +172,8 @@ describe("Property 10: Normal catch costs one life and resets", () => {
       fc.property(scenarioArb, fc.constantFrom("grace", "denWait", "frightened"), (sc, mode) => {
         const ctx = makeCtx(sc.maze);
         const timers =
-          mode === "grace"
-            ? { grace: sc.graceLeft }
-            : mode === "denWait"
-              ? { denWait: sc.denWaitLeft }
-              : { frightened: sc.frightenedLeft };
-        const start = catchState(ctx, sc, timers);
+          mode === "grace" ? { grace: sc.graceLeft } : mode === "frightened" ? { frightened: sc.frightenedLeft } : {};
+        const start = catchState(ctx, sc, timers, mode === "denWait" ? sc.denWaitLeft : 0);
         const next = runSim(ctx, start, 1).final;
         expect(next.lives).toBe(sc.lives);
         expect(next.screen).toBe("playing");

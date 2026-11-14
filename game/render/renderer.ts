@@ -10,14 +10,8 @@ import { interpolatedXY } from "./interpolate";
 import { type CanvasSize, type FitTransform, fitTransform, toScreen } from "./layout";
 import { palette } from "./palette";
 import { actorRadius, streetCoreWidth } from "./sizes";
-import {
-  drawBone,
-  drawDenWait,
-  drawFrightenedWolfy,
-  drawPumpkin,
-  drawWolfy,
-  drawWoody,
-} from "./sprites";
+import { drawMonsterSprite } from "./monster-sprites";
+import { drawBone, drawPumpkin, drawWoody } from "./sprites";
 import { type CanvasFactory, type StaticLayer, buildStaticLayer, drawStaticLayer } from "./static-layer";
 
 export { RENDER_MARGIN, mazeExtent };
@@ -41,9 +35,16 @@ export type Renderer = {
    * and rebuilds the static layer. The Game_State is not involved.
    */
   resize(ctx: CanvasRenderingContext2D, cssWidth: number, cssHeight: number, dpr: number): void;
+  /**
+   * One bubble anchor per monster: the point above its head in canvas CSS pixels, or null when it is
+   * behind the camera or off screen. `prev` defaults to the `prev` of the last `draw`, else `state`.
+   */
+  monsterAnchors(state: GameState, alpha: number, prev?: GameState): (MonsterAnchor | null)[];
   readonly size: CanvasSize;
   readonly dpr: number;
 };
+
+export type MonsterAnchor = { x: number; y: number };
 
 /** Contract shared by Renderer_2D and Renderer_3D. */
 export type FrameRenderer = Renderer;
@@ -73,6 +74,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   let dpr = 1;
   let fit: FitTransform = fitTransform(extent, size, RENDER_MARGIN);
   let layer: StaticLayer | null = null;
+  let lastPrev: GameState | null = null;
 
   function rebuild(): void {
     fit = fitTransform(extent, size, RENDER_MARGIN);
@@ -83,7 +85,7 @@ export function createRenderer(options: RendererOptions): Renderer {
     return toScreen(fit, p.x, p.y);
   }
 
-  function mover(prev: GameState, state: GameState, which: "woody" | "wolfy", alpha: number): XY {
+  function mover(prev: GameState, state: GameState, which: "woody" | number, alpha: number): XY {
     return screenOf(interpolatedXY(index, prev, state, which, alpha));
   }
 
@@ -107,13 +109,17 @@ export function createRenderer(options: RendererOptions): Renderer {
     const r = actorRadius(fit.scale);
     const w = mover(prev, state, "woody", alpha);
     drawWoody(ctx, w.x, w.y, r, state.woody.heading.x < 0 ? -1 : 1);
-    const f = mover(prev, state, "wolfy", alpha);
-    if (state.timers.denWait > 0) {
-      drawDenWait(ctx, f.x, f.y, r, state.tick);
-    } else if (state.timers.frightened > 0) {
-      drawFrightenedWolfy(ctx, f.x, f.y, r, state.timers.frightened, state.tick, config.tickRate);
-    } else {
-      drawWolfy(ctx, f.x, f.y, r);
+    const still = reduceMotion();
+    for (let i = 0; i < state.monsters.length; i++) {
+      const f = mover(prev, state, i, alpha);
+      const waiting = (state.monsters[i]?.denWait ?? 0) > 0;
+      drawMonsterSprite(ctx, i, f.x, f.y, r, {
+        mode: waiting ? "waiting" : state.timers.frightened > 0 ? "frightened" : "normal",
+        tick: state.tick,
+        remainingTicks: state.timers.frightened,
+        tickRate: config.tickRate,
+        reduceMotion: still,
+      });
     }
   }
 
@@ -134,7 +140,17 @@ export function createRenderer(options: RendererOptions): Renderer {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       rebuild();
     },
+    monsterAnchors(state, alpha, prevState) {
+      const from = prevState ?? lastPrev ?? state;
+      const r = actorRadius(fit.scale);
+      return state.monsters.map((_, i) => {
+        const p = mover(from, state, i, alpha);
+        const a = { x: p.x, y: p.y - r };
+        return a.x >= 0 && a.x <= size.width && a.y >= 0 && a.y <= size.height ? a : null;
+      });
+    },
     draw(ctx, prev, state, alpha) {
+      lastPrev = prev;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = palette.background;
       ctx.fillRect(0, 0, size.width, size.height);

@@ -47,7 +47,7 @@ describe('sprites', () => {
     expect(wolfy.named('arc')).toHaveLength(0);
     expect(wolfy.named('lineTo').length).toBeGreaterThan(woody.named('lineTo').length);
     expect(woody.named('set:fillStyle')[0]?.args[0]).toBe(palette.woody);
-    expect(wolfy.named('set:fillStyle')[0]?.args[0]).toBe(palette.wolfy);
+    expect(wolfy.named('set:fillStyle')[0]?.args[0]).toBe('#ff4040');
   });
 
   it('draws bone, pumpkin and the Den_Wait Zzz from path calls', () => {

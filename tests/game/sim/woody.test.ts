@@ -32,7 +32,7 @@ const maze: Maze = {
 
 const ctx: SimContext = { maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG };
 
-const atStart: WoodyState = { pos: { kind: "junction", junctionId: 1 }, dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null };
+const atStart: WoodyState = { pos: { kind: "junction", junctionId: 1 }, dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null, trail: [] };
 
 function input(woody: WoodyState, dir: "left" | "right" | null = null, eaten?: boolean[], taken?: boolean[]): WoodyInput {
   return {
@@ -47,7 +47,7 @@ const onA = (distance: number): WoodyState => ({
   pos: { kind: "corridor", corridorId: "A", distance },
   dir: 1,
   heading: { x: 1, y: 0 },
-  arrivedBy: null,
+  arrivedBy: null, trail: [],
 });
 
 describe("advanceWoody", () => {
@@ -105,7 +105,7 @@ describe("advanceWoody", () => {
       pos: { kind: "corridor", corridorId: "C", distance: 17 },
       dir: 1,
       heading: { x: 1, y: 0 },
-      arrivedBy: null,
+      arrivedBy: null, trail: [],
     };
     const r = advanceWoody(input(onC), ctx, 5);
     expect(r.woody.pos).toEqual({ kind: "junction", junctionId: 4 });

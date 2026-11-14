@@ -4,12 +4,12 @@ import { buildMazeIndex } from "../../../planner/maze-index";
 import { DEFAULT_CONFIG } from "../../../game/config";
 import { createRound, type GameState, type SimContext } from "../../../game/sim/state";
 import {
-  catchFrightenedWolfy,
   countdownNumber,
   enterStageCleared,
   finalizeHighScore,
   loseLife,
   tickCountdown,
+  tickDenWaits,
   tickPlayingTimers,
   tickStageClear,
 } from "../../../game/sim/screens";
@@ -50,7 +50,9 @@ function playing(over: Partial<GameState> = {}): GameState {
     ...base,
     screen: "playing",
     woody: { ...base.woody, pos: { kind: "corridor", corridorId: "a", distance: 20 } },
-    wolfy: { ...base.wolfy, pos: { kind: "corridor", corridorId: "b", distance: 20 } },
+    monsters: base.monsters.map((m, i) =>
+      i === 0 ? { ...m, released: true, pos: { kind: "corridor" as const, corridorId: "b", distance: 20 } } : m,
+    ),
     ...over,
   };
 }
@@ -129,17 +131,19 @@ describe("life loss", () => {
     const s = loseLife(
       playing({
         input: "up",
-        timers: { countdown: 0, grace: 0, frightened: 50, denWait: 20, replan: 9, stageClear: 0 },
+        chain: 2,
+        timers: { countdown: 0, grace: 0, frightened: 50, stageClear: 0 },
       }),
       ctx,
     );
     expect(s.lives).toBe(2);
     expect(s.screen).toBe("countdown");
     expect(s.timers.frightened).toBe(0);
-    expect(s.timers.denWait).toBe(0);
+    expect(s.chain).toBe(0);
     expect(s.input).toBeNull();
     expect(s.woody.pos).toEqual({ kind: "junction", junctionId: 1 });
-    expect(s.wolfy.pos).toEqual({ kind: "junction", junctionId: 3 });
+    expect(s.monsters.every((m) => m.denWait === 0 && !m.released)).toBe(true);
+    expect(s.monsters.every((m) => m.pos.kind === "junction" && m.pos.junctionId === 3)).toBe(true);
     expect(s.resetEpoch).toBe(1);
   });
 
@@ -161,52 +165,33 @@ describe("life loss", () => {
   });
 });
 
-describe("frightened catch", () => {
-  it("adds 200, sends Wolfy to the Den and starts the 180 Tick den wait", () => {
-    const before = playing({
-      score: 30,
-      timers: { countdown: 0, grace: 0, frightened: 300, denWait: 0, replan: 10, stageClear: 0 },
-    });
-    const s = catchFrightenedWolfy(before, ctx);
-    expect(s.score).toBe(230);
-    expect(s.lives).toBe(3);
-    expect(s.screen).toBe("playing");
-    expect(s.wolfy.pos).toEqual({ kind: "junction", junctionId: 3 });
-    expect(s.wolfy.plan).toEqual([]);
-    expect(s.timers.frightened).toBe(0);
-    expect(s.timers.denWait).toBe(180);
-    expect(before.score).toBe(30);
-  });
-});
+// Frightened catches and the Catch_Chain are tested in tests/game/sim/catches.test.ts.
 
 describe("playing timers", () => {
   it("counts down and clamps at 0", () => {
-    const t = tickPlayingTimers({ countdown: 0, grace: 1, frightened: 0, denWait: 0, replan: 0, stageClear: 0 });
-    expect(t).toMatchObject({ grace: 0, frightened: 0, denWait: 0, replan: 0 });
+    const t = tickPlayingTimers({ countdown: 0, grace: 1, frightened: 0, stageClear: 0 });
+    expect(t).toMatchObject({ grace: 0, frightened: 0 });
   });
 
-  it("keeps frightened counting during den wait and releases frightened when it still runs", () => {
-    let t = { countdown: 0, grace: 0, frightened: 300, denWait: 180, replan: 40, stageClear: 0 };
-    t = run(179, t, tickPlayingTimers);
-    expect(t.denWait).toBe(1);
+  it("keeps frightened counting while a monster's den wait counts down", () => {
+    let t = { countdown: 0, grace: 0, frightened: 300, stageClear: 0 };
+    let m = playing().monsters.map((x, i) => (i === 0 ? { ...x, denWait: 180 } : x));
+    for (let i = 0; i < 179; i++) {
+      t = tickPlayingTimers(t);
+      m = tickDenWaits(m).slice();
+    }
+    expect(m[0]!.denWait).toBe(1);
     expect(t.frightened).toBe(121);
     t = tickPlayingTimers(t);
-    expect(t.denWait).toBe(0);
+    m = tickDenWaits(m).slice();
+    expect(m[0]!.denWait).toBe(0);
     expect(t.frightened).toBe(120);
-    expect(t.replan).toBe(0);
+    expect(m[1]!.denWait).toBe(0);
   });
 
-  it("releases in normal mode when frightened ran out during den wait", () => {
-    let t = { countdown: 0, grace: 0, frightened: 100, denWait: 180, replan: 40, stageClear: 0 };
-    t = run(180, t, tickPlayingTimers);
-    expect(t.denWait).toBe(0);
+  it("clamps frightened at 0", () => {
+    const t = run(150, { countdown: 0, grace: 0, frightened: 100, stageClear: 0 }, tickPlayingTimers);
     expect(t.frightened).toBe(0);
-  });
-
-  it("forces a replan when frightened ends", () => {
-    const t = tickPlayingTimers({ countdown: 0, grace: 0, frightened: 1, denWait: 0, replan: 30, stageClear: 0 });
-    expect(t.frightened).toBe(0);
-    expect(t.replan).toBe(0);
   });
 });
 

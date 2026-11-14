@@ -51,6 +51,7 @@ function setup(initialSaved?: string) {
     dpr: 1,
     draw: () => undefined,
     resize: () => undefined,
+    monsterAnchors: () => [],
   };
   const deps: AppDeps = {
     doc: {

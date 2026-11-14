@@ -46,6 +46,8 @@ export type ShellModel = {
   errorMessage: string;
   options: readonly StageOption[];
   highScoreLine: string;
+  /** The Agents badge shows only while the Screen is `playing` or `paused`. */
+  badgeVisible: boolean;
 };
 
 /** Options come from the registry only. A Stage that cannot be resolved keeps a positional id. */
@@ -67,6 +69,8 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
   const selected = options.find((o) => o.selected);
   const score = selected && deps.highScoreOf ? deps.highScoreOf(selected.id) : 0;
   const highScoreLine = selected ? `High score: ${score}` : "";
+  const simScreen = appState.screen === "running" ? appState.sim?.screen : undefined;
+  const badgeVisible = simScreen === "playing" || simScreen === "paused";
 
   if (appState.screen === "start") {
     const errorMessage = appState.startError ?? "";
@@ -83,6 +87,7 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
       errorMessage,
       options,
       highScoreLine,
+      badgeVisible,
     };
   }
 
@@ -99,6 +104,7 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
       errorMessage: "",
       options,
       highScoreLine,
+      badgeVisible,
     };
   }
   if (screen === "stageCleared" && sim) {
@@ -114,6 +120,7 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
       errorMessage: "",
       options,
       highScoreLine,
+      badgeVisible,
     };
   }
   return {
@@ -124,5 +131,6 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
     errorMessage: "",
     options,
     highScoreLine,
+    badgeVisible,
   };
 }

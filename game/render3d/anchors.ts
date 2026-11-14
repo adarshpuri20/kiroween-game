@@ -1,0 +1,47 @@
+// Bubble anchors for Renderer_3D (pure): the point above each monster's head, in canvas CSS pixels.
+// Uses the same interpolated position and the same actor scale as `updateScene`, so the anchor
+// follows the drawn model. Reads the states, never writes them.
+import type { MazeIndex } from "../../planner/maze-index";
+import type { GameConfig } from "../config";
+import { interpolatedXY } from "../render/interpolate";
+import type { CanvasSize } from "../render/layout";
+import type { GameState } from "../sim/state";
+import { projectToCanvas, type CameraPose } from "./camera";
+import { introProgress } from "./intro";
+import { MONSTER_HEIGHTS, monsterFootprint, monsterForm } from "./monster-rigs";
+import { actorScaleFactor } from "./readability";
+import { toScene } from "./world";
+
+export type CanvasAnchor = { x: number; y: number };
+
+/** True when the point lies inside the canvas rectangle. */
+export function insideCanvas(p: CanvasAnchor, canvas: CanvasSize): boolean {
+  return p.x >= 0 && p.x <= canvas.width && p.y >= 0 && p.y <= canvas.height;
+}
+
+/**
+ * One anchor per monster in `state.monsters`. `null` when the head is behind the camera or off the canvas,
+ * and for every monster while the opening camera move runs (the fitted pose is not the drawn pose then).
+ */
+export function monsterAnchors3d(
+  index: MazeIndex,
+  pose: CameraPose,
+  canvas: CanvasSize,
+  config: GameConfig,
+  prev: GameState,
+  state: GameState,
+  alpha: number,
+  reduceMotion: boolean,
+): (CanvasAnchor | null)[] {
+  const progress = state.resetEpoch > 0 ? 1 : introProgress(state.tick, config.tickRate, reduceMotion);
+  return state.monsters.map((_, i) => {
+    if (progress < 1) return null;
+    const xy = interpolatedXY(index, prev, state, i, alpha);
+    const at = toScene(xy.x, xy.y, 0);
+    const height = MONSTER_HEIGHTS[i] ?? MONSTER_HEIGHTS[0]!;
+    const foot = monsterFootprint(i, monsterForm(state, i, config, reduceMotion));
+    const factor = actorScaleFactor(pose, canvas, at.x, at.z, height, foot);
+    const p = projectToCanvas(pose, canvas, { x: at.x, y: height * factor, z: at.z });
+    return p !== null && insideCanvas(p, canvas) ? { x: p.x, y: p.y } : null;
+  });
+}

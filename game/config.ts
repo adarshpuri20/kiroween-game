@@ -1,5 +1,6 @@
 // Game configuration: every tunable value of the simulation lives here.
 // No console, no clock, no randomness.
+import type { PlannerParams } from "../planner/monster-types";
 
 /**
  * Woody's speed in metres per second.
@@ -30,9 +31,14 @@ export type GameConfig = {
     frightened: number;
     denWait: number;
     stageClear: number;
-    replan: number;
+    releaseInterval: number; // seconds between monster releases from the Den
   };
-  points: { treat: number; powerUp: number; wolfyCatch: number };
+  mummieSpeedRatio: number; // Mummie's normal speed as a fraction of the other monsters' normal speed
+  chargeBoost: number; // Franky's charging speed as a multiple of his normal speed
+  points: { treat: number; powerUp: number; catchChain: readonly number[] };
+  planDeadlineMs: number; // how long the client waits for a Server_Plan
+  planner: PlannerParams;
+  trail: { everyTicks: number; max: number }; // Woody_Trail sampling
   seed: number;
 };
 
@@ -51,9 +57,14 @@ export const DEFAULT_CONFIG: GameConfig = {
     frightened: 8,
     denWait: 3,
     stageClear: 3,
-    replan: 1,
+    releaseInterval: 2,
   },
-  points: { treat: 10, powerUp: 50, wolfyCatch: 200 },
+  mummieSpeedRatio: 0.8,
+  chargeBoost: 1.1,
+  points: { treat: 10, powerUp: 50, catchChain: [200, 400, 800, 1600] },
+  planDeadlineMs: 150,
+  planner: { chargeRange: 120, chargeStopRange: 180, lookAhead: 60, trailReach: 8, wanderEpochBeats: 6 },
+  trail: { everyTicks: 15, max: 8 },
   seed: 0,
 };
 
@@ -82,7 +93,7 @@ export function frightenedSpeed(config: GameConfig): number {
  * per Tick, so two movers heading towards each other cannot step over each other.
  */
 export function assertNoTunnelling(config: GameConfig): boolean {
-  const maxWolfy = Math.max(wolfySpeed(config), frightenedSpeed(config));
-  const closingPerTick = stepMetres(config, config.woodySpeed + maxWolfy);
+  const fastest = Math.max(wolfySpeed(config) * Math.max(1, config.chargeBoost), frightenedSpeed(config));
+  const closingPerTick = stepMetres(config, config.woodySpeed + fastest);
   return config.catchRadius >= closingPerTick / 2;
 }

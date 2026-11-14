@@ -62,6 +62,23 @@ describe(".env.example", () => {
     expect(listedVariables().get("OVERPASS_ENDPOINT")).toBe(DEFAULT_OVERPASS_ENDPOINT);
   });
 
+  it("lists the MCP variables with their defaults", () => {
+    const listed = listedVariables();
+    expect(listed.get("MCP_PORT")).toBe("8787");
+    expect(listed.get("MCP_HOST")).toBe("127.0.0.1");
+    expect(listed.get("MCP_CORS_ORIGIN")).toBe("http://localhost:5173");
+    expect(listed.get("VITE_MCP_URL")).toBe("");
+  });
+
+  it("gives each MCP variable a comment line directly above it", () => {
+    const lines = readFileSync(join(root, ".env.example"), "utf8").split(/\r?\n/);
+    for (const name of ["MCP_PORT", "MCP_HOST", "MCP_CORS_ORIGIN", "VITE_MCP_URL"]) {
+      const i = lines.findIndex((l) => l.startsWith(`${name}=`));
+      expect(i, name).toBeGreaterThan(0);
+      expect(lines[i - 1]?.startsWith("#"), name).toBe(true);
+    }
+  });
+
   it("has no variable name that looks like a secret", () => {
     const secretish = [...listedVariables().keys()].filter((n) =>
       /key|token|password|secret/i.test(n),

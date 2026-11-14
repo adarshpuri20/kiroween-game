@@ -1,11 +1,13 @@
 // Edge: applies the pure shell model to the real DOM. No game rules here.
 // The DOM is reached through a minimal structural interface so tests can use a fake.
 
+import type { BadgeView } from "../agents/badge-model";
 import type { ControlId, ShellModel } from "./shell-model";
 
 export interface ElementLike {
   hidden: boolean;
   textContent: string | null;
+  className?: string;
   value?: string;
   /** Present on checkbox inputs. */
   checked?: boolean;
@@ -31,6 +33,8 @@ export type ShellHandlers = {
 
 export type Shell = {
   apply(model: ShellModel): void;
+  /** Sets the Agents badge text, tone class and accessible name; a no-op when nothing changed. */
+  setBadge(view: BadgeView): void;
 };
 
 /** DOM ids of the elements this shell needs. */
@@ -47,6 +51,7 @@ export const SHELL_IDS = {
   highScoreLine: "high-score-line",
   errorArea: "error-area",
   liveRegion: "live-region",
+  badge: "agents-badge",
 } as const;
 
 /** Control ids that are shown or hidden, mapped to the element that carries `hidden`. */
@@ -99,6 +104,10 @@ export function createShell(doc: DocumentLike, handlers: ShellHandlers): Shell |
     handlers.onSelectStage(select.value ?? "");
   });
 
+  // Optional so pages and fakes without a badge still work.
+  const badge = get(SHELL_IDS.badge);
+  let renderedBadge = "";
+
   let renderedOptions = "";
 
   function renderOptions(model: ShellModel): void {
@@ -130,7 +139,17 @@ export function createShell(doc: DocumentLike, handlers: ShellHandlers): Shell |
   }
 
   return {
+    setBadge(view: BadgeView): void {
+      if (!badge) return;
+      const key = `${view.text}|${view.tone}|${view.label}`;
+      if (key === renderedBadge) return;
+      renderedBadge = key;
+      badge.textContent = view.text;
+      badge.className = `agents-badge agents-badge--${view.tone}`;
+      badge.setAttribute("aria-label", view.label);
+    },
     apply(model: ShellModel): void {
+      if (badge) badge.hidden = !model.badgeVisible;
       renderOptions(model);
       panel.hidden = !model.panel.visible;
       panelTitle.textContent = model.panel.title;

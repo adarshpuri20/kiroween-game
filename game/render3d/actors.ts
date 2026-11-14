@@ -6,6 +6,7 @@ import type { CanvasSize } from "../render/layout";
 import { FLASH_SECONDS } from "../render/sprites";
 import type { GameState } from "../sim/state";
 import { projectToCanvas, type CameraPose } from "./camera";
+import type { Part } from "./monster-parts";
 import type { Vec3 } from "./world";
 
 export type WolfyForm = "active" | "frightened" | "frightenedFlash" | "den";
@@ -35,9 +36,9 @@ export function nextFacing(prev: number, heading: { x: number; y: number }): num
   return Math.atan2(y, x);
 }
 
-/** Which of Wolfy's forms to draw. The den form wins over the frightened forms. */
-export function wolfyForm(state: GameState, config: GameConfig, _reduceMotion: boolean): WolfyForm {
-  if (state.timers.denWait > 0) return "den";
+/** Which form to draw for monster `index` (default Wolfy). The den form wins over the frightened forms. */
+export function wolfyForm(state: GameState, config: GameConfig, _reduceMotion: boolean, index = 0): WolfyForm {
+  if ((state.monsters[index]?.denWait ?? 0) > 0) return "den";
   const left = state.timers.frightened;
   if (left > 0) return left <= FLASH_SECONDS * config.tickRate ? "frightenedFlash" : "frightened";
   return "active";
@@ -76,19 +77,7 @@ export function actorScreenHeightPx(pose: CameraPose, canvas: CanvasSize, at: Ve
 
 // ---- Primitive part lists (pure descriptions, Scene_Space metres, model faces +x, origin on the ground) ----
 
-export type PartShape = "box" | "sphere" | "cone" | "cylinder";
-export type PartMaterial = "fur" | "furDark" | "ear" | "nose" | "eye" | "body" | "bodyDark" | "fang" | "glowEye";
-export type Part = {
-  name: string;
-  shape: PartShape;
-  material: PartMaterial;
-  /** Centre. */
-  pos: readonly [number, number, number];
-  /** Full size along x, y, z (a sphere uses its x as the diameter scaled by y and z for an ellipsoid). */
-  size: readonly [number, number, number];
-  /** Rotation about z in radians (tilts ears, tail). */
-  rotZ?: number;
-};
+export type { MonsterPartSet, Part, PartMaterial, PartShape } from "./monster-parts";
 
 export const WOODY_PARTS: readonly Part[] = [
   { name: "body", shape: "box", material: "fur", pos: [0, 4.2, 0], size: [8, 5.2, 5.4] },

@@ -24,6 +24,13 @@ export const ACTOR_MIN_PX_CAPPED = 24; // floor at a viewport where the cap bind
 export const WOODY_DISC_COLOUR = "#fff1d6";
 export const FRIGHTENED_DISC_COLOUR = palette.frightenedWolfy;
 export const WOLFY_DISC_COLOUR = "#ff4040";
+export const DRAC_DISC_COLOUR = palette.drac;
+export const MUMMIE_DISC_COLOUR = palette.mummie;
+export const FRANKY_DISC_COLOUR = palette.franky;
+/** Disc colour per monster slot, in MONSTER_ORDER (wolfy, drac, mummie, franky). */
+export const MONSTER_DISC_COLOURS: readonly string[] = [
+  WOLFY_DISC_COLOUR, DRAC_DISC_COLOUR, MUMMIE_DISC_COLOUR, FRANKY_DISC_COLOUR,
+];
 
 const RAD = Math.PI / 180;
 

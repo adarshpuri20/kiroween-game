@@ -16,6 +16,7 @@ import { syntheticMazeArb } from "../../support/synthetic-maze";
 
 const FRIGHTENED = ticks(DEFAULT_CONFIG, DEFAULT_CONFIG.seconds.frightened);
 const DEN_WAIT = ticks(DEFAULT_CONFIG, DEFAULT_CONFIG.seconds.denWait);
+
 const AFTER_TAKE_TICK = FRIGHTENED - 1; // timer value at the end of the take Tick
 
 const takenCount = (s: GameState): number => s.powerUpsTaken.filter(Boolean).length;
@@ -30,6 +31,7 @@ function stateNearPowerUp(
   powerIndex: number,
   incidencePick: number,
   timers: Partial<GameState["timers"]>,
+  denWait = 0, // monster 0's Den_Wait in Ticks
 ): GameState {
   const maze: Maze = ctx.maze;
   const junctionId = maze.powerUps[powerIndex % maze.powerUps.length]!.junctionId;
@@ -44,11 +46,13 @@ function stateNearPowerUp(
     treatsLeft: base.treatsLeft + 1_000_000,
     powerUpsTaken,
     input: null,
+    monsters: base.monsters.map((m, i) => (i === 0 ? { ...m, denWait } : m)),
     woody: {
       pos: { kind: "corridor", corridorId: inc.corridorId, distance: inc.end === "start" ? d : length - d },
       dir: inc.end === "start" ? -1 : 1,
       heading: { x: 1, y: 0 },
       arrivedBy: null,
+      trail: [],
     },
     timers: { ...base.timers, ...timers },
   };
@@ -67,12 +71,8 @@ function checkTimerModel(initial: GameState, states: readonly GameState[]): numb
     const took = takenCount(cur) > takenCount(prev);
     const expected = took ? AFTER_TAKE_TICK : Math.max(prev.timers.frightened - 1, 0);
     expect(cur.timers.frightened).toBeLessThanOrEqual(FRIGHTENED);
-    if (cur.timers.frightened !== expected) {
-      // Only a frightened-Wolfy catch may end the timer early.
-      expect(cur.timers.frightened).toBe(0);
-      expect(cur.score - prev.score).toBeGreaterThanOrEqual(DEFAULT_CONFIG.points.wolfyCatch);
-      return checked;
-    }
+    // A catch ends frightened mode for that monster only; the shared timer keeps running (10.4).
+    expect(cur.timers.frightened).toBe(expected);
     checked++;
     prev = cur;
   }
@@ -103,7 +103,7 @@ describe("Property 9: Frightened timer restarts and never stacks", () => {
       fc.property(arb, ({ maze, p, q, incP, incQ, gap, events }) => {
         const ctx = makeCtx(maze);
         // Grace_Period holds Wolfy at the Den for the whole run, so no catch interferes.
-        const held = { grace: 100_000, frightened: 0, denWait: 0 };
+        const held = { grace: 100_000, frightened: 0 };
         const start = stateNearPowerUp(ctx, createRound(ctx, 0), p, incP, held);
 
         // First take.
@@ -139,7 +139,7 @@ describe("Property 9: Frightened timer restarts and never stacks", () => {
     fc.assert(
       fc.property(arb, ({ maze, p, incP, denWait }) => {
         const ctx = makeCtx(maze);
-        const start = stateNearPowerUp(ctx, createRound(ctx, 0), p, incP, { grace: 0, frightened: 0, denWait });
+        const start = stateNearPowerUp(ctx, createRound(ctx, 0), p, incP, { grace: 0, frightened: 0 }, denWait);
         const run = runSim(ctx, start, FRIGHTENED + 20);
 
         // Den_Wait does not pause the Frightened timer: values follow 479, 478, ... from the take Tick.
@@ -147,18 +147,21 @@ describe("Property 9: Frightened timer restarts and never stacks", () => {
         // Woody keeps moving and may take another Power_Up, which restarts the timer (8.4); stop there.
         const oneTake = takenCount(start) + 1;
         let single = 0;
-        while (single < checked && takenCount(run.states[single]!) === oneTake) single++;
+        // A frightened catch restarts that monster's Den_Wait (10.4); the timer goes on, but stop checking Den_Wait there.
+        const caughtAt = (i: number): boolean =>
+          run.states[i]!.monsters[0]!.denWait > (i === 0 ? start : run.states[i - 1]!).monsters[0]!.denWait;
+        while (single < checked && takenCount(run.states[single]!) === oneTake && !caughtAt(single)) single++;
         for (let i = 0; i < single; i++) {
           expect(run.states[i]!.timers.frightened).toBe(Math.max(AFTER_TAKE_TICK - i, 0));
           // Den_Wait counts down in the same Ticks as the Frightened timer.
-          expect(run.states[i]!.timers.denWait).toBe(Math.max(denWait - 1 - i, 0));
+          expect(run.states[i]!.monsters[0]!.denWait).toBe(Math.max(denWait - 1 - i, 0));
         }
         if (single === FRIGHTENED + 20) {
           // Frightened lasted exactly 480 Ticks: 0 at the end of Tick 480, still above 0 one Tick earlier.
           expect(run.states[FRIGHTENED - 2]!.timers.frightened).toBe(1);
           expect(run.states[FRIGHTENED - 1]!.timers.frightened).toBe(0);
-          // Wolfy replans at once in normal mode when Frightened ends (Replan_Interval reset to 0).
-          expect(run.states[FRIGHTENED - 1]!.timers.replan).toBe(0);
+          // The monster is back in normal mode on the next Tick.
+          expect(run.states[FRIGHTENED]!.monsters[0]!.mode).toBe("normal");
         }
       }),
       propConfig("Property 9: single take lasts 480 Ticks"),

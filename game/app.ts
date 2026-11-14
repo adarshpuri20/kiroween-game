@@ -3,6 +3,11 @@
 // place that touches the real globals.
 
 import { buildMazeIndex } from "../planner/maze-index";
+import { badgeView } from "./agents/badge-model";
+import { createCoordinator, type Coordinator } from "./agents/coordinator";
+import type { BubbleWiring } from "./agents/bubble-wiring";
+import type { McpClient } from "./agents/mcp-client";
+import { disposeOf, isThenable, targetHandlesKey, withRendererStats } from "./app-helpers";
 import { DEFAULT_CONFIG } from "./config";
 import { createKeyboard, type KeyLike, type KeyTarget } from "./input/keyboard";
 import { createGameLoop, isFpsMeterEnabled, type FrameStats, type GameLoop, type Scheduler } from "./loop/game-loop";
@@ -29,6 +34,17 @@ export type AppDeps = {
   search?: string;
   onFrameStats?: (stats: FrameStats) => void;
   registry?: readonly StageEntry[];
+  /**
+   * Plan-ahead wiring. Absent: the Simulation plans locally on every Beat. `client` is null when
+   * VITE_MCP_URL is unset, and then no request is ever sent.
+   */
+  agents?: { client: McpClient | null; now: () => number; isDev: boolean; warn: (line: string) => void };
+  /** Whether VITE_MCP_URL is set (Agents badge); defaults to a non-null `agents.client`. */
+  mcpUrlSet?: boolean;
+  /** Receives the Coordinator of each round (for the badge, task 8.2); null when a round ends. */
+  onCoordinator?: (coordinator: Coordinator | null) => void;
+  /** Intent bubbles (built in main.ts over `#bubble-layer`); absent: no bubbles. */
+  bubbles?: BubbleWiring;
   /** Shared Reduce_Motion setting. Created from `getStorage` when absent. */
   reduceMotion?: ReduceMotion;
   /** Renderer factory; may return a Promise while the 3D chunk loads. Defaults to Renderer_2D. */
@@ -59,42 +75,14 @@ export type App = {
   dispose(): void;
 };
 
-/** Controls that handle Enter or Space themselves. */
-const SELF_HANDLING_TAGS: ReadonlySet<string> = new Set(["BUTTON", "SELECT", "A", "INPUT", "TEXTAREA"]);
-
-function targetHandlesKey(target: unknown): boolean {
-  const tag = (target as { tagName?: unknown } | null | undefined)?.tagName;
-  return typeof tag === "string" && SELF_HANDLING_TAGS.has(tag.toUpperCase());
-}
-
-/** Adds draw-call and triangle counts to the meter stats when the renderer exposes `stats`. */
-function withRendererStats(
-  sink: (stats: FrameStats) => void,
-  getRenderer: () => Renderer | undefined,
-): (stats: FrameStats) => void {
-  return (stats) => {
-    const info = (getRenderer() as { stats?: unknown }).stats;
-    const s = typeof info === "function" ? (info as () => unknown)() : info;
-    const r = s as { drawCalls?: unknown; triangles?: unknown } | null | undefined;
-    if (r && typeof r.drawCalls === "number" && typeof r.triangles === "number") {
-      sink({ ...stats, renderer: { drawCalls: r.drawCalls, triangles: r.triangles } });
-    } else {
-      sink(stats);
-    }
-  };
-}
-
-type Round = { ctx: SimContext; stageId: string; loop: GameLoop; renderer: Renderer; options: RendererOptions };
-
-/** Only Renderer_3D owns GPU resources, so only it has `dispose`. */
-function disposeOf(renderer: Renderer): (() => void) | null {
-  const d = (renderer as { dispose?: unknown }).dispose;
-  return typeof d === "function" ? () => (d as () => void).call(renderer) : null;
-}
-
-function isThenable(value: unknown): value is Promise<Renderer> {
-  return typeof (value as { then?: unknown } | null)?.then === "function";
-}
+type Round = {
+  ctx: SimContext;
+  stageId: string;
+  loop: GameLoop;
+  renderer: Renderer;
+  options: RendererOptions;
+  coordinator: Coordinator | null;
+};
 
 /** Returns null when the page lacks a required element. */
 export function createApp(deps: AppDeps): App | null {
@@ -156,7 +144,12 @@ export function createApp(deps: AppDeps): App | null {
     getScreen: () => (appState.screen === "running" && round ? round.loop.getState().screen : "gameOver"),
   });
 
+  const urlSet = deps.mcpUrlSet ?? Boolean(deps.agents?.client);
+  const syncBadge = (): void =>
+    shell?.setBadge(badgeView({ urlSet, sources: round?.coordinator?.lastSources() ?? [] }));
+
   function refresh(): void {
+    syncBadge();
     shell?.apply(shellModel(appState, { registry, highScoreOf: (id) => store.read(id) }));
     syncIdle();
   }
@@ -169,6 +162,8 @@ export function createApp(deps: AppDeps): App | null {
   function onDraw(prev: GameState, state: GameState, alpha: number): void {
     // Read the renderer every frame so a context-loss swap takes effect on the next frame.
     round?.renderer.draw(deps.ctx2d, prev, state, alpha);
+    if (round) deps.bubbles?.frame(round.renderer, prev, state, alpha);
+    syncBadge();
     if (appState.screen === "running" && appState.sim?.screen !== state.screen) {
       appState = { ...appState, sim: state };
       refresh();
@@ -190,10 +185,7 @@ export function createApp(deps: AppDeps): App | null {
     const index = buildMazeIndex(maze);
     const ctx: SimContext = { maze, index, config: DEFAULT_CONFIG };
     const stageId = resolved.value.stageId;
-    const options: RendererOptions = { maze, index, config: DEFAULT_CONFIG,
-      stageName: entry.displayName,
-      reduceMotion: reduceMotion.get,
-    };
+    const options: RendererOptions = { maze, index, config: DEFAULT_CONFIG, stageName: entry.displayName, reduceMotion: reduceMotion.get };
     deps.releasePreview?.();
     const made = makeRenderer(options, maze.seed);
     if (!isThenable(made)) return finishStart(made, ctx, stageId, options);
@@ -221,11 +213,15 @@ export function createApp(deps: AppDeps): App | null {
     renderer.resize(deps.ctx2d, size.cssWidth, size.cssHeight, size.dpr);
 
     round?.loop.stop();
-    keyboard.drain();
+    round?.coordinator?.dispose();
+    keyboard.drain(); deps.bubbles?.clear();
     const initial = createRound(ctx, store.read(stageId));
+    const coordinator = deps.agents ? createCoordinator({ ctx, ...deps.agents }) : null;
+    deps.onCoordinator?.(coordinator);
     const loop = createGameLoop({
       ctx,
       initial,
+      ...(coordinator ? { beatPlans: (s: GameState) => coordinator.onTick(s) } : {}),
       scheduler: deps.scheduler,
       store,
       drain: keyboard.drain,
@@ -234,7 +230,7 @@ export function createApp(deps: AppDeps): App | null {
         ? { onFrameStats: withRendererStats(deps.onFrameStats, () => round?.renderer) }
         : {}),
     });
-    round = { ctx, stageId, loop, renderer, options };
+    round = { ctx, stageId, loop, renderer, options, coordinator };
     appState = { screen: "running", selectedStageId: stageId, startError: null, sim: initial };
     refresh();
     loop.start();
@@ -243,7 +239,8 @@ export function createApp(deps: AppDeps): App | null {
   function playAgain(): void {
     if (appState.screen !== "running" || !round) return;
     const next = createRound(round.ctx, store.read(round.stageId));
-    keyboard.drain();
+    keyboard.drain(); deps.bubbles?.clear();
+    round.coordinator?.reset();
     round.loop.setState(next);
     appState = { ...appState, sim: next };
     refresh();
@@ -252,13 +249,15 @@ export function createApp(deps: AppDeps): App | null {
   function changeNeighbourhood(): void {
     if (!round) return;
     round.loop.stop();
+    round.coordinator?.dispose();
+    deps.onCoordinator?.(null);
     const { width, height } = round.renderer.size;
     deps.ctx2d.clearRect(0, 0, width, height);
     appState = { screen: "start", selectedStageId: round.stageId, startError: null, sim: null };
     const old = round.renderer;
     round = null;
     discard(old);
-    keyboard.drain();
+    keyboard.drain(); deps.bubbles?.clear();
     refresh();
   }
 
@@ -321,6 +320,7 @@ export function createApp(deps: AppDeps): App | null {
       unsubscribeVisibility?.();
       unsubscribeMotion();
       round?.loop.stop();
+      round?.coordinator?.dispose();
       if (round) discard(round.renderer);
       keyboard.dispose();
       deps.eventTarget.removeEventListener("keydown", onKeyDown as (e: never) => void);

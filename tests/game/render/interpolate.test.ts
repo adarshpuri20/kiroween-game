@@ -15,8 +15,13 @@ const index = buildMazeIndex(maze);
 const sim: SimContext = { maze, index, config: DEFAULT_CONFIG };
 const base: GameState = { ...createRound(sim, 0), screen: "playing" };
 
-function moved(junctionId: number, which: "woody" | "wolfy"): GameState {
-  return { ...base, [which]: { ...base[which], pos: { kind: "junction", junctionId } } } as GameState;
+type Which = "woody" | 0;
+const posOf = (s: GameState, which: Which) => (which === "woody" ? s.woody.pos : s.monsters[0]!.pos);
+
+function moved(junctionId: number, which: Which): GameState {
+  const pos = { kind: "junction", junctionId } as const;
+  if (which === "woody") return { ...base, woody: { ...base.woody, pos } };
+  return { ...base, monsters: base.monsters.map((m, i) => (i === 0 ? { ...m, pos } : m)) };
 }
 
 describe("interpolatedXY", () => {
@@ -44,14 +49,14 @@ describe("Property 6: shared interpolated position (2D half)", () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...ids),
-        fc.constantFrom<"woody" | "wolfy">("woody", "wolfy"),
+        fc.constantFrom<Which>("woody", 0),
         fc.double({ min: -2, max: 3, noNaN: true }),
         fc.boolean(),
         (id, which, alpha, reset) => {
           const prev = base;
           const cur = { ...moved(id, which), resetEpoch: reset ? 1 : 0 };
-          const a = positionToXY(index, prev[which].pos as never);
-          const b = positionToXY(index, cur[which].pos as never);
+          const a = positionToXY(index, posOf(prev, which));
+          const b = positionToXY(index, posOf(cur, which));
           const t = reset ? 1 : Math.min(1, Math.max(0, alpha));
           const p = interpolatedXY(index, prev, cur, which, alpha);
           expect(p.x).toBeCloseTo(a.x + (b.x - a.x) * t, 9);

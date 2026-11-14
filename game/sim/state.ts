@@ -1,9 +1,10 @@
 // Game_State types and round construction. Plain JSON-serialisable data only.
 import type { Maze } from "../../maze/types";
 import type { MazeIndex } from "../../planner/maze-index";
-import type { Position, Traversal, Vec } from "../../planner/types";
+import type { Position, Vec } from "../../planner/types";
 import { type GameConfig, ticks } from "../config";
 import type { Dir } from "./events";
+import { type MonsterState, startingMonsters } from "./monster-state";
 
 export type Screen = "countdown" | "playing" | "paused" | "stageCleared" | "gameOver";
 
@@ -12,20 +13,13 @@ export type WoodyState = {
   dir: 1 | -1; // travel direction along the Corridor
   heading: Vec; // unit Heading, kept while stopped
   arrivedBy: { corridorId: string; end: "start" | "end" } | null;
-};
-
-export type WolfyState = {
-  pos: Position;
-  plan: readonly Traversal[]; // remaining steps; steps[0] is in progress
-  last: Traversal | null; // last completed step, used by planFlee
+  trail: readonly Position[]; // Woody_Trail, oldest first
 };
 
 export type Timers = {
   countdown: number;
   grace: number;
   frightened: number;
-  denWait: number;
-  replan: number;
   stageClear: number;
 };
 
@@ -38,7 +32,10 @@ export type GameState = {
   highScoreAtStart: number;
   lives: number;
   woody: WoodyState;
-  wolfy: WolfyState;
+  monsters: readonly MonsterState[]; // MONSTER_ORDER: wolfy, drac, mummie, franky
+  beat: { index: number; phase: number }; // phase counts Ticks 0..59 while playing
+  chain: number; // next Catch_Chain step 0..3
+  releaseClock: number; // Ticks since Grace ended; reset by reset and restart
   treatsEaten: readonly boolean[];
   powerUpsTaken: readonly boolean[];
   treatsLeft: number;
@@ -46,7 +43,10 @@ export type GameState = {
   timers: Timers;
 };
 
-export type Effect = { kind: "highScore"; neighbourhoodId: string; value: number };
+export type Effect =
+  | { kind: "highScore"; neighbourhoodId: string; value: number }
+  // A frightened catch: `value` is the Catch_Chain score (200, 400, 800 or 1600) for the pop-up.
+  | { kind: "catch"; monster: MonsterState["name"]; value: number };
 
 export type SimContext = { maze: Maze; index: MazeIndex; config: GameConfig };
 
@@ -60,11 +60,8 @@ function startingWoody(ctx: SimContext): WoodyState {
     dir: 1,
     heading: { x: 0, y: 0 },
     arrivedBy: null,
+    trail: [],
   };
-}
-
-function startingWolfy(ctx: SimContext): WolfyState {
-  return { pos: junctionPos(ctx.maze.den), plan: [], last: null };
 }
 
 function countdownTicks(config: GameConfig): number {
@@ -83,7 +80,10 @@ export function createRound(ctx: SimContext, highScore: number): GameState {
     highScoreAtStart: highScore,
     lives: config.lives,
     woody: startingWoody(ctx),
-    wolfy: startingWolfy(ctx),
+    monsters: startingMonsters(ctx),
+    beat: { index: 0, phase: 0 },
+    chain: 0,
+    releaseClock: 0,
     treatsEaten: maze.treats.map(() => false),
     powerUpsTaken: maze.powerUps.map(() => false),
     treatsLeft: maze.treats.length,
@@ -92,8 +92,6 @@ export function createRound(ctx: SimContext, highScore: number): GameState {
       countdown: countdownTicks(config),
       grace: 0,
       frightened: 0,
-      denWait: 0,
-      replan: 0,
       stageClear: 0,
     },
   };
@@ -110,14 +108,15 @@ export function resetPositions(state: GameState, ctx: SimContext): GameState {
     screen: "countdown",
     resetEpoch: state.resetEpoch + 1,
     woody: startingWoody(ctx),
-    wolfy: startingWolfy(ctx),
+    monsters: startingMonsters(ctx),
+    beat: { index: 0, phase: 0 },
+    chain: 0,
+    releaseClock: 0,
     input: null,
     timers: {
       countdown: countdownTicks(ctx.config),
       grace: 0,
       frightened: 0,
-      denWait: 0,
-      replan: 0,
       stageClear: 0,
     },
   };

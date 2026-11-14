@@ -3,11 +3,13 @@
 import fc from "fast-check";
 import { describe, it, expect } from "vitest";
 import { DEFAULT_CONFIG, stepMetres, ticks, wolfySpeed } from "../../../game/config";
-import { advanceWolfy } from "../../../game/sim/wolfy";
-import type { SimContext, Timers, WolfyState } from "../../../game/sim/state";
+import { advanceMonster } from "../../../game/sim/monsters";
+import type { MonsterState } from "../../../game/sim/monster-state";
+import type { SimContext } from "../../../game/sim/state";
 import { buildMazeIndex, planRoute } from "../../../planner/index";
 import { canonical } from "../../../planner/maze-index";
 import type { Position } from "../../../planner/types";
+import { heldMonsters, worldAt } from "../../support/monsters";
 import { positionArb, syntheticMazeArb } from "../../support/synthetic-maze";
 import { propConfig } from "../../support/prop-config";
 
@@ -29,7 +31,7 @@ describe("Property 19: Wolfy reaches a static target", () => {
         const index = buildMazeIndex(maze);
         const ctx: SimContext = { maze, index, config: DEFAULT_CONFIG };
         const step = stepMetres(DEFAULT_CONFIG, wolfySpeed(DEFAULT_CONFIG));
-        const beat = ticks(DEFAULT_CONFIG, DEFAULT_CONFIG.seconds.replan);
+        const beat = ticks(DEFAULT_CONFIG, 1); // one Beat is one second
 
         const route = planRoute(index, start, target);
         expect(route.ok).toBe(true);
@@ -37,8 +39,7 @@ describe("Property 19: Wolfy reaches a static target", () => {
         const planLength = route.value.length;
         const goal = canonical(index, target);
 
-        let wolfy: WolfyState = { pos: start, plan: [], last: null };
-        let timers: Timers = { countdown: 0, grace: 0, frightened: 0, denWait: 0, replan: 0, stageClear: 0 };
+        let wolfy: MonsterState = { ...heldMonsters(start)[0]!, released: true };
 
         const arrived = (): boolean => samePosition(canonical(index, wolfy.pos), goal);
         const minTicks = Math.ceil(planLength / step);
@@ -47,11 +48,9 @@ describe("Property 19: Wolfy reaches a static target", () => {
         let n = 0;
         let replanCount = 0;
         while (!arrived() && n < cap) {
-          const wasDue = timers.replan === 0;
-          const out = advanceWolfy(wolfy, target, timers, ctx);
-          wolfy = out.wolfy;
-          if (wasDue) replanCount++;
-          timers = { ...out.timers, replan: Math.max(0, out.timers.replan - 1) }; // the Tick step's countdown
+          const due = n % beat === 0; // the Simulation replans on every Beat start
+          wolfy = advanceMonster(wolfy, worldAt(target, DEFAULT_CONFIG, [wolfy, ...heldMonsters(start).slice(1)]), due, ctx);
+          if (due) replanCount++;
           n++;
         }
 

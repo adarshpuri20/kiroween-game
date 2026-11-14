@@ -1,4 +1,7 @@
 // Entry point: the only module that touches the real browser globals.
+import { createBubbleLayer } from "./agents/bubble-layer";
+import { createBubbleWiring } from "./agents/bubble-wiring";
+import { createMcpClient } from "./agents/mcp-client";
 import { createApp, type App } from "./app";
 import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
 import { chooseRenderer, createRendererFactory, detectWebgl, type Render3dModuleLike } from "./render-select";
@@ -42,6 +45,8 @@ function boot(): void {
     stage?.classList.remove("is-3d");
   };
 
+  const mcpUrl = import.meta.env.VITE_MCP_URL;
+  const { DEV: isDevBuild } = import.meta.env; // Vite's built-in flag, not a user variable
   let app: App | null = null;
   const make2d = (options: RendererOptions): Renderer => createRenderer(options);
   const makeRenderer = createRendererFactory({
@@ -90,6 +95,19 @@ function boot(): void {
         }
       : {}),
     reduceMotion,
+    bubbles: createBubbleWiring(
+      createBubbleLayer(document, document.getElementById("bubble-layer") as HTMLDivElement | null),
+      reduceMotion.get,
+    ),
+    mcpUrlSet: Boolean(mcpUrl),
+    agents: {
+      // Unset URL: no client, so no request is ever sent.
+      client: mcpUrl ? createMcpClient({ url: mcpUrl }) : null,
+      now: () => performance.now(),
+      isDev: isDevBuild,
+      // The only console call in the game client: the Dev_Build plan-mismatch warning.
+      warn: (line) => console.warn(line),
+    },
     makeRenderer,
     make2d,
     unmountGlCanvas,

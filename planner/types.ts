@@ -19,6 +19,7 @@ export type Plan = { steps: readonly Traversal[]; length: number }; // metres, s
 export type PlannerError =
   | { kind: "unknown-junction"; junctionId: number }
   | { kind: "unknown-corridor"; corridorId: string }
-  | { kind: "distance-out-of-range"; corridorId: string; distance: number };
+  | { kind: "distance-out-of-range"; corridorId: string; distance: number }
+  | { kind: "invalid-snapshot"; reason: string };
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };

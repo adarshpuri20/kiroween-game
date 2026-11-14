@@ -13,6 +13,31 @@ export interface GraphResult {
   readonly errors: readonly string[];
   /** Root-relative (forward slash) paths of every visited module. */
   readonly modules: readonly string[];
+  /** Chains ending in a package specifier (neither relative nor Node built-in), sorted. */
+  readonly externals: readonly string[];
+}
+
+export type ForbiddenData = Pick<GraphResult, "chains" | "modules" | "externals">;
+
+const FORBIDDEN_PACKAGE = /^(@modelcontextprotocol\/|zod(\/|$))/;
+
+/**
+ * Pure check over walked graph data. Returns one message per violation:
+ * node: / built-in imports, modules under mcp-server/, maze/node.ts,
+ * @modelcontextprotocol/* and zod.
+ */
+export function findForbidden(data: ForbiddenData): string[] {
+  const out: string[] = [];
+  for (const c of data.chains) out.push(`node import: ${c}`);
+  for (const m of data.modules) {
+    if (m.startsWith("mcp-server/")) out.push(`mcp-server module: ${m}`);
+    if (m === "maze/node.ts") out.push(`maze/node.ts module: ${m}`);
+  }
+  for (const c of data.externals) {
+    const spec = c.slice(c.lastIndexOf(" -> ") + 4);
+    if (FORBIDDEN_PACKAGE.test(spec)) out.push(`forbidden package: ${c}`);
+  }
+  return out.sort();
 }
 
 export function isNodeSpecifier(spec: string): boolean {
@@ -68,6 +93,7 @@ export function findNodeImports(entry: string, root: string): GraphResult {
   const parent = new Map<string, string | undefined>([[start, undefined]]);
   const chains = new Set<string>();
   const errors: string[] = [];
+  const externals = new Set<string>();
   const queue: string[] = [start];
 
   const chainTo = (file: string): string[] => {
@@ -84,7 +110,9 @@ export function findNodeImports(entry: string, root: string): GraphResult {
     for (const spec of extractSpecifiers(source)) {
       if (isNodeSpecifier(spec)) {
         chains.add([...chainTo(file), spec].join(" -> "));
-      } else if (spec.startsWith("./") || spec.startsWith("../")) {
+      } else if (!spec.startsWith("./") && !spec.startsWith("../")) {
+        externals.add([...chainTo(file), spec].join(" -> "));
+      } else {
         if (ASSET_EXTENSIONS.some((e) => spec.endsWith(e))) continue;
         const target = resolveRelative(file, spec);
         if (target === undefined) {
@@ -99,6 +127,7 @@ export function findNodeImports(entry: string, root: string): GraphResult {
   return {
     chains: [...chains].sort(),
     errors: errors.sort(),
+    externals: [...externals].sort(),
     modules: [...parent.keys()].map((f) => rel(root, f)).sort(),
   };
 }

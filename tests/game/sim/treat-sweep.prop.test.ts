@@ -69,7 +69,7 @@ const woodyOn = (corridorId: string, distance: number, dir: 1 | -1): WoodyState 
   pos: { kind: "corridor", corridorId, distance },
   dir,
   heading: { x: dir, y: 0 },
-  arrivedBy: null,
+  arrivedBy: null, trail: [],
 });
 
 describe("Property 5: Treat sweep collects exactly the swept Treats", () => {

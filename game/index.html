@@ -14,6 +14,7 @@
           role="img"
           aria-label="Maze game board"
         ></canvas>
+        <div id="bubble-layer" aria-hidden="true"></div>
         <div class="panel" id="panel">
           <h1 id="panel-title">Woody's Maze Chase</h1>
           <div id="result-lines" class="result-lines"></div>
@@ -30,6 +31,7 @@
           <button type="button" id="play-again" hidden>Play again</button>
           <button type="button" id="change-neighbourhood" hidden>Change neighbourhood</button>
         </div>
+        <span id="agents-badge" class="agents-badge agents-badge--amber" aria-label="Agents: local, monsters plan in the browser" hidden>Agents: local</span>
         <p id="attribution" class="attribution">© OpenStreetMap contributors</p>
         <div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
       </div>

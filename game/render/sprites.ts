@@ -80,9 +80,11 @@ export function drawWoody(ctx: CanvasRenderingContext2D, x: number, y: number, r
   ctx.fill();
 }
 
-/** Wolfy: angular grey-blue head, pointed ears, red eyes. */
-export function drawWolfy(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  ctx.fillStyle = palette.wolfy;
+/** Wolfy: angular head in its disc red, pointed ears, lime eyes. */
+export function drawWolfy(
+  ctx: CanvasRenderingContext2D, x: number, y: number, r: number, colour: string = palette.wolfy,
+): void {
+  ctx.fillStyle = colour;
   ctx.beginPath();
   ctx.moveTo(x - r, y - r * 1.25); // left ear tip
   ctx.lineTo(x - r * 0.35, y - r * 0.7);
@@ -94,7 +96,7 @@ export function drawWolfy(ctx: CanvasRenderingContext2D, x: number, y: number, r
   ctx.lineTo(x - r * 0.95, y + r * 0.1);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#ff4d4d';
+  ctx.fillStyle = palette.eyeLime;
   ctx.beginPath();
   ctx.moveTo(x - r * 0.65, y - r * 0.2);
   ctx.lineTo(x - r * 0.15, y - r * 0.05);
@@ -164,8 +166,10 @@ export function drawFrightenedWolfy(
 }
 
 /** Den_Wait: Wolfy sleeping with a "Zzz" above. */
-export function drawDenWait(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, tick: number): void {
-  drawWolfy(ctx, x, y, r);
+export function drawDenWait(
+  ctx: CanvasRenderingContext2D, x: number, y: number, r: number, tick: number, colour: string = palette.wolfy,
+): void {
+  drawWolfy(ctx, x, y, r, colour);
   const bob = Math.sin(tick / 20) * r * 0.15;
   ctx.fillStyle = palette.text;
   ctx.font = `bold ${Math.max(12, Math.round(r))}px sans-serif`;

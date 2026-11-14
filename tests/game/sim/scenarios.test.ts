@@ -51,13 +51,32 @@ const woodyOn = (corridorId: string, distance: number) => ({
   dir: 1 as const,
   heading: { x: 1, y: 0 },
   arrivedBy: null,
+  trail: [] as Position[],
 });
-const wolfyAt = (pos: Position) => ({ pos, plan: [], last: null });
+const wolfyAt = (pos: Position): Monster0 => ({ pos, plan: [], last: null });
+
+type Monster0 = { pos: Position; plan: []; last: null };
+type Over = Partial<GameState> & { wolfy?: Monster0 }; // `wolfy` places monster 0
+type TimerOver = Partial<Timers> & { denWait?: number }; // `denWait` is monster 0's Den_Wait
 
 /** A `playing` state with no countdown; `timers` overrides single timers. */
-function playing(ctx: SimContext, over: Partial<GameState> = {}, timers: Partial<Timers> = {}, highScore = 0): GameState {
+function playing(ctx: SimContext, over: Over = {}, timers: TimerOver = {}, highScore = 0): GameState {
   const base = createRound(ctx, highScore);
-  return { ...base, screen: "playing", ...over, timers: { ...base.timers, countdown: 0, ...timers } };
+  const { wolfy, ...rest } = over;
+  const { denWait = 0, ...realTimers } = timers;
+  const grace = realTimers.grace ?? 0;
+  const monsters = base.monsters.map((m, i) =>
+    i === 0
+      ? {
+          ...m,
+          ...(wolfy ?? {}),
+          denWait,
+          mode: (realTimers.frightened ?? 0) > 0 ? ("frightened" as const) : ("normal" as const),
+          released: wolfy !== undefined && denWait === 0 && grace === 0,
+        }
+      : m,
+  );
+  return { ...base, screen: "playing", monsters, ...rest, timers: { ...base.timers, countdown: 0, ...realTimers } };
 }
 
 const WOODY_STEP = DEFAULT_CONFIG.woodySpeed / DEFAULT_CONFIG.tickRate; // 50 / 60 m
@@ -65,8 +84,8 @@ const WOLFY_STEP = WOODY_STEP * DEFAULT_CONFIG.wolfySpeedRatio; // 0.75 m
 const dist = (p: Position): number => (p.kind === "corridor" ? p.distance : Number.NaN);
 
 /** Woody 2 m behind Wolfy on Corridor B, a catch in the next Tick. Treat A 20 stays uneaten. */
-function catchSetup(ctx: SimContext, over: Partial<GameState> = {}, timers: Partial<Timers> = {}): GameState {
-  return playing(ctx, { woody: woodyOn("B", 40), wolfy: wolfyAt(on("B", 42)), ...over }, { replan: 30, ...timers });
+function catchSetup(ctx: SimContext, over: Over = {}, timers: TimerOver = {}): GameState {
+  return playing(ctx, { woody: woodyOn("B", 40), wolfy: wolfyAt(on("B", 42)), ...over }, { ...timers });
 }
 
 describe("scenarios: input (18.2, 18.3)", () => {
@@ -102,7 +121,7 @@ describe("scenarios: countdown input buffer (15.2)", () => {
   it("buffers the latest press in the countdown and Woody takes it when play starts", () => {
     const base = createRound(ctx, 0);
     // Woody waits at the T Junction J2 with no heading, so the buffered press decides the Corridor.
-    const start: GameState = { ...base, woody: { pos: J(2), dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null } };
+    const start: GameState = { ...base, woody: { pos: J(2), dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null, trail: [] } };
     const ticks: InputEvent[][] = [[{ type: "dir", dir: "right" }, { type: "dir", dir: "up" }]];
     for (let i = 0; i < 180; i++) ticks.push([]);
     const { states } = runSim(ctx, start, ticks);
@@ -136,16 +155,16 @@ describe("scenarios: Power_Up during Den_Wait (12.5)", () => {
     const { states } = runSim(ctx, s, releaseTicks());
 
     expect(states[0]?.timers.frightened).toBe(479);
-    expect(states[179]?.timers.denWait).toBe(0);
+    expect(states[179]?.monsters[0]?.denWait).toBe(0);
     expect(states[179]?.timers.frightened).toBeGreaterThan(0);
-    expect(states[179]?.wolfy.pos).toEqual(J(3));
-    expect(states[179]?.timers.replan).toBe(0);
+    expect(states[179]?.monsters[0]?.pos).toEqual(J(3));
 
     const released = states[180] as GameState;
+    const wolfyPos = released.monsters[0]!.pos;
     expect(released.lives).toBe(3);
     // Wolfy left the Den (the end of Corridor B at distance 100) by exactly one frightened step.
-    expect(released.wolfy.pos.kind === "corridor" && released.wolfy.pos.corridorId).toBe("B");
-    expect(100 - dist(released.wolfy.pos)).toBeCloseTo(frightenedStep, 9);
+    expect(wolfyPos.kind === "corridor" && wolfyPos.corridorId).toBe("B");
+    expect(100 - dist(wolfyPos)).toBeCloseTo(frightenedStep, 9);
   });
 
   it("Wolfy is released in normal mode when Frightened_Mode ran out during Den_Wait", () => {
@@ -153,11 +172,12 @@ describe("scenarios: Power_Up during Den_Wait (12.5)", () => {
     const s = playing(noPower, { woody: woodyOn("A", 99.5), wolfy: wolfyAt(J(3)) }, { grace: 0, denWait: 180, frightened: 100 });
     const { states } = runSim(noPower, s, releaseTicks());
 
-    expect(states[179]?.timers.denWait).toBe(0);
+    expect(states[179]?.monsters[0]?.denWait).toBe(0);
     expect(states[179]?.timers.frightened).toBe(0);
     const released = states[180] as GameState;
-    expect(released.wolfy.pos.kind === "corridor" && released.wolfy.pos.corridorId).toBe("B");
-    expect(100 - dist(released.wolfy.pos)).toBeCloseTo(normalStep, 9);
+    const wolfyPos = released.monsters[0]!.pos;
+    expect(wolfyPos.kind === "corridor" && wolfyPos.corridorId).toBe("B");
+    expect(100 - dist(wolfyPos)).toBeCloseTo(normalStep, 9);
   });
 });
 
@@ -185,7 +205,7 @@ describe("scenarios: stage clear and restart (18.5)", () => {
     expect(restart.treatsEaten).toEqual([false]);
     expect(restart.powerUpsTaken).toEqual([false]);
     expect(restart.woody.pos).toEqual(J(1));
-    expect(restart.wolfy.pos).toEqual(J(3));
+    expect(restart.monsters[0]?.pos).toEqual(J(3));
   });
 
   it("keys are ignored while the Stage is cleared", () => {
@@ -207,20 +227,20 @@ describe("scenarios: catch, grace and game over (18.6)", () => {
     expect(caught.score).toBe(40);
     expect(caught.resetEpoch).toBe(1);
     expect(caught.woody.pos).toEqual(J(1));
-    expect(caught.wolfy.pos).toEqual(J(3));
+    expect(caught.monsters.every((m) => m.pos.kind === "junction" && m.pos.junctionId === 3 && m.denWait === 0)).toBe(true);
     expect(caught.timers.frightened).toBe(0);
-    expect(caught.timers.denWait).toBe(0);
 
     const afterCountdown = runSim(ctx, caught, 180).final;
     expect(afterCountdown.screen).toBe("playing");
     expect(afterCountdown.timers.grace).toBe(120);
 
     const grace = runSim(ctx, afterCountdown, 120);
-    expect(grace.states.every((x) => x.wolfy.pos.kind === "junction" && x.wolfy.pos.junctionId === 3)).toBe(true);
+    expect(grace.states.every((x) => x.monsters[0]!.pos.kind === "junction")).toBe(true);
+    expect(grace.states.every((x) => (x.monsters[0]!.pos as { junctionId?: number }).junctionId === 3)).toBe(true);
     expect(grace.final.timers.grace).toBe(0);
 
     const moving = runSim(ctx, grace.final, 1).final;
-    expect(moving.wolfy.pos).not.toEqual(J(3));
+    expect(moving.monsters[0]!.pos).not.toEqual(J(3));
   });
 
   it("the third lost life leads to gameOver", () => {
@@ -284,21 +304,22 @@ describe("scenarios: Frightened mode (18.7)", () => {
     expect(states[0]?.score).toBe(200);
     expect(states[0]?.lives).toBe(3);
     expect(states[0]?.screen).toBe("playing");
-    expect(states[0]?.wolfy.pos).toEqual(J(3));
-    expect(states[0]?.timers.frightened).toBe(0);
-    expect(states[0]?.timers.denWait).toBe(179);
+    expect(states[0]?.monsters[0]?.pos).toEqual(J(3));
+    expect(states[0]?.timers.frightened).toBe(399); // the shared timer keeps running (10.4)
+    expect(states[0]?.monsters[0]?.denWait).toBe(179);
+    expect(states[0]?.chain).toBe(1);
 
     // Held in the Den for ticks 1 to 180 (indexes 0 to 179), with no further catch or life lost.
     for (let i = 0; i < 180; i++) {
-      expect(states[i]?.wolfy.pos).toEqual(J(3));
+      expect(states[i]?.monsters[0]?.pos).toEqual(J(3));
       expect(states[i]?.lives).toBe(3);
       expect(states[i]?.score).toBe(200);
     }
-    expect(states[179]?.timers.denWait).toBe(0);
+    expect(states[179]?.monsters[0]?.denWait).toBe(0);
 
     // Tick 181: released.
     const released = step(states[179] as GameState, ctx, []).state;
-    expect(released.wolfy.pos).not.toEqual(J(3));
+    expect(released.monsters[0]!.pos).not.toEqual(J(3));
     expect(released.lives).toBe(3);
   });
 });
@@ -332,7 +353,7 @@ describe("scenarios: live high score (18.9)", () => {
 describe("scenarios: Wolfy reaches a static target (18.11)", () => {
   it("Wolfy walks the whole Maze to a stopped Woody and catches him", () => {
     const ctx = scenarioCtx([{ corridorId: "A", distance: 50 }]);
-    const s = playing(ctx, { woody: { pos: J(1), dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null }, wolfy: wolfyAt(J(3)) });
+    const s = playing(ctx, { woody: { pos: J(1), dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null, trail: [] }, wolfy: wolfyAt(J(3)) });
     const { states } = runSim(ctx, s, 400);
 
     const caughtAt = states.findIndex((x) => x.lives < 3);

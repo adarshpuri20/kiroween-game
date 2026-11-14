@@ -116,6 +116,7 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
         dir: entersAtStart ? 1 : -1,
         heading: inc.heading,
         arrivedBy: null,
+        trail: woody.trail,
       };
       continue;
     }
@@ -147,6 +148,7 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
       dir,
       heading: headingAt(corridor, endDistance, dir),
       arrivedBy: { corridorId, end: dir > 0 ? "end" : "start" },
+      trail: woody.trail,
     };
   }
 

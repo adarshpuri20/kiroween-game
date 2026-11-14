@@ -44,7 +44,8 @@ function fakeRenderer(name: string, withDispose: boolean): FakeRenderer {
     resize() {
       r.resized += 1;
     },
-  } as FakeRenderer;
+    monsterAnchors: () => [],
+  } as unknown as FakeRenderer;
   if (withDispose) (r as { dispose?: () => void }).dispose = () => void (r.disposed += 1);
   return r;
 }

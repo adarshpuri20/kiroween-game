@@ -6,6 +6,7 @@ import type { CanvasSize } from "../render/layout";
 import type { Renderer, RendererOptions } from "../render/renderer";
 import type { GameState } from "../sim/state";
 import { bufferRatio, fitCamera, FOV_DEG, idleDrift, RENDER3D_MARGIN, TILT_DEG, type CameraPose } from "./camera";
+import { monsterAnchors3d } from "./anchors";
 import { watchContext } from "./context-loss";
 import { introProgress, introTiltDeg } from "./intro";
 import { applyFog, applyView, buildScene, disposeScene, updateScene } from "./scene";
@@ -54,6 +55,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   let pose: CameraPose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
   let distance = 1;
   let disposed = false;
+  let lastPrev: GameState | null = null;
 
   function refit(): void {
     pose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
@@ -101,8 +103,14 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       refit();
     },
+    monsterAnchors(state, alpha, prevState) {
+      return monsterAnchors3d(
+        handle.index, pose, size, config, prevState ?? lastPrev ?? state, state, alpha, reduceMotion(),
+      );
+    },
     draw(ctx, prev, state, alpha) {
       if (disposed) return;
+      lastPrev = prev;
       const rm = reduceMotion();
       updateScene(handle, prev, state, alpha, rm, state.tick);
       const progress = state.resetEpoch > 0 ? 1 : introProgress(state.tick, config.tickRate, rm);

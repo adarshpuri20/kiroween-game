@@ -7,16 +7,19 @@ import { interpolatedXY } from "../render/interpolate";
 import type { CanvasSize } from "../render/layout";
 import type { GameState } from "../sim/state";
 import {
-  applyWolfyForm, createWolfy, createWoody, WOLFY_SCALE, WOODY_SCALE, type WolfyRig, type WoodyRig,
+  applyWolfyForm, createWoody, WOODY_SCALE, type WoodyRig,
 } from "./actor-meshes";
 import {
-  flashOn, footprintDiameter, nextFacing, wobble, WOLFY_HEIGHT, WOODY_HEIGHT, wolfyForm, wolfyMaterial,
-  type WolfyForm,
+  flashOn, footprintDiameter, nextFacing, wobble, WOODY_HEIGHT, wolfyMaterial,
 } from "./actors";
+import {
+  createMonsterRigs, MONSTER_HEIGHTS, MONSTER_SCALES, monsterFootprint, monsterForm, type MonsterRig,
+} from "./monster-rigs";
 import type { CameraPose } from "./camera";
 import { createGroundDiscs, disposeGroundDiscs, writeDisc, type GroundDiscs } from "./ground-discs";
 import {
-  actorScaleFactor, discColour, discDiameter, discPulse, pickupScale, POWERUP_TARGET_PX, POWERUP_WIDTH_M,
+  actorScaleFactor, discColour, discDiameter, discPulse, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
+  POWERUP_WIDTH_M,
   TREAT_TARGET_PX, TREAT_WIDTH_M,
 } from "./readability";
 import { introProgress, introRise } from "./intro";
@@ -37,7 +40,10 @@ export type SceneHandle = {
   materials: Materials;
   props: Props;
   woody: WoodyRig;
-  wolfy: WolfyRig;
+  /** Rigs of the four monsters in MONSTER_ORDER. */
+  monsters: MonsterRig[];
+  /** Same object as monsters[0]. */
+  wolfy: MonsterRig;
   walls: Mesh;
   roofs: Mesh;
   /** Half the extent diagonal in metres. */
@@ -45,10 +51,10 @@ export type SceneHandle = {
   /** Camera and canvas for the bat-avoids-actors rule. Set by the renderer after each fit. */
   view: View | null;
   /** Last facing (yaw radians) of each actor, kept when the heading is zero. */
-  facing: { woody: number; wolfy: number };
-  /** Scratch positions written each frame (Scene_Space). */
-  actors: [Vec3, Vec3];
-  /** One instanced ground disc per actor: index 0 Woody, 1 Wolfy. */
+  facing: { woody: number; wolfy: number; monsters: number[] };
+  /** Scratch positions written each frame (Scene_Space): Woody, then the four monsters. */
+  actors: Vec3[];
+  /** One instanced ground disc per actor: index 0 Woody, 1 to 4 the monsters. */
   discs: GroundDiscs;
   /** Pickup scales from the last fit (1 before the first fit). */
   pickupScales: { treat: number; powerUp: number };
@@ -61,18 +67,19 @@ export function buildScene(maze: Maze): SceneHandle {
   const world = buildWorld(scene, data, materials);
   const props = createProps(data, materials, world.group);
   const woody = createWoody(materials);
-  const wolfy = createWolfy(materials);
-  const discs = createGroundDiscs(2);
-  scene.add(discs.mesh, woody.root, wolfy.root);
+  const monsters = createMonsterRigs(materials);
+  const discs = createGroundDiscs(1 + monsters.length);
+  scene.add(discs.mesh, woody.root);
+  for (const rig of monsters) scene.add(rig.root);
   const e = data.extent;
   const radius = Math.hypot(e.maxX - e.minX, e.maxY - e.minY) / 2;
   setFogForCamera(scene, radius * 2, radius);
   const meshNamed = (n: string): Mesh => world.group.getObjectByName(n) as Mesh;
   return {
     scene, data, index: buildMazeIndex(maze), seed: maze.seed, config: DEFAULT_CONFIG, materials, props,
-    woody, wolfy, walls: meshNamed("walls"), roofs: meshNamed("roofs"), radius, view: null,
-    facing: { woody: 0, wolfy: 0 },
-    actors: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }],
+    woody, monsters, wolfy: monsters[0]!, walls: meshNamed("walls"), roofs: meshNamed("roofs"), radius, view: null,
+    facing: { woody: 0, wolfy: 0, monsters: monsters.map(() => 0) },
+    actors: [{ x: 0, y: 0, z: 0 }, ...monsters.map(() => ({ x: 0, y: 0, z: 0 }))],
     discs, pickupScales: { treat: 1, powerUp: 1 },
   };
 }
@@ -128,25 +135,37 @@ export function updateScene(
   h.woody.inner.scale.setScalar(WOODY_SCALE * woodyFactor);
   writeActorDisc(h, 0, wp.x, wp.z, woodyFoot, woodyFactor, discColour("woody", "active"), tick, reduceMotion);
 
-  const f = interpolatedXY(h.index, prev, state, "wolfy", alpha);
-  const fp = toScene(f.x, f.y, 0);
-  h.wolfy.root.position.set(fp.x, fp.y, fp.z);
-  const before = positionToXY(h.index, prev.wolfy.pos);
-  const after = positionToXY(h.index, state.wolfy.pos);
-  h.facing.wolfy = nextFacing(h.facing.wolfy, { x: after.x - before.x, y: after.y - before.y });
-  h.wolfy.root.rotation.y = h.facing.wolfy;
-  const form = wolfyForm(state, h.config, reduceMotion);
-  const lit = flashOn(state.timers.frightened, rate, tick, reduceMotion);
-  applyWolfyForm(h.wolfy, form, wolfyMaterial(form, lit, reduceMotion), h.materials);
-  const wob = form === "frightened" || form === "frightenedFlash" ? wobble(tick, reduceMotion) : 0;
-  const wolfyFoot = footprintDiameter(form as WolfyForm) * WOLFY_SCALE;
-  const wolfyFactor = actorFactor(h, fp.x, fp.z, WOLFY_HEIGHT, wolfyFoot);
-  const base = WOLFY_SCALE * wolfyFactor;
-  h.wolfy.inner.scale.set(base * (1 + wob), base, base * (1 - wob));
-  writeActorDisc(h, 1, fp.x, fp.z, wolfyFoot, wolfyFactor, discColour("wolfy", form), tick, reduceMotion);
-
   h.actors[0] = wp;
-  h.actors[1] = fp;
+  for (let i = 0; i < h.monsters.length; i++) {
+    const rig = h.monsters[i]!;
+    const mon = state.monsters[i];
+    if (!mon) {
+      rig.root.visible = false;
+      writeDisc(h.discs, i + 1, 0, 0, 0, MONSTER_DISC_COLOURS[i]!);
+      continue;
+    }
+    rig.root.visible = true;
+    const f = interpolatedXY(h.index, prev, state, i, alpha);
+    const fp = toScene(f.x, f.y, 0);
+    rig.root.position.set(fp.x, fp.y, fp.z);
+    const before = positionToXY(h.index, (prev.monsters[i] ?? mon).pos);
+    const after = positionToXY(h.index, mon.pos);
+    const face = nextFacing(h.facing.monsters[i]!, { x: after.x - before.x, y: after.y - before.y });
+    h.facing.monsters[i] = face;
+    if (i === 0) h.facing.wolfy = face;
+    rig.root.rotation.y = face;
+    const form = monsterForm(state, i, h.config, reduceMotion);
+    const lit = flashOn(state.timers.frightened, rate, tick, reduceMotion);
+    applyWolfyForm(rig, form, wolfyMaterial(form, lit, reduceMotion), h.materials);
+    const wob = form === "frightened" || form === "frightenedFlash" ? wobble(tick, reduceMotion) : 0;
+    const foot = monsterFootprint(i, form);
+    const factor = actorFactor(h, fp.x, fp.z, MONSTER_HEIGHTS[i]!, foot);
+    const base = MONSTER_SCALES[i]! * factor;
+    rig.inner.scale.set(base * (1 + wob), base, base * (1 - wob));
+    const colour = i === 0 ? discColour("wolfy", form) : discColour("monster", form, MONSTER_DISC_COLOURS[i]);
+    writeActorDisc(h, i + 1, fp.x, fp.z, foot, factor, colour, tick, reduceMotion);
+    h.actors[i + 1] = fp;
+  }
   updateLamps(h.props, tick, h.seed, reduceMotion);
   updatePickups(
     h.props, state.treatsEaten, state.treatsLeft, state.powerUpsTaken, tick, reduceMotion,
