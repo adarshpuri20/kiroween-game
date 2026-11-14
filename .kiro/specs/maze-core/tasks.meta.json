@@ -1,0 +1,602 @@
+{
+  "pbtResults": {
+    "2.5 Write property test for Neighbourhood_ID derivation": {
+      "status": "passed",
+      "lastRunTimestamp": 1794626815641
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `package.json`, `tsconfig.json`, `vitest.config.ts` and `.gitignore`, and install pinned dependencies": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626392466
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626409656
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626545704
+      }
+    ],
+    "1.2 Add shared property config and a smoke test": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626392995
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626563681
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626602314
+      }
+    ],
+    "2.1 Create `maze/types.ts`, `maze/errors.ts` and `maze/options.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626393291
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626616521
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626659800
+      }
+    ],
+    "2.2 Create `maze/neighbourhood-id.ts`, `maze/preset.ts` and `maze/preset-io.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626393564
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626672685
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626727448
+      }
+    ],
+    "2.3 Write unit tests for options, seed, Neighbourhood_ID and preset parsing": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626393789
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626741392
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626824097
+      }
+    ],
+    "2.4 Write property test for seed validation": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626393951
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626742040
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626824734
+      }
+    ],
+    "2.5 Write property test for Neighbourhood_ID derivation": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626394070
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626742887
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626825598
+      }
+    ],
+    "2.6 Write property test for invalid presets": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626394218
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626743660
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626826557
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626394336
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626853313
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626881537
+      }
+    ],
+    "4.1 Create `maze/scripts/fetch-preset.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626394485
+      },
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626899431
+      }
+    ],
+    "4.2 Write unit tests for the fetch script arguments, helpers and failure paths": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626394654
+      }
+    ],
+    "4.3 Fetch and cache the real Gaslamp preset (needs confirmation before running)": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626394794
+      }
+    ],
+    "4.4 Write smoke tests for the real preset file": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626394947
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626395091
+      }
+    ],
+    "6.1 Create `maze/projection.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626395211
+      }
+    ],
+    "6.2 Create `maze/select-ways.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626395319
+      }
+    ],
+    "6.3 Create `maze/clip.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626395457
+      }
+    ],
+    "6.4 Write unit tests for projection, way selection and clipping": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626395580
+      }
+    ],
+    "6.5 Write property test for projection accuracy": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626395880
+      }
+    ],
+    "6.6 Write property test for way selection": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626396009
+      }
+    ],
+    "7.1 Create `tests/maze/support/gaslamp.ts` and `tests/maze/support/synthetic-extract.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626396132
+      }
+    ],
+    "7.2 Create `tests/maze/support/maze-checks.ts` (independent oracles)": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626396242
+      }
+    ],
+    "7.3 Write unit tests for the Synthetic_Extract_Arbitrary coverage and oracles": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626396390
+      }
+    ],
+    "8. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626396566
+      }
+    ],
+    "9.1 Create `maze/graph-build.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626396729
+      }
+    ],
+    "9.2 Create `maze/dead-ends.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626396899
+      }
+    ],
+    "9.3 Create `maze/merge.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397032
+      }
+    ],
+    "9.4 Create `maze/dissolve.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397172
+      }
+    ],
+    "9.5 Create `maze/simplify.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397319
+      }
+    ],
+    "9.6 Create `maze/components.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397474
+      }
+    ],
+    "9.7 Write unit tests for graph build, dead ends, merging, dissolving and components": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397597
+      }
+    ],
+    "9.8 Write property test for simplification idempotence": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397730
+      }
+    ],
+    "9.9 Write property test for Junction and Corridor construction": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397851
+      }
+    ],
+    "10. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626397948
+      }
+    ],
+    "11.1 Create `maze/corridor-ids.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626398052
+      }
+    ],
+    "11.2 Create `maze/shortest-paths.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626398230
+      }
+    ],
+    "11.3 Create `maze/start-den.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626398480
+      }
+    ],
+    "11.4 Create `maze/power-ups.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626398609
+      }
+    ],
+    "11.5 Create `maze/treats.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626398749
+      }
+    ],
+    "11.6 Write unit tests for identifiers, paths, start, den, power-ups and treats": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626398925
+      }
+    ],
+    "12. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626399240
+      }
+    ],
+    "13.1 Create `maze/generate.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626399539
+      }
+    ],
+    "13.2 Create `maze/serialize.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626399761
+      }
+    ],
+    "13.3 Create `maze/parse-maze.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626400004
+      }
+    ],
+    "13.4 Create `maze/build-from-file.ts` and `maze/index.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626400213
+      }
+    ],
+    "13.5 Write unit tests for the generator, serialiser and Gaslamp build": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626400437
+      }
+    ],
+    "14. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626400612
+      }
+    ],
+    "15.1 Write property test for connectivity": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626400798
+      }
+    ],
+    "15.2 Write property test for reachability": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626400993
+      }
+    ],
+    "15.3 Write property test for simplification invariants": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626401166
+      }
+    ],
+    "15.4 Write property test for determinism": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626401346
+      }
+    ],
+    "15.5 Write property test for Seed independence": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626401519
+      }
+    ],
+    "15.6 Write property test for the serialisation round trip": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626401655
+      }
+    ],
+    "15.7 Write property test for generation never throwing": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626401794
+      }
+    ],
+    "15.8 Write property test for too-small graphs": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626401903
+      }
+    ],
+    "15.9 Write property test for clipping inside the Bbox": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626402006
+      }
+    ],
+    "15.10 Write property test for geometry and rounding": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626402101
+      }
+    ],
+    "15.11 Write property test for identifiers and order independence": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626402254
+      }
+    ],
+    "15.12 Write property test for treat placement": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626402429
+      }
+    ],
+    "15.13 Write property test for power-up selection": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626402725
+      }
+    ],
+    "15.14 Write property test for Puppy_Start and Den": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626402886
+      }
+    ],
+    "15.15 Write property test for Fetch_Time independence": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403027
+      }
+    ],
+    "15.16 Write property test for invalid Maze JSON": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403151
+      }
+    ],
+    "16. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403279
+      }
+    ],
+    "17.1 Create `maze/scripts/stats.ts`": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403391
+      }
+    ],
+    "17.2 Write unit tests for the stats script and its path argument": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403507
+      }
+    ],
+    "17.3 Run the stats script on the real preset": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403606
+      }
+    ],
+    "18.1 Write the source scan test": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403722
+      }
+    ],
+    "19. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626403846
+      }
+    ],
+    "1. Project setup and tooling": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626602766
+      }
+    ],
+    "2. Core types, options, seed and preset parsing": [
+      {
+        "executionId": "72927d04-0e9f-44eb-a04c-781013ee0a95",
+        "chatSessionId": "sess_dac5cfa0-47d8-4621-89df-794bbb17bd23",
+        "timestamp": 1794626826803
+      }
+    ]
+  }
+}

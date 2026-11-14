@@ -1,0 +1,20 @@
+{
+  "name": "woodys-maze-chase",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:prop": "vitest run .prop.test.ts",
+    "typecheck": "tsc --noEmit",
+    "fetch:preset": "tsx maze/scripts/fetch-preset.ts",
+    "stats": "tsx maze/scripts/stats.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "fast-check": "4.10.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
