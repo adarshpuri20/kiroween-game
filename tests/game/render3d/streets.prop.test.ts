@@ -1,5 +1,5 @@
-// Feature: render-3d, Property 7: Street ribbons follow corridor polylines
-// **Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 5.6**
+// Feature: render-3d-readability, Property 3: Street ribbons have the new widths and stay on the centreline
+// **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.9, 9.9**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -80,8 +80,12 @@ describe("buildStreets", () => {
   it("ribbons have the documented widths on a straight street", () => {
     const g = buildStreets([{ polyline: [[0, 0], [100, 0]] }]);
     const width = (r: RibbonGeometry) => Math.abs((r.positions[2] as number) - (r.positions[5] as number));
+    expect(STREET_WIDTH).toBe(22);
+    expect(SIDEWALK_WIDTH).toBe(3);
     expect(width(g.asphalt)).toBeCloseTo(STREET_WIDTH, 9);
+    expect(width(g.asphalt)).toBeCloseTo(22, 9);
     expect(width(g.sidewalk)).toBeCloseTo(STREET_WIDTH + 2 * SIDEWALK_WIDTH, 9);
+    expect(width(g.sidewalk)).toBeCloseTo(28, 9);
     expect(width(g.glow)).toBeCloseTo(GLOW_WIDTH, 9);
     expect(g.glow.positions.length / 3).toBe(8);
   });

@@ -10,11 +10,21 @@ import type { Vec3 } from "./world";
 
 export type WolfyForm = "active" | "frightened" | "frightenedFlash" | "den";
 
+/**
+ * Authored-unit footprint width of a form: the body part's z size, which lies across the street because models
+ * face along the corridor (+x). Multiply by the model scale for metres. (Forest, 2026-11-14: measure across the street.)
+ */
+export function footprintDiameter(form: WolfyForm | "woody"): number {
+  const parts = form === "woody" ? WOODY_PARTS : wolfyParts(form);
+  const body = parts.find((p) => p.name === "body");
+  return body ? body.size[2] : 0;
+}
+
 /** Model heights in metres. Exaggerated, like the 2D sprites, so characters read at 1080p. */
 export const WOODY_HEIGHT = 20;
 export const WOLFY_HEIGHT = 22;
 /** Screen size every actor must reach at the required canvas sizes (requirement 9.10). */
-export const MIN_ACTOR_PX = 16;
+export const MIN_ACTOR_PX = 28;
 
 const FLASH_PERIOD_TICKS = 10;
 

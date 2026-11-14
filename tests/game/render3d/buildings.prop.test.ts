@@ -1,5 +1,5 @@
-// Feature: render-3d, Property 9: Heights and windows are deterministic and in range
-// **Validates: Requirements 5.7, 6.6, 6.7, 6.8, 6.9, 6.10, 14.3, 14.6**
+// Feature: render-3d-readability, Properties 4-6: heights, setback, determinism
+// **Validates: Requirements 3.1-3.8, 3.10, 3.11, 7.1, 7.5, 9.3, 9.4**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Maze } from "../../../maze/types";
@@ -15,7 +15,10 @@ import {
   MIN_HEIGHT,
   MIN_LIT_SHARE,
 } from "../../../game/render3d/buildings";
+import { TILT_DEG } from "../../../game/render3d/camera";
+import { CELL, OCCLUSION_TAN } from "../../../game/render3d/footprints";
 import { hash32 } from "../../../game/render3d/prng";
+import { SIDEWALK_WIDTH, STREET_WIDTH } from "../../../game/render3d/streets";
 import { windowLitAt } from "../../../game/render3d/window-texture";
 import { propConfig } from "../../support/prop-config";
 
@@ -37,8 +40,110 @@ const mazeArb = fc
       }) as unknown as Maze,
   );
 
+type Pl = readonly (readonly [number, number])[];
+
+// Exact distance from an axis-aligned rectangle to a segment: 0 if they cross, else the min of endpoint and corner distances.
+function rectToPolyline(x0: number, y0: number, x1: number, y1: number, pl: Pl): number {
+  let best = Infinity;
+  const corners: [number, number][] = [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1],
+  ];
+  for (let i = 0; i + 1 < pl.length; i++) {
+    const [ax, ay] = pl[i] as readonly [number, number];
+    const [bx, by] = pl[i + 1] as readonly [number, number];
+    const inside = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    if (inside(ax, ay) || inside(bx, by)) return 0;
+    for (const [px, py] of [[ax, ay], [bx, by]] as const) {
+      best = Math.min(best, Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1)));
+    }
+    for (const [cx, cy] of corners) {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / len2));
+      best = Math.min(best, Math.hypot(ax + t * dx - cx, ay + t * dy - cy));
+    }
+    // Segment crossing a rectangle edge gives distance 0.
+    for (let k = 0; k < 4; k++) {
+      const [px, py] = corners[k] as [number, number];
+      const [qx, qy] = corners[(k + 1) % 4] as [number, number];
+      const d1 = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+      const d2 = (bx - ax) * (qy - ay) - (by - ay) * (qx - ax);
+      const d3 = (qx - px) * (ay - py) - (qy - py) * (ax - px);
+      const d4 = (qx - px) * (by - py) - (qy - py) * (bx - px);
+      if (d1 * d2 < 0 && d3 * d4 < 0) return 0;
+    }
+  }
+  return best;
+}
+
 describe("buildings", () => {
-  it("Property 9: heights are integers 8..30, lit share is 15%..45%, and output repeats exactly", () => {
+  it("Property 5: real distance from the asphalt edge is at least height * tan(OCCLUSION_ANGLE)", () => {
+    // **Validates: Requirements 3.3, 3.4, 3.5**
+    fc.assert(
+      fc.property(mazeArb, (maze) => {
+        const grid = buildingGrid(maze);
+        for (const s of buildBuildings(maze)) {
+          if (!Number.isInteger(s.height) || s.height < MIN_HEIGHT || s.height > MAX_HEIGHT) return false;
+          let real = Infinity;
+          for (const cell of s.cells) {
+            const c = cell % grid.cols;
+            const r = (cell - c) / grid.cols;
+            const x0 = grid.minX + c * CELL;
+            const y0 = grid.minY + r * CELL;
+            for (const k of maze.corridors) {
+              real = Math.min(real, rectToPolyline(x0, y0, x0 + CELL, y0 + CELL, k.polyline as Pl));
+            }
+          }
+          const setback = real - STREET_WIDTH / 2;
+          if (setback + 1e-9 < s.height * OCCLUSION_TAN) return false;
+          if (s.height * Math.tan((TILT_DEG * Math.PI) / 180) > setback + SIDEWALK_WIDTH + 1e-9) return false;
+          if (s.clearance + 1e-9 < s.height * OCCLUSION_TAN) return false;
+        }
+        return true;
+      }),
+      propConfig("setback"),
+    );
+  });
+
+  it("Property 6: building does not call Math.random and cells stay inside the bounding box", () => {
+    // **Validates: Requirements 3.6, 3.7, 7.1, 7.5**
+    const orig = Math.random;
+    let calls = 0;
+    Math.random = () => {
+      calls++;
+      return orig();
+    };
+    try {
+      fc.assert(
+        fc.property(mazeArb, (maze) => {
+          const grid = buildingGrid(maze);
+          const xs = maze.corridors.flatMap((k) => k.polyline.map((p) => p[0]));
+          const ys = maze.corridors.flatMap((k) => k.polyline.map((p) => p[1]));
+          for (const s of buildBuildings(maze)) {
+            for (const cell of s.cells) {
+              const c = cell % grid.cols;
+              const r = (cell - c) / grid.cols;
+              if (grid.minX + c * CELL < Math.min(...xs) - 1e-9) return false;
+              if (grid.minY + r * CELL < Math.min(...ys) - 1e-9) return false;
+              if (grid.minX + (c + 1) * CELL > Math.max(...xs) + 1e-9) return false;
+              if (grid.minY + (r + 1) * CELL > Math.max(...ys) + 1e-9) return false;
+            }
+          }
+          return true;
+        }),
+        propConfig("no random"),
+      );
+    } finally {
+      Math.random = orig;
+    }
+    expect(calls).toBe(0);
+  });
+
+  it("Property 6: heights are integers 3..9, lit share is 15%..45%, and output repeats exactly", () => {
     fc.assert(
       fc.property(mazeArb, (maze) => {
         const a = buildBuildings(maze);
@@ -46,9 +151,12 @@ describe("buildings", () => {
         if (JSON.stringify(a.map(toPlain)) !== JSON.stringify(b.map(toPlain))) return false;
         for (const s of a) {
           if (!Number.isInteger(s.height) || s.height < MIN_HEIGHT || s.height > MAX_HEIGHT) return false;
-          if (s.litWindows.length === 0) continue;
-          const lit = s.litWindows.reduce((n, v) => n + v, 0);
-          const share = lit / s.litWindows.length;
+          const n = s.litWindows.length;
+          if (n === 0) continue;
+          // With very few windows no whole number of lit windows lies in 15%..45%; the logic then lights the minimum.
+          if (Math.ceil(MIN_LIT_SHARE * n) > Math.floor(MAX_LIT_SHARE * n)) continue;
+          const lit = s.litWindows.reduce((m, v) => m + v, 0);
+          const share = lit / n;
           if (share < MIN_LIT_SHARE - 1e-12 || share > MAX_LIT_SHARE + 1e-12) return false;
         }
         return true;

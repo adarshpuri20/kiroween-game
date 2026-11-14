@@ -3,7 +3,14 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../game/config";
 import { interpolatedXY } from "../../../game/render/interpolate";
-import { buildScene, updateScene } from "../../../game/render3d/scene";
+import { Matrix4, Quaternion, Vector3 } from "three";
+import { WOLFY_SCALE, WOODY_SCALE } from "../../../game/render3d/actor-meshes";
+import { footprintDiameter, WOLFY_HEIGHT, WOODY_HEIGHT } from "../../../game/render3d/actors";
+import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
+import {
+  actorScaleFactor, discDiameter, WOLFY_DISC_COLOUR, WOODY_DISC_COLOUR,
+} from "../../../game/render3d/readability";
+import { applyView, buildScene, updateScene } from "../../../game/render3d/scene";
 import { countScene } from "../../../game/render3d/scene-stats";
 import { toLocal } from "../../../game/render3d/world";
 import { createRound, type GameState } from "../../../game/sim/state";
@@ -61,6 +68,49 @@ describe("updateScene", () => {
         expect(got.y).toBeCloseTo(want.y, 9);
       }
     }
+  });
+
+  it(gaslampName("writes a disc per actor, scales actors from the view and rewrites pickups on refit"), () => {
+    const s = states();
+    if (!s || !gaslampMaze) return;
+    const scene = buildScene(gaslampMaze);
+    // Before the first refit the factor is 1.
+    updateScene(scene, s.prev, s.state, 0.5, true, 30);
+    expect(scene.woody.inner.scale.x).toBeCloseTo(WOODY_SCALE, 9);
+    expect(scene.wolfy.inner.scale.y).toBeCloseTo(WOLFY_SCALE, 9);
+
+    const size = { width: 1280, height: 720 };
+    const pose = fitCamera(scene.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
+    expect(pose.tiltDeg).toBeCloseTo(35, 0);
+    applyView(scene, pose, size);
+    const before = scene.props.treats.mesh.instanceMatrix.version;
+    updateScene(scene, s.prev, s.state, 0.5, true, 30);
+    expect(scene.props.treats.mesh.instanceMatrix.version).toBeGreaterThan(before);
+    expect(scene.pickupScales.treat).toBeGreaterThan(1);
+
+    const wp = scene.woody.root.position;
+    const fp = scene.wolfy.root.position;
+    const wf = actorScaleFactor(pose, size, wp.x, wp.z, WOODY_HEIGHT, footprintDiameter("woody") * WOODY_SCALE);
+    const ff = actorScaleFactor(pose, size, fp.x, fp.z, WOLFY_HEIGHT, footprintDiameter("active") * WOLFY_SCALE);
+    expect(wf).toBeGreaterThan(1);
+    expect(scene.woody.inner.scale.x).toBeCloseTo(WOODY_SCALE * wf, 9);
+    expect(scene.wolfy.inner.scale.y).toBeCloseTo(WOLFY_SCALE * ff, 9);
+
+    const m = new Matrix4();
+    const pos = new Vector3();
+    const scl = new Vector3();
+    const q = new Quaternion();
+    const discs = [[wp, footprintDiameter("woody") * WOODY_SCALE, wf], [fp, footprintDiameter("active") * WOLFY_SCALE, ff]] as const;
+    discs.forEach(([p, foot, f], i) => {
+      scene.discs.mesh.getMatrixAt(i, m);
+      m.decompose(pos, q, scl);
+      // Instance matrices are Float32.
+      expect(pos.x).toBeCloseTo(p.x, 3);
+      expect(pos.z).toBeCloseTo(p.z, 3);
+      expect(scl.x * 2).toBeCloseTo(discDiameter(foot, f), 3);
+    });
+    expect(scene.discs.colours).toEqual([WOODY_DISC_COLOUR, WOLFY_DISC_COLOUR]);
+    expect(scene.scene.children).toContain(scene.discs.mesh);
   });
 
   it(gaslampName("eaten treats leave the draw count and the budget holds after an update"), () => {

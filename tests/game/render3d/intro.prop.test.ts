@@ -2,7 +2,7 @@
 // **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { fitCamera, projectToCanvas, TILT_DEG, MAX_BUILDING_HEIGHT, type CameraPose } from "../../../game/render3d/camera";
+import { fitCamera, projectToCanvas, TILT_DEG, MAX_BUILDING_HEIGHT, RENDER3D_MARGIN, type CameraPose } from "../../../game/render3d/camera";
 import { easeOutCubic, INTRO_SECONDS, introProgress, introRise, introTiltDeg } from "../../../game/render3d/intro";
 import type { Extent } from "../../../game/render/layout";
 import { propConfig } from "../../support/prop-config";
@@ -42,6 +42,20 @@ describe("intro", () => {
     );
   });
 
+  it("Feature: render-3d-readability, Property 2: intro ends at the Play_Tilt (Validates: Requirements 1.2, 1.8)", () => {
+    expect(TILT_DEG).toBe(35);
+    expect(introTiltDeg(0)).toBe(0);
+    fc.assert(
+      fc.property(tickArb, rateArb, fc.boolean(), (tick, rate, reduce) => {
+        const p = introProgress(tick, rate, reduce);
+        if (reduce) return p === 1 && introTiltDeg(p) === TILT_DEG;
+        if (tick >= Math.ceil(INTRO_SECONDS * rate)) return p === 1 && introTiltDeg(p) === TILT_DEG;
+        return introTiltDeg(p) <= TILT_DEG;
+      }),
+      propConfig("intro ends at play tilt"),
+    );
+  });
+
   it("Property 15: end points of tilt and rise, and rise stays in 0..1 and is monotonic", () => {
     expect(introTiltDeg(0)).toBe(0);
     expect(introTiltDeg(1)).toBe(TILT_DEG);
@@ -66,7 +80,7 @@ describe("intro", () => {
       .record({ x: num(-500, 500), y: num(-500, 500), w: num(10, 800), h: num(10, 800) })
       .map((r): Extent => ({ minX: r.x, minY: r.y, maxX: r.x + r.w, maxY: r.y + r.h }));
     const canvasArb = fc.record({ width: fc.integer({ min: 640, max: 2560 }), height: fc.integer({ min: 480, max: 1600 }) });
-    const margins = { side: 16, top: 64, bottom: 16 };
+    const margins = RENDER3D_MARGIN;
     fc.assert(
       fc.property(extentArb, canvasArb, num(0, 1), (e, canvas, progress) => {
         const tilt = introTiltDeg(progress);

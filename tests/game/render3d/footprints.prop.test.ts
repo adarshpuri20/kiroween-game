@@ -1,5 +1,5 @@
-// Feature: render-3d, Property 8: Footprint rules
-// **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.11, 6.12**
+// Feature: render-3d-readability, Property 4: Street_Cells and footprint cells never overlap
+// **Validates: Requirements 3.1, 3.2, 3.6**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -7,9 +7,13 @@ import {
   buildGrid,
   CELL,
   groupFootprints,
+  keepCell,
+  MAX_CLEARANCE_QUERY,
+  setbackMask,
   STREET_REACH,
-  streetMask,
+  streetDistanceField,
 } from "../../../game/render3d/footprints";
+import { SIDEWALK_WIDTH, STREET_WIDTH } from "../../../game/render3d/streets";
 import { propConfig } from "../../support/prop-config";
 
 const coord = fc.integer({ min: 0, max: 40000 }).map((n) => n / 100);
@@ -37,14 +41,20 @@ function distToPolyline(px: number, py: number, pl: readonly (readonly [number, 
 }
 
 describe("footprints", () => {
-  it("Property 8: footprint cells are inside the box, off Street_Cells, unshared, 4 m wide", () => {
+  it("the street reach is derived from the street and sidewalk widths (14 m)", () => {
+    expect(STREET_REACH).toBe(STREET_WIDTH / 2 + SIDEWALK_WIDTH);
+    expect(STREET_REACH).toBe(14);
+  });
+
+  it("Property 4: footprint cells are inside the box, off Street_Cells, unshared, 4 m wide", () => {
     fc.assert(
       fc.property(corridorsArb, (corridors) => {
         const box = boxOf(corridors);
         const grid = buildGrid(box);
-        const mask = streetMask(grid, corridors);
+        const field = streetDistanceField(grid, corridors);
+        const mask = setbackMask(field);
         const feet = groupFootprints(grid, mask);
-        const again = groupFootprints(grid, streetMask(grid, corridors));
+        const again = groupFootprints(grid, setbackMask(streetDistanceField(grid, corridors)));
         if (JSON.stringify(again) !== JSON.stringify(feet)) return false;
         const used = new Set<number>();
         for (const f of feet) {
@@ -54,6 +64,7 @@ describe("footprints", () => {
           let maxR = -Infinity;
           for (const i of f.cells) {
             if (used.has(i) || mask[i] !== 0) return false;
+            if ((field[i] as number) <= STREET_REACH) return false;
             used.add(i);
             const c = i % grid.cols;
             const r = (i - c) / grid.cols;
@@ -75,30 +86,30 @@ describe("footprints", () => {
     );
   });
 
-  it("Property 8: Street_Cell marking matches the 6.5 m distance rule", () => {
+  it("Property 4: the distance field matches a brute-force distance to the polylines (capped at 30 m)", () => {
     fc.assert(
       fc.property(corridorsArb, (corridors) => {
         const grid = buildGrid(boxOf(corridors));
-        const mask = streetMask(grid, corridors);
-        for (let i = 0; i < mask.length; i++) {
+        const field = streetDistanceField(grid, corridors);
+        for (let i = 0; i < field.length; i++) {
           const c = i % grid.cols;
           const r = (i - c) / grid.cols;
           const cx = grid.minX + (c + 0.5) * CELL;
           const cy = grid.minY + (r + 0.5) * CELL;
-          const d = Math.min(...corridors.map((k) => distToPolyline(cx, cy, k.polyline)));
-          if (Math.abs(d - STREET_REACH) < 1e-6) continue;
-          if ((mask[i] === 1) !== d < STREET_REACH) return false;
+          const d = Math.min(MAX_CLEARANCE_QUERY, ...corridors.map((k) => distToPolyline(cx, cy, k.polyline)));
+          if (Math.abs((field[i] as number) - d) > 1e-9) return false;
+          if (keepCell(field[i] as number) && d <= STREET_REACH) return false;
         }
         return true;
       }),
-      propConfig("street mask"),
+      propConfig("distance field"),
     );
   });
 
   it("an empty maze gives zero footprints and no error", () => {
     const grid = buildGrid({ minX: 0, minY: 0, maxX: 0, maxY: 0 });
-    expect(groupFootprints(grid, streetMask(grid, []))).toEqual([]);
+    expect(groupFootprints(grid, setbackMask(streetDistanceField(grid, [])))).toEqual([]);
     const wide = buildGrid({ minX: 0, minY: 0, maxX: 100, maxY: 100 });
-    expect(groupFootprints(wide, streetMask(wide, []))).toEqual([]);
+    expect(groupFootprints(wide, setbackMask(streetDistanceField(wide, [])))).toEqual([]);
   });
 });

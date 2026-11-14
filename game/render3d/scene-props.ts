@@ -20,6 +20,7 @@ import { lampIntensity } from "./lamps";
 import type { Materials } from "./materials";
 import { mergeGeometries } from "./mesh-parts";
 import { powerUpPulseScale, visiblePowerUpIndices, visibleTreatIndices } from "./pickups";
+import { PICKUP_RENDER_ORDER } from "./readability";
 import type { SceneData } from "./scene-data";
 import type { Vec3 } from "./world";
 
@@ -41,6 +42,8 @@ type Pickups = {
   ref: readonly boolean[] | null;
   left: number;
   ids: Int32Array;
+  /** Scale the instance matrices were last written with. */
+  scale: number;
 };
 
 export type Props = {
@@ -80,7 +83,9 @@ function instanced(g: BufferGeometry, m: Materials[keyof Materials], n: number, 
 }
 
 function pickups(g: BufferGeometry, m: Materials[keyof Materials], base: readonly Vec3[], name: string): Pickups {
-  return { mesh: instanced(g, m, base.length, name), base, ref: null, left: -1, ids: new Int32Array(0) };
+  const mesh = instanced(g, m, base.length, name);
+  mesh.renderOrder = PICKUP_RENDER_ORDER;
+  return { mesh, base, ref: null, left: -1, ids: new Int32Array(0), scale: 1 };
 }
 
 export function createProps(data: SceneData, m: Materials, parent: Group): Props {
@@ -138,15 +143,29 @@ function writePickups(p: Pickups, y: number, scale: number): void {
   p.mesh.instanceMatrix.needsUpdate = true;
 }
 
-/** Treats are rewritten only when the eaten set changes; pumpkins every frame (pulse). */
+/** Forces both pickup buffers to be rewritten on the next update (after a refit). */
+export function markPickupsDirty(props: Props): void {
+  props.treats.ref = null;
+  props.powerUps.ref = null;
+}
+
+/**
+ * Treats are rewritten only when the eaten set or the treat scale changes; pumpkins every frame (pulse).
+ * Base heights scale with the pickup scale so the pickups stay on the ground at any size.
+ */
 export function updatePickups(
   props: Props, treatsEaten: readonly boolean[], treatsLeft: number, powerUpsTaken: readonly boolean[],
-  tick: number, reduceMotion: boolean,
+  tick: number, reduceMotion: boolean, treatScale = 1, powerUpScale = 1,
 ): void {
-  if (refresh(props.treats, treatsEaten, treatsLeft, visibleTreatIndices)) writePickups(props.treats, TREAT_Y, 1);
+  const changed = refresh(props.treats, treatsEaten, treatsLeft, visibleTreatIndices);
+  if (changed || props.treats.scale !== treatScale) {
+    props.treats.scale = treatScale;
+    writePickups(props.treats, TREAT_Y * treatScale, treatScale);
+  }
   const taken = powerUpsTaken.reduce((n, t) => n + (t ? 1 : 0), 0);
   refresh(props.powerUps, powerUpsTaken, taken, visiblePowerUpIndices);
-  writePickups(props.powerUps, PUMPKIN_Y, powerUpPulseScale(tick, reduceMotion));
+  props.powerUps.scale = powerUpScale;
+  writePickups(props.powerUps, PUMPKIN_Y * powerUpScale, powerUpScale * powerUpPulseScale(tick, reduceMotion));
 }
 
 export type View = { pose: CameraPose; canvas: CanvasSize };

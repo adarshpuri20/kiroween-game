@@ -1,5 +1,6 @@
-// Task 7.2: frame budget of the Gaslamp scene, counted from the scene graph without WebGL.
+// Task 7.2 / render-3d-readability 9.1: frame budget of the Gaslamp scene, counted from the scene graph without WebGL.
 // **Validates: Requirements 6.10, 7.1, 7.3, 7.4, 7.7, 7.8, 8.3, 13.1, 13.2, 13.3, 13.4, 13.5**
+// **Validates (render-3d-readability): Requirements 8.1, 8.2**
 import { describe, expect, it } from "vitest";
 import { buildScene } from "../../../game/render3d/scene";
 import { countLights, countNamed, countScene } from "../../../game/render3d/scene-stats";
@@ -30,13 +31,23 @@ function syntheticMaze(blocks: number): Maze {
 describe("scene budget (Gaslamp)", () => {
   const scene = gaslampAvailable && gaslampMaze ? buildScene(gaslampMaze) : null;
 
-  it(gaslampName("at most 40 draw calls and 120,000 triangles (and inside the 80 / 250,000 caps)"), () => {
+  it(gaslampName("at most 40 draw calls and 120,000 triangles, counting the ground-disc mesh"), () => {
     if (!scene) return;
     const s = countScene(scene.scene);
     expect(s.drawCalls).toBeLessThanOrEqual(40);
     expect(s.triangles).toBeLessThanOrEqual(120_000);
-    expect(s.drawCalls).toBeLessThanOrEqual(80);
-    expect(s.triangles).toBeLessThanOrEqual(250_000);
+
+    // The disc mesh is part of the counted scene: removing it lowers both totals.
+    const disc = scene.scene.getObjectByName("groundDiscs");
+    expect(disc).toBeDefined();
+    expect(disc?.parent).not.toBeNull();
+    const withDisc = s;
+    const parent = disc!.parent!;
+    parent.remove(disc!);
+    const without = countScene(scene.scene);
+    parent.add(disc!);
+    expect(withDisc.drawCalls).toBe(without.drawCalls + 1);
+    expect(withDisc.triangles).toBeGreaterThan(without.triangles);
   });
 
   it(gaslampName("at most 4 lights"), () => {

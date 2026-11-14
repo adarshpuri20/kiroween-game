@@ -2,8 +2,16 @@
 // **Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { WOLFY_SCALE, WOODY_SCALE } from "../../../game/render3d/actor-meshes";
+import {
+  actorScaleFactor,
+  ACTOR_MIN_PX_CAPPED,
+  footprintCapScale,
+  wantedScale,
+} from "../../../game/render3d/readability";
 import {
   actorScreenHeightPx,
+  footprintDiameter,
   flashOn,
   MIN_ACTOR_PX,
   nextFacing,
@@ -18,10 +26,10 @@ import {
   wolfyParts,
   type WolfyForm,
 } from "../../../game/render3d/actors";
-import { fitCamera, TILT_DEG } from "../../../game/render3d/camera";
+import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import { SIDEWALK_WIDTH, STREET_WIDTH } from "../../../game/render3d/streets";
 import { DEFAULT_CONFIG } from "../../../game/config";
-import { mazeExtent, RENDER_MARGIN } from "../../../game/render/extent";
+import { mazeExtent } from "../../../game/render/extent";
 import type { GameState } from "../../../game/sim/state";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
 import { propConfig } from "../../support/prop-config";
@@ -109,18 +117,27 @@ describe("Property 14: character screen height", () => {
     { width: 1080, height: 1729 },
     { width: 1280, height: 720 },
   ];
-  it.skipIf(!gaslampAvailable)(gaslampName("Woody and Wolfy are at least 16 px tall everywhere in the Gaslamp maze"), () => {
+  const models = [
+    { height: WOODY_HEIGHT, footprint: footprintDiameter("woody") * WOODY_SCALE },
+    { height: WOLFY_HEIGHT, footprint: footprintDiameter("active") * WOLFY_SCALE },
+  ];
+  it.skipIf(!gaslampAvailable)(gaslampName("Woody and Wolfy reach the pixel floor everywhere in the Gaslamp maze"), () => {
     if (gaslampMaze === null) return;
     const e = mazeExtent(gaslampMaze);
     const pad = STREET_WIDTH / 2 + SIDEWALK_WIDTH;
     const ext = { minX: e.minX - pad, minY: e.minY - pad, maxX: e.maxX + pad, maxY: e.maxY + pad };
-    const poses = sizes.map((s) => ({ s, pose: fitCamera(ext, s, RENDER_MARGIN, TILT_DEG) }));
+    const poses = sizes.map((s) => ({ s, pose: fitCamera(ext, s, RENDER3D_MARGIN, TILT_DEG) }));
     fc.assert(
       fc.property(num(0, 1), num(0, 1), (u, v) => {
-        const at = { x: e.minX + u * (e.maxX - e.minX), y: 0, z: -(e.minY + v * (e.maxY - e.minY)) };
+        const x = e.minX + u * (e.maxX - e.minX);
+        const z = -(e.minY + v * (e.maxY - e.minY));
         for (const { s, pose } of poses) {
-          if (actorScreenHeightPx(pose, s, at, WOODY_HEIGHT) < MIN_ACTOR_PX) return false;
-          if (actorScreenHeightPx(pose, s, at, WOLFY_HEIGHT) < MIN_ACTOR_PX) return false;
+          for (const m of models) {
+            const k = actorScaleFactor(pose, s, x, z, m.height, m.footprint);
+            const capped = footprintCapScale(m.footprint) < wantedScale(pose, s, x, z, m.height);
+            const floor = capped ? ACTOR_MIN_PX_CAPPED : MIN_ACTOR_PX;
+            if (actorScreenHeightPx(pose, s, { x, y: 0, z }, m.height * k) < floor) return false;
+          }
         }
         return true;
       }),

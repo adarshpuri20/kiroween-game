@@ -2,7 +2,13 @@
 // **Validates: Requirements 4.1, 4.2, 14.3**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { Color, type Mesh, MeshBasicMaterial } from "three";
+import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
+import { NIGHT_GROUND_COLOUR } from "../../../game/render3d/materials";
 import { hash32, mulberry32 } from "../../../game/render3d/prng";
+import { buildScene } from "../../../game/render3d/scene";
+import { SKY_RADIUS } from "../../../game/render3d/scene-world";
+import { buildSyntheticMaze, syntheticParamsArb } from "../../support/synthetic-maze";
 import { toLocal, toScene } from "../../../game/render3d/world";
 import { propConfig } from "../../support/prop-config";
 
@@ -23,6 +29,60 @@ describe("world mapping", () => {
 
   it("toScene defaults height to 0", () => {
     expect(toScene(3, 4)).toEqual({ x: 3, y: 0, z: -4 });
+  });
+});
+
+describe("sky and ground", () => {
+  const SIZES = [
+    { width: 720, height: 1280 }, // 9:16
+    { width: 1280, height: 720 }, // 16:9
+    { width: 1680, height: 720 }, // 21:9
+  ];
+
+  // Feature: render-3d-readability, Property 12: No sky underside
+  // **Validates: Requirements 6.1, 6.2, 6.3, 9.12**
+  it("Property 12: no sky vertex below y = 0, background equals ground, edge rays point below the horizon", () => {
+    fc.assert(
+      fc.property(syntheticParamsArb, (params) => {
+        const handle = buildScene(buildSyntheticMaze(params));
+        const sky = handle.scene.getObjectByName("sky")!;
+        const dome = sky.getObjectByName("skyDome") as Mesh;
+        const pos = dome.geometry.getAttribute("position");
+        for (let i = 0; i < pos.count; i++) expect(pos.getY(i)).toBeGreaterThanOrEqual(-1e-9);
+
+        const ground = handle.scene.getObjectByName("ground") as Mesh;
+        const mat = ground.material as MeshBasicMaterial;
+        expect(mat).toBeInstanceOf(MeshBasicMaterial);
+        expect(mat.fog).toBe(false);
+        expect(mat.color.getHexString()).toBe(new Color(NIGHT_GROUND_COLOUR).getHexString());
+        expect((handle.scene.background as Color).getHexString()).toBe(mat.color.getHexString());
+        const e = handle.data.extent;
+        expect(ground.scale.x).toBeGreaterThanOrEqual(e.maxX - e.minX + 4 * SKY_RADIUS);
+        expect(ground.scale.z).toBeGreaterThanOrEqual(e.maxY - e.minY + 4 * SKY_RADIUS);
+
+        expect(sky.getObjectByName("moon")).toBeDefined();
+        expect(sky.getObjectByName("stars")).toBeDefined();
+
+        for (const size of SIZES) {
+          const pose = fitCamera(e, size, RENDER3D_MARGIN, TILT_DEG);
+          const t = (pose.tiltDeg * Math.PI) / 180;
+          const th = Math.tan((pose.fovDeg * Math.PI) / 360);
+          const aspect = size.width / size.height;
+          // Camera basis at zero yaw: forward (0,-cos t,-sin t), up (0, sin t, -cos t), right (1,0,0).
+          for (const nx of [-1, 0, 1]) {
+            for (const ny of [-1, 0, 1]) {
+              const dir = {
+                x: nx * th * aspect,
+                y: -Math.cos(t) + ny * th * Math.sin(t),
+                z: -Math.sin(t) - ny * th * Math.cos(t),
+              };
+              expect(dir.y).toBeLessThan(0);
+            }
+          }
+        }
+      }),
+      propConfig("sky no underside"),
+    );
   });
 });
 

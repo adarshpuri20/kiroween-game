@@ -1,15 +1,14 @@
 // Renderer_3D: Three.js WebGL frame on its own canvas, HUD drawn on the overlay 2D canvas.
 // Same Renderer contract as Renderer_2D. Reads Game_State, never writes it.
 import { WebGLRenderer, PerspectiveCamera } from "three";
-import { RENDER_MARGIN } from "../render/extent";
 import { drawHudLayer } from "../render/hud-layer";
 import type { CanvasSize } from "../render/layout";
 import type { Renderer, RendererOptions } from "../render/renderer";
 import type { GameState } from "../sim/state";
-import { bufferRatio, fitCamera, FOV_DEG, idleDrift, TILT_DEG, type CameraPose } from "./camera";
+import { bufferRatio, fitCamera, FOV_DEG, idleDrift, RENDER3D_MARGIN, TILT_DEG, type CameraPose } from "./camera";
 import { watchContext } from "./context-loss";
 import { introProgress, introTiltDeg } from "./intro";
-import { applyFog, buildScene, disposeScene, updateScene } from "./scene";
+import { applyFog, applyView, buildScene, disposeScene, updateScene } from "./scene";
 import { createVignette } from "./vignette";
 
 export type Renderer3DOptions = RendererOptions & {
@@ -52,19 +51,19 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
 
   let size: CanvasSize = { width: 800, height: 600 };
   let dpr = 1;
-  let pose: CameraPose = fitCamera(handle.data.extent, size, RENDER_MARGIN, TILT_DEG);
+  let pose: CameraPose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
   let distance = 1;
   let disposed = false;
 
   function refit(): void {
-    pose = fitCamera(handle.data.extent, size, RENDER_MARGIN, TILT_DEG);
+    pose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
     const t = pose.target;
     const p = pose.position;
     distance = Math.hypot(p.x - t.x, p.y - t.y, p.z - t.z);
     camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
     applyFog(handle, distance);
-    handle.view = { pose, canvas: size };
+    applyView(handle, pose, size);
     placeCamera(TILT_DEG);
   }
 

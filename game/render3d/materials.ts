@@ -19,8 +19,15 @@ import { WALL_FRAGMENT_SHADER, WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./wind
 export const SKY_COLOUR = "#120826";
 export const FOG_COLOUR = "#2a1347";
 
+// Renderer_3D readability colours. The shared palette (used by Renderer_2D) is left untouched.
+export const ASPHALT_3D = "#9a88b8";
+export const WALL_3D = "#1c1430";
+export const ROOF_3D = "#120c20";
+export const EDGE_GLOW_3D = "#b98cff";
+export const NIGHT_GROUND_COLOUR = "#0e0620";
+
 export type Materials = {
-  ground: MeshLambertMaterial;
+  ground: MeshBasicMaterial;
   asphalt: MeshLambertMaterial;
   sidewalk: MeshLambertMaterial;
   glow: MeshBasicMaterial;
@@ -49,7 +56,7 @@ export function createMaterials(): Materials {
       UniformsLib.fog,
       {
         uRise: { value: 1 },
-        uWall: { value: new Color(palette.buildingWall) },
+        uWall: { value: new Color(WALL_3D) },
         uWindowLit: { value: new Color().setRGB(WINDOW_LIT_RGB[0], WINDOW_LIT_RGB[1], WINDOW_LIT_RGB[2]) },
         uWindowDark: { value: new Color("#1a1030") },
       },
@@ -59,16 +66,16 @@ export function createMaterials(): Materials {
     fog: true,
   });
   return {
-    ground: new MeshLambertMaterial({ color: "#0e0620", side: DoubleSide }),
-    asphalt: new MeshLambertMaterial({ color: palette.asphalt, side: DoubleSide }),
+    ground: new MeshBasicMaterial({ color: NIGHT_GROUND_COLOUR, side: DoubleSide, fog: false }),
+    asphalt: new MeshLambertMaterial({ color: ASPHALT_3D, side: DoubleSide }),
     sidewalk: new MeshLambertMaterial({
       color: "#3a2f52", side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     }),
     glow: new MeshBasicMaterial({
-      color: palette.streetGlow, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+      color: EDGE_GLOW_3D, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     }),
     wall,
-    roof: new MeshLambertMaterial({ color: "#3b2f58" }),
+    roof: new MeshLambertMaterial({ color: ROOF_3D }),
     lampPost: new MeshLambertMaterial({ color: "#2a2236" }),
     lampGlow: new MeshBasicMaterial({
       color: "#ffb347", transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false,

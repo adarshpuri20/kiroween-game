@@ -1,10 +1,19 @@
 // Footprint grid and grouping: pure, no Three.js. Local_Plane metres (x east, y north).
 import type { Extent } from "../render/layout";
+import { FOV_DEG, TILT_DEG } from "./camera";
 import { SIDEWALK_WIDTH, STREET_WIDTH, type CorridorLike } from "./streets";
 
 export const CELL = 4;
 /** A cell is a Street_Cell when its centre is this close to a corridor segment. */
-export const STREET_REACH = STREET_WIDTH / 2 + SIDEWALK_WIDTH; // 6.5 m
+export const STREET_REACH = STREET_WIDTH / 2 + SIDEWALK_WIDTH; // 14 m
+export const CELL_HALF_DIAGONAL = (CELL * Math.SQRT2) / 2;
+export const MIN_HEIGHT = 3;
+export const MAX_HEIGHT = 9;
+/** Angle from vertical for the setback rule: Play_Tilt + FOV / 2 + 5 deg. */
+export const OCCLUSION_ANGLE_DEG = TILT_DEG + FOV_DEG / 2 + 5;
+export const OCCLUSION_TAN = Math.tan((OCCLUSION_ANGLE_DEG * Math.PI) / 180);
+/** Distances to the nearest street are capped at this value (m). */
+export const MAX_CLEARANCE_QUERY = 30;
 /** Cells farther than this from every street are dropped (hidden mass). */
 export const MAX_STREET_DISTANCE = 48;
 /** Largest footprint block, in cells per side. */
@@ -33,10 +42,13 @@ function segDistSq(px: number, py: number, ax: number, ay: number, bx: number, b
   return cx * cx + cy * cy;
 }
 
-/** 1 = Street_Cell. Segments are bucketed so each cell only tests nearby segments. */
-export function streetMask(grid: Grid, corridors: readonly CorridorLike[]): Uint8Array {
-  const mask = new Uint8Array(grid.cols * grid.rows);
-  if (mask.length === 0) return mask;
+/**
+ * Distance (m) from each cell centre to the nearest corridor segment, capped at MAX_CLEARANCE_QUERY.
+ * Float64 so the setback arithmetic stays exact. Segments are bucketed so each cell only tests nearby segments.
+ */
+export function streetDistanceField(grid: Grid, corridors: readonly CorridorLike[]): Float64Array {
+  const field = new Float64Array(grid.cols * grid.rows).fill(MAX_CLEARANCE_QUERY);
+  if (field.length === 0) return field;
   const buckets = new Map<string, number[]>();
   const segs: number[] = [];
   for (const corridor of corridors) {
@@ -47,10 +59,10 @@ export function streetMask(grid: Grid, corridors: readonly CorridorLike[]): Uint
       const b = pl[i + 1] as readonly [number, number];
       const s = segs.length / 4;
       segs.push(a[0], a[1], b[0], b[1]);
-      const x0 = Math.floor((Math.min(a[0], b[0]) - STREET_REACH) / BUCKET);
-      const x1 = Math.floor((Math.max(a[0], b[0]) + STREET_REACH) / BUCKET);
-      const y0 = Math.floor((Math.min(a[1], b[1]) - STREET_REACH) / BUCKET);
-      const y1 = Math.floor((Math.max(a[1], b[1]) + STREET_REACH) / BUCKET);
+      const x0 = Math.floor((Math.min(a[0], b[0]) - MAX_CLEARANCE_QUERY) / BUCKET);
+      const x1 = Math.floor((Math.max(a[0], b[0]) + MAX_CLEARANCE_QUERY) / BUCKET);
+      const y0 = Math.floor((Math.min(a[1], b[1]) - MAX_CLEARANCE_QUERY) / BUCKET);
+      const y1 = Math.floor((Math.max(a[1], b[1]) + MAX_CLEARANCE_QUERY) / BUCKET);
       for (let bx = x0; bx <= x1; bx++) {
         for (let by = y0; by <= y1; by++) {
           const key = `${bx},${by}`;
@@ -61,21 +73,37 @@ export function streetMask(grid: Grid, corridors: readonly CorridorLike[]): Uint
       }
     }
   }
-  const reachSq = STREET_REACH * STREET_REACH;
   for (let r = 0; r < grid.rows; r++) {
     for (let c = 0; c < grid.cols; c++) {
       const cx = grid.minX + (c + 0.5) * CELL;
       const cy = grid.minY + (r + 0.5) * CELL;
       const list = buckets.get(`${Math.floor(cx / BUCKET)},${Math.floor(cy / BUCKET)}`);
       if (!list) continue;
+      let best = MAX_CLEARANCE_QUERY * MAX_CLEARANCE_QUERY;
       for (const s of list) {
-        if (segDistSq(cx, cy, segs[s * 4] as number, segs[s * 4 + 1] as number, segs[s * 4 + 2] as number, segs[s * 4 + 3] as number) <= reachSq) {
-          mask[r * grid.cols + c] = 1;
-          break;
-        }
+        const d = segDistSq(cx, cy, segs[s * 4] as number, segs[s * 4 + 1] as number, segs[s * 4 + 2] as number, segs[s * 4 + 3] as number);
+        if (d < best) best = d;
       }
+      field[r * grid.cols + c] = Math.sqrt(best);
     }
   }
+  return field;
+}
+
+/** Conservative distance from a cell's square to the asphalt edge, given its centre distance to the street. */
+export function cellClearance(distance: number): number {
+  return distance - CELL_HALF_DIAGONAL - STREET_WIDTH / 2;
+}
+
+/** Cell kept for a building: not a Street_Cell and far enough for a MIN_HEIGHT building. */
+export function keepCell(distance: number): boolean {
+  return distance > STREET_REACH && cellClearance(distance) >= MIN_HEIGHT * OCCLUSION_TAN;
+}
+
+/** 1 = cell removed (Street_Cell or too close for the setback rule), 0 = kept. Input to groupFootprints. */
+export function setbackMask(field: Float64Array): Uint8Array {
+  const mask = new Uint8Array(field.length);
+  for (let i = 0; i < field.length; i++) mask[i] = keepCell(field[i] as number) ? 0 : 1;
   return mask;
 }
 

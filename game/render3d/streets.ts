@@ -2,9 +2,9 @@
 // Positions are Float64Array so the centreline stays within 1e-6 m of the polyline at city-scale
 // coordinates; scene.ts converts to Float32 when it builds GPU buffers.
 
-export const STREET_WIDTH = 9;
-export const SIDEWALK_WIDTH = 2;
-export const GLOW_WIDTH = 0.8;
+export const STREET_WIDTH = 22;
+export const SIDEWALK_WIDTH = 3;
+export const GLOW_WIDTH = 1.6;
 
 const ASPHALT_Y = 0;
 const SIDEWALK_Y = -0.02;

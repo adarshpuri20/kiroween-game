@@ -127,6 +127,20 @@ describe("createRenderer3D", () => {
     expect(calls).not.toContain("fillText");
   });
 
+  it(gaslampName("refit stores the 35 degree view and rewrites pickups; drawing leaves a frozen state alone"), () => {
+    if (!gaslampAvailable) return;
+    const { r, maze, index } = make();
+    const { ctx } = fakeCtx();
+    r.resize(ctx, 1280, 720, 1);
+    const s = deepFreeze(createRound({ maze, index, config: DEFAULT_CONFIG }, 0));
+    const copy = JSON.stringify(s);
+    expect(() => r.draw(ctx, s, s, 0)).not.toThrow();
+    expect(JSON.stringify(s)).toBe(copy);
+    r.resize(ctx, 1000, 700, 1);
+    expect(() => r.draw(ctx, s, s, 0)).not.toThrow();
+    expect(JSON.stringify(s)).toBe(copy);
+  });
+
   it(gaslampName("dispose releases the renderer once and later draws do nothing"), () => {
     if (!gaslampAvailable) return;
     const { r, maze, index } = make();

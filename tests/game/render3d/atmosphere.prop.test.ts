@@ -3,10 +3,9 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { batAt, batAvoidsActors, batCount, BAT_COUNT } from "../../../game/render3d/bats";
-import { fitCamera, projectToCanvas, TILT_DEG } from "../../../game/render3d/camera";
+import { fitCamera, projectToCanvas, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import { lampIntensity, lampPositions } from "../../../game/render3d/lamps";
 import { starPoints } from "../../../game/render3d/stars";
-import { RENDER_MARGIN } from "../../../game/render/extent";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
 import { propConfig } from "../../support/prop-config";
 
@@ -69,7 +68,7 @@ describe("Property 10: lamp and bat motion", () => {
   });
 
   it("a bat is hidden when its projection is within two actor radii of an actor", () => {
-    const pose = fitCamera(extent, canvas, RENDER_MARGIN, TILT_DEG);
+    const pose = fitCamera(extent, canvas, RENDER3D_MARGIN, TILT_DEG);
     fc.assert(
       fc.property(seedArb, fc.integer({ min: 0, max: 5 }), tickArb, (seed, i, tick) => {
         const bat = batAt(seed, i, tick, extent);

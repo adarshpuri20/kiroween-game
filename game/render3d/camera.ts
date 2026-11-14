@@ -3,11 +3,13 @@
 import type { CanvasSize, Extent } from "../render/layout";
 import type { Vec3 } from "./world";
 
-export const TILT_DEG = 50;
+export const TILT_DEG = 35;
 export const FOV_DEG = 40;
 export const MIN_DISTANCE = 50;
 /** Tallest building (m); the fit includes the roof line at this height. */
-export const MAX_BUILDING_HEIGHT = 30;
+export const MAX_BUILDING_HEIGHT = 9;
+/** HUD band plus 16 px on top, 16 px sides, 32 px bottom for the HTML attribution label. */
+export const RENDER3D_MARGIN = { side: 16, top: 84, bottom: 32 } as const;
 /** Largest idle-drift yaw (degrees) and distance growth the fit allows for. */
 export const DRIFT_YAW_DEG = 2;
 export const DRIFT_SCALE = 0.01;
@@ -228,6 +230,27 @@ export function fitCamera(extent: Extent, canvas: CanvasSize, margins: Margins, 
     }
   }
   return hiPose;
+}
+
+/**
+ * Share of the limiting canvas dimension covered by the projected box (ground and roof line).
+ * Returns 0 when a corner is behind the camera.
+ */
+export function fitFill(pose: CameraPose, canvas: CanvasSize, extent: Extent): number {
+  const px = projectAll(pose, canvas, corners(extent));
+  if (!px) return 0;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const p of px) {
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y);
+    maxY = Math.max(maxY, p.y);
+  }
+  const fill = Math.max((maxX - minX) / Math.max(canvas.width, 1e-9), (maxY - minY) / Math.max(canvas.height, 1e-9));
+  return Number.isFinite(fill) ? fill : 0;
 }
 
 /** Gentle idle drift for the start screen. A function of `tick` only; unchanged when Reduce_Motion is on. */

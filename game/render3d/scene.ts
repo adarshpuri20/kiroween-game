@@ -4,13 +4,27 @@ import type { Maze } from "../../maze/types";
 import { buildMazeIndex, positionToXY, type MazeIndex } from "../../planner/maze-index";
 import { DEFAULT_CONFIG, type GameConfig } from "../config";
 import { interpolatedXY } from "../render/interpolate";
+import type { CanvasSize } from "../render/layout";
 import type { GameState } from "../sim/state";
-import { applyWolfyForm, createWolfy, createWoody, WOLFY_SCALE, type WolfyRig, type WoodyRig } from "./actor-meshes";
-import { flashOn, nextFacing, wobble, wolfyForm, wolfyMaterial } from "./actors";
+import {
+  applyWolfyForm, createWolfy, createWoody, WOLFY_SCALE, WOODY_SCALE, type WolfyRig, type WoodyRig,
+} from "./actor-meshes";
+import {
+  flashOn, footprintDiameter, nextFacing, wobble, WOLFY_HEIGHT, WOODY_HEIGHT, wolfyForm, wolfyMaterial,
+  type WolfyForm,
+} from "./actors";
+import type { CameraPose } from "./camera";
+import { createGroundDiscs, disposeGroundDiscs, writeDisc, type GroundDiscs } from "./ground-discs";
+import {
+  actorScaleFactor, discColour, discDiameter, discPulse, pickupScale, POWERUP_TARGET_PX, POWERUP_WIDTH_M,
+  TREAT_TARGET_PX, TREAT_WIDTH_M,
+} from "./readability";
 import { introProgress, introRise } from "./intro";
 import { disposeMaterials, createMaterials, type Materials } from "./materials";
 import { buildSceneData, type SceneData } from "./scene-data";
-import { createProps, updateBats, updateLamps, updatePickups, type Props, type View } from "./scene-props";
+import {
+  createProps, markPickupsDirty, updateBats, updateLamps, updatePickups, type Props, type View,
+} from "./scene-props";
 import { buildWorld, setFogForCamera } from "./scene-world";
 import { toScene, type Vec3 } from "./world";
 
@@ -34,6 +48,10 @@ export type SceneHandle = {
   facing: { woody: number; wolfy: number };
   /** Scratch positions written each frame (Scene_Space). */
   actors: [Vec3, Vec3];
+  /** One instanced ground disc per actor: index 0 Woody, 1 Wolfy. */
+  discs: GroundDiscs;
+  /** Pickup scales from the last fit (1 before the first fit). */
+  pickupScales: { treat: number; powerUp: number };
 };
 
 export function buildScene(maze: Maze): SceneHandle {
@@ -44,7 +62,8 @@ export function buildScene(maze: Maze): SceneHandle {
   const props = createProps(data, materials, world.group);
   const woody = createWoody(materials);
   const wolfy = createWolfy(materials);
-  scene.add(woody.root, wolfy.root);
+  const discs = createGroundDiscs(2);
+  scene.add(discs.mesh, woody.root, wolfy.root);
   const e = data.extent;
   const radius = Math.hypot(e.maxX - e.minX, e.maxY - e.minY) / 2;
   setFogForCamera(scene, radius * 2, radius);
@@ -54,7 +73,30 @@ export function buildScene(maze: Maze): SceneHandle {
     woody, wolfy, walls: meshNamed("walls"), roofs: meshNamed("roofs"), radius, view: null,
     facing: { woody: 0, wolfy: 0 },
     actors: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }],
+    discs, pickupScales: { treat: 1, powerUp: 1 },
   };
+}
+
+/** Stores the fitted view, recomputes the pickup scales and marks the pickup buffers dirty. */
+export function applyView(h: SceneHandle, pose: CameraPose, canvas: CanvasSize): void {
+  h.view = { pose, canvas };
+  const ext = h.data.extent;
+  h.pickupScales.treat = pickupScale(pose, canvas, ext, TREAT_WIDTH_M, TREAT_TARGET_PX);
+  h.pickupScales.powerUp = pickupScale(pose, canvas, ext, POWERUP_WIDTH_M, POWERUP_TARGET_PX);
+  markPickupsDirty(h.props);
+}
+
+/** Actor scale from the stored view (1 before the first fit). */
+function actorFactor(h: SceneHandle, x: number, z: number, height: number, footprintM: number): number {
+  const v = h.view;
+  return v ? actorScaleFactor(v.pose, v.canvas, x, z, height, footprintM) : 1;
+}
+
+function writeActorDisc(
+  h: SceneHandle, i: number, x: number, z: number, footprintM: number, factor: number, colour: string,
+  tick: number, reduceMotion: boolean,
+): void {
+  writeDisc(h.discs, i, x, z, discDiameter(footprintM, factor) * discPulse(tick, reduceMotion), colour);
 }
 
 /** Retunes the fog for a camera `distance` metres from the maze centre. */
@@ -81,6 +123,10 @@ export function updateScene(
   h.facing.woody = nextFacing(h.facing.woody, state.woody.heading);
   h.woody.root.rotation.y = h.facing.woody;
   h.woody.tail.rotation.y = reduceMotion ? 0 : 0.5 * Math.sin(tick / 4);
+  const woodyFoot = footprintDiameter("woody") * WOODY_SCALE;
+  const woodyFactor = actorFactor(h, wp.x, wp.z, WOODY_HEIGHT, woodyFoot);
+  h.woody.inner.scale.setScalar(WOODY_SCALE * woodyFactor);
+  writeActorDisc(h, 0, wp.x, wp.z, woodyFoot, woodyFactor, discColour("woody", "active"), tick, reduceMotion);
 
   const f = interpolatedXY(h.index, prev, state, "wolfy", alpha);
   const fp = toScene(f.x, f.y, 0);
@@ -93,12 +139,19 @@ export function updateScene(
   const lit = flashOn(state.timers.frightened, rate, tick, reduceMotion);
   applyWolfyForm(h.wolfy, form, wolfyMaterial(form, lit, reduceMotion), h.materials);
   const wob = form === "frightened" || form === "frightenedFlash" ? wobble(tick, reduceMotion) : 0;
-  h.wolfy.inner.scale.set(WOLFY_SCALE * (1 + wob), WOLFY_SCALE, WOLFY_SCALE * (1 - wob));
+  const wolfyFoot = footprintDiameter(form as WolfyForm) * WOLFY_SCALE;
+  const wolfyFactor = actorFactor(h, fp.x, fp.z, WOLFY_HEIGHT, wolfyFoot);
+  const base = WOLFY_SCALE * wolfyFactor;
+  h.wolfy.inner.scale.set(base * (1 + wob), base, base * (1 - wob));
+  writeActorDisc(h, 1, fp.x, fp.z, wolfyFoot, wolfyFactor, discColour("wolfy", form), tick, reduceMotion);
 
   h.actors[0] = wp;
   h.actors[1] = fp;
   updateLamps(h.props, tick, h.seed, reduceMotion);
-  updatePickups(h.props, state.treatsEaten, state.treatsLeft, state.powerUpsTaken, tick, reduceMotion);
+  updatePickups(
+    h.props, state.treatsEaten, state.treatsLeft, state.powerUpsTaken, tick, reduceMotion,
+    h.pickupScales.treat, h.pickupScales.powerUp,
+  );
   updateBats(h.props, h.seed, tick, h.data.extent, reduceMotion, h.view, h.actors);
 }
 
@@ -108,5 +161,6 @@ export function disposeScene(h: SceneHandle): void {
     const g = (o as Mesh).geometry as BufferGeometry | undefined;
     g?.dispose();
   });
+  disposeGroundDiscs(h.discs);
   disposeMaterials(h.materials);
 }

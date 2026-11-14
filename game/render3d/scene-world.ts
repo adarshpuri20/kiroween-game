@@ -16,7 +16,7 @@ import {
   type Scene,
 } from "three";
 import type { Materials } from "./materials";
-import { FOG_COLOUR, SKY_COLOUR } from "./materials";
+import { FOG_COLOUR, NIGHT_GROUND_COLOUR } from "./materials";
 import { ribbonToGeometry } from "./mesh-parts";
 import type { SceneData } from "./scene-data";
 
@@ -48,7 +48,8 @@ function roofGeometry(d: SceneData["buildings"]["roofs"]): BufferGeometry {
 }
 
 function skyGeometry(): BufferGeometry {
-  const g = new SphereGeometry(SKY_RADIUS, 16, 8);
+  // Upper hemisphere only: no underside below the horizon.
+  const g = new SphereGeometry(SKY_RADIUS, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2);
   const pos = g.getAttribute("position");
   const top = new Color("#0b0420");
   const horizon = new Color(FOG_COLOUR);
@@ -67,7 +68,7 @@ export type World = { group: Group; sky: Group; ground: Mesh };
 
 /** Adds the static meshes and lights to `scene` and sets background and fog. */
 export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
-  scene.background = new Color(SKY_COLOUR);
+  scene.background = new Color(NIGHT_GROUND_COLOUR);
   scene.fog = new Fog(FOG_COLOUR, 100, 1000);
   const e = data.extent;
   const cx = (e.minX + e.maxX) / 2;
@@ -79,7 +80,8 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
 
   const ground = named(new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m.ground), "ground");
   ground.position.set(cx, -0.06, cz);
-  ground.scale.set(e.maxX - e.minX + 240, 1, e.maxY - e.minY + 240);
+  const groundMargin = 2 * SKY_RADIUS; // each side, so the plane reaches past the sky dome rim
+  ground.scale.set(e.maxX - e.minX + 2 * groundMargin, 1, e.maxY - e.minY + 2 * groundMargin);
   group.add(ground);
 
   group.add(named(new Mesh(ribbonToGeometry(data.streets.sidewalk), m.sidewalk), "sidewalk"));

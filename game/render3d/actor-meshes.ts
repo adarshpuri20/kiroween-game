@@ -15,6 +15,7 @@ import {
 } from "./actors";
 import type { Materials } from "./materials";
 import { mergeParts, partGeometry } from "./mesh-parts";
+import { ACTOR_RENDER_ORDER } from "./readability";
 
 const FORM_PARTS: Record<"active" | "frightened" | "den", readonly Part[]> = {
   active: WOLFY_ACTIVE_PARTS,
@@ -26,6 +27,7 @@ function add(parent: Group, geometry: BufferGeometry | null, material: Material,
   if (!geometry) return null;
   const mesh = new Mesh(geometry, material);
   mesh.name = name;
+  mesh.renderOrder = ACTOR_RENDER_ORDER;
   parent.add(mesh);
   return mesh;
 }

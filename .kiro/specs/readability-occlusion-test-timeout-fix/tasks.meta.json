@@ -1,0 +1,145 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "3.2 Add the deliberate-occluder test": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666729655
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666732999
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666830900
+      }
+    ],
+    "3.3 Add the old-versus-new lookup comparison": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666729904
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666831898
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667066833
+      }
+    ],
+    "3.4 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666730250
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667071637
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667105513
+      }
+    ],
+    "3.5 Verify preservation tests still pass": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666730371
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667072017
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667163244
+      }
+    ],
+    "4.1 Run full `npm test` on Windows": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666730504
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667165919
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667475500
+      }
+    ],
+    "4.2 Re-confirm the Docker run": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666730636
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667478735
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667734618
+      }
+    ],
+    "4.3 Report timings": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666730788
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667739841
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794666730956
+      },
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667741395
+      }
+    ],
+    "3. Fix for slow occlusion test": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667163531
+      }
+    ],
+    "4. Final verification on the final code": [
+      {
+        "executionId": "ac6706b5-1ad4-457c-9b9c-6cac1674f693",
+        "chatSessionId": "sess_e4322947-1f47-4f94-9da1-d75cb6e54438",
+        "timestamp": 1794667740488
+      }
+    ]
+  }
+}

@@ -2,11 +2,21 @@
 // Local_Plane input, Scene_Space output (x east, y up, z = -y). Inputs: Maze data and maze.seed only.
 import type { Maze } from "../../maze/types";
 import { mazeExtent } from "../render/extent";
-import { buildGrid, CELL, groupFootprints, streetMask, type Grid } from "./footprints";
+import {
+  buildGrid,
+  CELL,
+  cellClearance,
+  groupFootprints,
+  MAX_HEIGHT,
+  MIN_HEIGHT,
+  OCCLUSION_TAN,
+  setbackMask,
+  streetDistanceField,
+  type Grid,
+} from "./footprints";
 import { hash32, mulberry32 } from "./prng";
 
-export const MIN_HEIGHT = 8;
-export const MAX_HEIGHT = 30;
+export { MAX_HEIGHT, MIN_HEIGHT };
 /** Window bays across one 4 m wall quad, and metres per floor. */
 export const BAYS = 2;
 export const FLOOR_HEIGHT = 3;
@@ -19,6 +29,8 @@ export type BuildingSpec = {
   id: number;
   cells: readonly number[];
   height: number;
+  /** Conservative metres from the asphalt edge to the nearest wall of this footprint. */
+  clearance: number;
   floors: number;
   /** Exposed wall edges as `cell * 4 + side` (0 west, 1 east, 2 south, 3 north), in a fixed order. */
   edges: Int32Array;
@@ -40,7 +52,7 @@ export type WallBuffers = {
 };
 export type RoofBuffers = { positions: Float32Array; indices: Uint32Array };
 
-/** Building height in metres, an integer from 8 to 30. */
+/** Seeded building height in metres, an integer from 3 to 9. */
 export function buildingHeight(seed: number, id: number): number {
   return MIN_HEIGHT + (hash32(seed, id) % (MAX_HEIGHT - MIN_HEIGHT + 1));
 }
@@ -88,8 +100,17 @@ const SIDE_DC: readonly (readonly [number, number])[] = [
 export function buildBuildings(maze: Maze): BuildingSpec[] {
   if (maze.corridors.length === 0) return [];
   const grid = buildingGrid(maze);
-  const feet = groupFootprints(grid, streetMask(grid, maze.corridors));
-  const height = feet.map((f) => buildingHeight(maze.seed, f.id));
+  const field = streetDistanceField(grid, maze.corridors);
+  const feet = groupFootprints(grid, setbackMask(field));
+  const clearance = feet.map((f) => {
+    let m = Infinity;
+    for (const c of f.cells) m = Math.min(m, cellClearance(field[c] as number));
+    return m;
+  });
+  const height = feet.map((f, i) => {
+    const cap = Math.floor((clearance[i] as number) / OCCLUSION_TAN - 1e-9);
+    return Math.max(MIN_HEIGHT, Math.min(buildingHeight(maze.seed, f.id), cap));
+  });
   // Cell -> footprint index, so a wall between two buildings is drawn only on the lower one.
   const owner = new Int32Array(grid.cols * grid.rows).fill(-1);
   feet.forEach((f, i) => {
@@ -120,6 +141,7 @@ export function buildBuildings(maze: Maze): BuildingSpec[] {
       id: f.id,
       cells: f.cells,
       height: h,
+      clearance: clearance[i] as number,
       floors,
       edges: Int32Array.from(edges),
       windowSeed,

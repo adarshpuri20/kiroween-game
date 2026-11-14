@@ -1,0 +1,279 @@
+{
+  "pbtResults": {
+    "4.1 Add the no-building-hides-a-street property test": {
+      "status": "passed",
+      "lastRunTimestamp": 1794661396430
+    },
+    "5.1 Create `game/render3d/readability.ts` and size actors and pickups from the fitted camera": {
+      "status": "passed",
+      "lastRunTimestamp": 1794662481870
+    },
+    "6.1 Create `game/render3d/ground-discs.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1794662650005
+    },
+    "8.1 Replace the sky underside and ground": {
+      "status": "passed",
+      "lastRunTimestamp": 1794663287728
+    }
+  },
+  "executionHistory": {
+    "1.1 Change camera constants and add `fitFill`": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659427193
+      },
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659432924
+      },
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659654619
+      }
+    ],
+    "2.1 Widen streets and add the readability materials": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659427472
+      },
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659686914
+      },
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794660546034
+      }
+    ],
+    "3.1 Implement `streetDistanceField`, the setback rule and 3 to 9 m heights": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659427901
+      },
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794660576939
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794661157219
+      }
+    ],
+    "4.1 Add the no-building-hides-a-street property test": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659428114
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794661159631
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794661404122
+      }
+    ],
+    "5.1 Create `game/render3d/readability.ts` and size actors and pickups from the fitted camera": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659428270
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794661668709
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794662501738
+      }
+    ],
+    "6.1 Create `game/render3d/ground-discs.ts`": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659428443
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794662504288
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794662735462
+      }
+    ],
+    "7.1 Wire scale, discs and pickups into the scene": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659428581
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794662738726
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663058329
+      }
+    ],
+    "8.1 Replace the sky underside and ground": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659428697
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663060593
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663295742
+      }
+    ],
+    "9.1 Update the scene budget test": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659428857
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663298019
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663477967
+      }
+    ],
+    "10.1 Run the full checks": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659429034
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663480377
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663710178
+      }
+    ],
+    "10.2 Confirm the protected files are unchanged": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659429169
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663712488
+      },
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663839921
+      }
+    ],
+    "1. Camera tilt, fit box and fit fill": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794659654749
+      }
+    ],
+    "2. Street widths and contrast materials": [
+      {
+        "executionId": "2f10c66c-c49e-49e6-bc64-2a72b8cee6e9",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794660546162
+      }
+    ],
+    "3. Footprint distance field, setback and building heights": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794661157345
+      }
+    ],
+    "4. Occlusion guard": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794661404269
+      }
+    ],
+    "5. Readability module: actor and pickup scale": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794662501844
+      }
+    ],
+    "6. Ground discs": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794662735838
+      }
+    ],
+    "7. Scene wiring": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663058501
+      }
+    ],
+    "8. Sky and ground": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663295877
+      }
+    ],
+    "9. Budgets": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663478137
+      }
+    ],
+    "10. Final verification": [
+      {
+        "executionId": "db7689c3-a3ac-4ccf-9479-f9a9388ca077",
+        "chatSessionId": "sess_15907550-4df8-4dfa-ab03-b83771bd4f0c",
+        "timestamp": 1794663840112
+      }
+    ]
+  }
+}
