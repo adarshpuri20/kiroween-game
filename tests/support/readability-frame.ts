@@ -1,0 +1,250 @@
+// The Greyscale_Test frame (visual-pipeline-characters task 6.4, Requirement 18).
+// Builds the real scene with `buildScene`, `applyView` and `updateScene`, rasterises it on the CPU at the real camera
+// pose, and shades it with the production constants. No GL context, no randomness.
+//
+// Shading model (mirrors contrast-actors.test.ts and shading-model.ts):
+//   environment  radiance = lambertRadiance(baked vertex colour); the neon lane strip is unlit
+//   actors       radiance = lambertRadiance(albedo) * toon band + albedo * ACTOR_LIFT + RIM_COLOUR * rimTerm(N.V),
+//                shaded per vertex and interpolated; the rig swing is not applied (all rig angles are 0 here)
+//   pickups      lit Lambert plus the material emissive; pools add their gradient on top (additive)
+// Not modelled: fog, bloom spill, the outline hull, the Actor_Disc, lit windows, the sky dome, SMAA.
+// Tier code (contact darkening) is applied to the luminance buffer afterwards, see readability-math.ts.
+import { Color, Matrix4, type BufferGeometry, type InstancedMesh, type Mesh, type MeshLambertMaterial } from "three";
+import { DEFAULT_CONFIG } from "../../game/config";
+import type { CanvasSize } from "../../game/render/layout";
+import { createRound, type GameState } from "../../game/sim/state";
+import { fitCamera, projectToCanvas, RENDER3D_MARGIN, TILT_DEG, type CameraPose } from "../../game/render3d/camera";
+import { RIM_COLOUR, rimTerm } from "../../game/render3d/characters/rim";
+import { ACTOR_LIFT, GRADIENT_BANDS } from "../../game/render3d/characters/toon";
+import { MOON_POSITION } from "../../game/render3d/lighting";
+import { hexToLinear, lambertRadiance } from "../../game/render3d/pipeline/shading-model";
+import type { QualityTier } from "../../game/render3d/quality/tier-selector";
+import { applyView, buildScene, updateScene, type SceneHandle } from "../../game/render3d/scene";
+import { buildMazeIndex } from "../../planner/maze-index";
+import { MONSTER_ORDER } from "../../planner/monster-types";
+import type { Maze } from "../../maze/types";
+import {
+  ID, createRaster, drawMesh, perspectiveCamera, unproject, type Camera, type PixelId, type Raster, type Vec3t,
+} from "./cpu-raster";
+import type { ActorName, Cell } from "./readability-cells";
+import {
+  contactFactor, groundRing, luminanceRatio, meanLuminanceOf, meanLuminanceOfId, radianceToLuminance,
+} from "./readability-math";
+
+export * from "./readability-cells";
+export * from "./readability-math";
+
+export const ACTOR_IDS: Readonly<Record<ActorName, PixelId>> = {
+  woody: ID.WOODY, wolfy: ID.WOLFY, drac: ID.DRAC, mummie: ID.MUMMIE, franky: ID.FRANKY,
+};
+
+/** The GL pipeline draws the neon strip over the asphalt with a polygon offset; this is its depth equivalent. */
+const GLOW_DEPTH_BIAS = 2e-5;
+const GROUND_HEIGHT_MAX_M = 0.5;
+const BODY_RADIUS_OF_BLOB = 0.5;
+
+export type Frame = {
+  raster: Raster;
+  camera: Camera;
+  pose: CameraPose;
+  size: CanvasSize;
+  handle: SceneHandle;
+  cells: Record<ActorName, Cell>;
+  base: Float32Array | null;
+};
+
+const mat = new Matrix4();
+const col = new Color();
+
+function colourOf(geo: BufferGeometry, mesh: Mesh): { attr: ArrayLike<number> | null; flat: Color } {
+  const a = geo.getAttribute("color");
+  const m = mesh.material as { color?: Color };
+  const attr = new Float32Array(a ? a.count * 3 : 0);
+  if (a) for (let v = 0; v < a.count; v++) attr.set([a.getX(v), a.getY(v), a.getZ(v)], v * 3);
+  return { attr: a ? attr : null, flat: m.color ?? col.set("#ffffff") };
+}
+
+/** Lit radiance of `albedo` (linear) plus an optional emissive, as three floats. */
+function lit(albedo: Vec3t, emissive: Vec3t = [0, 0, 0]): Vec3t {
+  const l = lambertRadiance(albedo);
+  return [l[0] + emissive[0], l[1] + emissive[1], l[2] + emissive[2]];
+}
+
+function perVertexLit(attr: ArrayLike<number>, emissive?: Vec3t): Float32Array {
+  const out = new Float32Array(attr.length);
+  for (let v = 0; v < attr.length; v += 3) out.set(lit([attr[v]!, attr[v + 1]!, attr[v + 2]!], emissive), v);
+  return out;
+}
+
+function drawLitMesh(raster: Raster, cam: Camera, mesh: Mesh, id: PixelId, unlit = false, bias = 0): void {
+  const geo = mesh.geometry;
+  const { attr, flat } = colourOf(geo, mesh);
+  const e = (mesh.material as MeshLambertMaterial).emissive;
+  const emissive: Vec3t = e ? [e.r, e.g, e.b] : [0, 0, 0];
+  const colours = attr
+    ? (unlit ? attr : perVertexLit(attr, emissive))
+    : unlit ? [flat.r, flat.g, flat.b] : lit([flat.r, flat.g, flat.b], emissive);
+  const pos = geo.getAttribute("position").array;
+  const idx = geo.getIndex()?.array ?? null;
+  const instanced = (mesh as InstancedMesh).isInstancedMesh === true;
+  const count = instanced ? (mesh as InstancedMesh).count : 1;
+  for (let k = 0; k < count; k++) {
+    if (instanced) (mesh as InstancedMesh).getMatrixAt(k, mat);
+    const model = instanced ? mat.clone().premultiply(mesh.matrixWorld) : mesh.matrixWorld;
+    drawMesh(raster, cam, model.elements, pos, idx, colours, { id, depthBias: bias });
+  }
+}
+
+const MOON_DIR = (() => {
+  const l = Math.hypot(MOON_POSITION.x, MOON_POSITION.y, MOON_POSITION.z);
+  return [MOON_POSITION.x / l, MOON_POSITION.y / l, MOON_POSITION.z / l] as const;
+})();
+const RIM_LINEAR = hexToLinear(RIM_COLOUR);
+
+/** Toon radiance per vertex of an Actor body: band from the moon, lift, rim from the view direction. */
+function toonColours(geo: BufferGeometry, world: Matrix4, eye: Vec3t): Float32Array {
+  const pos = geo.getAttribute("position"), nor = geo.getAttribute("normal"), colr = geo.getAttribute("color");
+  const e = world.elements;
+  const out = new Float32Array(pos.count * 3);
+  for (let v = 0; v < pos.count; v++) {
+    const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
+    const px = e[0]! * x + e[4]! * y + e[8]! * z + e[12]!;
+    const py = e[1]! * x + e[5]! * y + e[9]! * z + e[13]!;
+    const pz = e[2]! * x + e[6]! * y + e[10]! * z + e[14]!;
+    const nx0 = nor.getX(v), ny0 = nor.getY(v), nz0 = nor.getZ(v);
+    let nx = e[0]! * nx0 + e[4]! * ny0 + e[8]! * nz0;
+    let ny = e[1]! * nx0 + e[5]! * ny0 + e[9]! * nz0;
+    let nz = e[2]! * nx0 + e[6]! * ny0 + e[10]! * nz0;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    const nDotL = nx * MOON_DIR[0] + ny * MOON_DIR[1] + nz * MOON_DIR[2];
+    const band = GRADIENT_BANDS[Math.min(GRADIENT_BANDS.length - 1, Math.floor((nDotL * 0.5 + 0.5) * GRADIENT_BANDS.length))]! / 255;
+    const vx = eye[0] - px, vy = eye[1] - py, vz = eye[2] - pz;
+    const cosNV = (nx * vx + ny * vy + nz * vz) / (Math.hypot(vx, vy, vz) || 1);
+    const rim = rimTerm(cosNV);
+    const albedo: Vec3t = [colr.getX(v), colr.getY(v), colr.getZ(v)];
+    const l = lambertRadiance(albedo);
+    for (let k = 0; k < 3; k++) out[v * 3 + k] = l[k]! * band + albedo[k]! * ACTOR_LIFT + RIM_LINEAR[k]! * rim;
+  }
+  return out;
+}
+
+function drawActors(raster: Raster, cam: Camera, h: SceneHandle): void {
+  const rigs = [h.woody, ...h.monsters];
+  const names: readonly ActorName[] = ["woody", ...MONSTER_ORDER];
+  rigs.forEach((rig, i) => {
+    const id = ACTOR_IDS[names[i]!];
+    for (const child of rig.forms.active.children) {
+      const mesh = child as Mesh;
+      const geo = mesh.geometry;
+      if (!geo || mesh.name.endsWith("-outline")) continue;
+      const colours = mesh.name.endsWith("-glow")
+        ? Float32Array.from(geo.getAttribute("color").array as ArrayLike<number>)
+        : toonColours(geo, mesh.matrixWorld, cam.eye);
+      drawMesh(raster, cam, mesh.matrixWorld.elements, geo.getAttribute("position").array, geo.getIndex()?.array ?? null, colours, { id });
+    }
+  });
+}
+
+/** Lamp_Pool decals: additive, centre bright, rim black, drawn last with the depth test on. */
+function drawPools(raster: Raster, cam: Camera, h: SceneHandle): void {
+  const mesh = h.pools.mesh;
+  const geo = mesh.geometry;
+  const pos = geo.getAttribute("position");
+  for (let k = 0; k < mesh.count; k++) {
+    mesh.getMatrixAt(k, mat);
+    mesh.getColorAt(k, col);
+    const colours = new Float32Array(pos.count * 3);
+    colours.set([col.r, col.g, col.b], 0); // vertex 0 is the circle centre
+    drawMesh(raster, cam, mat.elements, pos.array, geo.getIndex()?.array ?? null, colours, { id: ID.POOL, additive: true });
+  }
+}
+
+/** State with every Actor on its cell, all monsters active, Reduce_Motion semantics (tick 0, no motion). */
+function stateFor(maze: Maze, cells: Record<ActorName, Cell>): GameState {
+  const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
+  return {
+    ...base,
+    woody: { ...base.woody, pos: cells.woody.position },
+    monsters: base.monsters.map((m, i) => ({ ...m, pos: cells[MONSTER_ORDER[i]!].position, denWait: 0 })),
+  };
+}
+
+/** Builds and rasterises the Gaslamp (or any) Maze at `size` with the Actors on `cells`. */
+export function buildFrame(maze: Maze, size: CanvasSize, cells: Record<ActorName, Cell>): Frame {
+  const handle = buildScene(maze);
+  const pose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
+  applyView(handle, pose, size);
+  const state = stateFor(maze, cells);
+  updateScene(handle, state, state, 0, true, 0);
+  handle.scene.updateMatrixWorld(true);
+  const camera = perspectiveCamera(pose, size.width, size.height);
+  const raster = createRaster(size.width, size.height);
+  const world = handle.scene.getObjectByName("world")!;
+  const named = (n: string): Mesh => world.getObjectByName(n) as Mesh;
+  for (const n of ["ground", "asphalt", "sidewalk", "walls", "roofs"]) drawLitMesh(raster, camera, named(n), ID.ENV);
+  drawLitMesh(raster, camera, named("edgeGlow"), ID.ENV, true, GLOW_DEPTH_BIAS);
+  drawLitMesh(raster, camera, handle.props.lampPosts, ID.ENV);
+  drawActors(raster, camera, handle);
+  drawLitMesh(raster, camera, handle.props.treats.mesh, ID.PICKUP);
+  drawLitMesh(raster, camera, handle.props.powerUps.mesh, ID.PICKUP);
+  drawPools(raster, camera, handle);
+  return { raster, camera, pose, size, handle, cells, base: null };
+}
+
+type Source = { x: number; z: number; radius: number };
+
+/** Contact blob placements (actors and pumpkins), read from the scene's own blob instances. */
+function contactSources(h: SceneHandle): Source[] {
+  const out: Source[] = [];
+  for (let i = 0; i < h.blobs.mesh.count; i++) {
+    h.blobs.mesh.getMatrixAt(i, mat);
+    const e = mat.elements;
+    const radius = Math.hypot(e[0]!, e[1]!, e[2]!);
+    if (radius > 1e-6) out.push({ x: e[12]!, z: e[14]!, radius });
+  }
+  return out;
+}
+
+/**
+ * Luminance of every pixel for `tier`: the tone-mapped frame with the tier's contact darkening on ground pixels
+ * near each Actor and pumpkin. Bones are left out, which can only make the ring brighter (the stricter case).
+ */
+export function frameLuminance(frame: Frame, tier: QualityTier): Float32Array {
+  frame.base ??= radianceToLuminance(frame.raster);
+  const lum = Float32Array.from(frame.base);
+  const { raster, camera, size, pose } = frame;
+  for (const s of contactSources(frame.handle)) {
+    const a = projectToCanvas(pose, size, { x: s.x, y: 0, z: s.z });
+    const b = projectToCanvas(pose, size, { x: s.x + 1, y: 0, z: s.z });
+    const c = projectToCanvas(pose, size, { x: s.x, y: 0, z: s.z + 1 });
+    if (!a || !b || !c) continue;
+    const perMetre = Math.max(Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(c.x - a.x, c.y - a.y));
+    const half = Math.ceil((4 + 2 * s.radius) * perMetre) + 2;
+    const x0 = Math.max(0, Math.floor(a.x - half)), x1 = Math.min(size.width - 1, Math.ceil(a.x + half));
+    const y0 = Math.max(0, Math.floor(a.y - half)), y1 = Math.min(size.height - 1, Math.ceil(a.y + half));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const p = y * size.width + x;
+        if (raster.id[p] !== ID.ENV) continue;
+        const w = unproject(camera, x + 0.5, y + 0.5, size.width, size.height, raster.depth[p]!);
+        if (w[1] > GROUND_HEIGHT_MAX_M) continue;
+        const centre = Math.hypot(w[0] - s.x, w[2] - s.z);
+        const edge = Math.max(0, centre - s.radius * BODY_RADIUS_OF_BLOB);
+        lum[p] = lum[p]! * contactFactor(tier, edge, centre, 2 * s.radius);
+      }
+    }
+  }
+  return lum;
+}
+
+export type ActorMeasure = { actorMean: number; ringMean: number; ratio: number; ringPixels: number; actorPixels: number };
+
+/** Mean Actor luminance, mean Ground_Ring luminance and their Luminance_Ratio for one Actor at one tier. */
+export function measureActor(frame: Frame, tier: QualityTier, name: ActorName, lum = frameLuminance(frame, tier)): ActorMeasure {
+  const id = ACTOR_IDS[name];
+  const ring = groundRing(frame.raster, id);
+  const actorMean = meanLuminanceOfId(lum, frame.raster, id);
+  const ringMean = meanLuminanceOf(lum, ring.pixels);
+  return { actorMean, ringMean, ratio: luminanceRatio(actorMean, ringMean), ringPixels: ring.pixels.length, actorPixels: ring.actorPixels };
+}

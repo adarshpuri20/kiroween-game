@@ -33,6 +33,9 @@ export type Render3dOptionsLike = RendererOptions & {
   reduceMotion: () => boolean;
   seed: number;
   onContextLost: () => void;
+  search?: string;
+  nowMs?: () => number;
+  warn?: (message: string, error: unknown) => void;
 };
 export type Render3dModuleLike = { createRenderer3D(options: Render3dOptionsLike): Renderer };
 
@@ -45,6 +48,10 @@ export type SelectorDeps = {
   unmountGlCanvas: () => void;
   reduceMotion: () => boolean;
   onContextLost: () => void;
+  /** Clock for the Tier_Probe, supplied from main.ts. */
+  nowMs?: () => number;
+  /** Receives the pipeline fallback warning; main.ts passes `console.warn`. */
+  warn?: (message: string, error: unknown) => void;
 };
 
 export function createRendererFactory(deps: SelectorDeps): RendererFactory {
@@ -66,6 +73,9 @@ async function create3d(deps: SelectorDeps, options: RendererOptions, seed: numb
       reduceMotion: deps.reduceMotion,
       seed,
       onContextLost: deps.onContextLost,
+      search: deps.search,
+      nowMs: deps.nowMs,
+      warn: deps.warn,
     });
   } catch {
     if (mounted) deps.unmountGlCanvas();

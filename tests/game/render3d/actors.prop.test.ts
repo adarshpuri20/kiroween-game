@@ -2,7 +2,9 @@
 // **Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { WOLFY_SCALE, WOODY_SCALE } from "../../../game/render3d/actor-meshes";
+import { WOLFY, WOLFY_ACTIVE, WOLFY_DEN, WOLFY_FRIGHTENED } from "../../../game/render3d/characters/wolfy";
+import { WOODY, WOODY_ACTIVE, WOODY_FOOTPRINT_M } from "../../../game/render3d/characters/woody";
+import { monsterFootprint } from "../../../game/render3d/monster-rigs";
 import {
   actorScaleFactor,
   ACTOR_MIN_PX_CAPPED,
@@ -11,20 +13,14 @@ import {
 } from "../../../game/render3d/readability";
 import {
   actorScreenHeightPx,
-  footprintDiameter,
   flashOn,
   MIN_ACTOR_PX,
   nextFacing,
-  partsBounds,
   WOODY_HEIGHT,
-  WOODY_PARTS,
-  WOLFY_ACTIVE_PARTS,
   WOLFY_HEIGHT,
   wobble,
   wolfyForm,
   wolfyMaterial,
-  wolfyParts,
-  type WolfyForm,
 } from "../../../game/render3d/actors";
 import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import { SIDEWALK_WIDTH, STREET_WIDTH } from "../../../game/render3d/streets";
@@ -81,14 +77,9 @@ describe("Property 13: Wolfy form selection", () => {
   });
 
   it("frightened and den silhouettes differ from active", () => {
-    const active = partsBounds(wolfyParts("active"));
-    for (const form of ["frightened", "frightenedFlash", "den"] as WolfyForm[]) {
-      const b = partsBounds(wolfyParts(form));
-      expect(b.height !== active.height || b.width !== active.width).toBe(true);
-    }
-    const f = partsBounds(wolfyParts("frightened"));
-    const d = partsBounds(wolfyParts("den"));
-    expect(f.height !== d.height || f.width !== d.width).toBe(true);
+    const size = (form: "active" | "frightened" | "den") => [WOLFY.heightM[form], WOLFY.footprintM[form]];
+    for (const form of ["frightened", "den"] as const) expect(size(form)).not.toEqual(size("active"));
+    expect(size("frightened")).not.toEqual(size("den"));
   });
 
   it("with Reduce_Motion on, wobble is 0, flash is off, and the final form still differs", () => {
@@ -118,8 +109,8 @@ describe("Property 14: character screen height", () => {
     { width: 1280, height: 720 },
   ];
   const models = [
-    { height: WOODY_HEIGHT, footprint: footprintDiameter("woody") * WOODY_SCALE },
-    { height: WOLFY_HEIGHT, footprint: footprintDiameter("active") * WOLFY_SCALE },
+    { height: WOODY_HEIGHT, footprint: WOODY_FOOTPRINT_M },
+    { height: WOLFY_HEIGHT, footprint: monsterFootprint(0, "active") },
   ];
   it.skipIf(!gaslampAvailable)(gaslampName("Woody and Wolfy reach the pixel floor everywhere in the Gaslamp maze"), () => {
     if (gaslampMaze === null) return;
@@ -149,10 +140,10 @@ describe("Property 14: character screen height", () => {
 describe("actor parts", () => {
   it("name the required primitives and reference no external file", () => {
     const names = (parts: readonly { name: string }[]) => parts.map((p) => p.name);
-    expect(names(WOODY_PARTS)).toEqual(expect.arrayContaining(["body", "head", "earLeft", "earRight", "tail"]));
-    expect(names(WOLFY_ACTIVE_PARTS)).toEqual(expect.arrayContaining(["body", "earLeft", "earRight", "eyeLeft", "eyeRight"]));
-    const all = [...WOODY_PARTS, ...WOLFY_ACTIVE_PARTS, ...wolfyParts("frightened"), ...wolfyParts("den")];
+    expect(names(WOODY_ACTIVE)).toEqual(expect.arrayContaining(["body", "head", "earLeft", "earRight", "tail"]));
+    expect(names(WOLFY_ACTIVE)).toEqual(expect.arrayContaining(["body", "earLeft", "earRight", "eyeLeft", "eyeRight"]));
+    const all = [...WOODY.active, ...WOLFY_ACTIVE, ...WOLFY_FRIGHTENED, ...WOLFY_DEN];
     expect(JSON.stringify(all)).not.toMatch(/\.(png|jpe?g|gif|glb|gltf|obj|fbx|webp)|https?:|\//i);
-    expect(WOLFY_ACTIVE_PARTS.filter((p) => p.material === "glowEye")).toHaveLength(2);
+    expect(WOLFY_ACTIVE.filter((p) => p.bloom)).toHaveLength(2);
   });
 });

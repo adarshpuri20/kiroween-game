@@ -4,14 +4,14 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../game/config";
 import { interpolatedXY } from "../../../game/render/interpolate";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { WOLFY_SCALE, WOODY_SCALE } from "../../../game/render3d/actor-meshes";
-import { footprintDiameter, WOLFY_HEIGHT, WOODY_HEIGHT } from "../../../game/render3d/actors";
+import { WOLFY_HEIGHT, WOODY_HEIGHT } from "../../../game/render3d/actors";
+import { WOODY_FOOTPRINT_M } from "../../../game/render3d/characters/woody";
 import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import {
   actorScaleFactor, discDiameter, WOLFY_DISC_COLOUR, WOODY_DISC_COLOUR,
 } from "../../../game/render3d/readability";
 import { applyView, buildScene, updateScene } from "../../../game/render3d/scene";
-import { MONSTER_HEIGHTS, monsterFootprint, MONSTER_SCALES } from "../../../game/render3d/monster-rigs";
+import { MONSTER_HEIGHTS, monsterFootprint } from "../../../game/render3d/monster-rigs";
 import { MONSTER_DISC_COLOURS } from "../../../game/render3d/readability";
 import { positionToXY } from "../../../planner/maze-index";
 import type { Mesh } from "three";
@@ -84,8 +84,8 @@ describe("updateScene", () => {
     const scene = buildScene(gaslampMaze);
     // Before the first refit the factor is 1.
     updateScene(scene, s.prev, s.state, 0.5, true, 30);
-    expect(scene.woody.inner.scale.x).toBeCloseTo(WOODY_SCALE, 9);
-    expect(scene.wolfy.inner.scale.y).toBeCloseTo(WOLFY_SCALE, 9);
+    expect(scene.woody.inner.scale.x).toBeCloseTo(1, 9);
+    expect(scene.wolfy.inner.scale.y).toBeCloseTo(1, 9);
 
     const size = { width: 1280, height: 720 };
     const pose = fitCamera(scene.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
@@ -98,17 +98,17 @@ describe("updateScene", () => {
 
     const wp = scene.woody.root.position;
     const fp = scene.wolfy.root.position;
-    const wf = actorScaleFactor(pose, size, wp.x, wp.z, WOODY_HEIGHT, footprintDiameter("woody") * WOODY_SCALE);
-    const ff = actorScaleFactor(pose, size, fp.x, fp.z, WOLFY_HEIGHT, footprintDiameter("active") * WOLFY_SCALE);
+    const wf = actorScaleFactor(pose, size, wp.x, wp.z, WOODY_HEIGHT, WOODY_FOOTPRINT_M);
+    const ff = actorScaleFactor(pose, size, fp.x, fp.z, WOLFY_HEIGHT, monsterFootprint(0, "active"));
     expect(wf).toBeGreaterThan(1);
-    expect(scene.woody.inner.scale.x).toBeCloseTo(WOODY_SCALE * wf, 9);
-    expect(scene.wolfy.inner.scale.y).toBeCloseTo(WOLFY_SCALE * ff, 9);
+    expect(scene.woody.inner.scale.x).toBeCloseTo(wf, 9);
+    expect(scene.wolfy.inner.scale.y).toBeCloseTo(ff, 9);
 
     const m = new Matrix4();
     const pos = new Vector3();
     const scl = new Vector3();
     const q = new Quaternion();
-    const discs = [[wp, footprintDiameter("woody") * WOODY_SCALE, wf], [fp, footprintDiameter("active") * WOLFY_SCALE, ff]] as const;
+    const discs = [[wp, WOODY_FOOTPRINT_M, wf], [fp, monsterFootprint(0, "active"), ff]] as const;
     discs.forEach(([p, foot, f], i) => {
       scene.discs.mesh.getMatrixAt(i, m);
       m.decompose(pos, q, scl);
@@ -130,8 +130,8 @@ describe("updateScene", () => {
     updateScene(scene, s.prev, state, 1, false, 30);
     expect(scene.props.treats.mesh.count).toBe(eaten.length - 1);
     const stats = countScene(scene.scene);
-    expect(stats.drawCalls).toBeLessThanOrEqual(40);
-    expect(stats.triangles).toBeLessThanOrEqual(120_000);
+    expect(stats.drawCalls).toBeLessThanOrEqual(80);
+    expect(stats.triangles).toBeLessThanOrEqual(250_000); // Frame_Budget (visual-pipeline-characters 14.4)
   });
 });
 
@@ -164,7 +164,7 @@ describe("updateScene with four monsters", () => {
       const f = actorScaleFactor(
         scene.view!.pose, size, p.x, p.z, MONSTER_HEIGHTS[i]!, monsterFootprint(i, "active"),
       );
-      expect(rig.inner.scale.y).toBeCloseTo(MONSTER_SCALES[i]! * f, 9);
+      expect(rig.inner.scale.y).toBeCloseTo(f, 9);
       expect(scene.discs.colours[i + 1]).toBe(MONSTER_DISC_COLOURS[i]);
     }
   });
@@ -191,20 +191,17 @@ describe("updateScene with four monsters", () => {
     scene.monsters.forEach((r, i) => expect(r.root.rotation.y).toBe(yaw[i]));
   });
 
-  it(gaslampName("frightened tint leaves Franky's spark and Drac's face untinted"), () => {
+  it(gaslampName("frightened tint applies to the body mesh only, never the outline"), () => {
     const s = movingStates();
     if (!s || !gaslampMaze) return;
     const scene = buildScene(gaslampMaze);
     const state = deepFreeze({ ...s.state, timers: { ...s.state.timers, frightened: 100 } });
     updateScene(scene, s.prev, state, 0.5, false, 30);
-    const k = scene.materials.monsters;
-    const frank = scene.monsters[3]!.forms.frightened;
-    expect(frank.visible).toBe(true);
-    const mats: unknown[] = [];
-    frank.traverse((o) => { if ((o as Mesh).isMesh) mats.push((o as Mesh).material); });
-    expect(mats).toContain(k.franky.spark);
-    expect(mats).not.toContain(k.franky.body);
-    expect(scene.monsters[3]!.tints.frightened!.material).toBe(scene.materials.wolfyTint.pale);
-    expect(k.franky.spark.color.getHexString()).toBe("4fc3ff");
+    const rig = scene.monsters[3]!;
+    expect(rig.forms.frightened.visible).toBe(true);
+    expect(rig.forms.active.visible).toBe(false);
+    expect(rig.tints.frightened!.material).toBe(rig.tintMaterials.pale);
+    const outline = rig.forms.frightened.children.find((o) => o.name.endsWith("outline")) as Mesh;
+    expect(outline.material).toBe(rig.outlineMaterial);
   });
 });

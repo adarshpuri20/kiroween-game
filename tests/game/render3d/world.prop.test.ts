@@ -2,9 +2,9 @@
 // **Validates: Requirements 4.1, 4.2, 14.3**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Color, type Mesh, MeshBasicMaterial } from "three";
+import { Color, type Mesh, MeshLambertMaterial } from "three";
 import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
-import { NIGHT_GROUND_COLOUR } from "../../../game/render3d/materials";
+import { NIGHT_BACKGROUND_COLOUR } from "../../../game/render3d/materials";
 import { hash32, mulberry32 } from "../../../game/render3d/prng";
 import { buildScene } from "../../../game/render3d/scene";
 import { SKY_RADIUS } from "../../../game/render3d/scene-world";
@@ -51,11 +51,14 @@ describe("sky and ground", () => {
         for (let i = 0; i < pos.count; i++) expect(pos.getY(i)).toBeGreaterThanOrEqual(-1e-9);
 
         const ground = handle.scene.getObjectByName("ground") as Mesh;
-        const mat = ground.material as MeshBasicMaterial;
-        expect(mat).toBeInstanceOf(MeshBasicMaterial);
+        // Task 6.1: the ground is a lit Lambert material that reads its baked colour from vertex colours.
+        const mat = ground.material as MeshLambertMaterial;
+        expect(mat).toBeInstanceOf(MeshLambertMaterial);
         expect(mat.fog).toBe(false);
-        expect(mat.color.getHexString()).toBe(new Color(NIGHT_GROUND_COLOUR).getHexString());
-        expect((handle.scene.background as Color).getHexString()).toBe(mat.color.getHexString());
+        expect(mat.vertexColors).toBe(true);
+        expect(mat.color.getHexString()).toBe("ffffff");
+        expect(ground.geometry.getAttribute("color")).toBeDefined();
+        expect((handle.scene.background as Color).getHexString()).toBe(new Color(NIGHT_BACKGROUND_COLOUR).getHexString());
         const e = handle.data.extent;
         expect(ground.scale.x).toBeGreaterThanOrEqual(e.maxX - e.minX + 4 * SKY_RADIUS);
         expect(ground.scale.z).toBeGreaterThanOrEqual(e.maxY - e.minY + 4 * SKY_RADIUS);

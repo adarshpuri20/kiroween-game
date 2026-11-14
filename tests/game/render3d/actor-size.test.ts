@@ -3,26 +3,27 @@
 import { describe, expect, it } from "vitest";
 import { actorScreenHeightPx } from "../../../game/render3d/actors";
 import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
-import { MONSTER_HEIGHTS, monsterFootprint, MONSTER_SCALES } from "../../../game/render3d/monster-rigs";
+import { MONSTER_HEIGHTS, monsterFootprint } from "../../../game/render3d/monster-rigs";
 import {
   actorScaleFactor, ACTOR_FOOTPRINT_CAP_M, ACTOR_MIN_PX, ACTOR_MIN_PX_CAPPED, footprintCapScale, wantedScale,
 } from "../../../game/render3d/readability";
 import { SIDEWALK_WIDTH, STREET_WIDTH } from "../../../game/render3d/streets";
 import { mazeExtent } from "../../../game/render/extent";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
+import { FOOTPRINT_M } from "../../../game/render3d/footprint-table";
+import { TEST_VIEWPORTS } from "../../support/test-viewports";
 
-const VIEWPORTS = [
-  { width: 1280, height: 720 },
-  { width: 1920, height: 1080 },
-  { width: 1080, height: 1729 },
-];
+const VIEWPORTS = TEST_VIEWPORTS;
 const NAMES = ["Wolfy", "Drac", "Mummie", "Franky"];
 const FORMS = ["active", "frightened", "den"] as const;
 
 describe("monster sizes", () => {
   it("model heights are Wolfy 22, Drac 24, Mummie 20, Franky 24", () => {
     expect(MONSTER_HEIGHTS).toEqual([22, 24, 20, 24]);
-    expect(MONSTER_SCALES.every((s) => s > 0)).toBe(true);
+    for (let slot = 0; slot < 4; slot++) {
+      expect(monsterFootprint(slot, "active")).toBeGreaterThan(0);
+      for (const form of FORMS) expect(monsterFootprint(slot, form)).toBe(FOOTPRINT_M[slot]![form]);
+    }
   });
 
   for (const canvas of VIEWPORTS) {

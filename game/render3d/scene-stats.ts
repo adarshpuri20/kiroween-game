@@ -13,12 +13,16 @@ function triangleCount(g: BufferGeometry): number {
   return Math.floor((index ? index.count : g.getAttribute("position").count) / 3);
 }
 
-/** One draw call per visible renderable object; triangles multiplied by the instance count. */
-export function countScene(root: Object3D): SceneStats {
+/**
+ * One draw call per visible renderable object; triangles multiplied by the instance count.
+ * `layerMask` is the camera layer mask of the pass being counted (default: the main pass, MAIN = 1).
+ */
+export function countScene(root: Object3D, layerMask = 1): SceneStats {
   const stats: SceneStats = { drawCalls: 0, triangles: 0 };
   root.traverse((o) => {
     const r = o as Object3D & { isMesh?: boolean; isPoints?: boolean; geometry?: BufferGeometry };
     if ((!r.isMesh && !r.isPoints) || !r.geometry || !visibleChain(o)) return;
+    if ((o.layers.mask & layerMask) === 0) return; // not seen by this pass's camera mask
     const instanced = (o as InstancedMesh).isInstancedMesh === true;
     const copies = instanced ? (o as InstancedMesh).count : 1;
     if (copies <= 0) return;

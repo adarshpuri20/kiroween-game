@@ -18,14 +18,17 @@ export function windowLitAt(mask: number, u: number, v: number): boolean {
 
 export const WALL_VERTEX_SHADER = /* glsl */ `
 attribute float aLit;
+attribute vec3 color;
 uniform float uRise;
 varying vec2 vUv;
 varying float vLit;
 varying vec3 vNormal;
+varying vec3 vColor;
 #include <fog_pars_vertex>
 void main() {
   vUv = uv;
   vLit = aLit;
+  vColor = color;
   vNormal = normalize(normalMatrix * normal);
   vec3 p = position;
   p.y *= uRise;
@@ -36,12 +39,17 @@ void main() {
 `;
 
 export const WALL_FRAGMENT_SHADER = /* glsl */ `
-uniform vec3 uWall;
+// uWallLight is the night light scale of an up-facing Lambert surface (shading-model.ts), so the baked
+// vertex colour (albedo x AO + pool light) lands in the same Environment_Value_Band as the lit materials.
+// uBloomOnly is 1 only during the bloom render: lit windows keep their colour, everything else is black.
+uniform vec3 uWallLight;
 uniform vec3 uWindowLit;
 uniform vec3 uWindowDark;
+uniform float uBloomOnly;
 varying vec2 vUv;
 varying float vLit;
 varying vec3 vNormal;
+varying vec3 vColor;
 #include <fog_pars_fragment>
 void main() {
   float bayF = vUv.x / ${BAY_WIDTH.toFixed(1)};
@@ -53,9 +61,12 @@ void main() {
   int bits = int(vLit + 0.5);
   bool lit = ((bits >> (fl * ${BAYS} + bay)) & 1) == 1;
   float shade = 0.75 + 0.25 * max(dot(vNormal, normalize(vec3(0.3, 0.6, 0.5))), 0.0);
-  vec3 colour = uWall * shade;
+  vec3 colour = vColor * uWallLight * shade;
   if (inWindow) colour = lit ? uWindowLit : uWindowDark;
+  if (uBloomOnly > 0.5) colour = (inWindow && lit) ? uWindowLit : vec3(0.0);
   gl_FragColor = vec4(colour, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
   #include <fog_fragment>
 }
 `;

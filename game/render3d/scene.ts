@@ -1,5 +1,5 @@
 // Three scene assembly. buildScene needs no GL context; updateScene writes into existing objects only.
-import { Scene, type BufferGeometry, type Mesh, type ShaderMaterial } from "three";
+import { Scene, Vector2, type BufferGeometry, type DataTexture, type Mesh, type ShaderMaterial } from "three";
 import type { Maze } from "../../maze/types";
 import { buildMazeIndex, positionToXY, type MazeIndex } from "../../planner/maze-index";
 import { DEFAULT_CONFIG, type GameConfig } from "../config";
@@ -7,15 +7,23 @@ import { interpolatedXY } from "../render/interpolate";
 import type { CanvasSize } from "../render/layout";
 import type { GameState } from "../sim/state";
 import {
-  applyWolfyForm, createWoody, WOODY_SCALE, type WoodyRig,
+  applyWolfyForm, createWoody, type WoodyRig,
 } from "./actor-meshes";
 import {
-  flashOn, footprintDiameter, nextFacing, wobble, WOODY_HEIGHT, wolfyMaterial,
+  flashOn, nextFacing, wobble, WOODY_HEIGHT, wolfyMaterial,
 } from "./actors";
+import { disposeActorRig, type ActorRig } from "./characters/rig";
+import { actorPose, type ActorKind, type ActorPose } from "./characters/pose";
+import { createGradientMap, type RigUniforms } from "./characters/toon";
+import { WOODY_FOOTPRINT_M } from "./characters/woody";
+import type { WolfyForm } from "./actors";
 import {
-  createMonsterRigs, MONSTER_HEIGHTS, MONSTER_SCALES, monsterFootprint, monsterForm, type MonsterRig,
+  createMonsterRigs, MONSTER_HEIGHTS, monsterFootprint, monsterForm, type MonsterRig,
 } from "./monster-rigs";
 import type { CameraPose } from "./camera";
+import { BLOB_COUNT, createContactBlobs, disposeContactBlobs, hideBlob, writeBlob, type ContactBlobs } from "./contact-blobs";
+import { createLampPools, disposeLampPools, updateLampPools, type LampPools } from "./lamp-pools";
+import { BLOOM, MAIN } from "./pipeline/layers";
 import { createGroundDiscs, disposeGroundDiscs, writeDisc, type GroundDiscs } from "./ground-discs";
 import {
   actorScaleFactor, discColour, discDiameter, discPulse, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
@@ -58,7 +66,24 @@ export type SceneHandle = {
   discs: GroundDiscs;
   /** Pickup scales from the last fit (1 before the first fit). */
   pickupScales: { treat: number; powerUp: number };
+  /** Rig uniforms of the five actors: Woody, then the four monsters. */
+  rigs: RigUniforms[];
+  /** Shared toon gradient map and the canvas CSS size read by the outline shader. */
+  gradientMap: DataTexture;
+  viewportCss: Vector2;
+  /** Scratch pose written each frame. */
+  pose: ActorPose;
+  /** Warm light decals at the gaslamps (MAIN only). */
+  pools: LampPools;
+  /** Soft blobs under the five actors (slots 0 to 4) and four pumpkins (5 to 8); shown on Medium and Low. */
+  blobs: ContactBlobs;
+  /** Meshes the bloom render draws black. The wall is left out: its shader reads `uBloomOnly`. */
+  occluders: Mesh[];
+  /** The wall's `uBloomOnly` uniform, shared with `MaterialSwap`. */
+  bloomUniforms: { uBloomOnly: { value: number } };
 };
+
+const MONSTER_KINDS: readonly ActorKind[] = ["wolfy", "drac", "mummie", "franky"];
 
 export function buildScene(maze: Maze): SceneHandle {
   const data = buildSceneData(maze);
@@ -66,10 +91,14 @@ export function buildScene(maze: Maze): SceneHandle {
   const scene = new Scene();
   const world = buildWorld(scene, data, materials);
   const props = createProps(data, materials, world.group);
-  const woody = createWoody(materials);
-  const monsters = createMonsterRigs(materials);
+  const shared = { gradientMap: createGradientMap(), viewportCss: new Vector2(1280, 720) };
+  const woody = createWoody(shared);
+  const monsters = createMonsterRigs(shared);
   const discs = createGroundDiscs(1 + monsters.length);
-  scene.add(discs.mesh, woody.root);
+  discs.mesh.layers.mask = MAIN; // not in the Bloom_Set (decision C2)
+  const pools = createLampPools(data.lamps);
+  const blobs = createContactBlobs("medium"); // visible until the renderer sets the tier (task 6.2)
+  scene.add(pools.mesh, blobs.mesh, discs.mesh, woody.root);
   for (const rig of monsters) scene.add(rig.root);
   const e = data.extent;
   const radius = Math.hypot(e.maxX - e.minX, e.maxY - e.minY) / 2;
@@ -81,12 +110,19 @@ export function buildScene(maze: Maze): SceneHandle {
     facing: { woody: 0, wolfy: 0, monsters: monsters.map(() => 0) },
     actors: [{ x: 0, y: 0, z: 0 }, ...monsters.map(() => ({ x: 0, y: 0, z: 0 }))],
     discs, pickupScales: { treat: 1, powerUp: 1 },
+    rigs: [woody.rig, ...monsters.map((m) => m.rig)],
+    gradientMap: shared.gradientMap, viewportCss: shared.viewportCss,
+    pose: { swing: 0, bob: 0, tail: 0, ear: 0, lean: 0 },
+    pools, blobs,
+    occluders: [meshNamed("roofs")],
+    bloomUniforms: (materials.wall as ShaderMaterial).uniforms as { uBloomOnly: { value: number } },
   };
 }
 
 /** Stores the fitted view, recomputes the pickup scales and marks the pickup buffers dirty. */
 export function applyView(h: SceneHandle, pose: CameraPose, canvas: CanvasSize): void {
   h.view = { pose, canvas };
+  h.viewportCss.set(canvas.width, canvas.height);
   const ext = h.data.extent;
   h.pickupScales.treat = pickupScale(pose, canvas, ext, TREAT_WIDTH_M, TREAT_TARGET_PX);
   h.pickupScales.powerUp = pickupScale(pose, canvas, ext, POWERUP_WIDTH_M, POWERUP_TARGET_PX);
@@ -104,6 +140,18 @@ function writeActorDisc(
   tick: number, reduceMotion: boolean,
 ): void {
   writeDisc(h.discs, i, x, z, discDiameter(footprintM, factor) * discPulse(tick, reduceMotion), colour);
+}
+
+/** Writes the actor pose into the rig uniforms, `inner.position.y` and `inner.rotation.z` (numbers only, no allocation). */
+function writePose(
+  h: SceneHandle, rig: ActorRig, kind: ActorKind, tick: number, moving: boolean, reduceMotion: boolean, form: WolfyForm,
+): void {
+  const p = actorPose(h.pose, kind, tick, moving, reduceMotion, form);
+  rig.rig.uSwing.value = p.swing;
+  rig.rig.uTail.value = p.tail;
+  rig.rig.uEar.value = p.ear;
+  rig.inner.position.y = p.bob;
+  rig.inner.rotation.z = p.lean;
 }
 
 /** Retunes the fog for a camera `distance` metres from the maze centre. */
@@ -129,10 +177,13 @@ export function updateScene(
   h.woody.root.position.set(wp.x, wp.y, wp.z);
   h.facing.woody = nextFacing(h.facing.woody, state.woody.heading);
   h.woody.root.rotation.y = h.facing.woody;
-  h.woody.tail.rotation.y = reduceMotion ? 0 : 0.5 * Math.sin(tick / 4);
-  const woodyFoot = footprintDiameter("woody") * WOODY_SCALE;
+  const wBefore = positionToXY(h.index, prev.woody.pos);
+  const wAfter = positionToXY(h.index, state.woody.pos);
+  const woodyMoving = wBefore.x !== wAfter.x || wBefore.y !== wAfter.y;
+  writePose(h, h.woody, "woody", tick, woodyMoving, reduceMotion, "active");
+  const woodyFoot = WOODY_FOOTPRINT_M;
   const woodyFactor = actorFactor(h, wp.x, wp.z, WOODY_HEIGHT, woodyFoot);
-  h.woody.inner.scale.setScalar(WOODY_SCALE * woodyFactor);
+  h.woody.inner.scale.setScalar(woodyFactor);
   writeActorDisc(h, 0, wp.x, wp.z, woodyFoot, woodyFactor, discColour("woody", "active"), tick, reduceMotion);
 
   h.actors[0] = wp;
@@ -156,22 +207,48 @@ export function updateScene(
     rig.root.rotation.y = face;
     const form = monsterForm(state, i, h.config, reduceMotion);
     const lit = flashOn(state.timers.frightened, rate, tick, reduceMotion);
-    applyWolfyForm(rig, form, wolfyMaterial(form, lit, reduceMotion), h.materials);
+    applyWolfyForm(rig, form, wolfyMaterial(form, lit, reduceMotion));
+    const moving = before.x !== after.x || before.y !== after.y;
+    writePose(h, rig, MONSTER_KINDS[i]!, tick, moving, reduceMotion, form);
     const wob = form === "frightened" || form === "frightenedFlash" ? wobble(tick, reduceMotion) : 0;
     const foot = monsterFootprint(i, form);
     const factor = actorFactor(h, fp.x, fp.z, MONSTER_HEIGHTS[i]!, foot);
-    const base = MONSTER_SCALES[i]! * factor;
+    const base = factor;
     rig.inner.scale.set(base * (1 + wob), base, base * (1 - wob));
     const colour = i === 0 ? discColour("wolfy", form) : discColour("monster", form, MONSTER_DISC_COLOURS[i]);
     writeActorDisc(h, i + 1, fp.x, fp.z, foot, factor, colour, tick, reduceMotion);
     h.actors[i + 1] = fp;
   }
   updateLamps(h.props, tick, h.seed, reduceMotion);
+  updateLampPools(h.pools, tick, h.seed, reduceMotion);
   updatePickups(
     h.props, state.treatsEaten, state.treatsLeft, state.powerUpsTaken, tick, reduceMotion,
     h.pickupScales.treat, h.pickupScales.powerUp,
   );
   updateBats(h.props, h.seed, tick, h.data.extent, reduceMotion, h.view, h.actors);
+  updateBlobs(h, state);
+}
+
+const BLOB_ACTOR_SCALE = 1.3;
+const BLOB_PUMPKIN_DIAMETER_M = 3;
+const PUMPKIN_BLOB_SLOT = 5;
+
+/** Moves the nine contact blobs: five actors, then up to four pumpkins that are still on the map. */
+function updateBlobs(h: SceneHandle, state: GameState): void {
+  const w = h.woody.root.position;
+  writeBlob(h.blobs, 0, w.x, w.z, WOODY_FOOTPRINT_M * h.woody.inner.scale.x * BLOB_ACTOR_SCALE);
+  for (let i = 0; i < h.monsters.length; i++) {
+    const rig = h.monsters[i]!;
+    if (!rig.root.visible) { hideBlob(h.blobs, i + 1); continue; }
+    const p = rig.root.position;
+    writeBlob(h.blobs, i + 1, p.x, p.z, monsterFootprint(i, "active") * rig.inner.scale.z * BLOB_ACTOR_SCALE);
+  }
+  const base = h.props.powerUps.base;
+  for (let k = 0; k < BLOB_COUNT - PUMPKIN_BLOB_SLOT; k++) {
+    const b = base[k];
+    if (!b || state.powerUpsTaken[k]) hideBlob(h.blobs, PUMPKIN_BLOB_SLOT + k);
+    else writeBlob(h.blobs, PUMPKIN_BLOB_SLOT + k, b.x, b.z, BLOB_PUMPKIN_DIAMETER_M * h.pickupScales.powerUp);
+  }
 }
 
 /** Releases geometries and materials. */
@@ -180,6 +257,10 @@ export function disposeScene(h: SceneHandle): void {
     const g = (o as Mesh).geometry as BufferGeometry | undefined;
     g?.dispose();
   });
+  for (const rig of [h.woody, ...h.monsters]) disposeActorRig(rig);
+  h.gradientMap.dispose();
   disposeGroundDiscs(h.discs);
+  disposeLampPools(h.pools);
+  disposeContactBlobs(h.blobs);
   disposeMaterials(h.materials);
 }

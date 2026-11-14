@@ -48,3 +48,77 @@ Reason: character art, game feel, balance and the final pass need all four monst
 - 2026-11-14 12:48 — **Forest's review (12:25):** buildings not visible, characters lack clean shapes and outlines, the map need not be a square, and the look is far from modern games; Unreal offered if necessary. **Decision: stay on Three.js (Forest confirmed 12:29)** (live URL, tests, specs; the modern stylized look comes from AO, bloom, SMAA, ACES, toon shading and outlines in three/examples). Cycle 3 replaced by the visual overhaul (`docs/spec-inputs/visual-overhaul_input_2026.11.14.1245.md`): Spec A `visual-pipeline-characters` started 12:48; Spec B `visual-city-shape` (real OSM buildings, slab in the neighbourhood's real shape) next. Forest's decisions recorded (provisional answers accepted; lit-window skip; screen fill if clean on a 15-inch 1080p laptop; design accepted).
 - 2026-11-14 12:30 — **Forest: no Claude co-author line on commits.** From now on, commits carry no Co-Authored-By or Claude-Session lines. Earlier commits keep theirs (history is not rewritten).
 - 2026-11-14 12:32 — **Forest: no Co-Authored-By / Claude-Session lines on commits from now on** ("keep things clean and easy for people to reach out directly to me"). Earlier commits keep theirs; history is not rewritten. Engine: Forest confirmed staying on Three.js (12:29).
+
+## Verification protocol (Forest, 13:07: "make sure your verification rounds are rigorous so development by Kiro does not waste credits")
+Aim: catch a miss while it is cheap, before Kiro builds more tasks on top of it.
+
+1. **Before a run:** check requirements, design and tasks against the input and Forest's words. Every look rule must have a measurable test.
+2. **Mid-run gates.** Look in Chrome as soon as a visible change lands. If it is off target, press Cancel in Kiro, write the correction, and resume from that task.
+   - Spec A Gate 1, after 3.6/3.7 (new actor rig in the scene). Check at :5173 in a new tab:
+     - smooth shapes, no visible facets
+     - a clean outline on every actor
+     - the right colours (Woody tan; Drac violet, Mummie sand, Franky blue)
+     - silhouettes that are distinct and show facing
+     - no console errors
+   - Spec A Gate 2, after 6.2 (pipeline wired in):
+     - the same checks
+     - `?quality=low|medium|high`
+     - `?fps=1` p95 at about 1536×864 and 1920×1080
+     - bloom only on lamps, windows, eyes and pickups
+3. **Every check-in, loop watch:**
+   - The same task still in progress at two check-ins in a row, with repeating failures in its output: read the chat and step in narrowly.
+   - Commands blocked by a hook and retried: deny or correct them.
+   - A task above roughly 40 credits without finishing: pause and ask why.
+4. **After a run:**
+   - Linux: npm ci, all six shards, tsc, build, gzip size.
+   - Docker: only when dependencies change.
+   - Chrome round played to game over.
+   - **Greyscale check:** set `filter: grayscale(1)` on the canvas through the page console, take a screenshot, and confirm each actor reads against the street.
+   - Zoomed checks of the silhouettes and outlines.
+   - Console clean.
+   - p95 frame time.
+   - Save a screenshot for Forest.
+   - Commit (no attribution lines).
+5. **Credits:** log each run's credits. Kiro's own test passes do not replace Claude's checks.
+
+
+### 2026-11-14 14:05 PT: Gate 1 (characters), Spec A run at 22/36
+
+- Result: pass with one queued correction. The run was not cancelled: the miss is local to Drac and does not invalidate tasks 3.7 and 6.x.
+- Pass: smooth shapes with no facets on every actor seen. Woody: tan, clean dark outline, facing readable. Wolfy: warm brown, outline only partly visible in the crop. Mummie (yellow-sand) and Franky (blue) were seen only overlapping in the den or in the frightened form, so their normal colours, outlines and silhouettes are NOT verified yet. They carry over to Gate 2. Frightened forms are uniform cyan, with eyes and "running away!" bubbles. The console shows no errors (only Vite hot-reload debug lines).
+- Miss (queued as correction C1): Drac's active footprint is frozen at 4.78 m in `game/render3d/footprint-table.ts` (task 1.1), against 8.9 m to 11.8 m for the other three. At gameplay zoom Drac reads as a thin violet pin: the hood and cape are not legible and the outline is barely visible. C1: raise Drac's active footprint to 9.0 m (cape flare at the base) and keep the height at 24 m. Update the tests that read the table, then re-check the silhouette IoU rule (≤0.8) against Wolfy and Franky.
+- Note: the start screen re-renders on every Kiro hot reload, so element refs go stale. Clicking Play through JS works.
+
+### 2026-11-14 14:25 PT: Gate 2 (pipeline wired), Spec A run at 31/36 (7.1 in progress)
+
+- Result: MISS on bloom. The run was not cancelled: the remaining tasks (7.x budgets, 8 checkpoint) do not depend on the bloom tuning, so C2 is queued with C1 for one Bug Fix after the run.
+- Medium tier (auto-selected): the bloom washes the whole frame. Woody shows as a white glow, the den is a white blob, and every street edge glows. This fails Requirement 4.4 (the Actor_Disc keeps its colour) and 4.6 (bloom never hides an Actor). Cause: the spec's Bloom_Set includes Actor_Discs (`scene.ts:98`, `discs.mesh.layers.mask = MAIN | BLOOM`), Lamp_Pools (`lamp-pools.ts:71`) and every treat proxy (`pickup-meshes.ts:58`). With threshold 0 and strength 0.8, these large surfaces bloom. This is a spec mistake (mine), not a Kiro deviation. The 6.x tests passed because they check layer masks on the CPU and never sample a real bloom render.
+- Low tier (`?quality=low`, no bloom): clean. Actors are readable, outlines are visible, and the colours are correct. Mummie (sand) and Franky (blue) were seen this time, still in the den. Drac is still a thin pin (C1).
+- Performance: INCONCLUSIVE. `?fps=1` read p95 50 ms and avg 44 to 100 ms, even at low tier with 31 calls and 170k triangles. The Chrome automation window sits behind Forest's apps, and Chrome throttles requestAnimationFrame in occluded windows. Kiro's test workers were also running. The JS eval on page load also timed out (45 s) at medium tier, so the auto tier probe ran under the same throttling. Re-measure after the run with the window in front, at 1536x864 and 1920x1080.
+- Correction C2 (with C1):
+  - Remove Actor_Discs and Lamp_Pools from the Bloom_Set: set their layer mask to MAIN only, and update Requirement 4 / the glossary to match.
+  - Keep bloom on lamp heads, lit windows, monster eyes, Franky's spark and the pumpkin faces.
+  - Keep treats in the set, at half intensity.
+  - Lower BLOOM_STRENGTH from 0.8 to 0.45.
+  - Add a regression test that the Bloom_Set has no Actor_Disc and no Lamp_Pool mesh.
+
+### 2026-11-14 14:48 PT: Kiro stopped at 7.2 on the bundle budget; decision C3 sent with C1 and C2
+
+- Kiro stopped correctly under Requirement 13.7. The JS is 267.8 KB gzip (entry 55.0, render3d 212.8) against the 250 KB budget, up from 198.3 KB. It sat idle from 14:22 to 14:47 waiting for an answer. Run cost so far: 244.71 credits (1 h 20 m).
+- Breakdown measured by Claude (gzip, from node_modules): `SMAAPass.js` is 35.6 KB because it embeds its lookup textures as base64. GTAO with its shaders is about 14 KB. UnrealBloomPass is about 4.5 KB.
+- **C3 (Claude's decision; the budget is NOT raised):** replace SMAA with hardware MSAA (composer render targets `samples: 4` on High and Medium; Low keeps canvas `antialias: true`). Expected about 232 KB. If it is still over 250 KB, Kiro stops and reports again. Forest can override.
+- C1 and C2 were sent in the same message, so no separate Bug Fix session is needed. Kiro then finishes 7.2 and runs the task 5 and 8 checkpoints, including `npm run test:prop`.
+- Other points from Kiro's report, to check in the browser:
+  - High tier is at 240,704 triangles and 77 draw calls, under the 250k/80 caps but tight.
+  - The environment value band forced lavender base colours: open question for Spec B.
+  - ACTOR_LIFT is 1.5, so the actors are nearly self-lit.
+  - The bake grid is coarse (14 m cells).
+  - The front/back silhouette overlap limit was tightened from 0.9 to 0.87.
+
+### 2026-11-14 14:53 PT: Forest on C3
+
+- Forest: "Anti aliasing if it improves the graphics." Anti-aliasing stays. The swap from SMAA to MSAA is accepted on the condition that the edges look at least as clean.
+- Added to the post-run Chrome round (the 15:04 check-in reads this entry):
+  - Zoom at 1920x1080 on the outlines of Woody and a monster, a building roof edge, and a diagonal street edge, at the High and Medium tiers.
+  - Pass if the edges are smooth with no stair-stepping.
+  - If they look worse than before (compare with the 14:25 Gate 2 crops), revert to SMAA and bring the bundle back to Forest as a budget decision.

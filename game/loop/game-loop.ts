@@ -15,7 +15,7 @@ export type FrameStats = {
   p95Ms: number;
   frames: number;
   /** Set by the app when the active renderer exposes scene statistics. */
-  renderer?: { drawCalls: number; triangles: number };
+  renderer?: { drawCalls: number; triangles: number; tier?: string };
 };
 
 const P95_EVERY = 30;

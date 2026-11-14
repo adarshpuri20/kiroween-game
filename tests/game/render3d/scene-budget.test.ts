@@ -2,15 +2,30 @@
 // **Validates: Requirements 6.10, 7.1, 7.3, 7.4, 7.7, 7.8, 8.3, 13.1, 13.2, 13.3, 13.4, 13.5**
 // **Validates (render-3d-readability): Requirements 8.1, 8.2**
 import { describe, expect, it } from "vitest";
-import { applyWolfyForm } from "../../../game/render3d/actor-meshes";
+import { applyWolfyForm as applyForm } from "../../../game/render3d/actor-meshes";
+import type { WolfyForm, WolfyMaterial } from "../../../game/render3d/actors";
+import type { Materials } from "../../../game/render3d/materials";
+import type { MonsterRig } from "../../../game/render3d/monster-rigs";
+
+// The tint materials live on each rig now; the old Materials argument is ignored.
+const applyWolfyForm = (rig: MonsterRig, form: WolfyForm, material: WolfyMaterial, _m?: Materials): void =>
+  applyForm(rig, form, material);
 import { buildScene } from "../../../game/render3d/scene";
 import { countLights, countNamed, countScene } from "../../../game/render3d/scene-stats";
 import type { Maze } from "../../../maze/types";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
 
 // Measured on the one-monster Gaslamp scene before monster-agents; see docs/monster-agents-baseline.md.
-const BASELINE_DRAW_CALLS = 25;
-const BASELINE_TRIANGLES = 88_294;
+// Re-measured in visual-pipeline-characters task 3.6 with the toon actors (Woody 2 calls, Wolfy 3, one form each,
+// the hidden forms no longer count). It was 25 calls and 95,681 triangles with the old box and cone actors.
+// Re-measured in task 4.3 with bones (288 triangles each) and ribbed pumpkins (body plus a separate face mesh,
+// +1 draw call). The MAIN-layer count skips the pickup proxy, which is never drawn in the main pass.
+// Re-measured in task 6.1: the lamp-pool mesh and the contact-blob mesh add 2 draw calls and 1,128 triangles.
+const BASELINE_DRAW_CALLS = 23;
+const BASELINE_TRIANGLES = 169_545;
+// Frame_Budget ratified by Forest on 2026-11-14 (requirements.md, "Replaced limits"; Requirement 14.4).
+const FRAME_BUDGET_DRAW_CALLS = 80;
+const FRAME_BUDGET_TRIANGLES = 250_000;
 
 function syntheticMaze(blocks: number): Maze {
   const corridors = Array.from({ length: blocks }, (_, i) => ({
@@ -38,11 +53,11 @@ describe("scene budget (Gaslamp)", () => {
   const scene = gaslampAvailable && gaslampMaze ? buildScene(gaslampMaze) : null;
   if (scene) for (const rig of scene.monsters) applyWolfyForm(rig, "active", "normal", scene.materials);
 
-  it(gaslampName("at most 40 draw calls and 120,000 triangles, counting the ground-disc mesh"), () => {
+  it(gaslampName("main pass at most 80 draw calls and 250,000 triangles, counting the ground-disc mesh (all passes: pipeline/pass-cost.test.ts)"), () => {
     if (!scene) return;
     const s = countScene(scene.scene);
-    expect(s.drawCalls).toBeLessThanOrEqual(40);
-    expect(s.triangles).toBeLessThanOrEqual(120_000);
+    expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
+    expect(s.triangles).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
 
     // The disc mesh is part of the counted scene: removing it lowers both totals.
     const disc = scene.scene.getObjectByName("groundDiscs");
@@ -79,31 +94,46 @@ describe("scene budget (Gaslamp)", () => {
     console.log(`FOUR-MONSTER (as drawn) draw calls=${s.drawCalls} triangles=${s.triangles}`);
     expect(four.monsters).toHaveLength(4);
     expect(four.discs.mesh.count).toBe(5);
-    expect(s.drawCalls).toBeLessThanOrEqual(40);
-    expect(s.triangles).toBeLessThanOrEqual(120_000);
+    expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
+    expect(s.triangles).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
   });
 
-  it(gaslampName("each monster costs at most 4 draw calls and 1,500 triangles in every visible form"), () => {
+  it(gaslampName("each monster costs at most 3 draw calls and 4,000 triangles in every visible form"), () => {
     if (!gaslampAvailable || !gaslampMaze) return;
     const h = buildScene(gaslampMaze);
     h.monsters.forEach((rig, slot) => {
       for (const form of ["active", "frightened", "den"] as const) {
         applyWolfyForm(rig, form, "normal", h.materials);
         const s = countScene(rig.root);
-        expect(s.drawCalls, `slot ${slot} ${form}`).toBeLessThanOrEqual(4);
-        expect(s.triangles, `slot ${slot} ${form}`).toBeLessThanOrEqual(1500);
+        expect(s.drawCalls, `slot ${slot} ${form}`).toBeLessThanOrEqual(3);
+        expect(s.triangles, `slot ${slot} ${form}`).toBeLessThanOrEqual(4000);
       }
     });
     // Measured on Gaslamp with all four monsters drawn: 33 draw calls, 89,294 triangles (baseline 25 / 88,294).
     for (const rig of h.monsters) applyWolfyForm(rig, "active", "normal", h.materials);
     const s = countScene(h.scene);
-    expect(s.drawCalls).toBeLessThanOrEqual(40);
+    expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
     expect(s.drawCalls).toBeGreaterThan(BASELINE_DRAW_CALLS);
   });
 
-  it(gaslampName("at most 4 lights"), () => {
+  it(gaslampName("the five actors cost at most 14 draw calls with one form each, and every form is hidden but one"), () => {
+    if (!gaslampAvailable || !gaslampMaze) return;
+    const h = buildScene(gaslampMaze);
+    const rigs = [h.woody, ...h.monsters];
+    for (const rig of h.monsters) applyWolfyForm(rig, "active", "normal");
+    let calls = 0;
+    for (const rig of rigs) {
+      const c = countScene(rig.root).drawCalls;
+      expect(c).toBeLessThanOrEqual(3);
+      calls += c;
+      expect(Object.values(rig.forms).filter((g) => g.visible)).toHaveLength(1);
+    }
+    expect(calls).toBeLessThanOrEqual(14);
+  });
+
+  it(gaslampName("at most 2 lights"), () => {
     if (!scene) return;
-    expect(countLights(scene.scene)).toBeLessThanOrEqual(4);
+    expect(countLights(scene.scene)).toBeLessThanOrEqual(2);
   });
 
   it(gaslampName("treats and power-ups are instanced meshes"), () => {

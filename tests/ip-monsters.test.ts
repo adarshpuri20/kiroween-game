@@ -1,12 +1,12 @@
 // Task 10.5: IP review of the three new monster designs.
 // **Validates: Requirements 14.10**
 // The forbidden words are assembled from pieces so this file does not contain them as plain literals.
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DRAC_PARTS } from "../game/render3d/monster-drac";
-import { FRANKY_PARTS } from "../game/render3d/monster-franky";
-import { MUMMIE_PARTS } from "../game/render3d/monster-mummie";
-import type { Part } from "../game/render3d/monster-parts";
+import { DRAC_SET as DRAC_PARTS } from "../game/render3d/characters/drac";
+import { FRANKY_SET as FRANKY_PARTS } from "../game/render3d/characters/franky";
+import { MUMMIE_SET as MUMMIE_PARTS } from "../game/render3d/characters/mummie";
+import type { CharPart as Part } from "../game/render3d/characters/parts";
 import { palette } from "../game/render/palette";
 
 const FORBIDDEN_NAMES = [["Pac", "-?", "\\s?", "Man"], ["Bl", "in", "ky"], ["Pi", "n", "ky"], ["I", "n", "ky"], ["Cl", "y", "de"]].map(
@@ -15,10 +15,10 @@ const FORBIDDEN_NAMES = [["Pac", "-?", "\\s?", "Man"], ["Bl", "in", "ky"], ["Pi"
 const BANNED_PART_NAMES = /bolt|electrode|neckbolt|collar|widow/i;
 
 const FILES = [
-  "game/render3d/monster-drac.ts",
-  "game/render3d/monster-mummie.ts",
-  "game/render3d/monster-franky.ts",
-  "game/render3d/monster-parts.ts",
+  "game/render3d/characters/drac.ts",
+  "game/render3d/characters/mummie.ts",
+  "game/render3d/characters/franky.ts",
+  "game/render3d/characters/parts.ts",
   "game/render/monster-sprites.ts",
   "game/render/palette.ts",
   "tests/game/render3d/monster-drac.test.ts",
@@ -74,11 +74,11 @@ describe("IP review: new monster designs", () => {
     // 2D sprite fills: palette colours and any literal colour in the sprite file.
     const sprites = readFileSync("game/render/monster-sprites.ts", "utf8");
     for (const c of colourLiterals(sprites)) expect(greenDominant(c), c).toBe(false);
-    // 3D rig: tolerant until task 10.6 wires the Franky body colour; then any Franky colour must not be green.
-    if (existsSync("game/render3d/monster-rigs.ts")) {
-      const rigs = readFileSync("game/render3d/monster-rigs.ts", "utf8");
-      const lines = rigs.split(/\r?\n/).filter((l) => /franky/i.test(l));
-      for (const c of lines.flatMap(colourLiterals)) expect(greenDominant(c), c).toBe(false);
+    // 3D part list: skin colours (everything except the lime eyes) must not be green.
+    for (const form of FORMS) {
+      for (const p of FRANKY_PARTS[form]) {
+        if (!p.bloom && !/^eye/.test(p.name)) expect(greenDominant(p.colour), `${form}.${p.name}`).toBe(false);
+      }
     }
   });
 

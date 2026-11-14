@@ -46,6 +46,30 @@ This is the original intent, not a change of direction. The game rules stay. **N
   The maze edges come from the street geometry itself, not from neon outline strips. (Spec B. Spec A only removes the neon lane look if it conflicts.)
 - The overall feel is that of a 2026 stylized indie game: soft night lighting, warm lamp pools, rich but limited colours, depth from AO and fog, and clean silhouettes.
 
+## Reference games: League of Legends, Wild Rift, Dota 2 (Forest, 12:42)
+These are the top-down 3D games Forest named as rendering cleanly. What they publish, and how it maps to this game:
+
+1. **Visibility hierarchy (Riot).** The background has the lowest contrast and acts as the canvas. Champions stand out from it, effects sit above champions, and the UI sits on top. Riot ranks the map last in visual priority.
+   - **Rule for us:** UI > pickups and effects > Woody and the monsters > streets > buildings and ground.
+   - The environment is kept to a narrow value band and lower saturation. Characters get the full value range, higher saturation and a rim light.
+2. **The greyscale test (Dota 2).** A desaturated screenshot must still be readable. Dota 2 keeps the ground's light-to-dark range small so it doesn't pull attention.
+   - **Test:** render Gaslamp at 1536×864, convert to luminance, and check that each actor's mean luminance differs from the ground around it by a ratio of at least 3:1 (Woody and the monsters lighter than the environment).
+3. **Silhouettes (Riot, Valve).** A character's silhouette must be identifiable at first glance and must show which way it faces.
+   - **Rule:** seen from the play camera, the five silhouettes are clearly distinct (ears and tail; pointed ears; hood and cape; banded mummy; blocky patchwork). Facing is visible (snout or face forward).
+   - **Test:** the top-down mask overlap (IoU) between any two characters' silhouettes at the same scale is at most 0.8.
+4. **Value gradient and areas of rest (Valve).** Detail and contrast go on the head and upper body; the lower body and feet stay quieter. Too much intense detail at the feet makes a character hard to read.
+   - **Rule:** materials and vertex colours are brighter and higher-contrast toward the head, and darker and calmer toward the feet.
+5. **Painted look, no hard polygon edges (Riot).** Avoid hard polygon edges and overly realistic textures; painted gradients hide low polygon counts.
+   - **Rule:** use soft vertex-colour or gradient-texture shading (top light to bottom shade) on characters and buildings, smooth normals and bevelled edges. Do not use photoreal textures.
+6. **Bake the static lighting (Wild Rift on Unity, standard mobile practice).** Baking lighting into lightmaps or vertex data is the biggest performance win, and captures soft shadows and bounce light cheaply.
+   - **Rule:** bake AO and the lamp-pool light into the vertex colours of the static environment (ground, streets, buildings) at scene-build time, deterministically. Reserve real-time lighting for the actors.
+   - GTAO becomes optional (High tier only), so the 15-inch laptop gets the clean look at Medium as well.
+7. **Rim light (Dota 2 shader masks include rim-light intensity).** Add a Fresnel rim on characters so they separate from dark streets at night.
+8. **Paths are read through painted cues, not outlines (Riot "flow").** Streets read as streets through asphalt value, kerb highlights and lamp pools. There are no neon edge strips (Spec B).
+9. **Camera.** These games use a fixed top-down perspective at a moderate pitch with modest zoom. Our 35° from vertical (55° from horizontal) is in that range. Keep it.
+
+Sources: Riot, "Dev Blog: Defining the Rift's Visual Style" and "/dev: Clarity in League"; Valve, "Dota 2 Workshop – Character Art Guide"; Game Developer, "How to reduce visual confusion in your game"; Android Developers / Unity, "Lighting for mobile games with Unity".
+
 ## Split into two specs, built in this order
 ### Spec A: `visual-pipeline-characters`
 1. **Render pipeline:**

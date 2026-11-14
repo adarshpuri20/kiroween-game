@@ -1,14 +1,14 @@
 // Feature: render-3d-readability, Properties 8, 10, 11: actor scale, pickup size, power-up pulse
 // **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.13, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 7.1, 8.5, 9.5, 9.6, 9.7, 9.11, 9.15**
 import { describe, expect, it } from "vitest";
-import { WOLFY_SCALE, WOODY_SCALE } from "../../../game/render3d/actor-meshes";
 import {
   actorScreenHeightPx,
-  footprintDiameter,
   MIN_ACTOR_PX,
   WOLFY_HEIGHT,
   WOODY_HEIGHT,
 } from "../../../game/render3d/actors";
+import { WOODY_FOOTPRINT_M } from "../../../game/render3d/characters/woody";
+import { monsterFootprint } from "../../../game/render3d/monster-rigs";
 import { fitCamera, projectToCanvas, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import { createMaterials } from "../../../game/render3d/materials";
 import { powerUpPulseScale } from "../../../game/render3d/pickups";
@@ -28,16 +28,13 @@ import {
 import { SIDEWALK_WIDTH, STREET_WIDTH } from "../../../game/render3d/streets";
 import { mazeExtent } from "../../../game/render/extent";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
+import { TEST_VIEWPORTS } from "../../support/test-viewports";
 
-const VIEWPORTS = [
-  { width: 1280, height: 720 },
-  { width: 1920, height: 1080 },
-  { width: 1080, height: 1729 },
-];
+const VIEWPORTS = TEST_VIEWPORTS;
 
 const MODELS = [
-  { name: "Woody", height: WOODY_HEIGHT, footprint: footprintDiameter("woody") * WOODY_SCALE },
-  { name: "Wolfy", height: WOLFY_HEIGHT, footprint: footprintDiameter("active") * WOLFY_SCALE },
+  { name: "Woody", height: WOODY_HEIGHT, footprint: WOODY_FOOTPRINT_M },
+  { name: "Wolfy", height: WOLFY_HEIGHT, footprint: monsterFootprint(0, "active") },
 ];
 
 function setup(canvas: { width: number; height: number }) {
@@ -56,11 +53,11 @@ describe("actor scale on Gaslamp", () => {
     expect(ACTOR_FOOTPRINT_CAP_M).toBe(28);
   });
 
-  it("footprint width is the body size across the street (z)", () => {
-    expect(footprintDiameter("woody")).toBe(5.4);
-    expect(footprintDiameter("active")).toBe(6.4);
-    expect(footprintDiameter("frightened")).toBe(10);
-    expect(footprintDiameter("den")).toBe(9);
+  it("footprints come from the frozen table (metres, across the street)", () => {
+    expect(WOODY_FOOTPRINT_M).toBeCloseTo(10.18867924528302, 9);
+    expect(monsterFootprint(0, "active")).toBeCloseTo(8.855345911949687, 9);
+    expect(monsterFootprint(0, "frightened")).toBeCloseTo(13.836477987421386, 9);
+    expect(monsterFootprint(0, "den")).toBeCloseTo(12.452830188679247, 9);
   });
 
   for (const canvas of VIEWPORTS) {
@@ -100,8 +97,8 @@ describe("actor scale on Gaslamp", () => {
 });
 
 describe("pickup size and materials", () => {
-  it.skipIf(!gaslampAvailable)(gaslampName("treat >= 6 px and power-up >= 14 px at 1280x720"), () => {
-    const canvas = VIEWPORTS[0]!;
+  for (const canvas of VIEWPORTS)
+  it.skipIf(!gaslampAvailable)(gaslampName(`treat >= 6 px and power-up >= 14 px at ${canvas.width}x${canvas.height}`), () => {
     const { e, ext, pose } = setup(canvas);
     const width = (w: number, target: number, y: number, x: number, z: number) => {
       const k = pickupScale(pose, canvas, ext, w, target);

@@ -2,8 +2,10 @@
 // **Validates: Requirements 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 9.10**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { WOLFY_SCALE, WOODY_SCALE } from "../../../game/render3d/actor-meshes";
-import { footprintDiameter, wolfyParts, type WolfyForm } from "../../../game/render3d/actors";
+import type { WolfyForm } from "../../../game/render3d/actors";
+import { WOLFY, WOLFY_FRIGHTENED } from "../../../game/render3d/characters/wolfy";
+import { WOODY_FOOTPRINT_M } from "../../../game/render3d/characters/woody";
+import { monsterFootprint } from "../../../game/render3d/monster-rigs";
 import { createGroundDiscs, writeDisc } from "../../../game/render3d/ground-discs";
 import {
   ACTOR_FOOTPRINT_CAP_M,
@@ -31,16 +33,16 @@ describe("ground discs", () => {
   it("Property 9: diameter = DISC_SCALE x footprint x model scale x actor scale", () => {
     fc.assert(
       fc.property(formArb, fc.double({ min: 1, max: 4.5, noNaN: true }), (form, scale) => {
-        const m = footprintDiameter(form) * WOLFY_SCALE;
-        expect(discDiameter(m, scale)).toBeCloseTo(DISC_SCALE * footprintDiameter(form) * WOLFY_SCALE * scale, 9);
+        const m = monsterFootprint(0, form);
+        expect(discDiameter(m, scale)).toBeCloseTo(DISC_SCALE * WOLFY.footprintM[form === "frightenedFlash" ? "frightened" : form] * scale, 9);
       }),
       propConfig(),
     );
-    expect(discDiameter(footprintDiameter("woody") * WOODY_SCALE, 2)).toBeCloseTo(DISC_SCALE * 5.4 * WOODY_SCALE * 2, 9);
+    expect(discDiameter(WOODY_FOOTPRINT_M, 2)).toBeCloseTo(DISC_SCALE * WOODY_FOOTPRINT_M * 2, 9);
   });
 
   it("a capped actor gets a capped disc", () => {
-    const m = footprintDiameter("frightened") * WOLFY_SCALE;
+    const m = monsterFootprint(0, "frightened");
     const scale = footprintCapScale(m);
     expect(discDiameter(m, scale)).toBeLessThanOrEqual(DISC_SCALE * Math.max(m, ACTOR_FOOTPRINT_CAP_M) + 1e-9);
   });
@@ -75,11 +77,12 @@ describe("ground discs", () => {
     expect(discPulse(0, false)).toBe(1);
   });
 
-  it("the frightened shape cue is unchanged (squashed sphere body, drooping ears, no glow eyes)", () => {
-    const parts = wolfyParts("frightened");
+  it("the frightened shape cue is kept (squat sphere body, drooping ears, no glow eyes)", () => {
+    const parts = WOLFY_FRIGHTENED;
     expect(parts.find((p) => p.name === "body")?.shape).toBe("sphere");
-    expect(parts.find((p) => p.name === "earLeft")?.rotZ).toBe(1.9);
-    expect(parts.some((p) => p.material === "glowEye")).toBe(false);
+    expect(parts.find((p) => p.name === "earLeft")?.rot?.[0]).not.toBe(0);
+    expect(parts.some((p) => p.bloom)).toBe(false);
+    expect(WOLFY.heightM.frightened).toBeLessThan(WOLFY.heightM.active);
   });
 
   it("the disc mesh is unlit, depth-test off, opaque, at y 0.08, render order 10", () => {

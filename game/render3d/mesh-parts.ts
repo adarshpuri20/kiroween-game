@@ -1,15 +1,5 @@
 // Geometry helpers that need Three.js classes but no GL context.
-// Merges primitives into one BufferGeometry so a model costs one draw call per material.
-import {
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
-  ConeGeometry,
-  CylinderGeometry,
-  Matrix4,
-  SphereGeometry,
-} from "three";
-import type { Part } from "./actors";
+import { BufferAttribute, BufferGeometry } from "three";
 import type { RibbonGeometry } from "./streets";
 
 /** Float64 ribbon buffers (centreline precision) become Float32 GPU buffers here. */
@@ -50,28 +40,4 @@ export function mergeGeometries(list: readonly BufferGeometry[]): BufferGeometry
   out.setAttribute("normal", new BufferAttribute(nor, 3));
   out.setIndex(new BufferAttribute(ind, 1));
   return out;
-}
-
-/** One primitive for a part, centred at the part position, rotated about z, scaled by `scale`. */
-export function partGeometry(part: Part, scale: number): BufferGeometry {
-  const [sx, sy, sz] = part.size;
-  let g: BufferGeometry;
-  if (part.shape === "box") g = new BoxGeometry(sx, sy, sz);
-  else if (part.shape === "sphere") g = new SphereGeometry(0.5, 10, 8).scale(sx, sy, sz);
-  else if (part.shape === "cone") g = new ConeGeometry(0.5, 1, 8).scale(sx, sy, sz);
-  else g = new CylinderGeometry(0.5, 0.5, 1, 8).scale(sx, sy, sz);
-  if (part.rotZ) g.rotateZ(part.rotZ);
-  g.translate(part.pos[0], part.pos[1], part.pos[2]);
-  g.applyMatrix4(new Matrix4().makeScale(scale, scale, scale));
-  return g;
-}
-
-/** Merged geometry of the parts accepted by `pick`. Null when none match. */
-export function mergeParts(
-  parts: readonly Part[],
-  scale: number,
-  pick: (p: Part) => boolean,
-): BufferGeometry | null {
-  const list = parts.filter(pick).map((p) => partGeometry(p, scale));
-  return list.length === 0 ? null : mergeGeometries(list);
 }

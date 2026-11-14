@@ -1,6 +1,11 @@
 // Renderer_3D: Three.js WebGL frame on its own canvas, HUD drawn on the overlay 2D canvas.
 // Same Renderer contract as Renderer_2D. Reads Game_State, never writes it.
-import { WebGLRenderer, PerspectiveCamera } from "three";
+//
+// Quality tiers (task 6.2): a TierController picks high/medium/low from a 2 s probe (or from `?quality=`).
+// Round-start signal for the probe: the first `draw`, a change of `state.resetEpoch` (a life was lost),
+// or `state.tick` going backwards (a new round drawn by the same renderer). A new game normally builds a
+// new renderer, so its first `draw` starts the probe.
+import { ACESFilmicToneMapping, PerspectiveCamera, SRGBColorSpace, WebGLRenderer } from "three";
 import { drawHudLayer } from "../render/hud-layer";
 import type { CanvasSize } from "../render/layout";
 import type { Renderer, RendererOptions } from "../render/renderer";
@@ -8,7 +13,14 @@ import type { GameState } from "../sim/state";
 import { bufferRatio, fitCamera, FOV_DEG, idleDrift, RENDER3D_MARGIN, TILT_DEG, type CameraPose } from "./camera";
 import { monsterAnchors3d } from "./anchors";
 import { watchContext } from "./context-loss";
+import { setBlobTier } from "./contact-blobs";
 import { introProgress, introTiltDeg } from "./intro";
+import { MaterialSwap } from "./pipeline/material-swap";
+import { createPipeline, type PipelineHandle, type PipelineOptions } from "./pipeline/pipeline";
+import { measureRender } from "./quality/probe-measure";
+import { parseQualityOverride } from "./quality/quality-override";
+import { createTierController } from "./quality/tier-controller";
+import type { QualityTier } from "./quality/tier-selector";
 import { applyFog, applyView, buildScene, disposeScene, updateScene } from "./scene";
 import { createVignette } from "./vignette";
 
@@ -21,13 +33,23 @@ export type Renderer3DOptions = RendererOptions & {
   seed: number;
   /** Called once when the WebGL context is lost; the app swaps to Renderer_2D. */
   onContextLost: () => void;
+  /** `location.search`, read for `?quality=`. Default "". */
+  search?: string;
+  /** Millisecond clock for the Tier_Probe, supplied from the edge (main.ts). Default: a clock that never advances. */
+  nowMs?: () => number;
+  /** Receives the single warning when the pipeline falls back to low (main.ts passes `console.warn`). */
+  warn?: (message: string, error: unknown) => void;
+  /** Test hook: replaces `createPipeline`. */
+  pipelineFactory?: (options: PipelineOptions) => PipelineHandle;
 };
 
 export type RenderStats = { drawCalls: number; triangles: number };
 
 export type Renderer3D = Renderer & {
-  /** Draw calls and triangles of the last frame (vignette included). */
+  /** Draw calls and triangles of the last frame, summed over every pass (vignette included). */
   readonly stats: RenderStats;
+  /** Tier of the pipeline in use. High while probing; low after a pipeline failure. */
+  readonly quality: QualityTier;
   /**
    * Start-screen frame: the scene at the fitted tilt with the idle camera drift for `driftTick`
    * (no drift when Reduce_Motion is on). Clears the overlay; draws no HUD. Never changes `state`.
@@ -40,15 +62,22 @@ const DEG = Math.PI / 180;
 
 export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   const { maze, config, stageName, glCanvas, reduceMotion } = options;
+  const nowMs = options.nowMs ?? (() => 0);
   const gl = new WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: "high-performance" });
   gl.autoClear = false;
   gl.info.autoReset = false;
+  gl.toneMapping = ACESFilmicToneMapping;
+  gl.outputColorSpace = SRGBColorSpace;
+  gl.shadowMap.enabled = false;
   const handle = buildScene(maze);
   const vignette = createVignette();
+  const swap = new MaterialSwap(handle.occluders, handle.bloomUniforms);
   const camera = new PerspectiveCamera(FOV_DEG, 4 / 3, 1, 2000);
   camera.up.set(0, 0, -1);
   const stats: RenderStats = { drawCalls: 0, triangles: 0 };
   const unwatch = watchContext(glCanvas, options.onContextLost, () => {});
+  const controller = createTierController({ override: parseQualityOverride(options.search ?? ""), nowMs });
+  const makePipeline = options.pipelineFactory ?? createPipeline;
 
   let size: CanvasSize = { width: 800, height: 600 };
   let dpr = 1;
@@ -56,6 +85,10 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   let distance = 1;
   let disposed = false;
   let lastPrev: GameState | null = null;
+  let pipeline: PipelineHandle | null = null;
+  let forcedLow = false;
+  let seenEpoch = -1;
+  let seenTick = -1;
 
   function refit(): void {
     pose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
@@ -65,7 +98,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
     applyFog(handle, distance);
-    applyView(handle, pose, size);
+    applyView(handle, pose, size); // also writes `uViewportCss`
     placeCamera(TILT_DEG);
   }
 
@@ -81,6 +114,53 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     camera.lookAt(t.x, t.y, t.z);
   }
 
+  function wantedTier(): QualityTier {
+    return forcedLow ? "low" : controller.tier;
+  }
+
+  /** Builds the pipeline for the wanted tier; rebuilds (and disposes the old one) only when the tier changed. */
+  function ensurePipeline(): PipelineHandle {
+    const tier = wantedTier();
+    if (pipeline && pipeline.tier === tier) return pipeline;
+    pipeline?.dispose();
+    const next = makePipeline({
+      renderer: gl, scene: handle.scene, camera, tier, swap,
+      onRequestLow: () => { forcedLow = true; },
+      warn: options.warn,
+    });
+    if (next.fellBack) forcedLow = true;
+    next.resize(size.width, size.height, dpr);
+    setBlobTier(handle.blobs, next.tier);
+    pipeline = next;
+    return next;
+  }
+
+  /** Starts or restarts the probe on the first draw, a new epoch or a tick that went backwards. */
+  function watchRound(state: GameState): void {
+    if (seenEpoch < 0 || state.resetEpoch !== seenEpoch || state.tick < seenTick) controller.onRoundStart();
+    seenEpoch = state.resetEpoch;
+    seenTick = state.tick;
+  }
+
+  /** One frame of GL work. While probing, times it up to a GPU finish and feeds the controller. */
+  function renderFrame(): void {
+    const probing = controller.probing && !forcedLow;
+    const cost = measureRender(
+      probing, nowMs,
+      () => {
+        const active = ensurePipeline();
+        gl.info.reset();
+        gl.clear();
+        active.render();
+        gl.render(vignette.scene, vignette.camera);
+        stats.drawCalls = gl.info.render.calls;
+        stats.triangles = gl.info.render.triangles;
+      },
+      () => gl.getContext().finish(),
+    );
+    if (probing) controller.onFrame(cost);
+  }
+
   refit();
 
   return {
@@ -93,11 +173,15 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     get stats() {
       return stats;
     },
+    get quality() {
+      return pipeline ? pipeline.tier : wantedTier();
+    },
     resize(ctx, cssWidth, cssHeight, nextDpr) {
       size = { width: Math.max(1, cssWidth), height: Math.max(1, cssHeight) };
       dpr = nextDpr > 0 ? nextDpr : 1;
       gl.setPixelRatio(bufferRatio(dpr));
       gl.setSize(size.width, size.height, false);
+      pipeline?.resize(size.width, size.height, dpr);
       ctx.canvas.width = Math.max(1, Math.round(size.width * dpr));
       ctx.canvas.height = Math.max(1, Math.round(size.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -111,16 +195,12 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     draw(ctx, prev, state, alpha) {
       if (disposed) return;
       lastPrev = prev;
+      watchRound(state);
       const rm = reduceMotion();
       updateScene(handle, prev, state, alpha, rm, state.tick);
       const progress = state.resetEpoch > 0 ? 1 : introProgress(state.tick, config.tickRate, rm);
       placeCamera(progress < 1 ? introTiltDeg(progress) : TILT_DEG);
-      gl.info.reset();
-      gl.clear();
-      gl.render(handle.scene, camera);
-      gl.render(vignette.scene, vignette.camera);
-      stats.drawCalls = gl.info.render.calls;
-      stats.triangles = gl.info.render.triangles;
+      renderFrame();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size.width, size.height);
       drawHudLayer(ctx, state, stageName, size, config, true);
@@ -132,12 +212,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       const drifted = idleDrift(pose, driftTick, rm);
       camera.position.set(drifted.position.x, drifted.position.y, drifted.position.z);
       camera.lookAt(drifted.target.x, drifted.target.y, drifted.target.z);
-      gl.info.reset();
-      gl.clear();
-      gl.render(handle.scene, camera);
-      gl.render(vignette.scene, vignette.camera);
-      stats.drawCalls = gl.info.render.calls;
-      stats.triangles = gl.info.render.triangles;
+      renderFrame();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size.width, size.height);
     },
@@ -145,6 +220,9 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       if (disposed) return;
       disposed = true;
       unwatch();
+      pipeline?.dispose();
+      pipeline = null;
+      swap.dispose();
       disposeScene(handle);
       vignette.dispose();
       gl.dispose();

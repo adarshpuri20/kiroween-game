@@ -2,7 +2,8 @@
 // **Validates: Requirements 14.4, 14.6, 14.7, 14.12**
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../game/config";
-import { flashOn, partsBounds, wolfyMaterial, wolfyParts } from "../../../game/render3d/actors";
+import { flashOn, wolfyMaterial } from "../../../game/render3d/actors";
+import { MONSTER_SETS } from "../../../game/render3d/monster-rigs";
 import { MONSTER_COUNT, monsterForm } from "../../../game/render3d/monster-rigs";
 import type { GameState } from "../../../game/sim/state";
 
@@ -45,8 +46,8 @@ describe("monsterForm", () => {
     const s = stateWith(5 * rate, [0, 30, 0, 0]);
     expect(monsterForm(s, 0, DEFAULT_CONFIG)).toBe("frightened");
     expect(monsterForm(s, 1, DEFAULT_CONFIG)).toBe("den");
-    const a = partsBounds(wolfyParts("active"));
-    const d = partsBounds(wolfyParts("den"));
-    expect(d.height !== a.height || d.width !== a.width).toBe(true);
+    for (const set of MONSTER_SETS) {
+      expect(set.heightM.den !== set.heightM.active || set.footprintM.den !== set.footprintM.active).toBe(true);
+    }
   });
 });

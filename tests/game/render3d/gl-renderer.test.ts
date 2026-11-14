@@ -12,6 +12,12 @@ vi.mock("three", async (importOriginal) => {
   class FakeWebGLRenderer {
     state = { pixelRatio: 0, disposed: 0, renders: 0, size: [0, 0] as [number, number] };
     autoClear = true;
+    toneMapping = 0;
+    outputColorSpace = "";
+    shadowMap = { enabled: true };
+    getContext() {
+      return { finish() {} };
+    }
     info = { autoReset: true, reset() {}, render: { calls: 7, triangles: 1234 } };
     constructor() {
       gl.instances.push(this.state);

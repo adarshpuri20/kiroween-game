@@ -58,6 +58,9 @@ function boot(): void {
     unmountGlCanvas,
     reduceMotion: reduceMotion.get,
     onContextLost: () => app?.onContextLost(),
+    nowMs: () => performance.now(),
+    // Pipeline fallback warning (one call at most per failed build).
+    warn: (message, error) => console.warn(message, error),
   });
 
   // Start-screen camera drift (4.8) exists only in 3D; in 2D no idle loop is wired.
@@ -127,7 +130,8 @@ function boot(): void {
     onFrameStats: (stats) => {
       const base = `p95 ${stats.p95Ms.toFixed(1)} ms, avg ${stats.averageMs.toFixed(1)} ms, worst ${stats.worstMs.toFixed(1)} ms`;
       document.title = stats.renderer
-        ? `${base}, ${stats.renderer.drawCalls} calls, ${stats.renderer.triangles} tris`
+        ? `${base}, ${stats.renderer.drawCalls} calls, ${stats.renderer.triangles} tris` +
+          (stats.renderer.tier ? `, ${stats.renderer.tier}` : "")
         : base;
     },
   });

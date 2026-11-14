@@ -29,6 +29,22 @@ const THREE_IMPORT = /\bfrom\s*["']three(?:\/[^"']*)?["']|\bimport\s*["']three(?
 const RENDER3D_STATIC = /\b(?:import|export)\b[^;]*?\bfrom\s*["'][^"']*render3d\/[^"']*["']|\bimport\s*["'][^"']*render3d\//;
 const RENDER3D_DYNAMIC = /\bimport\s*\(\s*["'][^"']*render3d\//;
 
+/** Every three/examples/jsm (or three/addons) specifier, static or dynamic. */
+const JSM_SPECIFIER = /["'](three\/(?:examples\/jsm|addons)[^"']*)["']/g;
+// visual-pipeline-characters task 7.2, Requirement 13.8: only the modules the Pipeline uses.
+const ALLOWED_JSM: readonly string[] = [
+  "three/examples/jsm/postprocessing/EffectComposer.js",
+  "three/examples/jsm/postprocessing/RenderPass.js",
+  "three/examples/jsm/postprocessing/GTAOPass.js",
+  "three/examples/jsm/postprocessing/UnrealBloomPass.js",
+  "three/examples/jsm/postprocessing/OutputPass.js",
+  "three/examples/jsm/postprocessing/Pass.js",
+  "three/examples/jsm/shaders/CopyShader.js",
+  "three/examples/jsm/geometries/RoundedBoxGeometry.js",
+  // Used by characters/build-geometry.ts (mergeGeometries); not in the task text, added by exact path.
+  "three/examples/jsm/utils/BufferGeometryUtils.js",
+];
+
 describe("render3d import rules", () => {
   const files = listTs(GAME);
 
@@ -68,6 +84,30 @@ describe("render3d import rules", () => {
       .map(rel);
     const allowed = ["game/render3d-loader.ts"];
     expect(holders.filter((h) => !allowed.includes(h))).toEqual([]);
+  });
+
+  it("imports only the allow-listed three/examples/jsm modules, by path (no SMAAPass, no barrels)", () => {
+    const allowed = new Set(ALLOWED_JSM);
+    const found = new Set<string>();
+    const bad: string[] = [];
+    for (const f of files) {
+      for (const m of code(f).matchAll(JSM_SPECIFIER)) {
+        const spec = m[1]!;
+        found.add(spec);
+        if (!allowed.has(spec)) bad.push(`${rel(f)}: ${spec}`);
+      }
+    }
+    expect(bad).toEqual([]);
+    expect([...found].some((s) => /SMAA/i.test(s))).toBe(false);
+    for (const s of found) expect(/\/(?:index|Addons)(?:\.js)?$|three\/addons$/.test(s)).toBe(false);
+  });
+
+  it("jsm scanner flags barrels and SMAAPass (self-check)", () => {
+    const spec = (s: string) => [...s.matchAll(JSM_SPECIFIER)].map((m) => m[1]);
+    expect(spec('import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";'))
+      .toEqual(["three/examples/jsm/postprocessing/SMAAPass.js"]);
+    expect(spec('import * as A from "three/addons/index.js";')).toEqual(["three/addons/index.js"]);
+    expect(ALLOWED_JSM.some((s) => /SMAA|index/.test(s))).toBe(false);
   });
 
   it("scanner patterns detect the forms they guard against (self-check)", () => {

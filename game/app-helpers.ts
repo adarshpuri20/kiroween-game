@@ -19,11 +19,13 @@ export function withRendererStats(
   getRenderer: () => Renderer | undefined,
 ): (stats: FrameStats) => void {
   return (stats) => {
-    const info = (getRenderer() as { stats?: unknown }).stats;
+    const renderer = getRenderer() as { stats?: unknown; quality?: unknown };
+    const info = renderer.stats;
     const s = typeof info === "function" ? (info as () => unknown)() : info;
     const r = s as { drawCalls?: unknown; triangles?: unknown } | null | undefined;
     if (r && typeof r.drawCalls === "number" && typeof r.triangles === "number") {
-      sink({ ...stats, renderer: { drawCalls: r.drawCalls, triangles: r.triangles } });
+      const tier = typeof renderer.quality === "string" ? { tier: renderer.quality } : {};
+      sink({ ...stats, renderer: { drawCalls: r.drawCalls, triangles: r.triangles, ...tier } });
     } else {
       sink(stats);
     }

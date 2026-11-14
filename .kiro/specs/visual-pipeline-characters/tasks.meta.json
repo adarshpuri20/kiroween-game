@@ -1,0 +1,610 @@
+{
+  "pbtResults": {
+    "1.2 Implement the Tier_Selector and Quality_Override parser": {
+      "status": "passed",
+      "lastRunTimestamp": 1794690213675
+    },
+    "2.4 Implement the lighting set-up, the CPU shading model and the visibility rules": {
+      "status": "passed",
+      "lastRunTimestamp": 1794690421736
+    },
+    "4.1 Implement the bone geometry and pickup motion": {
+      "status": "passed",
+      "lastRunTimestamp": 1794690595810
+    },
+    "3.1 Build the character primitives: parts, geometry, toon material and outline": {
+      "status": "passed",
+      "lastRunTimestamp": 1794690656371
+    },
+    "1.3 Implement the TierController (Tier_Probe state machine)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794690758641
+    },
+    "3.2 Implement the pure actor pose": {
+      "status": "passed",
+      "lastRunTimestamp": 1794690763341
+    },
+    "4.4 Add Lamp_Pools and contact blobs": {
+      "status": "passed",
+      "lastRunTimestamp": 1794691600228
+    },
+    "3.4 Author the Woody and Wolfy part lists": {
+      "status": "passed",
+      "lastRunTimestamp": 1794692097323
+    },
+    "2.3 Implement the Pipeline builder with resize and dispose": {
+      "status": "passed",
+      "lastRunTimestamp": 1794692105029
+    },
+    "6.2 Integrate the pipeline, tier control and stats in `gl-renderer.ts` and `scene.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1794693932230
+    },
+    "6.4 Build the CPU rasteriser and the readability frame helpers": {
+      "status": "passed",
+      "lastRunTimestamp": 1794694179983
+    },
+    "7.1 Update the budget tests and add the pass-cost model": {
+      "status": "passed",
+      "lastRunTimestamp": 1794694693826
+    },
+    "7.2 Add the determinism, allocation, randomness and console tests and check imports and the bundle": {
+      "status": "passed",
+      "lastRunTimestamp": 1794696993798
+    }
+  },
+  "executionHistory": {
+    "1.1 Capture the frozen footprint and height table": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690154450
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690166074
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690475144
+      }
+    ],
+    "1.2 Implement the Tier_Selector and Quality_Override parser": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690154791
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690166331
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690475349
+      }
+    ],
+    "1.3 Implement the TierController (Tier_Probe state machine)": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690155012
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690710071
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691482382
+      }
+    ],
+    "1.4 Implement the per-tier pass list and renderer config": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690155185
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690166649
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690476068
+      }
+    ],
+    "2.1 Add layer constants and the layered pass wrapper": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690155355
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690166902
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690476624
+      }
+    ],
+    "2.2 Implement the material swap and Selective_Bloom pass": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690155535
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690710532
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691483007
+      }
+    ],
+    "2.3 Implement the Pipeline builder with resize and dispose": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690155685
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691683377
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794692311157
+      }
+    ],
+    "2.4 Implement the lighting set-up, the CPU shading model and the visibility rules": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690155897
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690167398
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690477199
+      }
+    ],
+    "2.5 Implement the Baked_Lighting maths, the environment geometry helpers and the bake": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690156079
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690710896
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691483665
+      }
+    ],
+    "3.1 Build the character primitives: parts, geometry, toon material and outline": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690156256
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690521296
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690701834
+      }
+    ],
+    "3.2 Implement the pure actor pose": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690156428
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690711133
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691484221
+      }
+    ],
+    "3.3 Implement the Rim_Light and the Vertex_Colour_Gradient": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690156583
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690711879
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691485022
+      }
+    ],
+    "3.4 Author the Woody and Wolfy part lists": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690156917
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691683509
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794692310259
+      }
+    ],
+    "3.5 Author the Drac, Mummie and Franky part lists": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690157208
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691684107
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794692310623
+      }
+    ],
+    "3.6 Build the actor rig and replace the old box and cone actors": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690157443
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794692370905
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794692851772
+      }
+    ],
+    "3.7 Tune and verify the Rim_Light, the actor lift and the value ramp": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690157623
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693153589
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693579884
+      }
+    ],
+    "4.1 Implement the bone geometry and pickup motion": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690157804
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690521462
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690702272
+      }
+    ],
+    "4.2 Implement the pumpkin geometry": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690157988
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691531052
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691678763
+      }
+    ],
+    "4.3 Wire bones and pumpkins into the scene": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690158172
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794692852882
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693147137
+      }
+    ],
+    "4.4 Add Lamp_Pools and contact blobs": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690158344
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691531259
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691679317
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690158502
+      },
+      {
+        "executionId": "109ea5bd-8ba3-46d8-be3c-6038599c54c8",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794697086303
+      },
+      {
+        "executionId": "109ea5bd-8ba3-46d8-be3c-6038599c54c8",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794697163842
+      }
+    ],
+    "6.1 Update the world materials, shaders, baked colours and layers": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690158645
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693153718
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693580367
+      }
+    ],
+    "6.2 Integrate the pipeline, tier control and stats in `gl-renderer.ts` and `scene.ts`": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690158796
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693717942
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694240638
+      }
+    ],
+    "6.3 Verify anchors and readability sizes at the five Test_Viewports": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690158953
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693591579
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693713597
+      }
+    ],
+    "6.4 Build the CPU rasteriser and the readability frame helpers": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690159106
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693718149
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694241411
+      }
+    ],
+    "6.5 Add the Greyscale_Test at 1536×864 for all three tiers": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690159296
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694243940
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694456883
+      }
+    ],
+    "6.6 Add the silhouette distinctness test": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690159506
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694244573
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694457196
+      }
+    ],
+    "7.1 Update the budget tests and add the pass-cost model": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690159812
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694460734
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694898244
+      }
+    ],
+    "7.2 Add the determinism, allocation, randomness and console tests and check imports and the bundle": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690160149
+      },
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694900692
+      },
+      {
+        "executionId": "109ea5bd-8ba3-46d8-be3c-6038599c54c8",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794697083559
+      }
+    ],
+    "8. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794690160359
+      },
+      {
+        "executionId": "109ea5bd-8ba3-46d8-be3c-6038599c54c8",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794697164390
+      },
+      {
+        "executionId": "109ea5bd-8ba3-46d8-be3c-6038599c54c8",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794697174395
+      }
+    ],
+    "1. Baselines and quality logic": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794691482492
+      }
+    ],
+    "2. Pipeline modules, lighting and baked environment": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794692311486
+      }
+    ],
+    "4. Pickups, lamp pools and contact blobs": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693147330
+      }
+    ],
+    "3. Characters": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794693580105
+      }
+    ],
+    "6. Wire the pipeline into the renderer and add the readability tests": [
+      {
+        "executionId": "aaa5596f-752b-4e4d-8b8c-591d13e84bf7",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794694457332
+      }
+    ],
+    "7. Budgets and cross-cutting tests": [
+      {
+        "executionId": "109ea5bd-8ba3-46d8-be3c-6038599c54c8",
+        "chatSessionId": "sess_e6a20a42-e82e-4d49-a5a5-0654b7d933a8",
+        "timestamp": 1794697083757
+      }
+    ]
+  }
+}

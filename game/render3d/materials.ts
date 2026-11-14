@@ -13,22 +13,36 @@ import {
   UniformsUtils,
 } from "three";
 import { palette } from "../render/palette";
-import type { WolfyMaterial } from "./actors";
-import { createMonsterMaterials, type MonsterMaterials } from "./monster-rigs";
+import { lambertRadiance } from "./pipeline/shading-model";
 import { WALL_FRAGMENT_SHADER, WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./window-texture";
 
+/** Treat bloom emissive intensity relative to the full bone colour. */
+export const TREAT_BLOOM_INTENSITY = 0.5;
 export const SKY_COLOUR = "#120826";
 export const FOG_COLOUR = "#2a1347";
 
 // Renderer_3D readability colours. The shared palette (used by Renderer_2D) is left untouched.
-export const ASPHALT_3D = "#9a88b8";
-export const WALL_3D = "#1c1430";
-export const ROOF_3D = "#120c20";
+// Environment base colours are albedo values: the rendered Value (see pipeline/shading-model.ts)
+// must sit in 0.01..0.12 even at the baked AO minimum, so they are much lighter than they look
+// on screen. HSL saturation is at most 0.45 (visibility.ts). Task 2.4 values:
+export const ASPHALT_3D = "#9a88b8"; // unchanged, sat 0.25, rendered 0.028
+export const WALL_3D = "#c0b0dc"; // was #1c1430, sat 0.39
+export const ROOF_3D = "#988cb4"; // was #120c20 (sat 0.455), now sat 0.21
 export const EDGE_GLOW_3D = "#b98cff";
-export const NIGHT_GROUND_COLOUR = "#0e0620";
+export const NIGHT_GROUND_COLOUR = "#978ab0"; // was #0e0620 (sat 0.68), now sat 0.19
+export const SIDEWALK_3D = "#b0a0cc"; // was #3a2f52, sat 0.30
+export const LAMP_POST_3D = "#a090bc"; // was #2a2236, sat 0.25
+
+/** Clear colour behind everything (the ground reaches past the sky rim, so it is rarely seen). */
+export const NIGHT_BACKGROUND_COLOUR = "#0e0620";
+
+// Environment materials carry the baked colour (albedo x AO + pool light) in vertex colours, so their
+// own colour is white. The ground is a lit Lambert material like the streets, so the Value-band model holds.
+const env = (extra: ConstructorParameters<typeof MeshLambertMaterial>[0] = {}): MeshLambertMaterial =>
+  new MeshLambertMaterial({ color: "#ffffff", vertexColors: true, ...extra });
 
 export type Materials = {
-  ground: MeshBasicMaterial;
+  ground: MeshLambertMaterial;
   asphalt: MeshLambertMaterial;
   sidewalk: MeshLambertMaterial;
   glow: MeshBasicMaterial;
@@ -38,20 +52,23 @@ export type Materials = {
   lampGlow: MeshBasicMaterial;
   treat: MeshLambertMaterial;
   pumpkin: MeshLambertMaterial;
+  pumpkinFace: MeshBasicMaterial;
+  treatProxy: MeshBasicMaterial;
   bat: MeshBasicMaterial;
   sky: MeshBasicMaterial;
   stars: PointsMaterial;
   moon: MeshBasicMaterial;
   moonHalo: MeshBasicMaterial;
-  woody: Record<"body" | "dark" | "face", MeshLambertMaterial>;
-  wolfy: Record<"body" | "dark" | "eye" | "glowEye", MeshLambertMaterial | MeshBasicMaterial>;
-  wolfyTint: Record<WolfyMaterial, MeshLambertMaterial>;
-  /** Materials of Drac, Mummie and Franky (slots 1 to 3). */
-  monsters: MonsterMaterials;
 };
 
 const actor = (colour: string, emissive = "#000000"): MeshLambertMaterial =>
   new MeshLambertMaterial({ color: colour, emissive, fog: false });
+
+/** Linear night light scale for the wall shader: radiance of a white up-facing Lambert surface. */
+function wallLight(): Color {
+  const [r, g, b] = lambertRadiance([1, 1, 1]);
+  return new Color().setRGB(r, g, b);
+}
 
 export function createMaterials(): Materials {
   const wall = new ShaderMaterial({
@@ -59,7 +76,8 @@ export function createMaterials(): Materials {
       UniformsLib.fog,
       {
         uRise: { value: 1 },
-        uWall: { value: new Color(WALL_3D) },
+        uWallLight: { value: wallLight() },
+        uBloomOnly: { value: 0 },
         uWindowLit: { value: new Color().setRGB(WINDOW_LIT_RGB[0], WINDOW_LIT_RGB[1], WINDOW_LIT_RGB[2]) },
         uWindowDark: { value: new Color("#1a1030") },
       },
@@ -69,22 +87,25 @@ export function createMaterials(): Materials {
     fog: true,
   });
   return {
-    ground: new MeshBasicMaterial({ color: NIGHT_GROUND_COLOUR, side: DoubleSide, fog: false }),
-    asphalt: new MeshLambertMaterial({ color: ASPHALT_3D, side: DoubleSide }),
-    sidewalk: new MeshLambertMaterial({
-      color: "#3a2f52", side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-    }),
+    ground: env({ side: DoubleSide, fog: false }),
+    asphalt: env({ side: DoubleSide }),
+    sidewalk: env({ side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
     glow: new MeshBasicMaterial({
       color: EDGE_GLOW_3D, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     }),
     wall,
-    roof: new MeshLambertMaterial({ color: ROOF_3D }),
-    lampPost: new MeshLambertMaterial({ color: "#2a2236" }),
+    roof: env(),
+    lampPost: env(),
     lampGlow: new MeshBasicMaterial({
       color: "#ffb347", transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false,
     }),
     treat: actor(palette.bone, "#6b6250"),
-    pumpkin: actor(palette.pumpkin, "#a04e10"),
+    // Body colour comes from vertex colours (orange body, green stem); the emissive keeps it readable at night.
+    pumpkin: new MeshLambertMaterial({ color: "#ffffff", emissive: "#a04e10", fog: false, vertexColors: true }),
+    pumpkinFace: new MeshBasicMaterial({ color: "#ffffff", fog: false, vertexColors: true }),
+    // Never drawn on MAIN; the AO and bloom passes swap their own materials for it.
+    // Treats glow at half intensity in the bloom render (decision C2): the proxy colour is half the bone colour.
+    treatProxy: new MeshBasicMaterial({ color: new Color(palette.bone).multiplyScalar(TREAT_BLOOM_INTENSITY), fog: false }),
     bat: new MeshBasicMaterial({ color: "#0a0414", side: DoubleSide, fog: false }),
     sky: new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }),
     stars: new PointsMaterial({ color: "#f5eefc", size: 2, sizeAttenuation: false, fog: false }),
@@ -92,21 +113,6 @@ export function createMaterials(): Materials {
     moonHalo: new MeshBasicMaterial({
       color: "#9fb4ff", transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false, fog: false,
     }),
-    woody: { body: actor(palette.woody), dark: actor("#a8703a"), face: actor("#1a0b2e") },
-    wolfy: {
-      body: actor("#3d3a5c"),
-      dark: actor("#26233d"),
-      eye: new MeshBasicMaterial({ color: "#ffffff", fog: false }),
-      glowEye: new MeshBasicMaterial({ color: "#b6ff3c", fog: false }),
-    },
-    wolfyTint: {
-      normal: actor("#3d3a5c"),
-      pale: actor(palette.frightenedWolfy, "#2a5a52"),
-      paleFlash: actor("#ffffff", "#bbbbbb"),
-      paleBright: actor("#c8fff4", "#60b0a0"),
-      sleepy: actor("#4a4e78"),
-    },
-    monsters: createMonsterMaterials(),
   };
 }
 

@@ -44,7 +44,7 @@ Out of scope: any change to the Simulation, the controls, Renderer_2D, the idle 
 - **Fit_Fill**: The share of the limiting canvas dimension (height or width) that the Maze's projected bounding box occupies.
 - **Night_Ground_Colour**: The dark ground colour drawn under and around the diorama.
 - **Sky_Underside**: The lower hemisphere of the sky dome, which must not appear below the diorama.
-- **Frame_Budget**: The limit on draw calls and triangles per frame for the Gaslamp Stage: at most 40 draw calls and at most 120,000 triangles. These limits replace the `render-3d` caps of 80 draw calls and 250,000 triangles.
+- **Frame_Budget**: The limit on draw calls and triangles per frame for the Gaslamp Stage: at most 80 draw calls and at most 250,000 triangles, counting every pipeline pass. Forest ratified these limits on 2026-11-14 (visual-pipeline-characters); they replace the earlier 40 and 120,000.
 - **Bundle_Budget**: 250 KB gzip, the limit for all built JavaScript combined.
 - **Reference_Machine**: A mid-range laptop running current desktop Chrome at a Test_Viewport, on which frame time is measured by hand.
 - **Intro_Shot**: The opening camera move of `render-3d`, 1.5 s long and driven by the tick count, that starts top-down and ends at the Play_Tilt.
@@ -69,7 +69,7 @@ The criteria below from `.kiro/specs/render-3d/requirements.md` are replaced by 
 | 6.6 building height | 8 m to 30 m | Requirement 3.3 |
 | 9.10 character size (Property 14) | at least 16 CSS px tall | Requirement 4.1 |
 | 10.1, 10.3, 10.4 intro end tilt | 50° tilt | Requirement 1.2 |
-| 13.1, 13.2 | at most 80 draw calls, at most 250,000 triangles | Requirement 8.1: at most 40 draw calls and at most 120,000 triangles on Gaslamp |
+| 13.1, 13.2 | at most 80 draw calls, at most 250,000 triangles | Requirement 8.1: at most 80 draw calls and at most 250,000 triangles on Gaslamp, all passes (restored by visual-pipeline-characters) |
 
 ## Requirements
 
@@ -182,7 +182,7 @@ The criteria below from `.kiro/specs/render-3d/requirements.md` are replaced by 
 
 #### Acceptance Criteria
 
-1. THE Renderer_3D SHALL submit at most 40 draw calls and at most 120,000 triangles in one frame for the Gaslamp Stage.
+1. THE Renderer_3D SHALL submit at most 80 draw calls and at most 250,000 triangles in one frame for the Gaslamp Stage, counting every pipeline pass.
 2. THE Game build SHALL fail its test run IF the Gaslamp built-in Stage scene exceeds the limits of Requirement 8.1.
 3. THE built JavaScript, summed over all chunks and measured as gzip, SHALL be at most the Bundle_Budget.
 4. WHILE a round is playing on the Reference_Machine in Chrome with `?fps=1`, THE Renderer_3D SHALL keep the 95th-percentile frame time at or below 16.7 ms over a 60 s round.

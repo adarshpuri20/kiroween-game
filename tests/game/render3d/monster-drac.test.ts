@@ -1,52 +1,35 @@
-// Drac's part lists: render budget, original design (hood, no collar), and a silhouette distinct from Wolfy.
-// Validates: Requirements 14.1, 14.2, 14.3, 14.6, 14.8
+// Drac's part lists on the new character pipeline: triangle cap, original design (hood, no collar), table sizes.
+// Validates: Requirements 7.5, 9.2, 9.5, 9.12
 import { describe, expect, it } from "vitest";
-import { partsBounds, WOLFY_ACTIVE_PARTS, type Part } from "../../../game/render3d/actors";
-import { DRAC_PARTS } from "../../../game/render3d/monster-drac";
-import { mergeParts, partGeometry } from "../../../game/render3d/mesh-parts";
-
-const FORMS = ["active", "frightened", "den"] as const;
-
-function materials(parts: readonly Part[]): string[] {
-  return [...new Set(parts.map((p) => p.material))];
-}
-
-function triangles(parts: readonly Part[]): number {
-  return parts.reduce((n, p) => n + (partGeometry(p, 1).getIndex()?.count ?? 0) / 3, 0);
-}
+import { DRAC_SET } from "../../../game/render3d/characters/drac";
+import { WOLFY } from "../../../game/render3d/characters/wolfy";
+import { FOOTPRINT_M, HEIGHTS_M } from "../../../game/render3d/footprint-table";
+import { ACTOR_TRIANGLE_CAP, builtForm, FORM_KEYS, totalTriangles } from "./characters/form-checks";
 
 describe("Drac parts", () => {
-  it.each(FORMS)("%s form fits 4 merged meshes and 1,500 triangles", (form) => {
-    const parts = DRAC_PARTS[form];
-    // One merged mesh per material group; the active form draws body, dark, pale and eyes at most.
-    const groups = materials(parts).filter((mat) => parts.some((p) => p.material === mat));
-    expect(groups.length).toBeLessThanOrEqual(4);
-    for (const mat of groups) expect(mergeParts(parts, 1, (p) => p.material === mat)).not.toBeNull();
-    expect(triangles(parts)).toBeLessThanOrEqual(1500);
+  it.each(FORM_KEYS)("%s form is at most Actor_Triangle_Cap triangles with outline", (form) => {
+    expect(totalTriangles(builtForm(DRAC_SET, form))).toBeLessThanOrEqual(ACTOR_TRIANGLE_CAP);
   });
 
   it("is built in code only, with no external asset reference", () => {
-    expect(JSON.stringify(DRAC_PARTS)).not.toMatch(/\.(png|jpe?g|gif|glb|gltf|obj|fbx|webp)|https?:|\//i);
+    expect(JSON.stringify(DRAC_SET)).not.toMatch(/\.(png|jpe?g|gif|glb|gltf|obj|fbx|webp)|https?:|\//i);
   });
 
-  it("has a silhouette that differs from Wolfy and between forms", () => {
-    const drac = partsBounds(DRAC_PARTS.active);
-    const wolfy = partsBounds(WOLFY_ACTIVE_PARTS);
-    expect(drac.height).toBeGreaterThan(wolfy.height);
-    expect(drac.height / drac.width).not.toBeCloseTo(wolfy.height / wolfy.width, 1);
-    const f = partsBounds(DRAC_PARTS.frightened);
-    const d = partsBounds(DRAC_PARTS.den);
-    expect(f.height).toBeLessThan(drac.height);
-    expect(d.height).toBeLessThan(f.height);
+  it("uses the table numbers and differs from Wolfy and between forms", () => {
+    expect(DRAC_SET.heightM.active).toBe(HEIGHTS_M[1]);
+    expect(DRAC_SET.footprintM).toEqual(FOOTPRINT_M[1]);
+    expect(DRAC_SET.heightM.active).toBeGreaterThan(WOLFY.heightM.active);
+    expect(DRAC_SET.heightM.frightened).toBeLessThan(DRAC_SET.heightM.active);
+    expect(DRAC_SET.heightM.den).toBeLessThan(DRAC_SET.heightM.frightened);
   });
 
-  it("has a hood and two fangs, and no collar or hairline part", () => {
-    const names = DRAC_PARTS.active.map((p) => p.name);
+  it("has a hood and two fangs, two glowing eyes, and no collar or hairline part", () => {
+    const names = DRAC_SET.active.map((p) => p.name);
     expect(names).toContain("hood");
-    expect(DRAC_PARTS.active.filter((p) => p.name.startsWith("fang"))).toHaveLength(2);
-    expect(DRAC_PARTS.active.filter((p) => p.material === "glowEye")).toHaveLength(2);
-    for (const form of FORMS) {
-      for (const p of DRAC_PARTS[form]) expect(p.name).not.toMatch(/collar|widow|peak|hairline/i);
+    expect(DRAC_SET.active.filter((p) => p.name.startsWith("fang"))).toHaveLength(2);
+    expect(DRAC_SET.active.filter((p) => p.bloom)).toHaveLength(2);
+    for (const form of FORM_KEYS) {
+      for (const p of DRAC_SET[form]) expect(p.name).not.toMatch(/collar|widow|peak|hairline/i);
     }
   });
 });
