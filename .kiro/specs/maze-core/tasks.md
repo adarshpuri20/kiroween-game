@@ -70,8 +70,8 @@ Rules for every task:
 - [x] 3. Checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Fetch script and cached Gaslamp preset
-  - [-] 4.1 Create `maze/scripts/fetch-preset.ts`
+- [x] 4. Fetch script and cached Gaslamp preset
+  - [x] 4.1 Create `maze/scripts/fetch-preset.ts`
     - Create `maze/scripts/fetch-args.ts` with a pure `parseFetchArgs(argv)` returning the Short_Name, Bbox, endpoint and timeout, or an error naming the invalid argument and the reason. Defaults are constants at the top of this file: Short_Name `gaslamp` and the Gaslamp Bbox from the design
     - Arguments: `--name <Short_Name>`, `--bbox <south,west,north,east>` (a quoted comma list), `--endpoint`, `--timeout-ms`
     - Validate before any request or file access: Short_Name with `isValidShortName`, Bbox as four finite numbers, `checkBbox` (south < north, west < east), and each side at most 1,500 m measured in the Local_Plane with `makeProjection`
@@ -84,7 +84,7 @@ Rules for every task:
     - `fetch-preset.ts` is the only file that references the Overpass endpoint
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.16, 2.17_
 
-  - [~] 4.2 Write unit tests for the fetch script arguments, helpers and failure paths
+  - [x] 4.2 Write unit tests for the fetch script arguments, helpers and failure paths
     - File for arguments: `tests/maze/scripts/fetch-args.test.ts`. No arguments gives `gaslamp` and the Gaslamp Bbox; valid `--name` and `--bbox` are parsed
     - Invalid arguments each name the argument and reason: bad Short_Name (uppercase, empty, 33 characters, path characters), `--bbox` with three or five values, non-numeric or non-finite value, `south >= north`, `west >= east`, a side of exactly 1,500 m accepted, a side just over 1,500 m rejected
     - With a stubbed `fetch`: an invalid argument makes no request, exits non-zero and leaves existing files unchanged
@@ -93,176 +93,176 @@ Rules for every task:
     - Run `npx vitest run tests/maze/scripts`
     - _Requirements: 2.8, 2.9, 2.10, 2.12, 2.13, 2.16, 2.17_
 
-  - [~] 4.3 Fetch and cache the real Gaslamp preset (needs confirmation before running)
+  - [x] 4.3 Fetch and cache the real Gaslamp preset (needs confirmation before running)
     - **Confirmation gate:** this step sends one real request to the Overpass API. Ask Forest or the developer to confirm before running it. Do not run it without a clear yes.
     - After confirmation run `npm run fetch:preset` once with no arguments, so the Gaslamp defaults apply. Do not retry on failure; report the reason and ask.
     - Check that `maze/presets/gaslamp.json` exists, has Short_Name `gaslamp`, the Bbox, query text, `fetchTime`, the attribution text, the ODbL notice and a non-empty `elements` array
     - Commit-ready: leave the file as written by the script
     - _Requirements: 1.2, 1.6, 1.7, 2.1, 2.4, 2.8, 2.9_
 
-  - [~] 4.4 Write smoke tests for the real preset file
+  - [x] 4.4 Write smoke tests for the real preset file
     - File: `tests/maze/presets/gaslamp.test.ts`
     - Assert attribution text, ODbL notice, Short_Name `gaslamp`, Bbox values, query text present, `parsePreset` succeeds, and Neighbourhood_ID equals `gaslamp:32.70900:-117.16370:32.71440:-117.15730`
     - Run `npx vitest run tests/maze/presets`
     - _Requirements: 1.2, 1.3, 1.7, 2.4, 2.8, 2.9, 16.2_
 
-- [~] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Projection, way selection and clipping
-  - [~] 6.1 Create `maze/projection.ts`
+- [x] 6. Projection, way selection and clipping
+  - [x] 6.1 Create `maze/projection.ts`
     - `makeProjection(bbox)` with the equirectangular formula and R = 6371008.8, plus `round2`, `round3`, `toMm` (all normalising `-0`), and an inverse used by test support
     - Return the Bbox centre as the origin
     - _Requirements: 7.1, 7.2, 7.4, 7.5, 7.6_
 
-  - [~] 6.2 Create `maze/select-ways.ts`
+  - [x] 6.2 Create `maze/select-ways.ts`
     - Apply the keep rule (area, access, highway list, named service) and return `kept` sorted by way ID, `waysKept` and `waysExcluded`
     - Copy before sorting so the input is never mutated
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 10.9_
 
-  - [~] 6.3 Create `maze/clip.ts`
+  - [x] 6.3 Create `maze/clip.ts`
     - Build the node map (first occurrence wins), treat missing, absent and non-finite nodes as outside, edge counts as inside
     - Split each kept way into runs of inside nodes, collapse consecutive identical IDs, drop runs shorter than 2, add no interpolated nodes
     - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-  - [~] 6.4 Write unit tests for projection, way selection and clipping
+  - [x] 6.4 Write unit tests for projection, way selection and clipping
     - Projection: centre maps to (0, 0), rounding to 0.01 m and 0.001 m, `-0` normalised
     - Way selection table: each `highway` value, service with and without name (and empty name), `access`, `area`, counts, input not mutated
     - Clipping: a way leaving and re-entering gives two segments; edge node inside; missing node, absent node, `NaN`; zero kept ways case
     - Run `npx vitest run tests/maze/projection.test.ts tests/maze/select-ways.test.ts tests/maze/clip.test.ts`
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 4.4, 7.1, 7.5, 7.6_
 
-  - [~] 6.5 Write property test for projection accuracy
+  - [x] 6.5 Write property test for projection accuracy
     - File: `tests/maze/projection.prop.test.ts`
     - **Property 19: Projection accuracy**
     - Uses the haversine oracle from task 7.2
     - **Validates: Requirements 7.1, 7.2, 7.4**
 
-  - [~] 6.6 Write property test for way selection
+  - [x] 6.6 Write property test for way selection
     - File: `tests/maze/select-ways.prop.test.ts`
     - **Property 11: Way selection matches the keep rule**
     - Uses the independent keep predicate from task 7.2
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8**
 
-- [ ] 7. Test support: real preset loader, Synthetic_Extract_Arbitrary and oracles
-  - [~] 7.1 Create `tests/maze/support/gaslamp.ts` and `tests/maze/support/synthetic-extract.ts`
+- [x] 7. Test support: real preset loader, Synthetic_Extract_Arbitrary and oracles
+  - [x] 7.1 Create `tests/maze/support/gaslamp.ts` and `tests/maze/support/synthetic-extract.ts`
     - `gaslamp.ts` reads and parses `maze/presets/gaslamp.json` once (test edge, no network)
     - `synthetic-extract.ts` is built only from fast-check arbitraries and the inverse projection, over the Gaslamp Bbox: grid with removed segments and edge-crossing rows, dead-end spurs (under, at, over threshold), near-duplicate nodes 1 to 7 m away, tag variety (kept highways, named and unnamed service, motorway, missing or other highway, `access` private/no/permitted, `area=yes`, `oneway`), defects (missing `lat`/`lon`/`NaN`, dangling node references, crossing without shared node), and a shuffle of `nodes` and `ways`
     - _Requirements: 13.10, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
 
-  - [~] 7.2 Create `tests/maze/support/maze-checks.ts` (independent oracles)
+  - [x] 7.2 Create `tests/maze/support/maze-checks.ts` (independent oracles)
     - Breadth-first connectivity, Floyd-Warshall all-pairs distances over `length` in integer millimetres, dead-end length from an output Maze, haversine distance, and a way-keep predicate written directly from Requirement 3
     - Do not import production graph code
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 6.12, 6.13, 7.2_
 
-  - [~] 7.3 Write unit tests for the Synthetic_Extract_Arbitrary coverage and oracles
+  - [x] 7.3 Write unit tests for the Synthetic_Extract_Arbitrary coverage and oracles
     - File: `tests/maze/support/support.test.ts`
     - A fixed set of `fc.sample` outputs covers each feature in Requirement 14 (removed segments, spur lengths, near-duplicates, named and unnamed service, private and no access, `area=yes`, Bbox-crossing ways)
     - Oracle checks on tiny hand-built graphs
     - Run `npx vitest run tests/maze/support`
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
 
-- [~] 8. Checkpoint - Ensure all tests pass
+- [x] 8. Checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Graph build and simplification
-  - [~] 9.1 Create `maze/graph-build.ts`
+- [x] 9. Graph build and simplification
+  - [x] 9.1 Create `maze/graph-build.ts`
     - Project inside nodes with `round2`, number edges by (way ID, segment order, position), compute Degree, create Junctions where Degree is not 2, trace Corridors in ascending Junction_ID with integer `lengthMm`
     - Support parallel Corridors, ignore `oneway`, never join crossing ways without a shared node, and create the smallest-ID Junction and a loop Corridor for closed loops
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 7.5, 7.6_
 
-  - [~] 9.2 Create `maze/dead-ends.ts`
+  - [x] 9.2 Create `maze/dead-ends.ts`
     - One pass on a snapshot: walk from each Degree-1 Junction to a Junction of Degree 3 or more, remove walks strictly shorter than the threshold in millimetres, leave isolated paths alone
     - _Requirements: 6.1, 6.2, 4.3_
 
-  - [~] 9.3 Create `maze/merge.ts`
+  - [x] 9.3 Create `maze/merge.ts`
     - Union-find over Junctions closer than the merge distance (integer centimetres), keep the smallest ID and its position, remap Corridor ends, recompute lengths, drop self-loops shorter than the merge distance
     - _Requirements: 6.3, 6.4, 6.5, 5.10_
 
-  - [~] 9.4 Create `maze/dissolve.ts`
+  - [x] 9.4 Create `maze/dissolve.ts`
     - Dissolve Degree-2 Junctions smallest ID first, join the two Corridors (the Junction vertex stays as an interior vertex with its OSM ID), keep a lone-loop Junction
     - _Requirements: 6.6, 5.2, 5.6_
 
-  - [~] 9.5 Create `maze/simplify.ts`
+  - [x] 9.5 Create `maze/simplify.ts`
     - Fixed-point loop of dead-end removal, merging and dissolving until none changes the graph
     - _Requirements: 6.7_
 
-  - [~] 9.6 Create `maze/components.ts`
+  - [x] 9.6 Create `maze/components.ts`
     - Keep the component with the most Junctions, ties by total length, then by smallest Junction_ID
     - _Requirements: 6.8, 6.9, 6.10, 6.13_
 
-  - [~] 9.7 Write unit tests for graph build, dead ends, merging, dissolving and components
+  - [x] 9.7 Write unit tests for graph build, dead ends, merging, dissolving and components
     - Graph: T junction, cross junction, two ways joined end to end (no Junction), bridge without shared node, `oneway` ignored, closed loop, parallel Corridors
     - Dead ends: length exactly at the measured threshold is kept, just below is removed
     - Merging and dissolving on small hand-built graphs; component tie-breaks; simplification invariants on a small example
     - Run `npx vitest run tests/maze/graph-build.test.ts tests/maze/dead-ends.test.ts tests/maze/merge.test.ts tests/maze/dissolve.test.ts tests/maze/simplify.test.ts tests/maze/components.test.ts`
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.6, 5.9, 6.1, 6.2, 6.3, 6.5, 6.6, 6.8, 6.9, 6.10_
 
-  - [~] 9.8 Write property test for simplification idempotence
+  - [x] 9.8 Write property test for simplification idempotence
     - File: `tests/maze/simplify.prop.test.ts`
     - **Property 4: Simplification is idempotent**
     - Compose `selectWays`, `clipWays`, `buildGraph`, `simplify` directly; run on synthetic extracts and on the real Gaslamp preset
     - **Validates: Requirements 6.3, 6.4, 6.7**
 
-  - [~] 9.9 Write property test for Junction and Corridor construction
+  - [x] 9.9 Write property test for Junction and Corridor construction
     - File: `tests/maze/graph-build.prop.test.ts`
     - **Property 15: Junction and Corridor construction matches the graph oracle**
     - Disable simplification with `deadEndThreshold` 0 and a tiny `mergeDistance`; run on synthetic extracts and on the real Gaslamp preset
     - **Validates: Requirements 5.1, 5.2, 5.5, 5.6, 5.9**
 
-- [~] 10. Checkpoint - Ensure all tests pass
+- [x] 10. Checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 11. Identifiers, shortest paths, start, den, power-ups and treats
-  - [~] 11.1 Create `maze/corridor-ids.ts`
+- [x] 11. Identifiers, shortest paths, start, den, power-ups and treats
+  - [x] 11.1 Create `maze/corridor-ids.ts`
     - Orient Corridors low to high Junction_ID (loops by first and last interior OSM ID), derive IDs `{low}-{high}-{firstInterior}` or `{low}-{high}`, resolve collisions with `~2`, `~3` by length then vertex list
     - _Requirements: 5.11, 5.12, 5.13, 5.14, 5.15_
 
-  - [~] 11.2 Create `maze/shortest-paths.ts`
+  - [x] 11.2 Create `maze/shortest-paths.ts`
     - Dijkstra over integer millimetres with a binary heap ordered by (distance, Junction_ID)
     - _Requirements: 10.2, 9.3_
 
-  - [~] 11.3 Create `maze/start-den.ts`
+  - [x] 11.3 Create `maze/start-den.ts`
     - Puppy_Start is the Junction nearest the origin (integer centimetres, ties to smallest ID); Den is the farthest by Path_Length (ties to smallest ID)
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-  - [~] 11.4 Create `maze/power-ups.ts`
+  - [x] 11.4 Create `maze/power-ups.ts`
     - Greedy farthest-point selection from Puppy_Start, Den and earlier choices, ties to smallest ID, output sorted by Junction_ID
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-  - [~] 11.5 Create `maze/treats.ts`
+  - [x] 11.5 Create `maze/treats.ts`
     - For `L > S`, `n = floor(L / S)`, first distance `(L - (n - 1) * S) / 2`, step `S`, all `round3`; none for `L <= S`; sorted by Corridor_ID then distance
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
 
-  - [~] 11.6 Write unit tests for identifiers, paths, start, den, power-ups and treats
+  - [x] 11.6 Write unit tests for identifiers, paths, start, den, power-ups and treats
     - Corridor_ID collisions get `~2`, `~3`; loop orientation
     - Treats: `L <= S` gives zero, first-distance formula on a 50 m Corridor
     - Dijkstra, Puppy_Start, Den and power-up picks on a small hand-built graph, including ties
     - Run `npx vitest run tests/maze/corridor-ids.test.ts tests/maze/shortest-paths.test.ts tests/maze/start-den.test.ts tests/maze/power-ups.test.ts tests/maze/treats.test.ts`
     - _Requirements: 5.11, 5.12, 5.13, 5.14, 8.1, 8.2, 8.3, 9.3, 9.4, 10.1, 10.2, 10.3_
 
-- [~] 12. Checkpoint - Ensure all tests pass
+- [x] 12. Checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 13. Generator, serialiser and file entry point
-  - [~] 13.1 Create `maze/generate.ts`
+- [x] 13. Generator, serialiser and file entry point
+  - [x] 13.1 Create `maze/generate.ts`
     - `generateMaze` and `generateMazeDetailed`: validate Seed first, then select, clip, build, simplify, largest component, size check (`Maze_Too_Small_Error` with `junctionCount`, `minJunctions`, `powerUpCount`), finalise IDs, start/den, power-ups, treats, and assemble the Maze with attribution, generator version, Neighbourhood_ID, Bbox and origin
     - No `throw`, no randomness, no clock, no I/O; the Seed is only copied into the Maze; the input extract is never modified
     - _Requirements: 3.9, 6.14, 9.6, 10.5, 10.6, 10.7, 10.8, 10.9, 11.2, 11.3, 11.7, 11.8, 12.1, 12.2, 12.9, 12.10_
 
-  - [~] 13.2 Create `maze/serialize.ts`
+  - [x] 13.2 Create `maze/serialize.ts`
     - Compact JSON, fixed key order, arrays sorted by Junction_ID numerically, Corridor_ID and `corridorId` by UTF-16 order, Treats by `corridorId` then distance, Power-Ups by `junctionId`
     - _Requirements: 12.3, 12.5_
 
-  - [~] 13.3 Create `maze/parse-maze.ts`
+  - [x] 13.3 Create `maze/parse-maze.ts`
     - Validate in order: JSON syntax (`(json)`), required fields and types (seed in range), attribution, Neighbourhood_ID format, polyline of at least 2 points, references (naming the field such as `treats[4].corridorId`)
     - _Requirements: 12.4, 12.6, 12.7, 12.8, 12.12, 12.13_
 
-  - [~] 13.4 Create `maze/build-from-file.ts` and `maze/index.ts`
+  - [x] 13.4 Create `maze/build-from-file.ts` and `maze/index.ts`
     - `buildMazeFromFile(path, seed, options)` reads the preset through `preset-io.ts`, parses it and calls `generateMaze`; `index.ts` exports the public API
     - _Requirements: 1.5, 2.5, 2.6, 2.14, 15.4_
 
-  - [~] 13.5 Write unit tests for the generator, serialiser and Gaslamp build
+  - [x] 13.5 Write unit tests for the generator, serialiser and Gaslamp build
     - Gaslamp build with default options returns a Maze, not an error, with at least `minJunctions` (20) Junctions, at least 1 Corridor and at least 1 Treat; two builds with the same Seed have equal Junction count, Corridor count, total length and Treat count
     - Serialise then parse then serialise gives the same bytes on the Gaslamp Maze; `parseMaze` rejects invalid JSON, a missing field, a wrong attribution, a bad Neighbourhood_ID and a dangling reference with the field name
     - `Maze_Too_Small_Error` for an empty extract (`junctionCount` 0) and `Invalid_Seed_Error` for a bad Seed

@@ -10,6 +10,14 @@ inclusion: always
 - **Tests:** Vitest for unit tests, fast-check for property-based tests.
 - **Hosting:** a static host for the game plus one small server host for the MCP server. Must stay free to test until Jan 29, 2027 and must not bill per player. No AWS promotional credits.
 
+## Platform independence (Forest's rule)
+- The project must build, test and run the same on Windows, macOS and Linux.
+- **One reference environment:** a Docker image (`Dockerfile`) and a dev container (`.devcontainer/`) on a pinned Node version. Hosting, the MCP server and any judge's fresh clone use it. `npm ci` followed by `npm test` must pass inside it.
+- Node is pinned in three places that must agree: `.nvmrc`, `package.json` `engines`, and the Docker base image tag. npm is pinned with `packageManager`.
+- The lock file must be cross-platform: it must include every OS-specific optional package, and `npm ci` must pass on Linux as well as Windows.
+- Configuration comes from environment variables only. `.env.example` lists every variable with a safe default; real `.env` files are never committed.
+- No OS-specific paths or shell syntax in code or npm scripts (no backslashes, no PowerShell-only or bash-only commands).
+
 ## Rules
 - Pin exact dependency versions (no `^` or `~`) and commit the lock file.
 - Never install anything globally. Use project-local tools via `npx` / npm scripts.

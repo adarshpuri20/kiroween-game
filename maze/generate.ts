@@ -1,0 +1,114 @@
+// Pipeline orchestration: Preset + Seed -> Maze (design.md, Pipeline functions).
+// Pure: no throw, no randomness, no clock, no I/O. The Seed is only copied into the Maze.
+
+import { assignCorridorIds } from './corridor-ids';
+import { largestComponent } from './components';
+import { clipWays } from './clip';
+import type { GenerateError, Result } from './errors';
+import { buildGraph } from './graph-build';
+import type { Pt } from './graph-types';
+import { neighbourhoodId } from './neighbourhood-id';
+import { ATTRIBUTION, GENERATOR_VERSION, resolveOptions, validateSeed } from './options';
+import { placePowerUps } from './power-ups';
+import { makeProjection, round2 } from './projection';
+import { selectWays } from './select-ways';
+import { simplify } from './simplify';
+import { chooseStartAndDen } from './start-den';
+import { placeTreats } from './treats';
+import type { GenerationReport, GeneratorOptions, Junction, Maze, OsmNode, Preset } from './types';
+
+type Detailed = { result: Result<Maze, GenerateError>; report: GenerationReport };
+
+function tooSmall(
+  junctionCount: number,
+  opts: GeneratorOptions,
+): Result<Maze, GenerateError> {
+  return {
+    ok: false,
+    error: {
+      kind: 'maze-too-small',
+      junctionCount,
+      minJunctions: opts.minJunctions,
+      powerUpCount: opts.powerUpCount,
+    },
+  };
+}
+
+/** Generates a Maze and reports how many ways were kept and excluded. */
+export function generateMazeDetailed(
+  preset: Preset,
+  seed: unknown,
+  options?: Partial<GeneratorOptions>,
+): Detailed {
+  const seedCheck = validateSeed(seed);
+  if (!seedCheck.ok) {
+    return { result: seedCheck, report: { waysKept: 0, waysExcluded: 0 } };
+  }
+  const opts = resolveOptions(options);
+  const { bbox, extract } = preset;
+
+  const selection = selectWays(extract.ways);
+  const report: GenerationReport = {
+    waysKept: selection.waysKept,
+    waysExcluded: selection.waysExcluded,
+  };
+
+  const segments = clipWays(selection.kept, extract.nodes, bbox);
+  const projection = makeProjection(bbox);
+
+  // Project every node used by a segment (first occurrence of an ID wins, as in clipWays).
+  const byId = new Map<number, OsmNode>();
+  for (const n of extract.nodes) if (!byId.has(n.id)) byId.set(n.id, n);
+  const pos = new Map<number, Pt>();
+  for (const s of segments) {
+    for (const id of s.nodeIds) {
+      const n = byId.get(id);
+      if (n !== undefined && !pos.has(id) && n.lat !== undefined && n.lon !== undefined) {
+        pos.set(id, projection.project(n.lat, n.lon));
+      }
+    }
+  }
+
+  const graph = largestComponent(simplify(buildGraph(segments, pos), opts));
+
+  const junctionCount = graph.junctions.size;
+  if (junctionCount < opts.minJunctions || junctionCount < opts.powerUpCount + 2) {
+    return { result: tooSmall(junctionCount, opts), report };
+  }
+
+  const startDen = chooseStartAndDen(graph);
+  if (startDen === null) return { result: tooSmall(junctionCount, opts), report };
+
+  const corridors = assignCorridorIds(graph.corridors);
+  const powerUps = placePowerUps(graph, startDen.puppyStart, startDen.den, opts.powerUpCount);
+  const treats = placeTreats(corridors, opts.treatSpacing);
+
+  const junctions: Junction[] = [...graph.junctions.values()]
+    .sort((p, q) => p.id - q.id)
+    .map((j) => ({ id: j.id, x: round2(j.x), y: round2(j.y) }));
+
+  const maze: Maze = {
+    generatorVersion: GENERATOR_VERSION,
+    attribution: ATTRIBUTION,
+    neighbourhoodId: neighbourhoodId(preset.shortName, bbox),
+    seed: seedCheck.value,
+    bbox: { ...bbox },
+    origin: { ...projection.origin },
+    junctions,
+    corridors,
+    treats,
+    powerUps,
+    puppyStart: startDen.puppyStart,
+    den: startDen.den,
+  };
+  return { result: { ok: true, value: maze }, report };
+}
+
+/** Generates a Maze from a Preset and a Seed. Errors are values; nothing is thrown. */
+export function generateMaze(
+  preset: Preset,
+  seed: unknown,
+  options?: Partial<GeneratorOptions>,
+): Result<Maze, GenerateError> {
+  return generateMazeDetailed(preset, seed, options).result;
+}

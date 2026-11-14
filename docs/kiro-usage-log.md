@@ -16,6 +16,8 @@ One entry per use of Kiro. Records which Kiro surface and feature was used, what
 | 2026-11-13 | — (Claude, Kiro terminal) | Repo | Private GitHub repo `adarshpuri20/kiroween-game` created with `gh`; `git init -b main`; MIT LICENSE, .gitignore, README (OSM attribution, pre-existing code: none) | `gh repo view` → visibility PRIVATE |
 | 2026-11-13 | IDE, maze-core session | Specs | Refinement: generator works on any Preset_File (Gaslamp = shipped default stage); fetch script takes --name/--bbox; stats script takes a preset path; Req 15.1 requires ≥ Min_Junctions | `.kiro/specs/maze-core/*` |
 | 2026-11-13 | IDE, orchestrator ("Run all required tasks") | Spec task execution, hooks | maze-core groups 1–3 built by Kiro; post-task-tests hook ran after each task; shell-guard allowed `npm install` | Independent check by Claude on a separate Linux VM: 63/63 tests pass, `tsc --noEmit` exit 0, no Math.random/Date in `/maze`. **Finding:** `npm ci` fails on Linux — Windows-made lock file lacks `@emnapi/core`, `@emnapi/runtime` (2.0.0-beta.2); must fix before hosting |
+| 2026-11-13 | — (Claude) | Repo | Added `.gitattributes` (`* text=auto eol=lf`) so files keep LF on Windows; Forest approved. Lock-file fix scheduled after maze-core finishes (before game-loop adds Vite) | `.gitattributes` |
+| 2026-11-13 | — (Forest, Claude) | Steering | Forest's rule: platform independent via containers and env. Added "Platform independence" to `tech.md`; wrote `docs/spec-inputs/dev-env_input_2026.11.13.1958.md` for a `dev-env` spec to run after maze-core | `.kiro/steering/tech.md` |
 
 ## Hand edits to Kiro-written files
 
