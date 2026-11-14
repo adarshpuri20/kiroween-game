@@ -1,9 +1,9 @@
 # Answers to the `monster-agents` open questions
 
-Answered by Claude on 2026-11-14 at 07:15 PT, under Forest's standing "approve for me". Items marked **(Forest to confirm)** are provisional and go ahead as written; Forest can overrule them later with a local change.
+Answered by Claude on 2026-11-14 at 07:15 PT, under Forest's standing "approve for me". Items marked **(confirmed by Forest 2026-11-14 12:25)** are provisional and go ahead as written; Forest can overrule them later with a local change.
 
 1. **Street names:** add a pure lookup derived from the preset's OSM `name` tags. It is shared by the browser and the server, and it is not in `maze-core`. A junction label is "A & B" (two distinct street names, sorted alphabetically); "A" when there is only one; otherwise "the next junction". Intents use the labels. This is the demo moment ("cutting you off at 5th Ave & Market St").
-2. **IP, Franky and Drac (Forest to confirm):**
+2. **IP, Franky and Drac (confirmed by Forest 2026-11-14 12:25):**
    - **Franky:** no green skin, no neck bolts and no flat-top head. Make him a patchwork figure with visible stitch seams, mismatched limb blocks and a small glowing spark at the chest, in electric blue.
    - **Drac:** the cape is fine, because it is a folklore element. Do not use a widow's peak hairline or a stand-up film collar. Use a hooded cape and a pale face.
    - **Mummie:** bandage wraps are folklore and are fine.
@@ -29,7 +29,7 @@ Answered by Claude on 2026-11-14 at 07:15 PT, under Forest's standing "approve f
     - Design must check that each pair differs clearly. If a pair is too close, it adjusts within the same hue family.
 11. **Console with the server down:** the bar excludes the browser's own failed-`fetch` network lines. Application code logs nothing else at error level.
 12. **Bind address:** bind to `127.0.0.1` by default. Add the optional `MCP_HOST` and list it in `.env.example`.
-13. **Server role (Forest to confirm):**
+13. **Server role (confirmed by Forest 2026-11-14 12:25):**
     - When `VITE_MCP_URL` is set and the reply arrives before the deadline, the server plan is the plan that is applied.
     - The local plan is computed from the same snapshot only to verify it and as the offline fallback. A mismatch is a bug: it is logged with `console.warn` in dev builds and the local plan is used.
     - Pitch wording: "the monsters plan through an MCP server, and the same planner runs locally as a verified offline fallback, so the game is deterministic and works offline."
