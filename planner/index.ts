@@ -21,6 +21,7 @@ export type {
 } from "./monster-types";
 export { labelFor, NO_LABEL } from "./labels";
 export { buildJunctionLabels } from "./labels-build";
+export { parseNamedWays } from "./names-parse";
 export { renderIntent, shortenLabel, MAX_INTENT_LENGTH } from "./intent";
 export { hashSeed, mulberry32, nameCode } from "./prng";
 export { wolfyTarget } from "./personality-wolfy";

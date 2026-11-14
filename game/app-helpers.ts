@@ -1,6 +1,9 @@
 // Small pure helpers for app.ts, split out to keep that file under the size limit.
 import type { FrameStats } from "./loop/game-loop";
 import type { Renderer } from "./render/renderer";
+import type { ReduceMotion } from "./settings/reduce-motion";
+import type { StageEntry } from "./stages";
+import type { DocumentLike } from "./ui/shell";
 
 /** Controls that handle Enter or Space themselves. */
 const SELF_HANDLING_TAGS: ReadonlySet<string> = new Set(["BUTTON", "SELECT", "A", "INPUT", "TEXTAREA"]);
@@ -35,4 +38,36 @@ export function disposeOf(renderer: Renderer): (() => void) | null {
 
 export function isThenable(value: unknown): value is Promise<Renderer> {
   return typeof (value as { then?: unknown } | null)?.then === "function";
+}
+
+/** The entry's names text, or "" when absent or the loader throws. */
+export function safeNamesText(entry: StageEntry): string {
+  try {
+    return entry.loadNamesText?.() ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Applies Reduce_Motion to the root class and the settings checkbox, and keeps them in sync.
+ * `onChange` runs after each change (the app uses it to re-evaluate the idle loop). Returns unsubscribe.
+ */
+export function bindReduceMotion(doc: DocumentLike, reduceMotion: ReduceMotion, onChange: () => void): () => void {
+  const applyRootClass = (on: boolean): void => {
+    doc.documentElement?.classList.toggle("reduce-motion", on);
+  };
+  applyRootClass(reduceMotion.get());
+  const checkbox = doc.getElementById("reduce-motion");
+  if (checkbox) {
+    checkbox.checked = reduceMotion.get();
+    checkbox.addEventListener("change", () => {
+      reduceMotion.set(checkbox.checked === true);
+    });
+  }
+  return reduceMotion.subscribe((on) => {
+    applyRootClass(on);
+    if (checkbox && checkbox.checked !== on) checkbox.checked = on;
+    onChange();
+  });
 }

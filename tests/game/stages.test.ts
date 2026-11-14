@@ -76,6 +76,17 @@ describe("stages", () => {
     }
   });
 
+  it("Gaslamp loadNamesText returns non-empty text", () => {
+    const text = (STAGE_REGISTRY[0] as StageEntry).loadNamesText?.() ?? "";
+    expect(text).not.toBe("");
+  });
+
+  it("an entry without loadNamesText is accepted", () => {
+    const e = entry(tinyPreset);
+    expect(e.loadNamesText).toBeUndefined();
+    expect(resolveStage(e).ok).toBe(true);
+  });
+
   it("the Gaslamp entry resolves and builds, or reports a StageError", () => {
     const r = resolveStage(STAGE_REGISTRY[0] as StageEntry);
     if (!r.ok) {

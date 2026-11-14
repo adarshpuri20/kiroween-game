@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createApp, type AppDeps } from "../../game/app";
+import { createCoordinator } from "../../game/agents/coordinator";
+
+vi.mock("../../game/agents/coordinator", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../game/agents/coordinator")>();
+  return { ...actual, createCoordinator: vi.fn(actual.createCoordinator) };
+});
 import type { Renderer, RendererOptions } from "../../game/render/renderer";
 import type { StageEntry } from "../../game/stages";
 import { SHELL_IDS } from "../../game/ui/shell";
@@ -29,7 +35,7 @@ class FakeElement implements ElementLike {
 const presetText = readFileSync(new URL("../../maze/presets/gaslamp.json", import.meta.url), "utf8");
 const goodRegistry: StageEntry[] = [{ displayName: "Gaslamp", loadPresetText: () => presetText }];
 
-function setup(registry: StageEntry[] = goodRegistry, initialSaved?: string) {
+function setup(registry: StageEntry[] = goodRegistry, initialSaved?: string, extra: Partial<AppDeps> = {}) {
   const els: Record<string, FakeElement> = {};
   for (const id of [...Object.values(SHELL_IDS), "attribution", "reduce-motion"]) els[id] = new FakeElement();
   const rootClasses = new Set<string>();
@@ -83,6 +89,7 @@ function setup(registry: StageEntry[] = goodRegistry, initialSaved?: string) {
       rendererOptions.push(options);
       return renderer;
     },
+    ...extra,
   };
   if (initialSaved !== undefined) storage.set("woody.reduceMotion", initialSaved);
   const app = createApp(deps)!;
@@ -229,6 +236,45 @@ describe("app", () => {
         return t.app.getAppState().sim;
       };
       expect(run("true")).toEqual(run("false"));
+    });
+  });
+
+  describe("street-name labels", () => {
+    const namesText = readFileSync(new URL("../../maze/presets/gaslamp.names.json", import.meta.url), "utf8");
+    const agents = { client: null, now: () => 0, isDev: false, warn: () => undefined };
+
+    it("passes non-empty labels to the coordinator on a Gaslamp round", () => {
+      const mock = vi.mocked(createCoordinator);
+      mock.mockClear();
+      const t = setup(
+        [{ displayName: "Gaslamp", loadPresetText: () => presetText, loadNamesText: () => namesText }],
+        undefined,
+        { agents },
+      );
+      t.els[SHELL_IDS.play]!.listeners["click"]!();
+      expect(mock).toHaveBeenCalledTimes(1);
+      const labels = mock.mock.calls[0]![0].labels;
+      expect(labels).toBeDefined();
+      expect(labels!.size).toBeGreaterThan(0);
+    });
+
+    it("a stub entry without loadNamesText still starts, with empty labels", () => {
+      const mock = vi.mocked(createCoordinator);
+      mock.mockClear();
+      const t = setup([{ displayName: "Gaslamp", loadPresetText: () => presetText }], undefined, { agents });
+      t.els[SHELL_IDS.play]!.listeners["click"]!();
+      expect(t.app.getAppState().screen).toBe("running");
+      expect(mock.mock.calls[0]![0].labels!.size).toBe(0);
+    });
+
+    it("a throwing loadNamesText still starts the round", () => {
+      const t = setup(
+        [{ displayName: "Gaslamp", loadPresetText: () => presetText, loadNamesText: () => { throw new Error("x"); } }],
+        undefined,
+        { agents },
+      );
+      t.els[SHELL_IDS.play]!.listeners["click"]!();
+      expect(t.app.getAppState().screen).toBe("running");
     });
   });
 

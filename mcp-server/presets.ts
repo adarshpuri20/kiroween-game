@@ -8,6 +8,7 @@ import { buildMazeIndex } from "../planner/maze-index";
 import type { MazeIndex } from "../planner/maze-index";
 import { buildJunctionLabels } from "../planner/labels-build";
 import type { NamedWay } from "../planner/labels-build";
+import { parseNamedWays } from "../planner/names-parse";
 import type { LabelLookup } from "../planner/monster-types";
 
 /** The seed of every Stage Maze, the same value as `STAGE_SEED` in game/stages.ts. */
@@ -49,28 +50,11 @@ export function staticPresetSource(items: readonly { maze: Maze; ways?: readonly
   return { get: (id) => byId.get(id) ?? null };
 }
 
-function isPoint(p: unknown): p is [number, number] {
-  return Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]);
-}
-
 /** Reads `<id>.names.json`; a missing or malformed file gives no named ways. */
 function readNamedWays(path: string): NamedWay[] {
   const text = readPresetText(path);
   if (!text.ok) return [];
-  try {
-    const json = JSON.parse(text.value) as { ways?: unknown };
-    if (!Array.isArray(json.ways)) return [];
-    const out: NamedWay[] = [];
-    for (const w of json.ways as unknown[]) {
-      const rec = w as { name?: unknown; points?: unknown } | null;
-      if (rec === null || typeof rec !== "object" || typeof rec.name !== "string") continue;
-      if (!Array.isArray(rec.points)) continue;
-      out.push({ name: rec.name, points: rec.points.filter(isPoint) });
-    }
-    return out;
-  } catch {
-    return [];
-  }
+  return parseNamedWays(text.value);
 }
 
 export const DEFAULT_PRESET_DIR = fileURLToPath(new URL("../maze/presets/", import.meta.url));

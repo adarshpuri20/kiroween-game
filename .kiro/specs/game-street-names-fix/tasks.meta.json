@@ -1,0 +1,204 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write bug condition exploration test (parity on unfixed wiring)": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685401323
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685406442
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685505650
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685401578
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685506010
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685596928
+      }
+    ],
+    "3.1 Add the shared parser": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685401708
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685637530
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685677297
+      }
+    ],
+    "3.2 Wire labels into the Game": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685401861
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685717130
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685812164
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685854410
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685894983
+      }
+    ],
+    "3.3 Finalize the parity and property tests": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685402024
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685933654
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686055574
+      }
+    ],
+    "3.4 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685402163
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686095277
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686125091
+      }
+    ],
+    "3.5 Verify preservation tests still pass": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685402349
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686095568
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686125468
+      }
+    ],
+    "4. Bundle size check and report": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685402625
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686128714
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686165415
+      }
+    ],
+    "5. Run the full test suite": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685402738
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686167655
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686294367
+      }
+    ],
+    "6. Docker check": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685402827
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686294665
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686381281
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794685403007
+      },
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686381562
+      }
+    ],
+    "3. Fix for Game missing street-name labels": [
+      {
+        "executionId": "ae11dd94-b9f2-4b9f-a5b9-7c41bf26ac97",
+        "chatSessionId": "sess_1a4b3cc2-8939-419f-80f7-91fae8ab65a8",
+        "timestamp": 1794686125570
+      }
+    ]
+  }
+}

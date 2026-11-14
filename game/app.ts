@@ -2,12 +2,14 @@
 // Every browser global is injected, so this runs under Node in tests. main.ts is the only
 // place that touches the real globals.
 
+import type { LabelLookup } from "../planner";
 import { buildMazeIndex } from "../planner/maze-index";
+import { buildStageLabels } from "./stage-labels";
 import { badgeView } from "./agents/badge-model";
 import { createCoordinator, type Coordinator } from "./agents/coordinator";
 import type { BubbleWiring } from "./agents/bubble-wiring";
 import type { McpClient } from "./agents/mcp-client";
-import { disposeOf, isThenable, targetHandlesKey, withRendererStats } from "./app-helpers";
+import { bindReduceMotion, disposeOf, isThenable, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
 import { DEFAULT_CONFIG } from "./config";
 import { createKeyboard, type KeyLike, type KeyTarget } from "./input/keyboard";
 import { createGameLoop, isFpsMeterEnabled, type FrameStats, type GameLoop, type Scheduler } from "./loop/game-loop";
@@ -92,22 +94,7 @@ export function createApp(deps: AppDeps): App | null {
   const makeRenderer: RendererFactory = deps.makeRenderer ?? ((options) => make2d(options));
   const meterOn = isFpsMeterEnabled(deps.search ?? "");
   const reduceMotion = deps.reduceMotion ?? createReduceMotion({ getStorage: deps.getStorage, prefersReduced: () => false });
-  const applyRootClass = (on: boolean): void => {
-    deps.doc.documentElement?.classList.toggle("reduce-motion", on);
-  };
-  applyRootClass(reduceMotion.get());
-  const checkbox = deps.doc.getElementById("reduce-motion");
-  if (checkbox) {
-    checkbox.checked = reduceMotion.get();
-    checkbox.addEventListener("change", () => {
-      reduceMotion.set(checkbox.checked === true);
-    });
-  }
-  const unsubscribeMotion = reduceMotion.subscribe((on) => {
-    applyRootClass(on);
-    if (checkbox && checkbox.checked !== on) checkbox.checked = on;
-    syncIdle();
-  });
+  const unsubscribeMotion = bindReduceMotion(deps.doc, reduceMotion, () => syncIdle());
 
   let appState: AppState = { screen: "start", selectedStageId: "", startError: null, sim: null };
   let idleHandle: number | null = null;
@@ -182,19 +169,20 @@ export function createApp(deps: AppDeps): App | null {
     if (!built.ok) return fail(built.error.message);
 
     const maze = built.value;
+    const labels = buildStageLabels(maze, safeNamesText(entry));
     const index = buildMazeIndex(maze);
     const ctx: SimContext = { maze, index, config: DEFAULT_CONFIG };
     const stageId = resolved.value.stageId;
     const options: RendererOptions = { maze, index, config: DEFAULT_CONFIG, stageName: entry.displayName, reduceMotion: reduceMotion.get };
     deps.releasePreview?.();
     const made = makeRenderer(options, maze.seed);
-    if (!isThenable(made)) return finishStart(made, ctx, stageId, options);
+    if (!isThenable(made)) return finishStart(made, ctx, stageId, options, labels);
     starting = true;
     made.then(
       (renderer) => {
         starting = false;
         if (disposed || appState.screen !== "start") return discard(renderer);
-        finishStart(renderer, ctx, stageId, options);
+        finishStart(renderer, ctx, stageId, options, labels);
       },
       () => {
         starting = false;
@@ -208,7 +196,13 @@ export function createApp(deps: AppDeps): App | null {
     deps.unmountGlCanvas?.();
   }
 
-  function finishStart(renderer: Renderer, ctx: SimContext, stageId: string, options: RendererOptions): void {
+  function finishStart(
+    renderer: Renderer,
+    ctx: SimContext,
+    stageId: string,
+    options: RendererOptions,
+    labels: LabelLookup,
+  ): void {
     const size = deps.measure();
     renderer.resize(deps.ctx2d, size.cssWidth, size.cssHeight, size.dpr);
 
@@ -216,7 +210,7 @@ export function createApp(deps: AppDeps): App | null {
     round?.coordinator?.dispose();
     keyboard.drain(); deps.bubbles?.clear();
     const initial = createRound(ctx, store.read(stageId));
-    const coordinator = deps.agents ? createCoordinator({ ctx, ...deps.agents }) : null;
+    const coordinator = deps.agents ? createCoordinator({ ctx, labels, ...deps.agents }) : null;
     deps.onCoordinator?.(coordinator);
     const loop = createGameLoop({
       ctx,

@@ -7,7 +7,12 @@ import type { Maze, Preset } from "../maze";
 export type StageError = { kind: "stage"; message: string };
 export type StageResult<T> = { ok: true; value: T } | { ok: false; error: StageError };
 
-export type StageEntry = { displayName: string; loadPresetText: () => string };
+export type StageEntry = {
+  displayName: string;
+  loadPresetText: () => string;
+  /** Raw street-names file text, or "" when the preset has none. */
+  loadNamesText?: () => string;
+};
 export type ResolvedStage = { stageId: string; displayName: string; preset: Preset };
 
 /** The seed used for every Stage Maze (Requirement 1.6). */
@@ -30,8 +35,21 @@ function loadGaslampText(): string {
   return typeof text === "string" ? text : "";
 }
 
+const GASLAMP_NAMES_PATH = "../maze/presets/gaslamp.names.json";
+
+/** Same eager `?raw` glob as the preset; a missing names file gives "" (labels fall back). */
+export function loadGaslampNames(): string {
+  const found: Record<string, unknown> = import.meta.glob("../maze/presets/gaslamp.names.json", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  });
+  const text = found[GASLAMP_NAMES_PATH];
+  return typeof text === "string" ? text : "";
+}
+
 export const STAGE_REGISTRY: readonly StageEntry[] = [
-  { displayName: "Gaslamp Quarter, San Diego", loadPresetText: loadGaslampText },
+  { displayName: "Gaslamp Quarter, San Diego", loadPresetText: loadGaslampText, loadNamesText: loadGaslampNames },
 ];
 
 function stageError(message: string): { ok: false; error: StageError } {
