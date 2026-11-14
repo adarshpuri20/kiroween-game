@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "usage-log-guard",
+      "description": "Blocks any agent edit to docs/kiro-usage-log.md (Claude owns that file). Intentionally disabled: an agent call on every file write costs too many credits. The feedback-loop steering rule (Kiro must not edit docs/kiro-usage-log.md) plus Claude's diff checks cover it. Matcher is `^(fs_write|fs_append|str_replace|delete_file|code)$` if it is ever re-enabled.",
+      "trigger": "PreToolUse",
+      "matcher": "^(fs_write|fs_append|str_replace|delete_file|code)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Check the target path of the file write or edit you are about to make. If it is docs/kiro-usage-log.md (any path form, any casing, relative or absolute), BLOCK it: do not make the edit. Explain that docs/kiro-usage-log.md is maintained by Claude and Kiro must not edit it (see feedback-loop steering), and suggest putting the information in your reply to the user instead. For any other path, proceed without comment."
+      },
+      "enabled": false
+    }
+  ]
+}

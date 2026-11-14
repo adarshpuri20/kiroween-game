@@ -1,0 +1,22 @@
+# Kiro usage log
+
+One entry per use of Kiro. Records which Kiro surface and feature was used, what it did, and the evidence. Every hand edit to a Kiro-written file is listed too. This log becomes the hackathon write-up.
+
+| Date (PT) | Surface | Feature | What it did | Evidence |
+|---|---|---|---|---|
+| 2026-11-13 | — (Claude, chat) | Steering | Six steering files written by Forest/Claude: product, ip-rules, tech, structure, quality, feedback-loop | `.kiro/steering/*.md` |
+| 2026-11-13 | IDE, Spec (requirements-first → Quick Spec) | Specs | `maze-core` requirements drafted from `docs/spec-inputs/maze-core_input_2026.11.13.1742.md`; Claude review sent 11 corrections in one message; Kiro revised; approved by Forest (via Claude) | `.kiro/specs/maze-core/requirements.md`; 7.62 + 3.38 credits |
+| 2026-11-13 | IDE, second chat session | Hooks, custom agent | Wrote post-task-tests, shell-guard, usage-log-guard, ip-guard hooks and `playtest-reviewer` agent; Kiro's built-in migration converted hooks to the new `.json` format; cleanup narrowed matchers, left usage-log-guard disabled (credit cost) | `.kiro/hooks/*.json`, `.kiro/agents/playtest-reviewer.json`; 0.66 + 0.68 credits |
+| 2026-11-13 | — (Forest) | Steering | Decisions: puppy is Woody; neighbourhoods are stages with per-neighbourhood high scores; Gaslamp is the default stage | `.kiro/steering/product.md` |
+| 2026-11-13 | IDE, Quick Spec | Specs | `maze-core` requirements amended (Neighbourhood_ID, open questions resolved), then design and tasks generated; MVP task option with all property tests and the stats script required (2 optional tasks) | `.kiro/specs/maze-core/{requirements,design,tasks}.md`; design bbox ≈ 601 m × 599 m checked independently by Claude |
+| 2026-11-13 | IDE, third chat session (Quick Spec) | Specs | `game-loop` spec requested from `docs/spec-inputs/game-loop_input_2026.11.13.1801.md`; queued behind maze-core (one agent runs at a time per window) | `.kiro/specs/game-loop/` |
+| 2026-11-13 | IDE, Quick Spec | Specs | `game-loop` requirements (18 reqs) → Claude review answered 9 open questions for Forest + 1 fix (pre-aim during countdown) → design (Woody_Speed formula, provisional 54 m/s, confirmed after maze-core stats) → tasks (15 groups, all required, 28 properties). Kiro asked 3 clarifying questions: stage-clear auto-continue 3 s; save high score whenever passed; power-up restarts 8 s timer | `.kiro/specs/game-loop/{requirements,design,tasks}.md` |
+| 2026-11-13 | IDE, game-loop session | Specs (guard rule) | Kiro tried a PowerShell script to rewrite requirement numbers in design.md/tasks.md; Claude denied it (tech.md rule) and asked for editor edits; Kiro re-checked and found no fix needed. Claude's independent check: maze-core 463 refs / 151 criteria, game-loop 580 refs / 212 criteria, 0 broken | chat transcript; check script output |
+| 2026-11-13 | IDE | Hooks, steering | Window reloaded: ip-guard, post-task-tests, shell-guard active; usage-log-guard disabled; six workspace steering files listed | Kiro panel |
+| 2026-11-13 | — (Claude, Kiro terminal) | Repo | Private GitHub repo `adarshpuri20/kiroween-game` created with `gh`; `git init -b main`; MIT LICENSE, .gitignore, README (OSM attribution, pre-existing code: none) | `gh repo view` → visibility PRIVATE |
+| 2026-11-13 | IDE, maze-core session | Specs | Refinement: generator works on any Preset_File (Gaslamp = shipped default stage); fetch script takes --name/--bbox; stats script takes a preset path; Req 15.1 requires ≥ Min_Junctions | `.kiro/specs/maze-core/*` |
+
+## Hand edits to Kiro-written files
+
+| Date (PT) | File | Edit | Why |
+|---|---|---|---|

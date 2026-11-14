@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "shell-guard",
+      "description": "Blocks shell commands that create or rewrite files, and any command using &&. Matches only the command-running tools (execute_pwsh, execute_bash).",
+      "trigger": "PreToolUse",
+      "matcher": "^(execute_pwsh|execute_bash)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Inspect the shell command you are about to run. BLOCK it (do not run it) if it matches any of these: (a) creates or rewrites files through the shell: Set-Content, Out-File, Add-Content, New-Item with -Value, redirection with > or >> (including 2>&1 > file, but not comparisons inside quoted strings), `echo`/Write-Output/Write-Host piped or redirected into a file, `tee`, or `python -c` / `node -e` (or similar inline scripts) that write files; (b) uses `&&` anywhere, because Windows PowerShell rejects it. If blocked, do not run the command. Tell the user which rule it broke and redo the work instead: use the editor tools (fs_write, str_replace) for any file creation or edits, and use `;` or separate commands instead of `&&`. Read-only commands, npm scripts, git, test runners and builds that do not match the rules above are allowed: proceed with them without comment."
+      },
+      "enabled": true
+    }
+  ]
+}

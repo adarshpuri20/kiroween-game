@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "post-task-tests",
+      "description": "After each spec task finishes, run npm test and report failures. Skips quietly if package.json does not exist yet.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just finished. First check whether package.json exists in the workspace root. If it does not exist, stop and say nothing. If it exists, run `npm test` (Windows PowerShell: never use &&; use ; if you need to chain). If every test passes, reply with one line: tests passed. If any test fails, report each failing test name, the file, and the key error message, and state that the task is not done until the tests pass. Do not edit files to fix failures unless the user asks; just report them. Do not claim anything is verified unless you ran the command and saw the output."
+      },
+      "enabled": true
+    }
+  ]
+}

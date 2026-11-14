@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ip-guard",
+      "description": "On save of files under game/, maze/, planner/, mcp-server/ or README.md, warn if any protected name from ip-rules.md appears. docs/ is excluded on purpose: planning notes name the protected titles deliberately.",
+      "trigger": "PostFileSave",
+      "matcher": "((^|[\\\\/])(game|maze|planner|mcp-server)[\\\\/].*$|(^|[\\\\/])README\\.md$)",
+      "action": {
+        "type": "agent",
+        "prompt": "A file was just saved. Read .kiro/steering/ip-rules.md and check the saved file for the protected names it lists: \"Pac-Man\" (also check variants like PacMan, Pac Man, pacman), Blinky, Pinky, Inky and Clyde, matched case-insensitively. Also glance for references to reusing Pac-Man art, sprites, sounds or music. If none appear, reply with nothing or a single short line saying the file is clean. If any appear, warn clearly: give the file path, line number, the matched name, and the rule it breaks, and suggest an original replacement (the cast is Wolfy, Drac, Mummie, Franky). Do not edit docs/kiro-usage-log.md. Only fix the file yourself if the user asks; the default is to warn."
+      },
+      "enabled": true
+    }
+  ]
+}
