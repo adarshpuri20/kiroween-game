@@ -1,6 +1,14 @@
 import { defineConfig } from "vitest/config";
-
-// Two projects so the 30 s timeout applies only to property-test files.
+// Three projects: the 30 s timeout applies only to property-test files, and timing-sensitive files run alone.
+// shadow-flags.prop stalls under full parallel load (passes alone in ~8 s), so it runs serially too.
+// readability-frame's 5 s wall check: ~1.1 s alone (wall = CPU), but 5.0 to 6.1 s under full parallel load, where a
+// probe measured wall 5012 ms against CPU 3469 ms for the same section (roof build 50 to 125 ms of it). The cost is
+// machine contention, not the code, so the file runs serially; its 5 s ceiling is unchanged.
+const SERIAL_FILES = [
+  "tests/game/render3d/scene-build-time.test.ts",
+  "tests/game/render3d/shadow/shadow-flags.prop.test.ts",
+  "tests/support/readability-frame.test.ts",
+];
 export default defineConfig({
   test: {
     projects: [
@@ -9,7 +17,7 @@ export default defineConfig({
           name: "unit",
           environment: "node",
           include: ["tests/**/*.test.ts"],
-          exclude: ["tests/**/*.prop.test.ts", "**/node_modules/**"],
+          exclude: ["tests/**/*.prop.test.ts", "**/node_modules/**", ...SERIAL_FILES],
           testTimeout: 60000,
         },
       },
@@ -18,8 +26,19 @@ export default defineConfig({
           name: "prop",
           environment: "node",
           include: ["tests/**/*.prop.test.ts"],
-          exclude: ["**/node_modules/**"],
+          exclude: ["**/node_modules/**", ...SERIAL_FILES],
           testTimeout: 30000,
+        },
+      },
+      {
+        // Runs after the parallel projects (higher groupOrder), one file at a time, so CPU contention cannot skew it.
+        test: {
+          name: "serial",
+          environment: "node",
+          include: SERIAL_FILES,
+          testTimeout: 60000,
+          fileParallelism: false,
+          sequence: { groupOrder: 1 },
         },
       },
     ],

@@ -11,14 +11,15 @@ import { distanceToSegment, pointInRing } from "../../../../game/render3d/city/r
 import type { Point, Ring } from "../../../../game/render3d/city/ring";
 import { applyView, buildScene, updateScene } from "../../../../game/render3d/scene";
 import type { SceneHandle } from "../../../../game/render3d/scene";
+import { POOL_EDGE_CLEARANCE_M } from "../../../../game/render3d/spotlight-model";
 import { createRound } from "../../../../game/sim/state";
 import type { GameState } from "../../../../game/sim/state";
 import { buildMazeIndex } from "../../../../planner/maze-index";
 import { loadGaslampMaze } from "../../../support/gaslamp";
 import { gaslampBuildings, gaslampBuildingsAvailable, gaslampBuildingsName } from "../../../support/gaslamp-buildings";
 
-/** The task's required clearance between every drawn circle and the slab edge. */
-const DISC_CLEARANCE_M = 6;
+/** Required clearance between every drawn circle (discs and spotlight pools) and the slab edge. */
+const DISC_CLEARANCE_M = POOL_EDGE_CLEARANCE_M;
 /** Samples around each circle. */
 const CIRCLE_SAMPLES = 48;
 const VIEWPORTS = [

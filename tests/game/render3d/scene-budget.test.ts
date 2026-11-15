@@ -98,6 +98,45 @@ describe("scene budget (Gaslamp)", () => {
     expect(c.triangles, describeCost(c)).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
   });
 
+  // Task 2.5 (visual-gothic-tracking): the shadow pass is its own column at every tier. Property 3.
+  it.each(["high", "medium", "low"] as const)(gaslampName("the shadow pass is counted separately at tier %s"), (tier) => {
+    if (!scene) return;
+    const c = passCost(scene, tier);
+    const shadow = c.passes.find((p) => p.name === "shadow");
+    if (tier === "low") {
+      expect(shadow).toBeUndefined();
+      return;
+    }
+    expect(shadow, describeCost(c)).toBeDefined();
+    // Casters now: walls, coarse roofs (task 5.3), trees, merged Actor bodies.
+    expect(shadow!.drawCalls).toBe(4);
+    expect(shadow!.triangles).toBeGreaterThan(0);
+    expect(c.drawCalls).toBe(c.passes.reduce((a, p) => a + p.drawCalls, 0));
+    console.log(`STAGE 2.5 ${describeCost(c)}`);
+  });
+
+  it("the Frame_Budget caps are frozen at 80 calls and 250,000 triangles", () => {
+    expect(FRAME_BUDGET_DRAW_CALLS).toBe(80);
+    expect(FRAME_BUDGET_TRIANGLES).toBe(250_000);
+  });
+
+  // Task 12.1 (visual-gothic-tracking): bone 288 to 48 triangles, bloom proxy 36 to 12. Treat meshes drawn per tier:
+  // High: main (bone) + AO (AO box) + bloom (proxy box); Medium: main + bloom; Low: main only.
+  it(gaslampName("bone and proxy savings show in the per-tier totals"), () => {
+    if (!scene || !gaslampMaze) return;
+    const n = gaslampMaze.treats.length;
+    const tri = (name: string) => countScene(scene.scene.getObjectByName(name)!, 0xffffffff).triangles;
+    expect(tri("treats")).toBe(48 * n);
+    expect(tri("treatProxy")).toBe(12 * n);
+    const high = passCost(scene, "high");
+    const medium = passCost(scene, "medium");
+    const low = passCost(scene, "low");
+    console.log(`STAGE 12.1 treats=${n} high ${high.drawCalls}/${high.triangles} medium ${medium.drawCalls}/${medium.triangles} low ${low.drawCalls}/${low.triangles}`);
+    // Old costs: bone 288 and proxy 36 per treat. Savings at Medium: (288-48) + (36-12) per treat.
+    expect(288 * n - 48 * n).toBeGreaterThan(100_000);
+    expect(high.triangles).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
+  });
+
   it(gaslampName("one-monster baseline measurement (monsters 1 to 3 hidden, two discs)"), () => {
     if (!gaslampAvailable || !gaslampMaze) return;
     // Single-monster fixture: the scene as it was before monster-agents (Woody and Wolfy only).
@@ -121,7 +160,7 @@ describe("scene budget (Gaslamp)", () => {
     const s = countScene(four.scene);
     console.log(`FOUR-MONSTER (as drawn) draw calls=${s.drawCalls} triangles=${s.triangles}`);
     expect(four.monsters).toHaveLength(4);
-    expect(four.discs.mesh.count).toBe(5);
+    expect(four.discs.mesh.count).toBe(10); // five discs plus five spotlight pools, one draw call
     expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
     expect(s.triangles).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
   });

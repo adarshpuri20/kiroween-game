@@ -54,7 +54,8 @@ describe("pass-cost model (Gaslamp)", () => {
   it(gaslampName("the budget check fails for a deliberately oversized scene and lists every tier"), () => {
     if (!gaslampAvailable) return;
     const h = drawnScene();
-    for (let i = 0; i < 3; i++) h.scene.add(h.props.treats.mesh.clone());
+    // Bones are 48 triangles now (task 12.1), so more clones are needed to go over the cap than with 288.
+    for (let i = 0; i < 60; i++) h.scene.add(h.props.treats.mesh.clone());
     const costs = allTiers(h);
     const message = budgetFailure(costs);
     expect(message).not.toBe("");
@@ -73,11 +74,11 @@ describe("pass-cost model (Gaslamp)", () => {
     if (!gaslampAvailable) return;
     const [high, medium, low] = allTiers(drawnScene());
     expect(high!.passes.map((p) => p.name)).toEqual([
-      "main", "gtao normal render", "gtao full-screen", "bloom emitter render", "unreal bloom + blend",
-      "output", "vignette",
+      "main", "shadow", "gtao normal render", "gtao full-screen", "bloom emitter render", "unreal bloom + blend",
+      "grade + vignette",
     ]);
     expect(medium!.passes.map((p) => p.name)).toEqual([
-      "main", "bloom emitter render", "unreal bloom + blend", "output", "vignette",
+      "main", "shadow", "bloom emitter render", "unreal bloom + blend", "grade + vignette",
     ]);
     expect(low!.passes.map((p) => p.name)).toEqual(["main", "vignette"]);
   });

@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 import { chooseLevers, type Counts, FRAME_BUDGET, modelCost } from "../../../../game/render3d/city/budget-model";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../../support/gaslamp";
 
-const ESTIMATE: Counts = { footprints: 220, segments: 1650, roofCapTris: 1210, streetSegments: 260, junctions: 38, trees: 360 };
+const ESTIMATE: Counts = {
+  footprints: 220, segments: 1650, roofCapTris: 1210, streetSegments: 260, junctions: 38, trees: 360,
+  roofAllowance: { high: 60_000, medium: 36_000, low: 12_000 }, shadowCasters: 6_000,
+};
 
 function report(label: string, counts: Counts): ReturnType<typeof chooseLevers> {
   const r = chooseLevers(counts);

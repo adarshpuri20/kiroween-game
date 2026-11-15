@@ -4,7 +4,8 @@ import { arcLengths, DetailClass, EPS, pointAt, quad, type Buf, type Pt } from "
 
 export const DASH_LENGTH_M = 8;
 export const DASH_PITCH_M = 14;
-export const DASH_WIDTH_M = 0.6;
+/** 2 m (was 0.6): at play zoom a 0.6 m dash is under 1 px wide and has no clean pixel (F4, task 10.3). */
+export const DASH_WIDTH_M = 2.0;
 /** Dashes are only drawn on a stretch longer than this (after trimming). */
 export const MARKING_MIN_STRETCH_M = 12;
 export const MARKING_Y = 0.01;

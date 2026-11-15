@@ -15,15 +15,19 @@ import {
   ShaderMaterial,
   UniformsLib,
   UniformsUtils,
+  Vector3,
 } from "three";
+import { FACADE_KINDS, patternMeanScale } from "./city/facade-detail";
+import { createRoofTexture, ROOF_TEXTURE_MEAN } from "./city/roof-texture";
 import { palette } from "../render/palette";
 import { ASPHALT, LAMP_POST, SIDEWALK_STONE, SLAB_TOP, STUCCO } from "./city/palette";
-import { lambertRadiance, NORMAL_SOUTH } from "./pipeline/shading-model";
+import { lambertRadiance, NORMAL_SOUTH, WALL_GAIN } from "./pipeline/shading-model";
 import { CITY_WALL_FRAGMENT_SHADER, CITY_WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./window-texture";
 import type { WindowTable } from "./city/windows";
+import { patchRoofFade, type FadeUniform } from "./fade-material";
 
 /** Treat bloom emissive intensity relative to the full bone colour. */
-export const TREAT_BLOOM_INTENSITY = 0.5;
+export const TREAT_BLOOM_INTENSITY = 0.03;
 export const SKY_COLOUR = "#120826";
 export const FOG_COLOUR = "#2a1347";
 
@@ -57,6 +61,8 @@ export type Materials = {
   streetDetail: MeshLambertMaterial;
   wall: ShaderMaterial;
   roof: MeshLambertMaterial;
+  /** Fade table uniform of the roof material (its `value` is set with USE_FADE by scene-fade.ts). */
+  roofFade: FadeUniform;
   lampPost: MeshLambertMaterial;
   lampGlow: MeshBasicMaterial;
   treat: MeshLambertMaterial;
@@ -76,12 +82,17 @@ const actor = (colour: string, emissive = "#000000"): MeshLambertMaterial =>
 /** Linear night light scale for the wall shader: radiance of a white south-facing Lambert surface (the shader adds its own shade). */
 function wallLight(): Color {
   const [r, g, b] = lambertRadiance([1, 1, 1], NORMAL_SOUTH);
-  return new Color().setRGB(r, g, b);
+  return new Color().setRGB(r * WALL_GAIN, g * WALL_GAIN, b * WALL_GAIN);
 }
 
-export function createMaterials(): Materials {
+export function createMaterials(seed = 0): Materials {
   // No window table yet: scene-world attaches one when a city exists (setWindowTable).
-  const wall = createCityWallMaterial(null);
+  const wall = createCityWallMaterial(null, seed);
+  // Task 8.2: slate map (mean 0.92) and a colour factor of 1 / 0.92, so the mean roof value is unchanged.
+  const roofGain = 1 / ROOF_TEXTURE_MEAN;
+  const roof = env({ map: createRoofTexture(seed), color: new Color().setRGB(roofGain, roofGain, roofGain) });
+  const roofFade: FadeUniform = { value: null };
+  patchRoofFade(roof, roofFade);
   return {
     deck: env({ side: DoubleSide, fog: false }),
     // Vertex colour carries the fog colour and a 0.6 to 0 alpha; drawn after the deck, never writes depth.
@@ -93,7 +104,8 @@ export function createMaterials(): Materials {
     // Kerbs, dashes and crosswalk stripes lie on or just above other street surfaces: pull them toward the camera.
     streetDetail: env({ side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     wall,
-    roof: env(),
+    roof,
+    roofFade,
     lampPost: env(),
     lampGlow: new MeshBasicMaterial({
       color: "#ffb347", transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false,
@@ -103,7 +115,9 @@ export function createMaterials(): Materials {
     pumpkin: new MeshLambertMaterial({ color: "#ffffff", emissive: "#a04e10", fog: false, vertexColors: true }),
     pumpkinFace: new MeshBasicMaterial({ color: "#ffffff", fog: false, vertexColors: true }),
     // Never drawn on MAIN; the AO and bloom passes swap their own materials for it.
-    // Treats glow at half intensity in the bloom render (decision C2): the proxy colour is half the bone colour.
+    // Treats glow faintly in the bloom render: the proxy colour is TREAT_BLOOM_INTENSITY x the bone colour. Decision C2
+    // set 0.25; the Stage 5 gate (task 11.2) measured that 475 proxies at 0.25 haze every street (asphalt 0.058 vs
+    // 0.024 with them out of bloom) and failed FC1/FC2 at High and Medium, so it is now 0.03 (design.md, Measured results).
     treatProxy: new MeshBasicMaterial({ color: new Color(palette.bone).multiplyScalar(TREAT_BLOOM_INTENSITY), fog: false }),
     bat: new MeshBasicMaterial({ color: "#0a0414", side: DoubleSide, fog: false }),
     sky: new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }),
@@ -132,13 +146,15 @@ export function createWindowTexture(table: WindowTable): DataTexture {
 export function setWindowTable(material: ShaderMaterial, table: WindowTable | null): void {
   const old = material.uniforms.uLitTable as { value: DataTexture } | undefined;
   if (old) old.value.dispose();
+  const defines: Record<string, unknown> = { ...(material.defines ?? {}), WALL_SHADOW_RECEIVE: "" };
   if (table) {
     material.uniforms.uLitTable = { value: createWindowTexture(table) };
-    material.defines = { USE_WINDOW_TABLE: "" };
+    defines.USE_WINDOW_TABLE = "";
   } else {
     delete material.uniforms.uLitTable;
-    material.defines = {};
+    delete defines.USE_WINDOW_TABLE;
   }
+  material.defines = defines;
   material.needsUpdate = true;
 }
 
@@ -146,22 +162,26 @@ export function setWindowTable(material: ShaderMaterial, table: WindowTable | nu
  * Wall material of the real-building city. With a table the shader reads lit windows from it;
  * with `null` (Low tier) no texture and no `USE_WINDOW_TABLE` define exist and every window is dark.
  */
-export function createCityWallMaterial(table: WindowTable | null): ShaderMaterial {
+export function createCityWallMaterial(table: WindowTable | null, seed = 0): ShaderMaterial {
   const uniforms: Record<string, { value: unknown }> = {
-    ...UniformsUtils.merge([UniformsLib.fog]),
+    ...UniformsUtils.merge([UniformsLib.fog, UniformsLib.lights]),
     uRise: { value: 1 },
     uWallLight: { value: wallLight() },
     uBloomOnly: { value: 0 },
     uWindowLit: { value: new Color().setRGB(WINDOW_LIT_RGB[0], WINDOW_LIT_RGB[1], WINDOW_LIT_RGB[2]) },
     uWindowDark: { value: new Color("#1a1030") },
+    uFadeTable: { value: null }, // set with USE_FADE by scene-fade.ts
+    uFacadeSeed: { value: seed | 0 },
+    uFacadeScale: { value: new Vector3(...FACADE_KINDS.map(patternMeanScale) as [number, number, number]) },
   };
   if (table) uniforms.uLitTable = { value: createWindowTexture(table) };
   return new ShaderMaterial({
     uniforms,
-    defines: table ? { USE_WINDOW_TABLE: "" } : {},
+    defines: table ? { USE_WINDOW_TABLE: "", WALL_SHADOW_RECEIVE: "" } : { WALL_SHADOW_RECEIVE: "" },
     vertexShader: CITY_WALL_VERTEX_SHADER,
     fragmentShader: CITY_WALL_FRAGMENT_SHADER,
     fog: true,
+    lights: true, // shadow receive only; the shader reads no light colour
   });
 }
 

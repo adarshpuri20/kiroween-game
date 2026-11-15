@@ -17,7 +17,7 @@ import { monsterAnchors3d } from "./anchors";
 import { watchContext } from "./context-loss";
 import { setBlobTier } from "./contact-blobs";
 import { introProgress, introTiltDeg } from "./intro";
-import { registerFrameCheckTarget } from "./frame-check/target";
+import { registerFrameCheckTarget, type LastDraw } from "./frame-check/target";
 import { MaterialSwap } from "./pipeline/material-swap";
 import { createPipeline, type PipelineHandle, type PipelineOptions } from "./pipeline/pipeline";
 import { measureRender } from "./quality/probe-measure";
@@ -25,6 +25,7 @@ import { parseQualityOverride } from "./quality/quality-override";
 import { createTierController } from "./quality/tier-controller";
 import type { QualityTier } from "./quality/tier-selector";
 import { applyFog, applyView, buildScene, disposeScene, setCityTier, updateScene } from "./scene";
+import { updateSceneFade } from "./scene-fade";
 import { createVignette } from "./vignette";
 
 export type Renderer3DOptions = RendererOptions & {
@@ -73,8 +74,9 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   gl.info.autoReset = false;
   gl.toneMapping = ACESFilmicToneMapping;
   gl.outputColorSpace = SRGBColorSpace;
-  gl.shadowMap.enabled = false;
+  // Shadows are configured per tier by the pipeline (applyShadowTier); not forced off here.
   const handle = buildScene(maze, options.city ? validateCity(options.city, maze) : null);
+  if (handle.fadeWarning) options.warn?.(handle.fadeWarning, null);
   const vignette = createVignette();
   const swap = new MaterialSwap(handle.occluders, handle.bloomUniforms);
   const camera = new PerspectiveCamera(FOV_DEG, 4 / 3, 1, 2000);
@@ -94,6 +96,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   let forcedLow = false;
   let seenEpoch = -1;
   let seenTick = -1;
+  let lastDraw: LastDraw | null = null; // dev only: read by the frame-check actorsOut probe
 
   function refit(): void {
     pose = fitCameraToPoints(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG);
@@ -130,6 +133,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     pipeline?.dispose();
     const next = makePipeline({
       renderer: gl, scene: handle.scene, camera, tier, swap,
+      shadow: { light: handle.moonlight, slab: handle.slabBox },
       onRequestLow: () => { forcedLow = true; },
       warn: options.warn,
     });
@@ -158,7 +162,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
         gl.info.reset();
         gl.clear();
         active.render();
-        gl.render(vignette.scene, vignette.camera);
+        if (!active.vignetteFolded) gl.render(vignette.scene, vignette.camera);
         stats.drawCalls = gl.info.render.calls;
         stats.triangles = gl.info.render.triangles;
       },
@@ -169,7 +173,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
 
   refit();
   if (import.meta.env.DEV) {
-    registerFrameCheckTarget({ gl, camera, handle, swap, render: renderFrame, place: () => placeCamera(TILT_DEG) });
+    registerFrameCheckTarget({ gl, camera, handle, swap, render: renderFrame, place: () => placeCamera(TILT_DEG), pipeline: () => pipeline, lastDraw: () => lastDraw });
   }
 
   return {
@@ -206,9 +210,11 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       lastPrev = prev;
       watchRound(state);
       const rm = reduceMotion();
+      if (import.meta.env.DEV) lastDraw = { prev, state, alpha, reduceMotion: rm };
       updateScene(handle, prev, state, alpha, rm, state.tick);
       const progress = state.resetEpoch > 0 ? 1 : introProgress(state.tick, config.tickRate, rm);
       placeCamera(progress < 1 ? introTiltDeg(progress) : TILT_DEG);
+      updateSceneFade(handle, camera.position, (state.tick + alpha) / config.tickRate, rm);
       renderFrame();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size.width, size.height);
@@ -217,10 +223,12 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     drawIdle(ctx, state, driftTick) {
       if (disposed) return;
       const rm = reduceMotion();
+      if (import.meta.env.DEV) lastDraw = { prev: state, state, alpha: 0, reduceMotion: rm };
       updateScene(handle, state, state, 0, rm, state.tick);
       const drifted = idleDrift(pose, driftTick, rm);
       camera.position.set(drifted.position.x, drifted.position.y, drifted.position.z);
       camera.lookAt(drifted.target.x, drifted.target.y, drifted.target.z);
+      updateSceneFade(handle, camera.position, driftTick / config.tickRate, rm);
       renderFrame();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size.width, size.height);

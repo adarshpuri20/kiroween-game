@@ -4,6 +4,8 @@ import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial } from "
 export const VIGNETTE_START = 0.7;
 export const VIGNETTE_MAX_ALPHA = 0.55;
 
+export const VIGNETTE_COLOUR = [0.04, 0.01, 0.1] as const;
+
 const VERTEX = `
 varying vec2 vUv;
 void main() {

@@ -294,3 +294,106 @@ Aim: catch a miss while it is cheap, before Kiro builds more tasks on top of it.
 - Frame checks: FC3 and FC4 pass. FC1, FC2, FC5 and F4 fail (details in the Spec B browser-gate file). They are carried into Spec C as exit criteria.
 - Frame rate not measured: the Chrome window was occluded (rAF stalled).
 - Committing Spec B with no attribution lines.
+- 2026-11-14 22:00 PT: Spec B committed as 713b484 and pushed. Spec C Quick Spec started in a new Kiro tab (Approve for me): castle roofs, taller buildings with see-through fade, spotlights, D1, P1; exit criteria are frame checks FC1–FC5 and F4 at all tiers; Claude decided to remove GTAO to free bundle room. Progress note kiroween26_progress_2026.11.14.2200.md written. Credits 3,361.20 / 4,000 used.
+- 2026-11-14 22:05 PT: Forest raised the JS bundle budget ("increase game size if it improves the graphic quality"; the current look reads as an old Android game). New budget 400 KB gzip; GTAO stays; draw-call and triangle caps unchanged. Spec C input gets a graphics uplift in priority order: moon soft shadows, castle silhouettes and fade, facade material detail, spotlights, colour grading, P1 and D1.
+- 2026-11-14 22:08 PT: Answered Kiro's Spec C questions Q1–Q7.
+  - Bundle 409,600 bytes (Forest); GTAO stays; blobs unchanged.
+  - Height caps removed: OSM height, otherwise seeded 12–36 m, MAX_HEIGHT 45, camera fitted to the footprint.
+  - Dithered fade; outlines through walls (about 5 calls).
+  - FC5 ring excludes the actor's own pool; F4 classification investigated in the spec.
+  - About 60k roof triangles, scaled by tier.
+  - Graphics uplift order: moon PCF shadows (shadow pass inside the caps), castles and fade, facade detail, spotlights, colour grading, P1 and D1.
+  - Kiro is writing requirements, design and tasks. (The Kiro UI was zoomed out once to reach the Submit button and restored afterwards.)
+- 2026-11-14 22:12 PT: Forest (22:08): "why set a limit on the game size, is it a rule? If not then let the final game reveal the size itself." Answer: it is not a hackathon rule; it was our own engineering budget, now removed (check:bundle becomes a report). The triangle and draw-call caps stay (they protect frame rate).
+  - **Conflict found:** when Claude pasted this into the Kiro chat, the input box already held another draft ("Update from Forest (22:07), which replaces my Q1 answer…", written in a Claude voice), and characters kept appearing while Claude was editing. Another session appears to be driving the same Kiro window. Claude stopped, did NOT send, released the computer lock and asked Forest which session owns Kiro. The Kiro input box currently holds both drafts merged; it must be cleared before anything is sent.
+- 2026-11-14 22:17 PT: Spec C requirements.md written (06:08 UTC). It still has the 409,600-byte bundle cap; this must change to a report-only check (Forest 22:08). Claude is holding all Kiro input until Forest says which session drives Kiro (see 22:12). Read-only check only.
+- 2026-11-14 22:22 PT: Forest: he did not type in Kiro and said to proceed (the only scheduled tasks are this session's own check-ins; the source of the stray draft is unknown). Claude cleared the Kiro input and sent the no-bundle-cap change (check:bundle report-only). Forest has set Chrome to use the NVIDIA GPU (Windows Graphics settings). Credits 3,385.39 / 4,000 used.
+- 2026-11-14 22:43 PT: Spec C spec written (14 groups, 46 open checkboxes; 30.16 credits). Reviewed against the input. Everything is present:
+  - no bundle cap (report only);
+  - PCF moon shadows (4096 at High, 2048 at Medium);
+  - battlements, turrets and spires; MAX_HEIGHT 45;
+  - dithered fade plus hidden-actor outlines;
+  - facade detail; spotlights; colour grade;
+  - P1 (bone 288 → 48 triangles) and D1 (Drac ×1.4, ≥260 px);
+  - exit criteria FC1–FC5 and F4; `tsc` in the definition of done.
+  - Budget plan: High 235,442 tris / 79 calls; Medium 174,310 / 64; Low 97,217 / 37.
+  - Claude approved: **P1 first** (Spec B's High 245,689 plus shadow casters would be about 264,724, over the cap; P1 frees about 125k). All defaults 1–15 accepted; camera tilt follows the code (35° from vertical).
+  - Kiro is running the required tasks. Credits 3,415.59 / 4,000 used.
+- 2026-11-14 22:49 PT: Forest agreed the roadmap after Spec C: (1) `ship` (hosting, live URL, health check, README run steps; required for submission); (2) sound and start-screen polish; (3) demo video under 3 min; (4) `any-address` if time and credits allow. Also pending: the custom `playtest-reviewer` agent and Kiro CLI usage; making the repo public is Forest's call near submission (deadline 2026-12-04). Forest: "keep proceeding, and testing by playing a game. i will add suggestions." From now on every browser gate includes a real played round (move Woody through junctions, eat treats and a power-up, lose a life, reach game over or 60 s), with a played-round note and screenshot to Forest.
+- 2026-11-14 23:03 PT: Spec C at 5 done, 2.1 (shadow spike) in progress; P1 files changed (pickup-geometry, shadow/). Allowed one read-only vitest run. **Incident:** Kiro's editor buffer for .kiro/specs/visual-pipeline-characters/tasks.md was empty and unsaved, most likely from Claude's earlier ctrl+a/Delete landing in the editor instead of the chat input. The file on disk was never changed (46,508 bytes). Restored with ctrl+z; the buffer is clean. Rule: click the chat input and zoom to confirm focus before ctrl+a. Credits noted at this check.
+- 2026-11-14 23:25 PT: Spec C at 10 done (P1 and shadows done; checkpoint 3 [~]; Kiro moving into heights, task 4).
+  - Browser gate, mid-run, at 1920x945 on the High tier. Chrome still reports **Intel UHD 630**: Forest's NVIDIA setting is not active yet (Chrome needs a full restart).
+  - Totals after P1: High 136.5k tris / 75 calls; Medium 110.0k / 60; Low 75.1k / 33. Down from 245.7k at High.
+  - Frame checks:
+    - FC1 1.20 (was 0.91), FC2 1.18 (was 1.02), FC3 pass, FC4 0.93%;
+    - FC5 Woody 6.95 pass (was fail), Wolfy 2.63 fail, Mummie 6.47 pass, Franky 3.63 pass, Drac 162 px inconclusive (D1 still to come);
+    - F4: 0 lane-marking and 0 crosswalk px.
+    - Walls 1,126 px (was 316). Still expected mid-run.
+  - **Could not play a real round or measure fps:** every tier read exactly 1,016 ms per frame. That is Chrome's 1 Hz throttle for an occluded window; the Chrome automation window is behind other windows. Asked Forest to keep that window visible (for example on the LG monitor) during play tests, and to fully restart Chrome so it picks up the NVIDIA setting.
+  - Credits 3,475.34 / 4,000 used.
+- 2026-11-14 23:44 PT: Spec C at 13 done; the rest are queued [~] in the orchestrator (castle 5.x, fade 6.x, facade 8.x, spotlights 9.x, F4 10.x, grade 11.x, Drac 15.1). Working on actor silhouettes and outlines; tests green in the terminal. Credits 3,488.66 / 4,000 used.
+- 2026-11-15 00:03 PT: Spec C still at 13 done. 2.5 (shadow budget model and gate) is in progress; groups 1, 12 (P1) and 4 (heights) are done. Not a loop: budget-model and pass-cost files are changing, 209 tests passed, and only about 11 credits were used in 20 min. Watch: if 2.5 is still open at the next check-in, read Kiro's output. Credits 3,499.52 / 4,000 used.
+- 2026-11-15 00:24 PT: Spec C at 16 done (2.5 shadow gate passed; castle roofs 5.1 done, 5.2 roof geometry in progress). Kiro showed the loop prompt again ('execute_pwsh failed 7 times'): its runs of roof-geometry.test.ts return non-zero while it fixes 1 failing test out of 11, and the loop detector counts those as tool failures. The roof files are still changing, so Claude chose Keep Iterating. Next check-in: if 5.2 is still failing, read the error. Credits noted.
+- 2026-11-15 00:41 PT: Spec C at 16 done. The roof-geometry test now passes (11/11; 173 buildings, 42,998 roof triangles before trim) and tsc ran clean in the terminal. But no files changed in 15 min and only about 3 credits were used: Kiro shows 'Working' but may be stalled. Next check-in in 10 min: if still no progress, type 'Continue with the remaining required tasks starting at 5.2's checkbox update.' Credits 3,528.67 / 4,000 used.
+- 2026-11-15 00:53 PT: Not stalled. Spec C at 17 done (5.2 done), 5.3 (roof trim, meshes, scene wiring) in progress. Kiro ran build plus check:bundle (report: entry 55.2 KB + render3d 196.1 KB = 251.2 KB gzip, no cap). Credits 3,541.69 / 4,000 used.
+- 2026-11-15 01:13 PT: Spec C at 18 done (5.3 roof trim, towers and wiring done). 5.4 arched windows and 6.1 occluder index are in progress; Kiro is fixing a fast-check counterexample in occlusion.prop.test.ts. Credits 3,570.77 / 4,000 used (about 30 per 20 min).
+- 2026-11-15 01:37 PT: Spec C at 22 done (castle roofs 5.x done; 6.3 outlines in progress). Browser gate 1 (docs/planning/2026.11.15/kiroween26_spec-c-browser-gate_2026.11.15.0135.md): walls visible; but the roofs do not read as castles (C1), the window grid reads as noise (C2), and the buildings are not visibly taller (C3). Sent to Kiro as task 5.5 after 6.x. High at 79 calls / 201,764 tris. Chrome still on Intel and occluded (1 Hz), so no played round yet. Credits 3,599.53 / 4,000 used.
+- 2026-11-15 01:54 PT: Spec C at 21 [x] (5.5 added as an open task). Kiro asked (Input required) about Property 16, the through-wall outline contrast: 5 of 6 signature outline colours miss 3:1 against the lightest roof colour (Woody 4.09 pass; cyan 2.93, Mummie 2.72, Wolfy 1.32, Drac 1.20, Franky 1.19). Claude chose 'Brighten the outline colours': lighter tints of each signature colour, luminance ≥0.64, for the through-wall outline only. Spotlight and body colours stay as Forest approved. Credits 3,610.13 / 4,000 used.
+- 2026-11-15 02:15 PT: Kiro's run had stopped after Claude's 01:53 answer (no activity for about 20 min; 6.3 unchecked again; only about 2 credits used). Claude restarted it: 6.3 with the brightened outline tints (luminance ≥0.64, through-wall outline only), then 6.4, 5.5, 7, 8, 9, 10, 11, 15, 13, 14. Kiro is working again. Credits 3,611.98 / 4,000 used.
+- 2026-11-15 02:35 PT: Spec C at 21 done; 6.3 (through-wall outlines) in progress, and the roof files are changing. Ladder check: Medium 183,307 tris / 65 calls; Low 94,788 / 36. Kiro added a scratch tests/tmp-profile.test.ts, which must be gone (or moved to _to_delete) before commit. Credits 3,631.95 / 4,000 used.
+
+- 02:56 PT: Kiro hit the execute_pwsh loop prompt on 6.3 (vitest ERR_LOAD_URL). Chose Cancel. Kiro recovered by itself: checked tests/tmp-profile.test.ts and roof files, tests passed, now running tests/game/render3d/city. No message sent. Next check-in about 03:15.
+
+- 03:17 PT: Spec C at 24 done; 6.3 past the ERR_LOAD_URL issue, and tests/tmp-profile.test.ts is gone. Full npm test: 2,066 pass, 1 fail (scene-build-time 1,531 and 1,547 ms against the 1,500 ms ceiling; 1,280 ms on its own). Kiro asked; Claude chose "Run this one test serially" (own non-parallel Vitest project, ceiling unchanged, no credits for a perf task). Rejected: raising the ceiling (weakens the guard) and a perf task (credits). Next check-in about 03:36.
+
+- 03:37 PT: Spec C at 26 done; checkpoint 7 (castle, fade, outlines) in progress, and Kiro is waiting on a test run (Start-Sleep). Verified the serial fix: vitest.config.ts adds a third project "serial" (scene-build-time only, fileParallelism false, groupOrder 1) and excludes it from "unit". The ceiling is unchanged (HARD_CEILING_MS 1500). Alone it measured 1,269 ms. Before commit: move scratch prof-tmp/ (3 cpuprofiles + analyze.cjs) to _to_delete/. Next check-in about 03:56; browser gate once 7 is [x].
+
+- 04:06 PT: Browser gate 1 after checkpoint 7 written to the Spec C gate file. Medium FC1 1.27 F, FC2 1.24 F; Low FC2 passes; Woody and Wolfy pass at all tiers; Drac inconclusive (151 px); F4 0 px. Classifier concern: roof 198k vs wall 2.4k px, for task 10.1. Chrome still on Intel and occluded, so no frame-rate reading. Spec C at 28 done, 8.1 in progress.
+
+- 04:26 PT: Spec C at 29 done; 8.2 (wall and roof shader detail) in progress, and roof-gothic, roof-towers, roof-style and wall-shader changed in the last 20 min, so the gate-1 roof note is being worked. A full npm test that started 04:04 (during the browser gate) ended 1 failed / 2,082 passed in 899 s; Kiro owns that under its definition of done. Next check-in about 04:45.
+
+- 04:47 PT: Spec C at 33 done; task 8 (facade and roof detail) and 9.1 complete, and 9.2 (spotlight drawing in the ground-disc mesh) in progress with a new failing test (spotlight-visible.prop), which is ordinary test-first work. SERIAL_FILES now also lists shadow/shadow-flags.prop (stalls under full parallel load, passes alone in about 8 s): acceptable, but recheck it at the final checkpoint. Next check-in about 05:06; browser gate 2 after task 9 for the spotlights and the new facade.
+
+- 05:08 PT: Spec C still at 33; 9.2 (spotlights) in progress for 20+ min, Kiro Working. Latest full npm test (started 04:51): 299/301 files and 2,094/2,096 tests passed when shown, with the serial shadow-flags.prop still running; duration 1,048 s. Full runs now take about 17 min, which slows every task. Look at the serial project time at the final checkpoint. Gate 2 waits for task 9. Next check-in about 05:27.
+
+- 05:35 PT: Gate 2 (after task 9): the rendered frame is pixel-identical to gate 1 at Medium and High, so task 8 (facade, roof detail) and the spotlights do not show on screen although the modules load. DETAIL.facade is still 0. Asked Kiro to make them render in the live scene before 10.1 continues. FC numbers unchanged.
+
+- 05:56 PT: Kiro is working the gate-2 blocker. It wrote tests/game/render3d/scene-live-path.test.ts (asserts the real buildScene carries the facade shader, the arched 3x4 m windows, gothic roofs and spotlight pools), and a CDP probe (prof-tmp/cdp-probe.mjs) that ablates each feature. Early probe numbers: roofDetailOff meanAbs 0.11 (6,967 px changed), roofStyleOff 0.65, poolsOff 0.024. So the features are in the scene but nearly invisible at the gameplay camera. New scratch file tests/tmp-diag.test.ts must also go before commit. Still 35 done.
+
+- 06:16 PT: Kiro diagnosed the gate-2 blocker. There is no bypass: DETAIL.facade 0 is the most detailed level, and the features are in the live scene (roofs up to wall top + 14 m, roofDetail 40k tris). It found three causes. (1) A fwidth fade Kiro added in 8.2 turns the brick and stone pattern off at gameplay zoom, which breaks Req 7.1. (2) The spotlight pool is a thin ring (1.35x the disc, alpha 0.55), 656 px for all 5 actors. (3) Windows barely changed (31.7k against about 37k, 30% lit). The wall 2.3k / window 1 counts come from the 3x3 clean-pixel rule; rendering the ID frame directly gives 26.7k / 9.4k. That fix is for 10.1. Suite green at 303 files / 2,106 tests. Claude chose "Fix all three visibly": a coarse 1.5-3 m block pattern; pool alpha 0.75 with a 1.8x ring, checked against FC4 and FC5; 15-20% lit and density halved again. Then 10.1. If gate 3 still shows flat roofs, raise the roof push again.
+
+- 06:41 PT: Gate 3 written. The change is visible (roof region diff 8.48 against 1.2 in gate 2). Windows fixed; Woody spotlight 757 px; the classifier now gives wall 58.3k and window 22.6k, so FC1 is a true 1.13 F (task 11). Roofs still read flat from the gameplay camera, so Claude will ask for a roof pass.
+
+- 07:01 PT: Spec C at 37 done; 10.3 marked in progress, but roof-gothic.ts and roof-towers.ts changed at 06:58, so the roof pass is under way. Full npm test running. Gate 4 waits for Kiro to report the roof pass. Next check-in about 07:20.
+
+- 07:23 PT: Roof pass still in progress (roof-gothic 07:18, roof-towers 07:21). Kiro is profiling scene build time with scratch tests/tmp-profile.test.ts and tmp-profile2.test.ts (low-CPU 94 ms; profile 1,325 ms against the 1,500 ms ceiling). Both scratch files go to _to_delete before commit. Still 37 done. Next check-in about 07:42.
+
+- 07:43 PT: Roof pass still active (new game/render3d/city/roof-merlons.ts; roof-gothic changed in the last 20 min). The last full run had 2 failed / 2,124 passed: a test timing out at 5,625 ms against 5,000 (the readability-frame area). Kiro has temporary "TMPCONT" timing instrumentation in a test file, which must be removed before commit. Still 37 done.
+
+- 08:08 PT: Gate 4 written. Roof pass visible (roof region diff 11.76 from gate 3); F4 lane and crosswalk pixels now present; FC1 1.15 and FC2 1.27 left for grade 11.1 (in progress). Spec C 39 done.
+
+- 08:08 PT: Mistake and fix. computer_open_application("Kiro") opened a second, empty Kiro window (Getting started, no project). Claude closed that empty window at once; the main Kiro window was unaffected and is still Working. Rule: never use open_application for Kiro; restore it only by clicking its taskbar icon at (1000,795), and when Chrome is in front, first take a screenshot so the desktop or taskbar is showing.
+
+- 08:30 PT: Spec C at 39; 11.1 grade in progress, Kiro Working (shadow-flags passes alone). The device shell is slow during test runs (one call timed out at 120 s). Next check-in about 08:48.
+
+- 08:49 PT: Spec C at 40 (11.1 grade done); 11.2 (Stage 5 gate) next. Kiro ran the build: entry 55.3 KB plus render3d 209.6 KB, total 264.9 KB gzip (report only, no cap). Full npm test running. Gate 5 after 11.2, kept until then so it does not contend with Kiro test runs. Next check-in about 09:08.
+
+- 09:10 PT: Spec C at 40; 11.2 (Stage 5 gate) in progress. The full run from 08:51 took 1,082 s with 1 failed / 2,122 passed; the serial shadow-flags.prop was still at 0/2 at the end. Full-run time swings from 97 s to 1,082 s, and the long runs line up with the serial shadow-flags file. Raise this at final checkpoint 14 (cap its numRuns, or find the stall). Next check-in about 09:29.
+
+- 09:31 PT: Kiro was paused on an approval prompt to run npm test (stalled up to about 13 min, after its 09:17 test). Claude clicked Allow (once, not Always). Spec C at 40; 11.2 in progress. Shortened check-ins to about 15 min.
+
+- 09:49 PT: Gate 5 (Stage 5): grade 11.1 has no measurable effect (Medium identical to gate 4; frame diff 0.29). FC1 fails at all tiers (High 1.06, Medium 1.15, Low 1.82); FC2 and F4 pass only at Low. Sent the result to Kiro, which was sleeping 1,200 s waiting for this gate.
+
+- 10:07 PT: Kiro is working the grade finding. It changed gl-renderer.ts and frame-check/target.ts (likely the colour frame skipping the grade) and is probing with a scratch scripts/_probe-grade.mjs (medium: Woody 3.16, Franky 6.02). The scratch probe goes to _to_delete before commit. Still 40 done.
+
+- 10:23 PT: Kiro still on the grade fix: materials.ts and the new pipeline/shading-model.ts changed; probing tiers with scripts/_probe-grade.mjs (low base: Woody 4.63, Wolfy 3.79, Drac 3.66, Franky 7.18, crosswalk 215). Still 40 done.
+
+- 10:41 PT: Kiro was paused on approval for "npx vitest run --reporter=dot" (no file changes for about 16 min). Claude clicked Allow. Approval prompts now cost up to one check-in interval each, so check-ins move to about 12 min. Still 40 done; 11.2 grade fix in progress.
+
+- 10:55 PT: Kiro still probing the grade per tier (medium base: 158,996 tris, Woody 4.18, Franky 6.01). No game file changes in the last 14 min; Working, no prompt. Still 40 done.
+
+- 11:10 PT: Grade fix still moving: materials.ts changed again in the last 30 min; Kiro running world.prop tests. No prompt. Still 40 done.
+
+- 11:26 PT: Gate 6: the grade fix works. FC1, FC2, FC4 and F4 pass at every tier (FC1 2.38 / 2.45 / 2.22). The monster FC5 readings stay inconclusive while Chrome is occluded. Frame luminance fell 33.8 to 29.3. Spec C at 42; Kiro idle.
+
+- 11:40 PT: STOP. Kiro shows "Error sending prompt: You have reached your monthly usage limit. Please return next month to continue building." This account is out of credits mid task 15 (Drac): drac.ts, the frame-check actor-spots and actors-out files, and the drac/mummie/franky tests had changed. Spec C at 42 of its tasks. Claude is now checking the working tree on the device VM before any commit.

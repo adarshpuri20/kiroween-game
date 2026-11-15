@@ -4,6 +4,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  type DirectionalLight,
   Float32BufferAttribute,
   Fog,
   Group,
@@ -57,8 +58,11 @@ export type World = {
   /** Present only when a city was loaded. */
   walls: Mesh | null;
   roofs: Mesh | null;
+  roofDetail: Mesh | null;
   roofsLow: Mesh | null;
   trees: InstancedMesh | null;
+  /** The key light; the pipeline configures its shadow per tier. */
+  moonlight: DirectionalLight;
 };
 
 /** Adds the static meshes and lights to `scene` and sets background and fog. */
@@ -100,24 +104,40 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
   // bloom passes draw the 2-triangle `wallsLow` and cap-only `roofsLow` instead.
   for (const o of [deck, sidewalk, asphalt]) o.layers.mask = MAIN | AO;
   streetDetail.layers.mask = MAIN; // kept out of AO and the Bloom_Set
+  // Spec C task 2.2: the ground surfaces receive shadows and never cast them.
+  for (const o of [deck, sidewalk, asphalt, streetDetail]) o.receiveShadow = true;
   group.add(deck, mist, sidewalk, asphalt, streetDetail);
   let walls: Mesh | null = null;
   let roofs: Mesh | null = null;
+  let roofDetail: Mesh | null = null;
   let roofsLow: Mesh | null = null;
   if (city && wallGeo && roofGeo) {
     walls = named(new Mesh(wallGeo, m.wall), "walls");
     roofs = named(new Mesh(roofGeo, m.roof), "roofs");
+    roofDetail = named(new Mesh(roofGeometry(city.roofDetail), m.roof), "roofDetail");
     const wallsLow = named(new Mesh(wallGeometry(city.wallsLow, city.windows), m.wall), "wallsLow");
     roofsLow = named(new Mesh(roofGeometry(city.roofsLow), m.roof), "roofsLow");
     for (const w of [walls, wallsLow]) w.frustumCulled = false; // uRise changes the height in the shader
+    walls.castShadow = true;
+    walls.receiveShadow = true;
     walls.layers.mask = MAIN;
     wallsLow.layers.mask = AO | OCCLUDER;
+    // Spec C task 5.3: the coarse roofs cast shadows; the detail mesh only receives them.
+    roofs.castShadow = true;
+    roofs.receiveShadow = true;
+    roofDetail.castShadow = false;
+    roofDetail.receiveShadow = true;
     roofs.layers.mask = MAIN;
+    roofDetail.layers.mask = MAIN;
     roofsLow.layers.mask = OCCLUDER;
-    group.add(walls, wallsLow, roofs, roofsLow);
+    group.add(walls, wallsLow, roofs, roofDetail, roofsLow);
   }
   const trees = createTreeMesh(data.trees, "high"); // hidden on the Low tier by setCityTier
-  if (trees) group.add(trees);
+  if (trees) {
+    trees.castShadow = true;
+    trees.receiveShadow = true;
+    group.add(trees);
+  }
 
   const sky = new Group();
   sky.name = "sky";
@@ -138,7 +158,7 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
 
   const lights = createLights();
   scene.add(lights.moonlight, lights.hemisphere);
-  return { group, sky, deck, walls, roofs, roofsLow, trees };
+  return { group, sky, deck, walls, roofs, roofDetail, roofsLow, trees, moonlight: lights.moonlight };
 }
 
 /**

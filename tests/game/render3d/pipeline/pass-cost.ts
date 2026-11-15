@@ -4,9 +4,11 @@
 // Roofs are not on the AO layer and Baked_Lighting geometry is already inside the built scene,
 // so both are handled by the real layer masks and geometries rather than by constants.
 import { setBlobTier } from "../../../../game/render3d/contact-blobs";
+import { setCityTier } from "../../../../game/render3d/scene";
 import { AO, BLOOM, MAIN, OCCLUDER } from "../../../../game/render3d/pipeline/layers";
 import type { SceneHandle } from "../../../../game/render3d/scene";
-import { countScene } from "../../../../game/render3d/scene-stats";
+import { SHADOW_CAMERA_MASK } from "../../../../game/render3d/actor-silhouettes";
+import { countScene, countShadow } from "../../../../game/render3d/scene-stats";
 import type { QualityTier } from "../../../../game/render3d/quality/tier-selector";
 
 export type PassCost = { name: string; drawCalls: number; triangles: number };
@@ -21,9 +23,9 @@ export const FIXED = {
   unrealBloom: 13,
   /** SelectiveBloomPass additive blend onto the read buffer. */
   bloomBlend: 1,
-  /** OutputPass (tone mapping and sRGB). MSAA is in the render targets and costs no draw call. */
+  /** GradeOutputPass (tone mapping, grade, sRGB, vignette). MSAA is in the render targets and costs no draw call. */
   output: 1,
-  /** The vignette is a 2-triangle plane drawn straight to the screen in every tier. */
+  /** The vignette is a 2-triangle plane drawn straight to the screen at Low only (folded into the grade pass above). */
   vignette: 1,
 } as const;
 const VIGNETTE_TRIANGLES = 2;
@@ -35,7 +37,10 @@ function fullscreen(name: string, calls: number): PassCost {
 /** Cost of one frame at `tier`. Sets the contact-blob visibility for the tier first. */
 export function passCost(handle: SceneHandle, tier: QualityTier): TierCost {
   setBlobTier(handle.blobs, tier);
+  setCityTier(handle, tier); // rebuilds the two roof buffers for the tier allowance
   const passes: PassCost[] = [{ name: "main", ...countScene(handle.scene, MAIN) }];
+  // Spec C task 2.5: the shadow depth draws are their own column. Low has no shadow pass.
+  if (tier !== "low") passes.push({ name: "shadow", ...countShadow(handle.scene, SHADOW_CAMERA_MASK) });
   if (tier === "high") {
     passes.push({ name: "gtao normal render", ...countScene(handle.scene, AO) });
     passes.push(fullscreen("gtao full-screen", FIXED.gtaoFullscreen));
@@ -43,9 +48,11 @@ export function passCost(handle: SceneHandle, tier: QualityTier): TierCost {
   if (tier !== "low") {
     passes.push({ name: "bloom emitter render", ...countScene(handle.scene, BLOOM | OCCLUDER) });
     passes.push(fullscreen("unreal bloom + blend", FIXED.unrealBloom + FIXED.bloomBlend));
-    passes.push(fullscreen("output", FIXED.output));
+    // Spec C task 11.1: the grade pass folds the vignette in, so High and Medium draw it once, not twice.
+    passes.push(fullscreen("grade + vignette", FIXED.output));
+  } else {
+    passes.push({ name: "vignette", drawCalls: FIXED.vignette, triangles: VIGNETTE_TRIANGLES });
   }
-  passes.push({ name: "vignette", drawCalls: FIXED.vignette, triangles: VIGNETTE_TRIANGLES });
   return {
     tier,
     passes,

@@ -32,6 +32,25 @@ export function countScene(root: Object3D, layerMask = 1): SceneStats {
   return stats;
 }
 
+/**
+ * The shadow pass: one depth draw per visible mesh with `castShadow` whose layers match the shadow
+ * camera mask (three.js tests `object.layers` against the shadow camera). Triangles are multiplied by
+ * the instance count. Only counts what the pass would draw; it does not check that shadows are enabled.
+ */
+export function countShadow(root: Object3D, layerMask = 1): SceneStats {
+  const stats: SceneStats = { drawCalls: 0, triangles: 0 };
+  root.traverse((o) => {
+    const r = o as Object3D & { isMesh?: boolean; geometry?: BufferGeometry };
+    if (!r.isMesh || !r.geometry || !o.castShadow || !visibleChain(o)) return;
+    if ((o.layers.mask & layerMask) === 0) return;
+    const copies = (o as InstancedMesh).isInstancedMesh === true ? (o as InstancedMesh).count : 1;
+    if (copies <= 0) return;
+    stats.drawCalls += 1;
+    stats.triangles += triangleCount(r.geometry) * copies;
+  });
+  return stats;
+}
+
 /** Number of visible lights in the graph. */
 export function countLights(root: Object3D): number {
   let n = 0;

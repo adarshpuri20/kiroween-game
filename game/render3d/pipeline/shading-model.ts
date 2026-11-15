@@ -77,7 +77,16 @@ export const MOON_COS_UP = KEY_DIR[1];
 export const KEY_COS_SOUTH = KEY_DIR[2];
 
 /** The wall shader multiplies by 0.75 + 0.25 * max(dot(n, normalize(0.3, 0.6, 0.5)), 0); value for a south wall. */
-export const WALL_SHADE_SOUTH = 0.75 + 0.25 * (0.5 / Math.hypot(0.3, 0.6, 0.5));
+export const WALL_SHADE_SOUTH_BASE = 0.75 + 0.25 * (0.5 / Math.hypot(0.3, 0.6, 0.5));
+
+/**
+ * Wall brightness gain applied to the wall shader's `uWallLight` (Stage 5 gate fix). The measured FC1 (wall over asphalt)
+ * was 1.1 at High and 1.8 at Low, below the 2.0 floor; the CPU model said 2.5. This gain lifts the walls only.
+ */
+export const WALL_GAIN = 1.15;
+
+/** Wall shade for a south wall including `WALL_GAIN` (the shader applies the gain through `uWallLight`). */
+export const WALL_SHADE_SOUTH = WALL_SHADE_SOUTH_BASE * WALL_GAIN;
 
 /**
  * Linear radiance leaving a Lambert surface of colour `albedo` (linear) with unit `normal`

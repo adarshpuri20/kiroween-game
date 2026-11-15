@@ -6,7 +6,12 @@ import { FOOTPRINT_M, HEIGHTS_M } from "../footprint-table";
 import { blob, darkEye, glowEye, lathe, mk, CONE, type Profile } from "./part-kit";
 import type { CharSet } from "./parts";
 
-const VIOLET = "#a35cff";
+/**
+ * The bell above the flare: a deeper violet than the old #a35cff (HSV saturation 0.64). Hue 280 degrees, HSV and HSL
+ * saturation 0.70, relative luminance 0.240 (the old bell was 0.227), so it is more saturated without going darker.
+ */
+export const DRAC_BELL_COLOUR = "#c34cff";
+const VIOLET = DRAC_BELL_COLOUR;
 const FLARE = "#b585ff"; // the flared cape base: lighter than the old dark hem so the wide base still reads on the street
 const FACE = "#efe7f5";
 const LINING = "#d94f7a";
@@ -16,14 +21,18 @@ const PALE_2 = "#e2daf2";
 
 export const DRAC_SLOT = 1;
 const R = FOOTPRINT_M[DRAC_SLOT]!.active / 2;
-/** Radius of the cape above the flare (the slim bell the 4.78 m footprint was built around). */
-const R_BELL = 2.39;
+/** The bell radius grows by this factor (task 15.1). The bell was 2.39 m in radius. */
+export const DRAC_BELL_RADIUS_SCALE = 1.4;
+/** Radius of the cape above the flare. */
+const R_BELL = 2.39 * DRAC_BELL_RADIUS_SCALE;
+/** The bell starts at this fraction of R_BELL, so the flare top is (0.828 R_BELL) / R of the flare radius. */
+const JOIN = 0.828;
 
 /**
- * The cape flares out at the base to the 9.0 m footprint over its lowest 5.5 m (radius R), then the slim bell
- * continues from the same radius (0.44 R = 0.828 R_BELL) so the two lathes join without a step.
+ * The cape flares out at the base to the footprint over its lowest 5.5 m (radius R), then the bell continues
+ * from the same radius (JOIN * R_BELL) so the two lathes join without a step.
  */
-const EDGE: Profile = [[1, 0], [0.8, 0.25], [0.55, 0.6], [0.44, 1]];
+const EDGE: Profile = [[1, 0], [0.84, 0.25], [0.68, 0.6], [(JOIN * R_BELL) / R, 1]];
 const BELL_UP: Profile = [[0.828, 0], [0.74, 0.1], [0.561, 0.5], [0.418, 0.845], [0.318, 1]];
 const HOOD: Profile = [[0.78, 0], [1, 0.22], [0.92, 0.52], [0.62, 0.8], [0.28, 0.95], [0.02, 1]];
 const BELL_FULL: Profile = [[1, 0], [0.94, 0.12], [0.76, 0.4], [0.56, 0.7], [0.42, 0.9], [0.32, 1]];

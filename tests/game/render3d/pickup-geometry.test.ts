@@ -5,12 +5,10 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   BONE_AO_PROXY_TRIANGLES,
-  BONE_PROXY_TRIANGLES,
   BONE_RADIAL_SEGMENTS,
   BONE_TRIANGLES_MAX,
   buildBoneAoBoxGeometry,
   buildBoneGeometry,
-  buildBoneProxyGeometry,
   triangleCount,
 } from "../../../game/render3d/pickup-geometry";
 import { BOB_AMPLITUDE_M, bobOffset, PUMPKIN_HOVER_M, spinYaw, TREAT_HOVER_M } from "../../../game/render3d/pickup-motion";
@@ -24,15 +22,15 @@ function xExtent(g: ReturnType<typeof buildBoneGeometry>): number {
 
 describe("bone geometry", () => {
   const bone = buildBoneGeometry();
-  it("has 288 triangles, within the cap", () => {
-    expect(triangleCount(bone)).toBe(288);
+  it("has 48 triangles, within the cap", () => {
+    expect(triangleCount(bone)).toBe(48);
     expect(triangleCount(bone)).toBeLessThanOrEqual(BONE_TRIANGLES_MAX);
   });
   it("x extent equals TREAT_WIDTH_M", () => {
     expect(xExtent(bone)).toBeCloseTo(TREAT_WIDTH_M, 5);
   });
-  it("uses at least 16 radial segments", () => {
-    expect(BONE_RADIAL_SEGMENTS).toBeGreaterThanOrEqual(16);
+  it("uses an 8-segment shaft", () => {
+    expect(BONE_RADIAL_SEGMENTS).toBe(8);
   });
   it("has unit smooth normals", () => {
     const n = bone.getAttribute("normal");
@@ -40,10 +38,7 @@ describe("bone geometry", () => {
       expect(Math.hypot(n.getX(i), n.getY(i), n.getZ(i))).toBeCloseTo(1, 4);
     }
   });
-  it("proxies have the stated triangle counts and the bone width", () => {
-    const proxy = buildBoneProxyGeometry();
-    expect(triangleCount(proxy)).toBe(BONE_PROXY_TRIANGLES);
-    expect(xExtent(proxy)).toBeCloseTo(TREAT_WIDTH_M, 5);
+  it("the bloom and AO proxy is the 12-triangle box with the bone width", () => {
     const box = buildBoneAoBoxGeometry();
     expect(triangleCount(box)).toBe(BONE_AO_PROXY_TRIANGLES);
     expect(xExtent(box)).toBeCloseTo(TREAT_WIDTH_M, 5);

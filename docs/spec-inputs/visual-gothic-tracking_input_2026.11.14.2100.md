@@ -45,3 +45,18 @@ Starts after Spec B (`visual-city-shape`) is committed. Read it together with `d
 
 - See-through occluders, in the League of Legends / Dota 2 style, are **approved**: tall buildings fade to a see-through outline when they hide Woody, a monster or the nearby street.
 - Spotlight colours are **approved as listed**: Woody warm white or tan, Wolfy red-amber, Drac violet, Mummie sand gold, Franky electric blue, and frightened cyan.
+
+## Forest's decisions (22:04)
+
+> "You can increase game size if it improves the graphic Quality, at best it looks more like a old android game"
+
+- **Bundle budget raised by Forest:** the JS budget goes from 250 KB to **400 KB gzip** (409,600 bytes), for graphics quality. GTAO stays: do NOT remove it.
+- The draw-call and triangle caps are unchanged (80 and 250,000 at every tier). They protect frame time on the Intel UHD 630.
+- **Quality bar:** the current frame reads as a dated mobile game. Spec C adds a graphics uplift, in priority order (most visible per credit first):
+  1. **Real-time soft shadows from the moon key light** on High and Medium: one shadow-casting directional light, PCF soft shadows, a shadow map fitted to the slab. Buildings, trees and actors cast shadows; Low keeps the baked AO only.
+  2. **Taller castle silhouettes and see-through fade** (scope items 1–3).
+  3. **Facade material detail:** procedural brick, stucco and stone variation (small generated textures or vertex detail, no photo textures), warmer lit windows with slight variation, and roof tiles or slate on the new pitched roofs.
+  4. **Tracking spotlights** (scope item 4).
+  5. **Colour grading:** a small LUT or a curves pass for a cinematic night look (cool shadows, warm lamplight). Keep the actor 3:1 rule.
+  6. P1 treats and D1 Drac (scope items 5 and 6).
+- Credit note: 3,361 of 4,000 used at 21:59. If credits run short, the order above decides what lands first.

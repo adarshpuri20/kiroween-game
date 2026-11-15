@@ -224,8 +224,8 @@ describe("Property 6: pickup instances match what is not eaten", () => {
     expect(h.props.treatAoProxy.instanceMatrix).toBe(h.props.treats.mesh.instanceMatrix);
     expect(h.props.treatProxy.count).toBe(h.props.treats.mesh.count);
     expect(h.props.treats.mesh.instanceMatrix).toBe(h.props.treatProxy.instanceMatrix);
-    // Treats are bones: 288 triangles each, far more than any flat dot.
-    expect(countScene(h.props.treats.mesh).triangles / Math.max(h.props.treats.mesh.count, 1)).toBeGreaterThan(100);
+    // Treats are bones: 48 triangles each, far more than any flat dot.
+    expect(countScene(h.props.treats.mesh).triangles / Math.max(h.props.treats.mesh.count, 1)).toBe(48);
   });
 
   const FIVE = [[1280, 720], [1920, 1080], [1080, 1729], [1536, 864], [1920, 1080]] as const;

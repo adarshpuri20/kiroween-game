@@ -14,6 +14,8 @@ export function wallGeometry(d: WallBuffers, table: WindowTable | null): BufferG
   g.setAttribute("uv", new BufferAttribute(d.uvs, 2));
   g.setAttribute("color", new BufferAttribute(d.colors, 3));
   g.setAttribute("aWin", new BufferAttribute(windowAttribute(table, d.vertexSegment), 3));
+  g.setAttribute("aBid", new BufferAttribute(d.bid, 1));
+  g.setAttribute("aTopY", new BufferAttribute(d.topY, 1));
   g.setIndex(new BufferAttribute(d.indices, 1));
   return g;
 }
@@ -23,6 +25,9 @@ export function roofGeometry(d: RoofBuffers): BufferGeometry {
   g.setAttribute("position", new BufferAttribute(d.positions, 3));
   g.setAttribute("normal", new BufferAttribute(d.normals, 3));
   g.setAttribute("color", new BufferAttribute(d.colors, 3));
+  g.setAttribute("uv", new BufferAttribute(d.uv, 2));
+  g.setAttribute("aBid", new BufferAttribute(d.bid, 1));
+  g.setAttribute("aEdge", new BufferAttribute(d.edge, 1));
   g.setIndex(new BufferAttribute(d.indices, 1));
   return g;
 }

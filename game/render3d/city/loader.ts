@@ -15,13 +15,13 @@ import type { Ring } from "./ring";
 export const MIN_FOOTPRINT_AREA_M2 = 12;
 /** Metres per `building:levels` level (Requirement 2.5). */
 export const LEVEL_HEIGHT_M = 3.5;
-/** Seeded height for a footprint with no tags: 8 + hash % 11, an integer from 8 to 18 (Requirement 2.6). */
-export const UNKNOWN_HEIGHT_MIN_M = 8;
-export const UNKNOWN_HEIGHT_SPAN = 11;
+/** Seeded height for a footprint with no tags: 12 + hash % 25, an integer from 12 to 36 (Requirement 3.2). */
+export const UNKNOWN_HEIGHT_MIN_M = 12;
+export const UNKNOWN_HEIGHT_SPAN = 25;
 
 export type CityBuilding = { id: number; ring: Ring; height: number };
 export type CityInput = {
-  /** Raw heights in metres (tag, levels or seeded). Occlusion scaling comes later (heights.ts). */
+  /** Raw heights in metres (tag, levels or seeded). Limited to MAX_HEIGHT by clampHeight when the city is built. */
   buildings: readonly CityBuilding[];
   green: readonly Ring[];
   plaza: readonly Ring[];

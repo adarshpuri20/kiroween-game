@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildWalls, buildWallsLow, buildingBaseColour, MAX_SEGMENT_TRIANGLES } from "../../../../game/render3d/city/facade";
 import type { BuildingInput, FacadeLevel } from "../../../../game/render3d/city/facade";
-import { buildRoofs, buildRoofsLow, triangulateRing } from "../../../../game/render3d/city/roof";
+import { buildRoofCaps as buildRoofs, buildRoofsLow, triangulateRing } from "../../../../game/render3d/city/roof";
 import { ringArea } from "../../../../game/render3d/city/ring";
 import type { Ring } from "../../../../game/render3d/city/ring";
 

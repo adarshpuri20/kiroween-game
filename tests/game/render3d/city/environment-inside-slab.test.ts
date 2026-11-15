@@ -47,6 +47,7 @@ function meshes(d: SceneData): Record<string, Point[]> {
     m.walls = xz(c.walls.positions);
     m.wallsLow = xz(c.wallsLow.positions);
     m.roofs = xz(c.roofs.positions);
+    m.roofDetail = xz(c.roofDetail.positions);
     m.roofsLow = xz(c.roofsLow.positions);
     m.green = c.green.flat();
     m.plaza = c.plaza.flat();

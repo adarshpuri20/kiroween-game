@@ -1,0 +1,743 @@
+{
+  "pbtResults": {
+    "1.2 Add property tests for the bundle report": {
+      "status": "passed",
+      "lastRunTimestamp": 1794725313282
+    },
+    "2.1 Spike S1 and shadow configuration": {
+      "status": "passed",
+      "lastRunTimestamp": 1794726133303
+    },
+    "4.2 Slab camera fit with roof-fit fallback": {
+      "status": "passed",
+      "lastRunTimestamp": 1794727081046
+    },
+    "2.5 Shadow budget model and budget gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1794729885992
+    },
+    "5.1 Roof plan and style rules": {
+      "status": "passed",
+      "lastRunTimestamp": 1794730077993
+    },
+    "5.2 Roof geometry": {
+      "status": "passed",
+      "lastRunTimestamp": 1794731048904
+    },
+    "6.3 Through-wall Actor outlines (Spike S3)": {
+      "status": "failed",
+      "failingExample": "Colour mapping part passes (100 runs). Contrast part fails against the lightest Value band colour (roof.max 0.18): #7fe0d0 frightened cyan 2.93, #ff4040 Wolfy 1.32, #a35cff Drac 1.20, #e8c547 Mummie 2.72, #3f7bff Franky 1.19; only Woody #fff1d6 passes (4.09). All pass vs darkest (asphalt.min 0.02): 3.92 to 13.43.",
+      "lastRunTimestamp": 1794735526190
+    },
+    "2.2 Caster and receiver flags, moon light, wall shader receive": {
+      "status": "passed",
+      "lastRunTimestamp": 1794743596246
+    },
+    "8.1 Facade material choice and roof texture data": {
+      "status": "passed",
+      "lastRunTimestamp": 1794743823715
+    },
+    "9.1 Spotlight model": {
+      "status": "passed",
+      "lastRunTimestamp": 1794746179133
+    },
+    "9.2 Spotlight drawing in the ground-disc mesh": {
+      "status": "passed",
+      "lastRunTimestamp": 1794748893099
+    }
+  },
+  "executionHistory": {
+    "1.1 Turn `check:bundle` into a report": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725036274
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725042487
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725185315
+      }
+    ],
+    "1.2 Add property tests for the bundle report": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725036363
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725279627
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725606282
+      }
+    ],
+    "12.1 Cheaper bone and lower treat bloom": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725036459
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725279859
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725606531
+      }
+    ],
+    "2.1 Spike S1 and shadow configuration": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725036587
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725693314
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794726257231
+      }
+    ],
+    "2.2 Caster and receiver flags, moon light, wall shader receive": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725036682
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794726346187
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794726765001
+      }
+    ],
+    "2.3 Wire shadows into the pipeline and Low handle": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725036827
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794726849071
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794727188294
+      }
+    ],
+    "2.4 Spike S2 and merged Actor silhouette mesh (shadow use)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725036944
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794728182403
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794728541744
+      }
+    ],
+    "2.5 Shadow budget model and budget gate": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037042
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794728643080
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794729923750
+      }
+    ],
+    "3. Checkpoint - Shadows": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037145
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794742291177
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794743607044
+      }
+    ],
+    "4.1 New height rule": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037249
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794726346563
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794726764614
+      }
+    ],
+    "4.2 Slab camera fit with roof-fit fallback": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037340
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794726849486
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794727188795
+      }
+    ],
+    "4.3 Update occlusion and readability tests to the new rule": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037413
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794728182530
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794728541304
+      }
+    ],
+    "5.1 Roof plan and style rules": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037511
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794730019738
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794730185407
+      }
+    ],
+    "5.2 Roof geometry": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037637
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794730193082
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794732624218
+      }
+    ],
+    "5.3 Roof trim, coarse and detail meshes, scene wiring": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037694
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794732627904
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794733363352
+      }
+    ],
+    "5.4 Arched lit windows": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037765
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794733471360
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794733993138
+      }
+    ],
+    "6.1 Occluder index and sight-line query": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037829
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794733471929
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794733993694
+      }
+    ],
+    "6.2 Fade state, shader chunks and per-frame upload": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037892
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794734094298
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794734731142
+      }
+    ],
+    "6.3 Through-wall Actor outlines (Spike S3)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725037959
+      },
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794734829935
+      },
+      {
+        "executionId": "6e2c8086-eb9b-47d5-a01e-4c5f24600706",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794735284819
+      },
+      {
+        "executionId": "6e2c8086-eb9b-47d5-a01e-4c5f24600706",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794736433115
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794737697903
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794740509139
+      }
+    ],
+    "6.4 Stage 2 budget gate": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038043
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794740615519
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794740890299
+      }
+    ],
+    "7. Checkpoint - Castle, fade and outlines": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038164
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794742291307
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794743606372
+      }
+    ],
+    "8.1 Facade material choice and roof texture data": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038328
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794743717545
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794744092754
+      }
+    ],
+    "8.2 Wall and roof shader detail": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038392
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794744209416
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794744375840
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794745937155
+      }
+    ],
+    "8.3 Stage 3 gate and entry-chunk rule": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038469
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794746304427
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794746709303
+      }
+    ],
+    "9.1 Spotlight model": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038545
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794744210053
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794746053301
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794746192506
+      }
+    ],
+    "9.2 Spotlight drawing in the ground-disc mesh": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038627
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794746305288
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794749017252
+      }
+    ],
+    "10.1 New classes and ID frame changes": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038744
+      },
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794749021298
+      },
+      {
+        "executionId": "3bfe4803-d586-4605-8de2-abfb2f47dd60",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794749807752
+      },
+      {
+        "executionId": "3bfe4803-d586-4605-8de2-abfb2f47dd60",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794752788939
+      }
+    ],
+    "10.2 Report fields and ablation support": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038830
+      },
+      {
+        "executionId": "3bfe4803-d586-4605-8de2-abfb2f47dd60",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794752902129
+      },
+      {
+        "executionId": "3bfe4803-d586-4605-8de2-abfb2f47dd60",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794753134449
+      },
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794753575425
+      },
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794753579638
+      }
+    ],
+    "10.3 F4 CPU checks (H1 to H5)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725038924
+      },
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794753714982
+      },
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794757642107
+      }
+    ],
+    "11.1 Grade maths and pass": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725039058
+      },
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794757818163
+      },
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794761230093
+      }
+    ],
+    "11.2 Stage 5 gate": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725039121
+      },
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794761425217
+      },
+      {
+        "executionId": "b585d129-64e7-4e9e-bc59-cf80931eeb11",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794764990440
+      },
+      {
+        "executionId": "b585d129-64e7-4e9e-bc59-cf80931eeb11",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794770031749
+      }
+    ],
+    "15.1 Drac readability": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725039194
+      },
+      {
+        "executionId": "15caeff2-0727-4bef-bfa8-bb9565d8a6f8",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794770794490
+      }
+    ],
+    "15.2 Bloom tuning check": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725039280
+      }
+    ],
+    "13.1 Final Frame_Budget run and report": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725039377
+      }
+    ],
+    "14. Final checkpoint": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725039447
+      }
+    ],
+    "1. Bundle report (no byte cap)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725606363
+      }
+    ],
+    "12. Treats (P1) first: cheaper bone (approved to run before shadows)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794725606599
+      }
+    ],
+    "4. Heights and camera fit (Forest's priority 2)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794728541394
+      }
+    ],
+    "2. Real-time soft shadows (Forest's priority 1)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794729923908
+      }
+    ],
+    "5. Gothic castle rooflines (Forest's priority 2)": [
+      {
+        "executionId": "c76f5c5d-3eb2-4eb5-849c-ab75bbf41c67",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794733993226
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794742177349
+      }
+    ],
+    "6. See-through fade and hidden-Actor outlines (Forest's priority 2)": [
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794740890462
+      }
+    ],
+    "5.5 Castle silhouette, window density and height report": [
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794741453772
+      },
+      {
+        "executionId": "17c08bcc-0711-4f57-a014-b0ca70ca18be",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794742177254
+      }
+    ],
+    "8. Procedural facade and roof detail (Forest's priority 3)": [
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794746709391
+      }
+    ],
+    "9. Tracking spotlights (Forest's priority 4)": [
+      {
+        "executionId": "40c0f403-1ed1-4ae1-be4c-cb4da5a634bf",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794749017400
+      }
+    ],
+    "10. Frame-check hook and street-detail (F4) preparation": [
+      {
+        "executionId": "072df80c-b57f-4f44-aa58-a62bb1a5a4cc",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794757642396
+      }
+    ],
+    "11. Colour grade (Forest's priority 5)": [
+      {
+        "executionId": "b585d129-64e7-4e9e-bc59-cf80931eeb11",
+        "chatSessionId": "sess_be5a2ad5-9020-4d9a-9156-98194993125e",
+        "timestamp": 1794770031898
+      }
+    ]
+  }
+}

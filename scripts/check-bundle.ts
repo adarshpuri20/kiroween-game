@@ -3,7 +3,6 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
-export const BUNDLE_BUDGET_BYTES = 250 * 1024;
 export const FORBIDDEN_IN_ENTRY = "WebGLRenderer";
 
 export type BundleFile = { name: string; bytes: Uint8Array; entry: boolean };
@@ -14,7 +13,7 @@ export type BundleReport = {
   problems: string[];
 };
 
-/** Pure check: gzip sum within budget, and no WebGLRenderer text in the entry chunk. */
+/** Pure report: gzip sizes per chunk, and a problem only when the entry chunk has WebGLRenderer text. */
 export function checkBundle(files: readonly BundleFile[]): BundleReport {
   const problems: string[] = [];
   const sizes = files.map((f) => ({
@@ -23,9 +22,6 @@ export function checkBundle(files: readonly BundleFile[]): BundleReport {
     gzipBytes: gzipSync(f.bytes).length,
   }));
   const totalGzipBytes = sizes.reduce((sum, f) => sum + f.gzipBytes, 0);
-  if (totalGzipBytes > BUNDLE_BUDGET_BYTES) {
-    problems.push(`gzip sum ${totalGzipBytes} bytes exceeds budget ${BUNDLE_BUDGET_BYTES} bytes`);
-  }
   for (const f of files) {
     if (f.entry && Buffer.from(f.bytes).includes(FORBIDDEN_IN_ENTRY)) {
       problems.push(`entry chunk ${f.name} contains ${FORBIDDEN_IN_ENTRY}`);
@@ -53,6 +49,11 @@ export function readDist(distDir: string): BundleFile[] {
     .map((name) => ({ name, bytes: readFileSync(join(assets, name)), entry: entries.has(name) }));
 }
 
+/** Process exit code for a report: 1 only when the report is not ok. Sizes never matter. */
+export function exitCodeFor(report: BundleReport): number {
+  return report.ok ? 0 : 1;
+}
+
 function main(): number {
   const distDir = resolve(process.argv[2] ?? "dist");
   let files: BundleFile[];
@@ -66,9 +67,9 @@ function main(): number {
   for (const f of report.files) {
     process.stdout.write(`${f.entry ? "entry " : "chunk "} ${f.name}: ${(f.gzipBytes / 1024).toFixed(1)} KB gzip\n`);
   }
-  process.stdout.write(`total: ${(report.totalGzipBytes / 1024).toFixed(1)} KB gzip (budget 250 KB)\n`);
+  process.stdout.write(`total: ${(report.totalGzipBytes / 1024).toFixed(1)} KB gzip (${report.files.length} chunks)\n`);
   for (const p of report.problems) process.stderr.write(`${p}\n`);
-  return report.ok ? 0 : 1;
+  return exitCodeFor(report);
 }
 
 const entry = process.argv[1];

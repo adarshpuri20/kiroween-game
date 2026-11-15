@@ -2,7 +2,7 @@
 // Update functions write into existing instance buffers only: no allocation in the update path.
 import { InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
 import type { BufferGeometry, Material, MeshBasicMaterial } from "three";
-import { buildBoneAoBoxGeometry, buildBoneGeometry, buildBoneProxyGeometry } from "./pickup-geometry";
+import { buildBoneAoBoxGeometry, buildBoneGeometry } from "./pickup-geometry";
 import { bobOffset, PUMPKIN_HOVER_M, spinYaw, TREAT_HOVER_M } from "./pickup-motion";
 import { powerUpPulseScale, pumpkinGlow, visiblePowerUpIndices, visibleTreatIndices } from "./pickups";
 import { AO, BLOOM, MAIN, PROXY } from "./pipeline/layers";
@@ -54,8 +54,8 @@ function pickups(mesh: InstancedMesh, base: readonly Vec3[]): Pickups {
 
 export function createPickupMeshes(treats: readonly Vec3[], powerUps: readonly Vec3[], m: Materials): PickupSet {
   const bones = make(buildBoneGeometry(), m.treat, treats.length, "treats", MAIN);
-  // Bloom proxy (36 triangles) on BLOOM only; AO proxy (12-triangle box) on AO only. One shared instance buffer.
-  const treatProxy = make(buildBoneProxyGeometry(), m.treatProxy, treats.length, "treatProxy", BLOOM | PROXY);
+  // Bloom proxy and AO proxy are both the 12-triangle box; bloom on BLOOM only, AO on AO only. One shared instance buffer.
+  const treatProxy = make(buildBoneAoBoxGeometry(), m.treatProxy, treats.length, "treatProxy", BLOOM | PROXY);
   treatProxy.instanceMatrix = bones.instanceMatrix;
   const treatAoProxy = make(buildBoneAoBoxGeometry(), m.treatProxy, treats.length, "treatAoProxy", AO | PROXY);
   treatAoProxy.instanceMatrix = bones.instanceMatrix;

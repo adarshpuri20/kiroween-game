@@ -45,6 +45,10 @@ export type WallBuffers = {
   windowSegments: SegmentInfo[];
   /** For each vertex, the index of its entry in `windowSegments`. */
   vertexSegment: Uint32Array;
+  /** Building index (position in the input list) per vertex; indexes the fade table. */
+  bid: Float32Array;
+  /** Wall height of the vertex's building (m) per vertex; the fade shader finds the wall top with it. */
+  topY: Float32Array;
 };
 
 /** Linear palette colour of a building: wall colour from `hash32(seed, id) % 3`, jitter of at most +-6%. */
@@ -66,10 +70,17 @@ class Store {
   vseg: number[] = [];
   segs: SegmentInfo[] = [];
   current = 0;
+  /** Building index and wall height of the building being emitted. */
+  bid: number[] = [];
+  topY: number[] = [];
+  curBid = 0;
+  curTop = 0;
 
   vertex(p: Point, y: number, n: readonly [number, number, number], u: number, c: Rgb, f: number): number {
     const i = this.pos.length / 3;
     this.vseg.push(this.current);
+    this.bid.push(this.curBid);
+    this.topY.push(this.curTop);
     this.pos.push(p[0], y, -p[1]);
     this.nor.push(n[0], n[1], n[2]);
     this.uv.push(u, y);
@@ -196,9 +207,12 @@ function emitBuilding(
 export function buildWalls(buildings: readonly BuildingInput[], seed: number, level: FacadeLevel): WallBuffers {
   const st = new Store();
   const segTris: number[] = [];
-  for (const b of buildings) {
+  for (let bi = 0; bi < buildings.length; bi++) {
+    const b = buildings[bi] as BuildingInput;
     const ring = cleanRing(b.ring);
     if (ring.length < 3 || signedArea(ring) < 1e-3 || !(b.height > 0)) continue;
+    st.curBid = bi;
+    st.curTop = b.height;
     const pr = prepareRing(ring, level !== 2);
     const top = planTop(pr, level);
     const area = signedArea(ring);
@@ -213,6 +227,8 @@ export function buildWalls(buildings: readonly BuildingInput[], seed: number, le
     segmentTriangles: Uint8Array.from(segTris),
     windowSegments: st.segs,
     vertexSegment: Uint32Array.from(st.vseg),
+    bid: Float32Array.from(st.bid),
+    topY: Float32Array.from(st.topY),
   };
 }
 

@@ -31,7 +31,8 @@ export function createLights(): NightLights {
   const moonlight = new DirectionalLight(MOON_COLOUR, MOON_INTENSITY);
   moonlight.name = "moonlight";
   moonlight.position.set(KEY_DIR[0] * KEY_DISTANCE, KEY_DIR[1] * KEY_DISTANCE, KEY_DIR[2] * KEY_DISTANCE);
-  moonlight.castShadow = false;
+  // Spec C task 2.2: the key light casts; the renderer ignores this while shadowMap.enabled is false.
+  moonlight.castShadow = true;
   const hemisphere = new HemisphereLight(HEMI_SKY_COLOUR, HEMI_GROUND_COLOUR, HEMI_INTENSITY);
   hemisphere.name = "hemisphere";
   hemisphere.position.set(0, 1, 0);

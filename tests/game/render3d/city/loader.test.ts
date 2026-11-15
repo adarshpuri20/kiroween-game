@@ -61,7 +61,7 @@ describe("validateCity", () => {
     expect(city?.plaza).toHaveLength(1);
   });
 
-  it("uses height, then levels x 3.5, then a seeded 8 to 18", () => {
+  it("uses height, then levels x 3.5, then a seeded 12 to 36", () => {
     const city = validateCity(
       file({
         buildings: [
@@ -75,14 +75,14 @@ describe("validateCity", () => {
     const h = city?.buildings.map((b) => b.height);
     expect(h?.[0]).toBe(22);
     expect(h?.[1]).toBe(14);
-    expect(h?.[2]).toBe(8 + (hash32(7, 2) % 11));
+    expect(h?.[2]).toBe(12 + (hash32(7, 2) % 25));
   });
 
-  it("keeps seeded heights in 8..18 and stable across runs", () => {
+  it("keeps seeded heights in 12..36 and stable across runs", () => {
     for (let i = 0; i < 200; i++) {
       const v = rawHeight({}, 3, i);
-      expect(v).toBeGreaterThanOrEqual(8);
-      expect(v).toBeLessThanOrEqual(18);
+      expect(v).toBeGreaterThanOrEqual(12);
+      expect(v).toBeLessThanOrEqual(36);
       expect(rawHeight({}, 3, i)).toBe(v);
     }
   });

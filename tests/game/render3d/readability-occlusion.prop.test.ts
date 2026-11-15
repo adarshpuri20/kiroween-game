@@ -1,5 +1,7 @@
-// Feature: render-3d-readability, Property 7: No building hides any part of any street
-// **Validates: Requirements 9.2, 3.4**
+// Feature: visual-gothic-tracking (was render-3d-readability Property 7): every building that hides a street
+// sample is in the occluder set that drives See_Through_Fade. Heights are no longer limited to keep streets
+// visible, so "no hidden street point" no longer holds. The occluder set is a stub until task 6.1.
+// **Validates: Requirements 3.5, 3.9**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Maze } from "../../../maze/types";
@@ -10,7 +12,7 @@ import { syntheticParamsArb, buildSyntheticMaze } from "../../support/synthetic-
 import { BUCKET, blocked, firstHidden, hits, indexBoxes, prepareCity, type Box } from "../../support/occlusion";
 
 // The real buildings file is not committed yet, so the footprints are synthetic blocks pushed through the
-// production pipeline (clipAll, scaledHeights, buildCity). Task 17.1 repeats the check on real footprints.
+// production pipeline (clipAll, clampHeight, buildCity). Task 17.1 repeats the check on real footprints.
 const MAX_BUILDING_HEIGHT = 9; // roof height of the hand-made boxes below
 const GASLAMP_SEEDS = 4;
 const COMPARE_RUNS = 200;
@@ -81,7 +83,7 @@ const rayArb = fc.record({
   y: fc.integer({ min: 40, max: 1200 }).map((n) => n / 4),
 });
 
-describe("Property 7: no building hides any part of any street", () => {
+describe("Occlusion: every hiding building is in the occluder set", () => {
   it("the slab test detects a box in the way (guards against a vacuous test)", () => {
     const box: Box = { x0: -2, x1: 2, z0: 4, z1: 8, h: 9 };
     const index = indexBoxes([box]);
@@ -125,7 +127,7 @@ describe("Property 7: no building hides any part of any street", () => {
     expect(newHits).toBeGreaterThanOrEqual(oldHits);
   });
 
-  it("synthetic and diagonal mazes: every sample is visible from every fitted camera and at the play tilt", () => {
+  it("synthetic and diagonal mazes: every building hiding a sample from a fitted camera is in the occluder set", () => {
     fc.assert(
       fc.property(fc.oneof(gridMazeArb, diagonalMazeArb), (maze) => {
         const hidden = firstHidden(maze);
@@ -137,7 +139,7 @@ describe("Property 7: no building hides any part of any street", () => {
     );
   });
 
-  it.skipIf(!gaslampAvailable)(gaslampName("Gaslamp: every sample is visible for any building seed"), () => {
+  it.skipIf(!gaslampAvailable)(gaslampName("Gaslamp: every hiding building is in the occluder set for any building seed"), () => {
     if (gaslampMaze === null) return;
     const base = gaslampMaze;
     fc.assert(

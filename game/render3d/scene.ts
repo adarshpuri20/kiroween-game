@@ -1,5 +1,6 @@
 // Three scene assembly. buildScene needs no GL context; updateScene writes into existing objects only.
-import { Scene, Vector2, type BufferGeometry, type DataTexture, type InstancedMesh, type Mesh, type ShaderMaterial } from "three";
+import type { SlabBox } from "./shadow/shadow-config";
+import { Scene, Vector2, type DirectionalLight, type BufferGeometry, type DataTexture, type InstancedMesh, type Mesh, type ShaderMaterial } from "three";
 import type { Maze } from "../../maze/types";
 import { buildMazeIndex, positionToXY, type MazeIndex } from "../../planner/maze-index";
 import { DEFAULT_CONFIG, type GameConfig } from "../config";
@@ -26,13 +27,23 @@ import { createLampPools, disposeLampPools, updateLampPools, type LampPools } fr
 import { BLOOM, MAIN } from "./pipeline/layers";
 import { createGroundDiscs, disposeGroundDiscs, writeDisc, type GroundDiscs } from "./ground-discs";
 import {
-  actorScaleFactor, DISC_MAX_M, discColour, discDiameter, discPulse, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
+  actorScaleFactor, discColour, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
   POWERUP_WIDTH_M,
   TREAT_TARGET_PX, TREAT_WIDTH_M,
 } from "./readability";
 import { introProgress, introRise } from "./intro";
+import {
+  buildSilhouettes, disposeSilhouettes, setSilhouetteColour, silhouetteColour, updateSilhouettes, type SilhouetteSet,
+} from "./actor-silhouettes";
+import { WOODY } from "./characters/woody";
+import { MONSTER_SETS } from "./monster-rigs";
 import { disposeMaterials, createMaterials, setWindowTable, type Materials } from "./materials";
 import type { CityInput } from "./city/loader";
+import { rebuildRoofsForTier } from "./scene-roofs";
+import { streetTargets } from "./city/heights";
+import { createFadeRuntime, disposeFade, type FadeRuntime } from "./scene-fade";
+import { slabBoxOf } from "./scene-slab-box";
+import { hideSpotlight, makeSlabDistance, writeActorDisc } from "./spotlights";
 import { setTreeSway } from "./city/tree-mesh";
 import type { QualityTier } from "./quality/tier-selector";
 import { buildSceneData, type SceneData } from "./scene-data";
@@ -58,11 +69,17 @@ export type SceneHandle = {
   /** Null with no city. */
   walls: Mesh | null;
   roofs: Mesh | null;
+  roofDetail: Mesh | null;
   roofsLow: Mesh | null;
+  roofTier: QualityTier; // tier the roof meshes were built for
   /** Instanced trees, or null when there are none. Hidden on the Low tier. */
   trees: InstancedMesh | null;
   /** Half the extent diagonal in metres. */
   radius: number;
+  /** The key light; its shadow is configured by the pipeline per tier. */
+  moonlight: DirectionalLight;
+  /** Slab bounding box in Scene_Space, input to `shadowConfig`. */
+  slabBox: SlabBox;
   /** Camera and canvas for the bat-avoids-actors rule. Set by the renderer after each fit. */
   view: View | null;
   /** Last facing (yaw radians) of each actor, kept when the heading is zero. */
@@ -71,6 +88,8 @@ export type SceneHandle = {
   actors: Vec3[];
   /** One instanced ground disc per actor: index 0 Woody, 1 to 4 the monsters. */
   discs: GroundDiscs;
+  /** Distance in metres from a Scene_Space point to the slab edge (spotlight clamp). */
+  slabDistance: (x: number, z: number) => number;
   /** Pickup scales from the last fit (1 before the first fit). */
   pickupScales: { treat: number; powerUp: number };
   /** Rig uniforms of the five actors: Woody, then the four monsters. */
@@ -88,13 +107,20 @@ export type SceneHandle = {
   occluders: Mesh[];
   /** The wall's `uBloomOnly` uniform, shared with `MaterialSwap`. */
   bloomUniforms: { uBloomOnly: { value: number } };
+  /** Merged Actor bodies, drawn in the shadow pass only (layer SHADOW_ONLY). */
+  silhouettes: SilhouetteSet;
+  /** See-through fade runtime; null with no city or when the fade table could not be created. */
+  fade: FadeRuntime | null;
+  /** Why the fade is off (table creation failed), or null. The renderer reports it once through its `warn` hook. */
+  readonly fadeWarning: string | null;
 };
 
 const MONSTER_KINDS: readonly ActorKind[] = ["wolfy", "drac", "mummie", "franky"];
 
 export function buildScene(maze: Maze, city: CityInput | null = null): SceneHandle {
   const data = buildSceneData(maze, city);
-  const materials = createMaterials();
+  let fadeWarning: string | null = null;
+  const materials = createMaterials(maze.seed);
   const scene = new Scene();
   const world = buildWorld(scene, data, materials);
   const props = createProps(data, materials, world.group);
@@ -107,22 +133,34 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
   const blobs = createContactBlobs("medium"); // visible until the renderer sets the tier (task 6.2)
   scene.add(pools.mesh, blobs.mesh, discs.mesh, woody.root);
   for (const rig of monsters) scene.add(rig.root);
+  const silhouettes = buildSilhouettes([
+    { rig: woody, set: WOODY, colour: discColour("woody", "active") },
+    ...monsters.map((rig, i) => ({
+      rig, set: MONSTER_SETS[i]!,
+      colour: i === 0 ? discColour("wolfy", "active") : discColour("monster", "active", MONSTER_DISC_COLOURS[i]),
+    })),
+  ]);
+  scene.add(silhouettes.mesh);
   const e = data.extent;
   const radius = Math.hypot(e.maxX - e.minX, e.maxY - e.minY) / 2;
   setFogForCamera(scene, radius * 2, radius);
   return {
     scene, data, index: buildMazeIndex(maze), seed: maze.seed, config: DEFAULT_CONFIG, materials, props,
-    woody, monsters, wolfy: monsters[0]!, walls: world.walls, roofs: world.roofs, roofsLow: world.roofsLow,
-    trees: world.trees, radius, view: null,
+    woody, monsters, wolfy: monsters[0]!, walls: world.walls, roofs: world.roofs, roofDetail: world.roofDetail,
+    roofsLow: world.roofsLow, roofTier: "high",
+    trees: world.trees, radius, moonlight: world.moonlight, slabBox: slabBoxOf(data), view: null,
     facing: { woody: 0, wolfy: 0, monsters: monsters.map(() => 0) },
     actors: [{ x: 0, y: 0, z: 0 }, ...monsters.map(() => ({ x: 0, y: 0, z: 0 }))],
-    discs, pickupScales: { treat: 1, powerUp: 1 },
+    discs, slabDistance: makeSlabDistance(data.slab.outline, slabBoxOf(data)), pickupScales: { treat: 1, powerUp: 1 },
     rigs: [woody.rig, ...monsters.map((m) => m.rig)],
     gradientMap: shared.gradientMap, viewportCss: shared.viewportCss,
     pose: { swing: 0, bob: 0, tail: 0, ear: 0, lean: 0 },
     pools, blobs,
     occluders: world.roofsLow ? [world.roofsLow] : [],
     bloomUniforms: (materials.wall as ShaderMaterial).uniforms as { uBloomOnly: { value: number } },
+    silhouettes,
+    fade: createFadeRuntime(data.city, streetTargets(maze), materials, (m) => { fadeWarning = m; }),
+    get fadeWarning() { return fadeWarning; },
   };
 }
 
@@ -133,6 +171,7 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
 export function setCityTier(h: SceneHandle, tier: QualityTier): void {
   if (h.trees) h.trees.visible = tier !== "low";
   if (!h.data.city) return;
+  rebuildRoofsForTier(h, tier);
   const wall = h.materials.wall as ShaderMaterial;
   const has = wall.uniforms.uLitTable !== undefined;
   if (tier === "low" && has) setWindowTable(wall, null);
@@ -153,13 +192,6 @@ export function applyView(h: SceneHandle, pose: CameraPose, canvas: CanvasSize):
 function actorFactor(h: SceneHandle, x: number, z: number, height: number, footprintM: number): number {
   const v = h.view;
   return v ? actorScaleFactor(v.pose, v.canvas, x, z, height, footprintM) : 1;
-}
-
-function writeActorDisc(
-  h: SceneHandle, i: number, x: number, z: number, footprintM: number, factor: number, colour: string,
-  tick: number, reduceMotion: boolean,
-): void {
-  writeDisc(h.discs, i, x, z, Math.min(discDiameter(footprintM, factor) * discPulse(tick, reduceMotion), DISC_MAX_M), colour);
 }
 
 /** Writes the actor pose into the rig uniforms, `inner.position.y` and `inner.rotation.z` (numbers only, no allocation). */
@@ -191,6 +223,7 @@ export function updateScene(
   const rise = introRise(progress, 0);
   (h.materials.wall as ShaderMaterial).uniforms.uRise!.value = rise;
   if (h.roofs) h.roofs.scale.y = rise;
+  if (h.roofDetail) h.roofDetail.scale.y = rise;
   if (h.roofsLow) h.roofsLow.scale.y = rise;
   if (h.trees) setTreeSway(h.trees, tick, reduceMotion);
 
@@ -206,7 +239,7 @@ export function updateScene(
   const woodyFoot = WOODY_FOOTPRINT_M;
   const woodyFactor = actorFactor(h, wp.x, wp.z, WOODY_HEIGHT, woodyFoot);
   h.woody.inner.scale.setScalar(woodyFactor);
-  writeActorDisc(h, 0, wp.x, wp.z, woodyFoot, woodyFactor, discColour("woody", "active"), tick, reduceMotion);
+  writeActorDisc(h, "woody", "active", wp, woodyFoot, woodyFactor, discColour("woody", "active"), tick, reduceMotion);
 
   h.actors[0] = wp;
   for (let i = 0; i < h.monsters.length; i++) {
@@ -215,6 +248,7 @@ export function updateScene(
     if (!mon) {
       rig.root.visible = false;
       writeDisc(h.discs, i + 1, 0, 0, 0, MONSTER_DISC_COLOURS[i]!);
+      hideSpotlight(h.discs, MONSTER_KINDS[i]!);
       continue;
     }
     rig.root.visible = true;
@@ -238,7 +272,8 @@ export function updateScene(
     const base = factor;
     rig.inner.scale.set(base * (1 + wob), base, base * (1 - wob));
     const colour = i === 0 ? discColour("wolfy", form) : discColour("monster", form, MONSTER_DISC_COLOURS[i]);
-    writeActorDisc(h, i + 1, fp.x, fp.z, foot, factor, colour, tick, reduceMotion);
+    writeActorDisc(h, MONSTER_KINDS[i]!, form, fp, foot, factor, colour, tick, reduceMotion);
+    setSilhouetteColour(h.silhouettes, i + 1, silhouetteColour(MONSTER_KINDS[i]!, form, MONSTER_DISC_COLOURS[i]!));
     h.actors[i + 1] = fp;
   }
   updateLamps(h.props, tick, h.seed, reduceMotion);
@@ -249,6 +284,7 @@ export function updateScene(
   );
   updateBats(h.props, h.seed, tick, h.data.extent, reduceMotion, h.view, h.actors);
   updateBlobs(h, state);
+  updateSilhouettes(h.silhouettes, [h.woody, ...h.monsters]);
 }
 
 const BLOB_ACTOR_SCALE = 1.3;
@@ -281,6 +317,8 @@ export function disposeScene(h: SceneHandle): void {
   });
   for (const rig of [h.woody, ...h.monsters]) disposeActorRig(rig);
   h.gradientMap.dispose();
+  disposeSilhouettes(h.silhouettes);
+  disposeFade(h.fade);
   disposeGroundDiscs(h.discs);
   disposeLampPools(h.pools);
   disposeContactBlobs(h.blobs);

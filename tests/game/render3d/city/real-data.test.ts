@@ -69,7 +69,7 @@ describe("real Gaslamp buildings file", () => {
     expect(worst, `closest clipped footprint (id ${worstId}) to a centreline`).toBeGreaterThanOrEqual(CORRIDOR_REACH_M - TOL);
   });
 
-  it.skipIf(!ready)(gaslampName("4.3: no building hides any street point at the five Test_Viewports"), () => {
+  it.skipIf(!ready)(gaslampName("4.3: every building hiding a street point is in the occluder set at the five Test_Viewports"), () => {
     const maze = gaslampMaze!;
     const prep = prepareCity(maze, realCity());
     expect(prep.prisms.length).toBeGreaterThan(0);

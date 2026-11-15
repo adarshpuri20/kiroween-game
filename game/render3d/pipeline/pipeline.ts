@@ -19,10 +19,12 @@ import { HalfFloatType, RGBAFormat, WebGLRenderTarget } from "three";
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { Vector2 } from "three";
+import type { DirectionalLight } from "three";
+import { applyShadowTier, markShadowDirty } from "../shadow/shadow-rig";
+import { SHADOW_MAX_HEIGHT_M, shadowConfig, type SlabBox } from "../shadow/shadow-config";
 import { COMPOSER_MSAA_SAMPLES, bufferRatio, passList, tierConfig } from "../quality/pass-list";
 import type { PassName } from "../quality/pass-list";
 import type { QualityTier } from "../quality/tier-selector";
@@ -30,6 +32,10 @@ import { AO } from "./layers";
 import { layeredPass } from "./layered-pass";
 import type { MaterialSwap } from "./material-swap";
 import { SelectiveBloomPass } from "./selective-bloom";
+import { GradeOutputPass } from "./grade-pass";
+
+/** Grade strength at High and Medium. Low has no grade. */
+export const GRADE_STRENGTH = 1;
 
 export const GTAO_RADIUS = 3;
 export const GTAO_MAX_RADIUS = 4;
@@ -62,7 +68,21 @@ export type PipelineOptions = {
    */
   warn?: (message: string, error: unknown) => void;
   factories?: Partial<PassFactories>;
+  /**
+   * The key light and slab box. When present, the pipeline applies the tier's shadow configuration and
+   * requests one shadow-map draw per frame at High and Medium. When absent, shadows stay off.
+   */
+  shadow?: { light: DirectionalLight; slab: SlabBox };
 };
+
+/** Applies the shadow configuration for `tier` (flags only). Without a shadow option shadows are off. */
+function applyShadows(o: PipelineOptions, tier: QualityTier): void {
+  if (!o.shadow) {
+    o.renderer.shadowMap.enabled = false;
+    return;
+  }
+  applyShadowTier(o.renderer, o.shadow.light, shadowConfig(o.shadow.slab, SHADOW_MAX_HEIGHT_M, tier));
+}
 
 export interface PipelineHandle {
   /** Tier actually in use. "low" when construction failed. */
@@ -73,6 +93,8 @@ export interface PipelineHandle {
   readonly passes: readonly Pass[];
   readonly passNames: readonly PassName[];
   readonly consecutiveFailures: number;
+  /** True when the grade pass draws the vignette itself, so the caller must not draw the vignette quad. */
+  readonly vignetteFolded?: boolean;
   render(deltaTime?: number): void;
   /** `dpr` is the raw device pixel ratio; the buffer ratio is `bufferRatio(dpr)`. */
   resize(cssWidth: number, cssHeight: number, dpr: number): void;
@@ -101,12 +123,16 @@ function defaultFactories(o: PipelineOptions): PassFactories {
         scale,
         swap: o.swap,
       }),
-    output: () => new OutputPass(),
+    output: () => new GradeOutputPass(GRADE_STRENGTH, o.warn),
   };
 }
 
 function lowHandle(o: PipelineOptions, fellBack: boolean): PipelineHandle {
-  o.renderer.shadowMap.enabled = false;
+  try {
+    applyShadows(o, "low");
+  } catch {
+    o.renderer.shadowMap.enabled = false;
+  }
   return {
     tier: "low",
     fellBack,
@@ -141,7 +167,7 @@ export function createPipeline(opts: PipelineOptions): PipelineHandle {
   let composer: EffectComposer | null = null;
   try {
     if (!opts.renderer.capabilities.isWebGL2) throw new Error("WebGL2 is not available");
-    opts.renderer.shadowMap.enabled = false;
+    applyShadows(opts, opts.tier); // a throw here (allocation failure) falls back to low below
     const factories: PassFactories = { ...defaultFactories(opts), ...opts.factories };
     const size = opts.renderer.getSize(new Vector2());
     const ratio = opts.renderer.getPixelRatio();
@@ -188,6 +214,7 @@ function wrap(
   let failures = 0;
   let requested = false;
   let disposed = false;
+  let shadowDrawn = false;
   return {
     tier: o.tier,
     fellBack: false,
@@ -197,14 +224,26 @@ function wrap(
     get consecutiveFailures() {
       return failures;
     },
+    get vignetteFolded() {
+      return passes.some((p) => p instanceof GradeOutputPass && p.active);
+    },
     render(deltaTime?: number) {
       if (disposed) return;
       try {
+        if (o.shadow) markShadowDirty(o.renderer); // once per frame; the first scene render draws the map
         composer.render(deltaTime);
         failures = 0;
-      } catch {
+        shadowDrawn = true;
+      } catch (err) {
         failures++;
         o.renderer.setRenderTarget(null);
+        if (o.shadow && !shadowDrawn && !requested) {
+          // First-draw failure with shadows on: fall back to the low handle with one warning.
+          requested = true;
+          o.warn?.("Shadow map first draw failed, using the low tier:", err);
+          o.onRequestLow?.();
+          return;
+        }
         if (failures >= MAX_CONSECUTIVE_FAILURES && !requested) {
           requested = true;
           o.onRequestLow?.();

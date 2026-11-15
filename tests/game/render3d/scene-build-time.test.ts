@@ -1,5 +1,8 @@
 // Task 15.7 (L1): the full Gaslamp scene build from the real Buildings_File stays near the 400 ms target.
 // Stages: loadCityFile (parse), validateCity, buildScene (clip, slab outline, heights, facades, windows, trees, bake).
+// Runs serially: vitest.config.ts puts this file in its own "serial" project (groupOrder 1, fileParallelism false), so it
+// starts after the parallel unit and prop projects finish. Under full parallel load it measured 1,531 and 1,547 ms
+// against the 1,500 ms ceiling (about 1,280 ms alone), failing about every other `npm test`.
 // Measured in process CPU time (user + system), not wall time: `npm test` runs about 280 files in parallel, and wall
 // time of the same build went from 260 to 330 ms (quiet) to 950 ms and 1,668 ms (cold run) under that load.
 import { readFileSync } from "node:fs";

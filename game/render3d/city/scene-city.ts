@@ -11,10 +11,11 @@ import { clipAll, clipRingsTo } from "./clip";
 import { buildWalls, buildWallsLow } from "./facade";
 import type { BuildingInput, WallBuffers } from "./facade";
 import { framePoints } from "./frame-points";
-import { capPoses, scaledHeights } from "./heights";
+import { clampHeight } from "./max-height";
 import type { CityInput } from "./loader";
-import { buildRoofs, buildRoofsLow } from "./roof";
-import type { RoofBuffers } from "./roof";
+import { buildRoofSet, buildRoofsLow } from "./roof";
+import type { RoofBuffers, RoofSet } from "./roof";
+import type { QualityTier } from "../quality/tier-selector";
 import { ringArea } from "./ring";
 import type { Point, Ring } from "./ring";
 import { slabOutline } from "./slab-outline";
@@ -29,7 +30,6 @@ export type BuildingSpec = {
   ring: Ring;
   rawHeight: number;
   height: number;
-  cap: number;
   areaM2: number;
 };
 
@@ -39,7 +39,13 @@ export type CityData = {
   footprintRings: readonly Ring[];
   walls: WallBuffers;
   wallsLow: WallBuffers;
+  /** Coarse roofs: caps plus roof volumes (cast shadows). */
   roofs: RoofBuffers;
+  /** Roof detail: merlons, pinnacles, belfry posts (no shadow). */
+  roofDetail: RoofBuffers;
+  roofStats: RoofSet["stats"];
+  /** Roof rise above the wall top per footprint (m); the occluder index uses wall height plus this. */
+  roofRises: number[];
   roofsLow: RoofBuffers;
   windows: WindowTable;
   /** Parks and plazas (clipped) in scene [x, z]. */
@@ -79,7 +85,12 @@ function streetSegments(maze: Pick<Maze, "corridors">): Seg[] {
   return segs;
 }
 
-export function buildCity(maze: Maze, city: CityInput | null, detail: Detail): CityBuild {
+/** The inputs the roof builder reads, from the kept footprints. */
+export function roofInputs(specs: readonly BuildingSpec[]): BuildingInput[] {
+  return specs.map((s) => ({ id: s.id, sub: s.sub, ring: s.ring, height: s.height }));
+}
+
+export function buildCity(maze: Maze, city: CityInput | null, detail: Detail, tier: QualityTier = "high"): CityBuild {
   const segs = streetSegments(maze);
   if (!city) {
     const outline = toScene(slabOutline([], segs));
@@ -92,14 +103,14 @@ export function buildCity(maze: Maze, city: CityInput | null, detail: Detail): C
   const outline = toScene(slabOutline(points, segs));
   const sceneRings = localRings.map(toScene);
   const frame = framePoints(outline, sceneRings.map((ring) => ({ ring })));
-  const heights = scaledHeights(kept, maze, capPoses(frame));
-  const specs: BuildingSpec[] = kept.map((b, i) => ({
+  const specs: BuildingSpec[] = kept.map((b) => ({
     id: b.id, sub: b.sub, ring: b.ring, rawHeight: b.height,
-    height: (heights[i] as { height: number }).height, cap: (heights[i] as { cap: number }).cap, areaM2: ringArea(b.ring),
+    height: clampHeight(b.height), areaM2: ringArea(b.ring),
   }));
   const inputs: BuildingInput[] = specs.map((s) => ({ id: s.id, sub: s.sub, ring: s.ring, height: s.height }));
   const walls = buildWalls(inputs, maze.seed, detail.facade);
   // Parks and plazas are not slab inputs: clip them to the outline so none floats in the void (F3).
+  const roofSet = buildRoofSet(inputs, maze.seed, detail, tier, outline);
   const localOutline = toScene(outline);
   const green = clipRingsTo(clipped.green, localOutline);
   const plaza = clipRingsTo(clipped.plaza, localOutline);
@@ -109,7 +120,10 @@ export function buildCity(maze: Maze, city: CityInput | null, detail: Detail): C
       footprintRings: sceneRings,
       walls,
       wallsLow: buildWallsLow(inputs, maze.seed),
-      roofs: buildRoofs(inputs, maze.seed, detail.facade),
+      roofs: roofSet.coarse,
+      roofDetail: roofSet.detail,
+      roofStats: roofSet.stats,
+      roofRises: roofSet.rises,
       roofsLow: buildRoofsLow(inputs, maze.seed),
       windows: buildWindowTable(walls.windowSegments, maze.seed),
       green: green.map(toScene),

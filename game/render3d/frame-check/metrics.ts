@@ -2,8 +2,8 @@
 // `measureFrame(rgba, ids, emitters, width, height)` returns the FC1 to FC5 report plus F4
 // (street detail at play zoom). Development-only: imported by the frame-check hook and tests only.
 
-import { ACTOR_CLASSES, CLASS_ID, RING_EXCLUDED_CLASSES } from "./classes";
-import type { ClassName } from "./classes";
+import { ACTOR_CLASSES, CLASS_ID, ringExcluded } from "./classes";
+import type { ActorClass, ClassName } from "./classes";
 import {
   BLOOM_CHANNEL_MIN,
   F4_MIN_DETAIL_PIXELS_1080,
@@ -25,7 +25,10 @@ export type CheckResult = { pass: boolean; inconclusive: boolean };
 export type RatioCheck = CheckResult & { ratio: number; threshold: number };
 export type ActorCheck = CheckResult & {
   actor: ClassName;
+  /** Clean pixels (the measured set). */
   pixels: number;
+  /** Every visible pixel of the Actor, silhouette pixels included, no purity rule. */
+  visiblePixels: number;
   ringPixels: number;
   actorMean: number;
   ringMean: number;
@@ -35,9 +38,12 @@ export type ActorCheck = CheckResult & {
 export type FrameReport = {
   width: number;
   height: number;
+  /** Clean pixels per class (3x3 purity rule applied). */
   pixelCounts: Record<string, number>;
+  /** Every pixel per class, no purity rule. Compare with `pixelCounts` to see how much each class loses to edges. */
+  rawPixelCounts: Record<string, number>;
   asphaltMean: number;
-  fc1: RatioCheck & { wallMean: number };
+  fc1: RatioCheck & { wallMean: number; wallPixels: number; roofPixels: number };
   fc2: RatioCheck & { kerbMean: number };
   fc3: CheckResult & { ringPixels: number; badPixels: number };
   fc4: CheckResult & { share: number; threshold: number; litPixels: number };
@@ -48,9 +54,29 @@ export type FrameReport = {
     laneMarkingPixels: number;
     crosswalkPixels: number;
     minDetailPixels: number;
+    /** Filled by the hook when `run({ ablate })` is used. */
+    ablations?: AblationResult[];
   };
   pass: boolean;
 };
+
+export type AblationResult = { name: string; laneMarkingPixels: number; crosswalkPixels: number };
+
+/** Clean lane-marking and crosswalk pixel counts of an ID frame (used by the ablation runs). */
+export function detailCounts(ids: ArrayLike<number>, width: number, height: number): { laneMarkingPixels: number; crosswalkPixels: number } {
+  let lane = 0;
+  let cross = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const c = ids[y * width + x]!;
+      if (c !== CLASS_ID.laneMarking && c !== CLASS_ID.crosswalk) continue;
+      if (!isClean(ids, x, y, width, height)) continue;
+      if (c === CLASS_ID.laneMarking) lane++;
+      else cross++;
+    }
+  }
+  return { laneMarkingPixels: lane, crosswalkPixels: cross };
+}
 
 const LINEAR = new Float64Array(256);
 for (let i = 0; i < 256; i++) {
@@ -63,16 +89,25 @@ export function luminance8(r: number, g: number, b: number): number {
   return 0.2126 * LINEAR[r]! + 0.7152 * LINEAR[g]! + 0.0722 * LINEAR[b]!;
 }
 
-/** True when the pixel and every in-frame neighbour of its 3x3 neighbourhood share one class. */
+/**
+ * Purity family of a class id. `wall` and `window` are one building-side family: a facade is a dense grid of
+ * windows, so requiring a single class in the 3x3 neighbourhood leaves almost no clean wall pixel. Every
+ * other class is its own family (strict rule). Each pixel is still attributed to its own class.
+ */
+const FAMILY = new Uint8Array(256);
+for (let i = 0; i < 256; i++) FAMILY[i] = i;
+FAMILY[CLASS_ID.window] = CLASS_ID.wall;
+
+/** True when the pixel and every in-frame neighbour of its 3x3 neighbourhood share one purity family. */
 function isClean(ids: ArrayLike<number>, x: number, y: number, w: number, h: number): boolean {
-  const c = ids[y * w + x]!;
+  const c = FAMILY[ids[y * w + x]!]!;
   for (let dy = -1; dy <= 1; dy++) {
     const yy = y + dy;
     if (yy < 0 || yy >= h) continue;
     for (let dx = -1; dx <= 1; dx++) {
       const xx = x + dx;
       if (xx < 0 || xx >= w) continue;
-      if (ids[yy * w + xx] !== c) return false;
+      if (FAMILY[ids[yy * w + xx]!] !== c) return false;
     }
   }
   return true;
@@ -96,6 +131,12 @@ export function measureFrame(
   emitters: ArrayLike<number>,
   width: number,
   height: number,
+  /**
+   * ID frame drawn without the lamp pools, used only for the F4 lane-marking and crosswalk counts. The pools are
+   * additive light on the same surface, so they never hide a marking in the colour frame, but in the flat ID frame
+   * a pool disc covers every marking inside 14 m of a lamp (task 10.3, H1).
+   */
+  detailIds?: ArrayLike<number>,
 ): FrameReport {
   const n = width * height;
   const lum = new Float64Array(n);
@@ -103,12 +144,15 @@ export function measureFrame(
 
   // Clean-pixel statistics per class (edge pixels never count).
   const count = new Float64Array(CLASS_ID.other + 1);
+  const raw = new Float64Array(CLASS_ID.other + 1);
   const sum = new Float64Array(CLASS_ID.other + 1);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
       const c = ids[i]!;
-      if (c >= count.length || !isClean(ids, x, y, width, height)) continue;
+      if (c >= count.length) continue;
+      raw[c]! += 1;
+      if (!isClean(ids, x, y, width, height)) continue;
       count[c]! += 1;
       sum[c]! += lum[i]!;
     }
@@ -116,13 +160,19 @@ export function measureFrame(
   const countOf = (name: ClassName): number => count[CLASS_ID[name]]!;
   const meanOf = (name: ClassName): number => (countOf(name) > 0 ? sum[CLASS_ID[name]]! / countOf(name) : 0);
   const pixelCounts: Record<string, number> = {};
-  for (const name of Object.keys(CLASS_ID) as ClassName[]) pixelCounts[name] = countOf(name);
+  const rawPixelCounts: Record<string, number> = {};
+  for (const name of Object.keys(CLASS_ID) as ClassName[]) {
+    pixelCounts[name] = countOf(name);
+    rawPixelCounts[name] = raw[CLASS_ID[name]]!;
+  }
 
   const asphaltMean = meanOf("asphalt");
   const asphaltCount = countOf("asphalt");
   const fc1 = {
     ...ratioCheck(meanOf("wall"), asphaltMean, countOf("wall"), asphaltCount, FC1_MIN_WALL_OVER_ASPHALT),
     wallMean: meanOf("wall"),
+    wallPixels: countOf("wall"),
+    roofPixels: countOf("roof"),
   };
   const fc2 = {
     ...ratioCheck(meanOf("kerb"), asphaltMean, countOf("kerb"), asphaltCount, FC2_MIN_KERB_OVER_ASPHALT),
@@ -155,7 +205,7 @@ export function measureFrame(
   const share = n > 0 ? lit / n : 0;
   const fc4 = { share, threshold: FC4_MAX_BLOOM_SHARE, litPixels: lit, inconclusive: n === 0, pass: n > 0 && share <= FC4_MAX_BLOOM_SHARE };
 
-  const fc5Actors = ACTOR_CLASSES.map((name) => actorCheck(name, lum, ids, width, height, meanOf(name), countOf(name)));
+  const fc5Actors = ACTOR_CLASSES.map((name) => actorCheck(name, lum, ids, width, height, meanOf(name), countOf(name), raw[CLASS_ID[name]]!));
   const fc5 = {
     actors: fc5Actors,
     inconclusive: fc5Actors.some((a) => a.inconclusive),
@@ -165,8 +215,9 @@ export function measureFrame(
   // F4: kerb 1.3x asphalt, lane marking and crosswalk present with enough pixels (area-scaled from 1920x1080).
   const minDetail = Math.max(1, Math.round((F4_MIN_DETAIL_PIXELS_1080 * n) / F4_REFERENCE_AREA));
   const kerb = ratioCheck(meanOf("kerb"), asphaltMean, countOf("kerb"), asphaltCount, F4_MIN_KERB_OVER_ASPHALT);
-  const lanePx = countOf("laneMarking");
-  const crossPx = countOf("crosswalk");
+  const detail = detailIds ? detailCounts(detailIds, width, height) : null;
+  const lanePx = detail ? detail.laneMarkingPixels : countOf("laneMarking");
+  const crossPx = detail ? detail.crosswalkPixels : countOf("crosswalk");
   const detailOk = lanePx >= minDetail && crossPx >= minDetail;
   const f4 = {
     kerbRatio: kerb.ratio,
@@ -182,6 +233,7 @@ export function measureFrame(
     width,
     height,
     pixelCounts,
+    rawPixelCounts,
     asphaltMean,
     fc1,
     fc2,
@@ -201,9 +253,10 @@ function actorCheck(
   h: number,
   actorMean: number,
   actorCount: number,
+  visiblePixels: number,
 ): ActorCheck {
   const empty: ActorCheck = {
-    actor: name, pixels: actorCount, ringPixels: 0, actorMean, ringMean: 0, ringP95: 0, ratio: 0, inconclusive: true, pass: false,
+    actor: name, pixels: actorCount, visiblePixels, ringPixels: 0, actorMean, ringMean: 0, ringP95: 0, ratio: 0, inconclusive: true, pass: false,
   };
   if (actorCount < MIN_CLASS_PIXELS) return empty;
   const id = CLASS_ID[name];
@@ -237,7 +290,7 @@ function actorCheck(
     }
   }
   const excluded = new Uint8Array(CLASS_ID.other + 1);
-  for (const e of RING_EXCLUDED_CLASSES) excluded[CLASS_ID[e]] = 1;
+  for (const e of ringExcluded(name as ActorClass)) excluded[CLASS_ID[e]] = 1;
   const values: number[] = [];
   let total = 0;
   for (let y = 0; y < bh; y++) {
@@ -258,6 +311,7 @@ function actorCheck(
   return {
     actor: name,
     pixels: actorCount,
+    visiblePixels,
     ringPixels: values.length,
     actorMean,
     ringMean,

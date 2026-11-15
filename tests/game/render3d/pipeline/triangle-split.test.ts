@@ -5,6 +5,7 @@
 import type { BufferGeometry, InstancedMesh, Object3D } from "three";
 import { describe, expect, it } from "vitest";
 import { applyWolfyForm } from "../../../../game/render3d/actor-meshes";
+import { SHADOW_CAMERA_MASK } from "../../../../game/render3d/actor-silhouettes";
 import { AO, BLOOM, MAIN, OCCLUDER } from "../../../../game/render3d/pipeline/layers";
 import type { QualityTier } from "../../../../game/render3d/quality/tier-selector";
 import { buildScene, type SceneHandle } from "../../../../game/render3d/scene";
@@ -23,6 +24,7 @@ const BY_NAME: Record<string, Category> = {
   asphalt: "streets", sidewalk: "streets", streetDetail: "streets",
   deck: "slab", mist: "slab",
   trees: "trees",
+  actorSilhouettes: "actors",
 };
 
 function visibleChain(o: Object3D): boolean {
@@ -44,13 +46,14 @@ function categoryOf(o: Object3D, actors: ReadonlySet<Object3D>): Category {
   return BY_NAME[o.name] ?? "other";
 }
 
-export function splitPass(h: SceneHandle, mask: number): Record<Category, Cell> {
+export function splitPass(h: SceneHandle, mask: number, castOnly = false): Record<Category, Cell> {
   const actors = new Set<Object3D>([h.woody.root, ...h.monsters.map((m) => m.root)]);
   const cells = emptyCells();
   h.scene.traverse((o) => {
     const r = o as Object3D & { isMesh?: boolean; isPoints?: boolean; geometry?: BufferGeometry };
     if ((!r.isMesh && !r.isPoints) || !r.geometry || !visibleChain(o)) return;
     if ((o.layers.mask & mask) === 0) return;
+    if (castOnly && (!r.isMesh || !o.castShadow)) return;
     const copies = (o as InstancedMesh).isInstancedMesh === true ? (o as InstancedMesh).count : 1;
     if (copies <= 0) return;
     const cell = cells[categoryOf(o, actors)];
@@ -64,6 +67,10 @@ export function splitPass(h: SceneHandle, mask: number): Record<Category, Cell> 
 export function tierSplit(h: SceneHandle, tier: QualityTier): PassSplit[] {
   passCost(h, tier); // sets the contact-blob visibility for the tier
   const out: PassSplit[] = [{ pass: "main", cells: splitPass(h, MAIN), fixedCalls: 0, fixedTris: 0 }];
+  // Spec C task 2.5: the shadow pass is its own column at High and Medium; Low has none.
+  if (tier !== "low") {
+    out.push({ pass: "shadow", cells: splitPass(h, SHADOW_CAMERA_MASK, true), fixedCalls: 0, fixedTris: 0 });
+  }
   if (tier === "high") {
     out.push({ pass: "gtao normal render", cells: splitPass(h, AO), fixedCalls: FIXED.gtaoFullscreen, fixedTris: FIXED.gtaoFullscreen });
   }
@@ -71,7 +78,8 @@ export function tierSplit(h: SceneHandle, tier: QualityTier): PassSplit[] {
     const post = FIXED.unrealBloom + FIXED.bloomBlend + FIXED.output;
     out.push({ pass: "bloom emitter render", cells: splitPass(h, BLOOM | OCCLUDER), fixedCalls: post, fixedTris: post });
   }
-  out.push({ pass: "vignette", cells: emptyCells(), fixedCalls: FIXED.vignette, fixedTris: 2 });
+  // The vignette is folded into the grade pass (counted in `post` above) at High and Medium; only Low draws it.
+  if (tier === "low") out.push({ pass: "vignette", cells: emptyCells(), fixedCalls: FIXED.vignette, fixedTris: 2 });
   return out;
 }
 

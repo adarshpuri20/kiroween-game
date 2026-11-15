@@ -1,7 +1,7 @@
 /**
  * Frame points (visual-city-shape task 10.1, Requirements 8.1, 8.2): the points the camera fits.
- * The 2D convex hull of the slab outline and every roof vertex, emitted at the slab bottom, the ground
- * and MAX_HEIGHT. Roofs sit at MAX_HEIGHT so the pose never depends on the occlusion caps.
+ * The 2D convex hull of the slab outline (and, in "roofs" mode, every roof vertex), emitted at the slab
+ * bottom, the ground and, in "roofs" mode, MAX_HEIGHT.
  * Ring points are [x, z] in Scene_Space metres. Pure and deterministic.
  */
 import type { Vec3 } from "../world";
@@ -30,14 +30,27 @@ export function convexHull(points: readonly Point[]): Point[] {
   return [...build(uniq), ...build(uniq.slice().reverse())];
 }
 
+/**
+ * Camera fit mode (visual-gothic-tracking task 4.2, Requirements 3.7, 3.8).
+ * "slab": slab bottom and ground points only, so tall buildings may rise toward the top border.
+ * "roofs": the old behaviour, with roof points at MAX_HEIGHT. Fallback if a readability test fails in "slab".
+ */
+export type CameraFitMode = "slab" | "roofs";
+export const CAMERA_FIT_MODE: CameraFitMode = "slab";
+
 /** Frame points for `outline` and the building rings (any winding). */
-export function framePoints(outline: Ring, buildings: readonly { readonly ring: Ring }[] = []): Vec3[] {
+export function framePoints(
+  outline: Ring,
+  buildings: readonly { readonly ring: Ring }[] = [],
+  mode: CameraFitMode = CAMERA_FIT_MODE,
+): Vec3[] {
   const all: Point[] = [...outline];
-  for (const b of buildings) all.push(...b.ring);
+  if (mode === "roofs") for (const b of buildings) all.push(...b.ring);
   const hull = convexHull(all);
   const out: Vec3[] = [];
   for (const [x, z] of hull) {
-    out.push({ x, y: DECK_BOTTOM_Y, z }, { x, y: 0, z }, { x, y: MAX_HEIGHT, z });
+    out.push({ x, y: DECK_BOTTOM_Y, z }, { x, y: 0, z });
+    if (mode === "roofs") out.push({ x, y: MAX_HEIGHT, z });
   }
   return out;
 }

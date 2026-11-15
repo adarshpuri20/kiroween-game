@@ -9,6 +9,7 @@ import { buildCity } from "../../game/render3d/city/scene-city";
 import { DETAIL } from "../../game/render3d/city/detail-config";
 import type { CityInput } from "../../game/render3d/city/loader";
 import { streetTargets } from "../../game/render3d/city/heights";
+import { buildOccluderIndex, findOccluders } from "../../game/render3d/city/occlusion";
 import { MAX_HEIGHT } from "../../game/render3d/city/max-height";
 import { pointInRing, segmentsIntersect } from "../../game/render3d/city/ring";
 import type { Ring } from "../../game/render3d/city/ring";
@@ -170,6 +171,11 @@ export function indexPrisms(prisms: readonly Prism[]): PrismIndex {
 
 /** True when a prism hides `sample` from `from`: only the part of the line below MAX_HEIGHT can hit. */
 export function prismBlocked(index: PrismIndex, sample: readonly number[], from: readonly number[]): boolean {
+  return prismsBlocking(index, sample, from).length > 0;
+}
+
+/** Every prism that hides `sample` from `from` (only the part of the line below MAX_HEIGHT can hit). */
+export function prismsBlocking(index: PrismIndex, sample: readonly number[], from: readonly number[]): Prism[] {
   const dy = from[1] as number;
   const top = Math.min(1, MAX_HEIGHT / dy);
   const sx = sample[0] as number;
@@ -188,8 +194,7 @@ export function prismBlocked(index: PrismIndex, sample: readonly number[], from:
       }
     }
   }
-  for (const p of seen) if (hitsPrism(p, sample, tipped)) return true;
-  return false;
+  return [...seen].filter((p) => hitsPrism(p, sample, tipped));
 }
 
 /**
@@ -215,13 +220,42 @@ export function prepareCity(maze: Maze, input: CityInput | null = syntheticCity(
   return { prisms, poses };
 }
 
-/** Returns a description of the first hidden sample, or null. */
-export function firstHidden(maze: Maze, prep: BuiltCity = prepareCity(maze)): string | null {
+/**
+ * Indices (into `prep.prisms`) of every building that hides some sample from some fitted camera.
+ * Heights are no longer limited to keep streets visible (visual-gothic-tracking Requirement 3.5), so
+ * hiding buildings are expected; they must be in the occluder set that drives See_Through_Fade.
+ */
+export function hidingBuildings(maze: Maze, prep: BuiltCity = prepareCity(maze)): Set<number> {
   const index = indexPrisms(prep.prisms);
+  const at = new Map<Prism, number>(prep.prisms.map((p, i) => [p, i]));
+  const out = new Set<number>();
   for (const s of samples(maze)) {
-    for (const { v, from } of prep.poses) {
-      if (prismBlocked(index, s, from)) return `camera ray hidden at ${JSON.stringify(s)} in ${v.width}x${v.height}`;
-    }
+    for (const { from } of prep.poses) for (const p of prismsBlocking(index, s, from)) out.add(at.get(p) as number);
+  }
+  return out;
+}
+
+/** Buildings the production `findOccluders` marks for any street sample from any fitted camera. */
+export function occluderSet(maze: Maze, prep: BuiltCity = prepareCity(maze)): Set<number> {
+  const index = buildOccluderIndex(
+    prep.prisms.map((p) => p.ring),
+    prep.prisms.map((p) => p.h),
+  );
+  const targets = samples(maze);
+  const out = new Set<number>();
+  for (const { from } of prep.poses) {
+    const bytes = findOccluders(index, { pose: { position: { x: from[0] as number, y: from[1] as number, z: from[2] as number } }, targets });
+    for (let i = 0; i < bytes.length; i++) if (bytes[i] === 1) out.add(i);
+  }
+  return out;
+}
+
+/** Returns a description of a hiding building that is not in the occluder set, or null. */
+export function firstHidden(maze: Maze, prep: BuiltCity = prepareCity(maze)): string | null {
+  const hiding = hidingBuildings(maze, prep);
+  const occluders = occluderSet(maze, prep);
+  for (const i of hiding) {
+    if (!occluders.has(i)) return `building ${i} hides a street sample but is not an occluder`;
   }
   return null;
 }

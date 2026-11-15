@@ -21,7 +21,9 @@ The checks run inside the page on the dev server. There is no production path: t
 3. **Emitter frame.** Calls `renderEmitters` (layers BLOOM and OCCLUDER, occluders black) into an RGBA8 target: the Bloom_Set before the blur.
 4. Calls the pure `measureFrame` (`game/render3d/frame-check/metrics.ts`).
 
-A pixel counts for a class only if its 3×3 neighbourhood in the ID frame is a single class. A class with fewer than 200 pixels makes its check inconclusive, which fails it.
+A pixel counts for a class only if its 3×3 neighbourhood in the ID frame is a single purity family. A class with fewer than 200 pixels makes its check inconclusive, which fails it.
+
+**Purity families (rule change, task 10.1).** `wall` and `window` form one building-side family, so a facade of dense windows no longer removes almost every wall pixel (a direct ID frame had wall 26,658 and window 9,410, but the old strict rule reported wall 307 and window 0). Each pixel is still attributed to its own class: wall pixels feed FC1, window pixels are counted as `window`. Every other class is its own family, so the rule stays strict for roof, asphalt, kerb, markings, actors and the rest. The ID frame draws buildings fully opaque: the ID wall material drops the `USE_FADE` and `WALL_SHADOW_RECEIVE` defines, and roofs use a flat basic material, so the see-through fade never discards ID pixels.
 
 ### Which pixels are which
 
@@ -37,6 +39,27 @@ A pixel counts for a class only if its 3×3 neighbourhood in the ID frame is a s
 | sky | clear colour; the sky dome, stars, moon, halo and bats are not drawn in the ID frame |
 
 Known limits: actors are drawn in the ID frame without their pose deformation (swing, tail, ear), so their silhouette can differ from the colour frame by a pixel or two; tree sway is also not applied. The 3×3 rule absorbs most of this.
+
+## Report fields added in task 10.2
+
+- `pixelCounts`: clean pixels per class (3×3 purity family rule). `rawPixelCounts`: every pixel per class with no purity rule. A large gap between the two for one class means that class is mostly edges. Compare `rawPixelCounts.roof` with a direct ID render to check the roof count.
+- `fc1.wallPixels` and `fc1.roofPixels`: clean wall and roof pixels.
+- `fc5.actors[i].visiblePixels`: every visible pixel of the Actor, silhouette pixels included, no purity rule. `pixels` stays the clean count used for the mean.
+
+## Ablations (F4 cause search)
+
+`window.__frameCheck.run({ ablate: ["pools", "pickups"] })` accepts any of `"pools"`, `"pickups"`, `"discs"`, `"lift"`. It re-renders only the ID frame once per name, then once with all names together when more than one is given, and adds `f4.ablations: { name, laneMarkingPixels, crosswalkPixels }[]` (combined entry named like `pools+pickups`). The main report and the colour frame are unchanged.
+
+| Name | ID frame change |
+| --- | --- |
+| `pools` | hides `lampPools` |
+| `pickups` | hides `treats`, `powerUps`, `powerUpFace` |
+| `discs` | hides `groundDiscs` |
+| `lift` | raises `streetDetail` by 0.1 m |
+
+The cause is the ablation whose counts rise above `f4.minDetailPixels`. Everything is restored afterwards.
+
+Since task 10.3, the F4 lane-marking and crosswalk counts come from a separate ID frame rendered without `lampPools` (`metrics.ts`, `detailIds`), because a pool disc covers every marking within 14 m of a lamp. The kerb and asphalt classes and the other checks still use the main ID frame. Lane dashes are 2.0 m wide (`DASH_WIDTH_M` in `street-paint.ts`, was 0.6 m, under 1 px at play zoom).
 
 ## Checks
 

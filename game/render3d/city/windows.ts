@@ -7,13 +7,16 @@
 import { hash32, mulberry32 } from "../prng";
 import type { QualityTier } from "../quality/tier-selector";
 
-/** Metres per window bay along a wall. */
-export const BAY_WIDTH = 2;
-/** Metres per floor. */
-export const FLOOR_HEIGHT = 3;
-/** Lit share of a building's windows lies in [MIN_LIT_SHARE, MAX_LIT_SHARE). */
+/** Metres per window bay along a wall (task 5.5 C2: was 2; with the floor height, half the density at 2x the window area). */
+export const BAY_WIDTH = 4.5; // pre-10.1 fix: was 3
+/** Metres per floor (pre-10.1 fix: was 4; before that 3). */
+export const FLOOR_HEIGHT = 5;
+/** Lit share of a building's windows lies in [MIN_LIT_SHARE, MAX_LIT_SHARE) (pre-10.1 fix: was 0.25 to 0.35). */
 export const MIN_LIT_SHARE = 0.15;
-export const MAX_LIT_SHARE = 0.45;
+export const MAX_LIT_SHARE = 0.2;
+/** A lit window's table byte is LIT_BASE + hash % LIT_SPREAD, in 128..255; the shader maps it to a brightness. */
+export const LIT_BASE = 128;
+export const LIT_SPREAD = 128;
 /** Buildings with a footprint under this area (m²) have no lit windows. */
 export const MIN_LIT_AREA_M2 = 40;
 /** Table width in texels and the largest window count (1024 x 1024). */
@@ -22,6 +25,7 @@ export const MAX_WINDOWS = 1024 * 1024;
 /** Lit window colour is multiplied by this in the bloom-only render; everything else is black. */
 export const WINDOW_BLOOM_GAIN = 0.5;
 const WINDOW_SALT = 0x57494e44;
+const BRIGHT_SALT = 0x42524954; // "BRIT"
 
 export type SegmentInfo = {
   readonly buildingId: number;
@@ -33,7 +37,7 @@ export type SegmentInfo = {
 };
 
 export type WindowTable = {
-  /** One byte per window: 255 lit, 0 dark. Padded to `width * height`. */
+  /** One byte per window: 128..255 lit (the value sets its brightness), 0 dark. Padded to `width * height`. */
   flags: Uint8Array;
   /** Three ints per segment: offset, bays, floors. Segments with no windows have bays 0. */
   segments: Int32Array;
@@ -97,7 +101,7 @@ export function buildWindowTable(segs: readonly SegmentInfo[], seed: number): Wi
     let k = local.get(s.buildingId) ?? 0;
     for (let w = 0; w < n; w++, k++) {
       const on = hash32(windowSeed, k) <= threshold;
-      flags.push(on ? 255 : 0);
+      flags.push(on ? LIT_BASE + (hash32(windowSeed ^ BRIGHT_SALT, k) % LIT_SPREAD) : 0);
       if (on) lit++;
     }
     local.set(s.buildingId, k);

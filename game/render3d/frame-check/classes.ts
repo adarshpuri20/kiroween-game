@@ -27,6 +27,11 @@ export const CLASS_NAMES = [
   "actorFranky",
   "actorDisc",
   "pickup",
+  "spotlightWoody",
+  "spotlightWolfy",
+  "spotlightDrac",
+  "spotlightMummie",
+  "spotlightFranky",
   "other",
 ] as const;
 
@@ -39,3 +44,15 @@ export const ACTOR_CLASSES = ["actorWoody", "actorWolfy", "actorDrac", "actorMum
 
 /** Classes FC5 leaves out of the environment ring around an Actor. */
 export const RING_EXCLUDED_CLASSES: readonly ClassName[] = [...ACTOR_CLASSES, "actorDisc", "pickup", "lampPool"];
+
+export type ActorClass = (typeof ACTOR_CLASSES)[number];
+
+/** Tracking_Spotlight pool class of each Actor, in the same order as ACTOR_CLASSES. */
+export const SPOTLIGHT_CLASSES = [
+  "spotlightWoody", "spotlightWolfy", "spotlightDrac", "spotlightMummie", "spotlightFranky",
+] as const;
+
+/** Classes the FC5 ring leaves out for `actor`: the base list plus that Actor's own pool class only. */
+export function ringExcluded(actor: ActorClass): readonly ClassName[] {
+  return [...RING_EXCLUDED_CLASSES, SPOTLIGHT_CLASSES[ACTOR_CLASSES.indexOf(actor)]!];
+}

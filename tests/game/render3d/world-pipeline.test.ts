@@ -38,13 +38,14 @@ describe("layers", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("treats glow at half the bone colour in the bloom render", () => {
+  it("treats glow at a faint fraction of the bone colour in the bloom render", () => {
     const m = createMaterials();
     const bone = new Color(palette.bone);
     expect(m.treatProxy.color.r).toBeCloseTo(bone.r * TREAT_BLOOM_INTENSITY, 6);
     expect(m.treatProxy.color.g).toBeCloseTo(bone.g * TREAT_BLOOM_INTENSITY, 6);
     expect(m.treatProxy.color.b).toBeCloseTo(bone.b * TREAT_BLOOM_INTENSITY, 6);
-    expect(TREAT_BLOOM_INTENSITY).toBe(0.5);
+    // Stage 5 gate: 0.25 hazed every street (475 proxies, asphalt 0.058 vs 0.021 with them out of bloom).
+    expect(TREAT_BLOOM_INTENSITY).toBe(0.03);
   });
 
   it("proxies are not on MAIN", () => {
@@ -115,9 +116,11 @@ describe("wall shader and environment materials", () => {
 });
 
 describe("lights", () => {
-  it("the scene has exactly 2 lights and none casts a shadow", () => {
+  it("the scene has exactly 2 lights and only the moon key light casts a shadow", () => {
     expect(countLights(h.scene)).toBe(2);
-    h.scene.traverse((o) => { if ((o as { isLight?: boolean }).isLight) expect((o as { castShadow: boolean }).castShadow).toBe(false); });
+    h.scene.traverse((o) => {
+      if ((o as { isLight?: boolean }).isLight) expect((o as { castShadow: boolean }).castShadow, o.name).toBe(o.name === "moonlight");
+    });
   });
 });
 

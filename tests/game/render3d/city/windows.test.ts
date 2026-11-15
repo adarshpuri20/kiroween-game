@@ -24,20 +24,28 @@ const seg = (buildingId: number, length: number, height = 15, area = 400): Segme
 });
 
 describe("window table", () => {
-  it("uses 2 m bays and 3 m floors, and a segment under one bay has no windows", () => {
-    expect(BAY_WIDTH).toBe(2);
-    expect(FLOOR_HEIGHT).toBe(3);
-    expect(segmentGrid(seg(1, 1.9))).toEqual({ bays: 0, floors: 0 });
-    expect(segmentGrid(seg(1, 9, 10))).toEqual({ bays: 4, floors: 3 });
+  it("uses 4.5 m bays and 5 m floors, and a segment under one bay has no windows", () => {
+    expect(BAY_WIDTH).toBe(4.5);
+    expect(FLOOR_HEIGHT).toBe(5);
+    expect(segmentGrid(seg(1, 4.4))).toEqual({ bays: 0, floors: 0 });
+    expect(segmentGrid(seg(1, 9, 10))).toEqual({ bays: 2, floors: 2 });
   });
 
-  it("lights between 15% and 45% of a building's windows", () => {
+  it("lit windows carry a brightness byte in 128..255 that varies per window", () => {
+    const t = buildWindowTable([seg(1, 60, 36, 900)], 4);
+    const lit = Array.from(t.flags).filter((f) => f > 0);
+    expect(lit.length).toBe(t.litCount);
+    expect(Math.min(...lit)).toBeGreaterThanOrEqual(128);
+    expect(new Set(lit).size).toBeGreaterThan(10);
+  });
+
+  it("lights between 15% and 20% of a building's windows", () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 1e6 }), fc.integer({ min: 1, max: 50 }), (seed, id) => {
         const segs = [seg(id, 20), seg(id, 14), seg(id, 20), seg(id, 14)];
         const t = buildWindowTable(segs, seed);
         const share = t.litCount / t.windowCount;
-        return share >= 0.15 - 1e-9 && share < 0.45 + 1e-9;
+        return share >= 0.15 - 1e-9 && share < 0.2 + 1e-9;
       }),
       { numRuns: 50 },
     );
@@ -78,16 +86,16 @@ describe("window table", () => {
     let litSeen = 0;
     for (let v = 0; v < w.vertexSegment.length; v++) {
       const win: [number, number, number] = [aWin[v * 3] as number, aWin[v * 3 + 1] as number, aWin[v * 3 + 2] as number];
-      expect(win[1]).toBe(10);
-      expect(win[2]).toBe(5);
+      expect(win[1]).toBe(4);
+      expect(win[2]).toBe(3);
     }
-    for (let bay = 0; bay < 10; bay++) {
-      for (let f = 0; f < 5; f++) {
-        if (windowLitAtTable(table, [0, 10, 5], bay * 2 + 1, f * 3 + 1.5)) litSeen++;
+    for (let bay = 0; bay < 4; bay++) {
+      for (let f = 0; f < 3; f++) {
+        if (windowLitAtTable(table, [0, 4, 3], bay * 4.5 + 2.25, f * 5 + 2.5)) litSeen++;
       }
     }
     expect(litSeen).toBeGreaterThan(0);
-    expect(windowLitAtTable(table, [0, 10, 5], 25, 1)).toBe(false);
+    expect(windowLitAtTable(table, [0, 4, 3], 25, 1)).toBe(false);
   });
 });
 
@@ -99,6 +107,23 @@ describe("city wall shader and material", () => {
     expect(CITY_WALL_FRAGMENT_SHADER).toContain("uWindowLit * 0.50");
     expect(CITY_WALL_FRAGMENT_SHADER).toContain("#include <tonemapping_fragment>");
     expect(CITY_WALL_FRAGMENT_SHADER).toContain("#include <colorspace_fragment>");
+  });
+
+  it("draws arched windows: a lower rectangle and an upper half-ellipse", () => {
+    expect(CITY_WALL_FRAGMENT_SHADER).toContain("archSpringY");
+    expect(CITY_WALL_FRAGMENT_SHADER).toContain("dot(archP, archP) < 1.0");
+    expect(CITY_WALL_FRAGMENT_SHADER).toContain("bool inWindow = inRect || inArch;");
+    // the arch spring line sits at 55% of the 0.25..0.75 window band
+    expect(CITY_WALL_FRAGMENT_SHADER).toContain("0.25 + 0.55 * 0.5");
+  });
+
+  it("lit-window table is deterministic (pinned checksum; pre-10.1 fix: was lit 26, all 90, sum 1281; before task 5.5: lit 52, all 200, sum 5378)", () => {
+    const t = buildWindowTable([seg(1, 20), seg(2, 12), seg(3, 30, 24, 900)], 9);
+    let sum = 0;
+    t.flags.forEach((f, i) => {
+      sum = (sum + (f ? i + 1 : 0)) % 1000003;
+    });
+    expect({ lit: t.litCount, all: t.windowCount, sum }).toEqual({ lit: 7, all: 42, sum: 140 });
   });
 
   it("Low tier material has no texture and no table define; other tiers have both", () => {

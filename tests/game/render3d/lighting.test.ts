@@ -54,8 +54,9 @@ describe("lighting set-up", () => {
     expect(hemisphere.name).toBe("hemisphere");
   });
 
-  it("casts no shadows", () => {
-    expect(moonlight.castShadow).toBe(false);
+  it("the moon key light casts (ignored by the renderer while shadows are disabled); the fill does not", () => {
+    expect(moonlight.castShadow).toBe(true);
+    expect(hemisphere.castShadow).toBe(false);
     expect(hemisphere.position.toArray()).toEqual([0, 1, 0]);
   });
 

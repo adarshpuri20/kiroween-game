@@ -45,7 +45,8 @@ describe("table", () => {
     const hud = { drac: "#a35cff", mummie: "#e8c547", franky: "#3f7bff" } as const;
     for (const a of ACTORS) {
       expect(palette[a.name]).toBe(hud[a.name]);
-      expect(mainBody(a.set, "active").colour).toBe(hud[a.name]);
+      // Task 15.1 (Req 14.1): Drac's bell is a deeper violet than his HUD colour; the HUD colour is unchanged.
+      expect(mainBody(a.set, "active").colour).toBe(a.name === "drac" ? "#c34cff" : hud[a.name]);
     }
   });
 });
@@ -133,7 +134,7 @@ describe("active form specifics", () => {
   it("Drac: violet cape, pale round face as frontCue, lining, fangs, no collar", () => {
     const p = ACTORS[0].set.active;
     expect(p.find((x) => x.name === "face")).toMatchObject({ colour: "#efe7f5", frontCue: true, accent: true });
-    expect(p.find((x) => x.name === "body")).toMatchObject({ colour: "#a35cff", shape: "lathe" });
+    expect(p.find((x) => x.name === "body")).toMatchObject({ colour: "#c34cff", shape: "lathe" });
     expect(p.some((x) => x.colour === "#d94f7a")).toBe(true);
     expect(p.filter((x) => x.name.startsWith("fang"))).toHaveLength(2);
   });

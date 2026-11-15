@@ -39,6 +39,8 @@ const ALLOWED_JSM: readonly string[] = [
   "three/examples/jsm/postprocessing/UnrealBloomPass.js",
   "three/examples/jsm/postprocessing/OutputPass.js",
   "three/examples/jsm/postprocessing/Pass.js",
+  // visual-gothic-tracking task 11.1: GradeOutputPass splices the grade into OutputShader's fragment shader.
+  "three/examples/jsm/shaders/OutputShader.js",
   "three/examples/jsm/shaders/CopyShader.js",
   "three/examples/jsm/geometries/RoundedBoxGeometry.js",
   // Used by characters/build-geometry.ts (mergeGeometries); not in the task text, added by exact path.

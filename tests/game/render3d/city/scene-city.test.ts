@@ -15,7 +15,7 @@ import { gaslampAvailable, gaslampMaze, gaslampName } from "../../../support/gas
 import { TEST_VIEWPORTS } from "../../../support/test-viewports";
 
 const maze = buildSyntheticMaze({ cols: 4, rows: 4, spacing: 60, seed: 3 });
-const SLAB_FILL_MIN: Record<string, number> = { "1280x720": 0.79, "1920x1080": 0.84, "1080x1729": 0.92, "1536x864": 0.81 };
+const SLAB_FILL_MIN: Record<string, number> = { "1280x720": 0.787, "1920x1080": 0.837, "1080x1729": 0.922, "1536x864": 0.812 };
 const sq = (x: number, size: number): Ring => [[x, 0], [x + size, 0], [x + size, size], [x, size]];
 
 describe("scene data with and without a city", () => {
@@ -43,7 +43,7 @@ describe("scene data with and without a city", () => {
     expect(c.walls.positions.length).toBeGreaterThan(0);
     expect(c.roofs.indices.length).toBeGreaterThan(0);
     expect(c.windows.windowCount).toBeGreaterThan(0);
-    for (const f of c.footprints) expect(f.height).toBeLessThanOrEqual(f.rawHeight);
+    for (const f of c.footprints) expect(f.height).toBe(Math.min(f.rawHeight, 45));
   });
 
   it("is deterministic: same maze and city give identical buffers", () => {
@@ -108,9 +108,9 @@ describe("slab framing (replaces the extent fill thresholds)", () => {
       }
       const fill = Math.max((maxX - minX) / canvas.width, (maxY - minY) / canvas.height);
       console.info(`slab fill ${v.width}x${v.height}: ${fill.toFixed(3)}`);
-      // Re-derived for the slab framing (frame points with roofs at MAX_HEIGHT), measured on the Gaslamp Stage
-      // with synthetic blocks: 0.799 / 0.850 / 0.931 / 0.825. Threshold = measured minus 0.01. Task 17 re-checks
-      // on the real footprints.
+      // visual-gothic-tracking task 4.2: re-derived for CAMERA_FIT_MODE "slab" (slab bottom and ground points
+      // only), measured on the Gaslamp Stage with synthetic blocks: 0.797 / 0.847 / 0.932 / 0.822.
+      // Threshold = measured minus 0.01. (The old "roofs" values were 0.799 / 0.850 / 0.931 / 0.825.)
       expect(fill, `${v.width}x${v.height}`).toBeGreaterThanOrEqual(SLAB_FILL_MIN[`${v.width}x${v.height}`] ?? 0.79);
     }
   });
