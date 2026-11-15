@@ -1,0 +1,647 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Record the baseline and add the fifth test viewport": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704165150
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704325729
+      }
+    ],
+    "1.2 Add the real-data test support module": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704379811
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704473816
+      }
+    ],
+    "1. Baseline and shared test support": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704473890
+      }
+    ],
+    "2.1 Measure the real Triangle_Split of the current scene": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704529690
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704665344
+      }
+    ],
+    "2.2 Implement `budget-model.ts` and `FRAME_BUDGET`": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704665461
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704838422
+      }
+    ],
+    "2.4 Stop-and-report check on the estimated ladder": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704838884
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704955477
+      }
+    ],
+    "2. Early measurement: real triangle split and the budget model": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704955565
+      }
+    ],
+    "4.1 Create the Buildings_File module and the fixture": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794704955705
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705179365
+      }
+    ],
+    "4.2 Create the fetch script and the `--only` flag": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705179748
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705322956
+      }
+    ],
+    "4. Buildings data: file format and fetch script": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705323046
+      }
+    ],
+    "5.1 Add `polygon-clipping` at an exact version": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705323244
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705492202
+      }
+    ],
+    "5.3 Create the ring helpers": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705492612
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705752649
+      }
+    ],
+    "5.2 Measure the bundle cost and stop if over budget": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705753182
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705897580
+      }
+    ],
+    "5. Clipping dependency and ring helpers": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705897681
+      }
+    ],
+    "6.1 Implement `validateCity` and `loadCityFile`": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794705897903
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706088410
+      }
+    ],
+    "6.2 Serve the building files as static assets": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706088808
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706456730
+      }
+    ],
+    "6. Loader and validation": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706456822
+      }
+    ],
+    "7.1 Implement footprint clipping": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706456947
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706610028
+      }
+    ],
+    "8.1 Create the palette and Environment_Value_Band_B module": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706610556
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706703967
+      }
+    ],
+    "8.2 Implement wall and roof geometry at three facade levels": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794706704477
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707036839
+      }
+    ],
+    "8.3 Implement the window table and wall shader changes": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707037311
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707222218
+      }
+    ],
+    "8. Facades, roofs, windows, palette and Band B constants": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707222334
+      }
+    ],
+    "9.1 Implement the slab outline": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707222501
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707519513
+      }
+    ],
+    "9.2 Implement the deck mesh and the mist ring": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707519974
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707923372
+      }
+    ],
+    "9. Slab, mist and fog": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707923445
+      }
+    ],
+    "10.1 Implement `fitCameraToPoints` and the frame points": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794707923927
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794708065778
+      }
+    ],
+    "10. Camera framing": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794708065871
+      }
+    ],
+    "7.3 Implement heights and the view-direction occlusion cap": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794708066341
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794708371264
+      }
+    ],
+    "7. Footprint clipping and occlusion heights": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794708371348
+      }
+    ],
+    "12.1 Implement kerbs, sidewalks, corners, markings and crosswalks": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794708371843
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794709299041
+      }
+    ],
+    "12. Streets drawn as streets": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794709299125
+      }
+    ],
+    "13.1 Move the key light and tune against Band B": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794709299249
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794709991374
+      }
+    ],
+    "13.2 Update Spec A tests to Band B": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794709991571
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794710225214
+      }
+    ],
+    "13.4 Implement trees and sway": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794710225615
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794710451911
+      }
+    ],
+    "13. Light, Band B and trees": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794710451998
+      }
+    ],
+    "14.1 Wire the new scene data and meshes": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794710455632
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794711581719
+      }
+    ],
+    "14.3 Apply the lever ladder and check the budget (stop-and-report step)": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794711581848
+      },
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794711733031
+      }
+    ],
+    "14.4 Measure the bundle and scene build time": [
+      {
+        "executionId": "041f2415-a69b-494b-82dc-3abdb9a4faee",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794711733510
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794712388000
+      }
+    ],
+    "14. Scene wiring, budget levers and removal of synthetic code": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794712388105
+      }
+    ],
+    "15.1 F1: keep street, kerb, sidewalk and lane-marking geometry inside the slab top": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794712431303
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794713833800
+      }
+    ],
+    "15.2 F2: make the slab hull contain every Actor_Disc, den and pickup": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794713836812
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794714218738
+      }
+    ],
+    "15.3 F3: clip parks, plazas and trees to the slab top": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794714218853
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794714554853
+      }
+    ],
+    "15.4 F4: make kerbs, lane markings and crosswalks visible at play zoom": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794714555489
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794715328384
+      }
+    ],
+    "15.5 Checkpoint - scene complete": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794715420240
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794715424362
+      }
+    ],
+    "16.1 Extract `renderEmitters` and implement the pure metrics": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794715420921
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794715625296
+      }
+    ],
+    "15. 15A. Browser gate 1 fixes, then checkpoint": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794715424459
+      }
+    ],
+    "16.2 Implement the in-page hook and the procedure document": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794715632973
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716109320
+      }
+    ],
+    "16.4 Check the hook is out of the production chunks and re-measure the bundle (stop-and-report step)": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716110105
+      },
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716249558
+      }
+    ],
+    "16. Frame checks": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716249676
+      }
+    ],
+    "17.1 Real-footprint clipping, occlusion and outline tests": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716255891
+      },
+      {
+        "executionId": "d090ae9c-c7ca-472e-ad0a-399c83735041",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716650400
+      }
+    ],
+    "17.2 Re-measure the Triangle_Split with the real city and re-run the levers": [
+      {
+        "executionId": "4c5216ca-fbef-4ec0-9c50-1ff83f7cc1ff",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716256673
+      },
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794719201583
+      },
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794719486393
+      }
+    ],
+    "15.6 F2 (still a miss in the browser): make the slab contain the den disc as drawn": [
+      {
+        "executionId": "d090ae9c-c7ca-472e-ad0a-399c83735041",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794716707976
+      },
+      {
+        "executionId": "d090ae9c-c7ca-472e-ad0a-399c83735041",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794717524404
+      }
+    ],
+    "15.7 L1: find and fix the page main-thread block after a reload (about 20 s against the 400 ms scene build target)": [
+      {
+        "executionId": "d090ae9c-c7ca-472e-ad0a-399c83735041",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794717603922
+      },
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794719200800
+      }
+    ],
+    "17.3 Real-footprint greyscale test and budget test": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794719491607
+      },
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794719743465
+      }
+    ],
+    "17. Real-data tests **[BLOCKED ON CLAUDE'S FILE]**": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794719743551
+      }
+    ],
+    "18.1 Attribution and README": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794719744096
+      },
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794720449633
+      }
+    ],
+    "18.2 Final gate": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794720450182
+      },
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794720991909
+      }
+    ],
+    "18. Attribution, README and final gate": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794720992060
+      }
+    ],
+    "3. Checkpoint - measurement": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794721000294
+      }
+    ],
+    "11. Checkpoint - data, geometry and camera": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794721005758
+      }
+    ],
+    "19. Final checkpoint": [
+      {
+        "executionId": "3fd9d00d-a820-403e-a711-9e11752766db",
+        "chatSessionId": "sess_b4cbcf38-a9e0-49fc-8b2a-f4a8adfa99b6",
+        "timestamp": 1794721006246
+      }
+    ]
+  }
+}

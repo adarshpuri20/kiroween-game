@@ -7,6 +7,7 @@ import { BONE_TRIANGLES_MAX } from "../../../../game/render3d/pickup-geometry";
 import type { QualityTier } from "../../../../game/render3d/quality/tier-selector";
 import { buildScene } from "../../../../game/render3d/scene";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../../support/gaslamp";
+import { syntheticCity } from "../../../support/synthetic-city";
 import { budgetFailure, describeCost, FRAME_BUDGET, passCost, type TierCost } from "./pass-cost";
 
 const skipBake = vi.hoisted(() => ({ on: false }));
@@ -23,7 +24,8 @@ const TIERS: readonly QualityTier[] = ["high", "medium", "low"];
 
 /** Gaslamp with Woody, four Monsters (one form each, as drawn), all pickups and the Actor_Discs. */
 function drawnScene() {
-  const h = buildScene(gaslampMaze!);
+  // The real buildings file is not committed yet: synthetic blocks go through the production pipeline.
+  const h = buildScene(gaslampMaze!, syntheticCity(gaslampMaze!));
   for (const rig of h.monsters) applyWolfyForm(rig, "active", "normal");
   return h;
 }
@@ -80,10 +82,10 @@ describe("pass-cost model (Gaslamp)", () => {
     expect(low!.passes.map((p) => p.name)).toEqual(["main", "vignette"]);
   });
 
-  it(gaslampName("roofs are left out of the AO pass but are in the bloom pass"), () => {
+  it(gaslampName("roofsLow is left out of the AO pass but is in the bloom pass"), () => {
     if (!gaslampAvailable) return;
     const h = drawnScene();
-    const roofs = h.scene.getObjectByName("roofs")!;
+    const roofs = h.scene.getObjectByName("roofsLow")!;
     const cost = passCost(h, "high");
     const ao = cost.passes.find((p) => p.name === "gtao normal render")!;
     roofs.visible = false;

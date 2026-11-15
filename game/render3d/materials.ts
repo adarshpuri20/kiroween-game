@@ -4,17 +4,23 @@ import {
   AdditiveBlending,
   BackSide,
   Color,
+  DataTexture,
   DoubleSide,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  NearestFilter,
   PointsMaterial,
+  RedFormat,
+  UnsignedByteType,
   ShaderMaterial,
   UniformsLib,
   UniformsUtils,
 } from "three";
 import { palette } from "../render/palette";
-import { lambertRadiance } from "./pipeline/shading-model";
-import { WALL_FRAGMENT_SHADER, WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./window-texture";
+import { ASPHALT, LAMP_POST, SIDEWALK_STONE, SLAB_TOP, STUCCO } from "./city/palette";
+import { lambertRadiance, NORMAL_SOUTH } from "./pipeline/shading-model";
+import { CITY_WALL_FRAGMENT_SHADER, CITY_WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./window-texture";
+import type { WindowTable } from "./city/windows";
 
 /** Treat bloom emissive intensity relative to the full bone colour. */
 export const TREAT_BLOOM_INTENSITY = 0.5;
@@ -25,13 +31,15 @@ export const FOG_COLOUR = "#2a1347";
 // Environment base colours are albedo values: the rendered Value (see pipeline/shading-model.ts)
 // must sit in 0.01..0.12 even at the baked AO minimum, so they are much lighter than they look
 // on screen. HSL saturation is at most 0.45 (visibility.ts). Task 2.4 values:
-export const ASPHALT_3D = "#9a88b8"; // unchanged, sat 0.25, rendered 0.028
-export const WALL_3D = "#c0b0dc"; // was #1c1430, sat 0.39
-export const ROOF_3D = "#988cb4"; // was #120c20 (sat 0.455), now sat 0.21
-export const EDGE_GLOW_3D = "#b98cff";
-export const NIGHT_GROUND_COLOUR = "#978ab0"; // was #0e0620 (sat 0.68), now sat 0.19
-export const SIDEWALK_3D = "#b0a0cc"; // was #3a2f52, sat 0.30
-export const LAMP_POST_3D = "#a090bc"; // was #2a2236, sat 0.25
+// Task 13.1: every colour now comes from the Gaslamp_Palette (no lavender albedo) and is tuned against
+// Environment_Value_Band_B (city/environment-band.ts). WALL_3D and ROOF_3D are the stucco wall colour and a
+// lighter stucco roof; the real-building city colours each building from BUILDING_COLOURS (city/facade.ts).
+export const ASPHALT_3D = ASPHALT;
+export const WALL_3D = STUCCO;
+export const ROOF_3D = STUCCO; // same stucco albedo; an up-facing roof renders lighter than the wall
+export const NIGHT_GROUND_COLOUR = SLAB_TOP;
+export const SIDEWALK_3D = SIDEWALK_STONE;
+export const LAMP_POST_3D = LAMP_POST;
 
 /** Clear colour behind everything (the ground reaches past the sky rim, so it is rarely seen). */
 export const NIGHT_BACKGROUND_COLOUR = "#0e0620";
@@ -42,10 +50,11 @@ const env = (extra: ConstructorParameters<typeof MeshLambertMaterial>[0] = {}): 
   new MeshLambertMaterial({ color: "#ffffff", vertexColors: true, ...extra });
 
 export type Materials = {
-  ground: MeshLambertMaterial;
+  deck: MeshLambertMaterial;
+  mist: MeshBasicMaterial;
   asphalt: MeshLambertMaterial;
   sidewalk: MeshLambertMaterial;
-  glow: MeshBasicMaterial;
+  streetDetail: MeshLambertMaterial;
   wall: ShaderMaterial;
   roof: MeshLambertMaterial;
   lampPost: MeshLambertMaterial;
@@ -64,35 +73,25 @@ export type Materials = {
 const actor = (colour: string, emissive = "#000000"): MeshLambertMaterial =>
   new MeshLambertMaterial({ color: colour, emissive, fog: false });
 
-/** Linear night light scale for the wall shader: radiance of a white up-facing Lambert surface. */
+/** Linear night light scale for the wall shader: radiance of a white south-facing Lambert surface (the shader adds its own shade). */
 function wallLight(): Color {
-  const [r, g, b] = lambertRadiance([1, 1, 1]);
+  const [r, g, b] = lambertRadiance([1, 1, 1], NORMAL_SOUTH);
   return new Color().setRGB(r, g, b);
 }
 
 export function createMaterials(): Materials {
-  const wall = new ShaderMaterial({
-    uniforms: UniformsUtils.merge([
-      UniformsLib.fog,
-      {
-        uRise: { value: 1 },
-        uWallLight: { value: wallLight() },
-        uBloomOnly: { value: 0 },
-        uWindowLit: { value: new Color().setRGB(WINDOW_LIT_RGB[0], WINDOW_LIT_RGB[1], WINDOW_LIT_RGB[2]) },
-        uWindowDark: { value: new Color("#1a1030") },
-      },
-    ]),
-    vertexShader: WALL_VERTEX_SHADER,
-    fragmentShader: WALL_FRAGMENT_SHADER,
-    fog: true,
-  });
+  // No window table yet: scene-world attaches one when a city exists (setWindowTable).
+  const wall = createCityWallMaterial(null);
   return {
-    ground: env({ side: DoubleSide, fog: false }),
+    deck: env({ side: DoubleSide, fog: false }),
+    // Vertex colour carries the fog colour and a 0.6 to 0 alpha; drawn after the deck, never writes depth.
+    mist: new MeshBasicMaterial({
+      color: "#ffffff", vertexColors: true, transparent: true, depthWrite: false, side: DoubleSide, fog: false,
+    }),
     asphalt: env({ side: DoubleSide }),
     sidewalk: env({ side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
-    glow: new MeshBasicMaterial({
-      color: EDGE_GLOW_3D, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-    }),
+    // Kerbs, dashes and crosswalk stripes lie on or just above other street surfaces: pull them toward the camera.
+    streetDetail: env({ side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     wall,
     roof: env(),
     lampPost: env(),
@@ -114,6 +113,56 @@ export function createMaterials(): Materials {
       color: "#9fb4ff", transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false, fog: false,
     }),
   };
+}
+
+/** R8 data texture of the lit-window flags, nearest-filtered so `texelFetch` reads exact texels. */
+export function createWindowTexture(table: WindowTable): DataTexture {
+  const tex = new DataTexture(table.flags, table.width, table.height, RedFormat, UnsignedByteType);
+  tex.minFilter = NearestFilter;
+  tex.magFilter = NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Attaches (or, with `null`, removes) the lit-window texture of a city wall material. With no table the
+ * `USE_WINDOW_TABLE` define and the texture are gone and every window is dark (Low tier, no city).
+ */
+export function setWindowTable(material: ShaderMaterial, table: WindowTable | null): void {
+  const old = material.uniforms.uLitTable as { value: DataTexture } | undefined;
+  if (old) old.value.dispose();
+  if (table) {
+    material.uniforms.uLitTable = { value: createWindowTexture(table) };
+    material.defines = { USE_WINDOW_TABLE: "" };
+  } else {
+    delete material.uniforms.uLitTable;
+    material.defines = {};
+  }
+  material.needsUpdate = true;
+}
+
+/**
+ * Wall material of the real-building city. With a table the shader reads lit windows from it;
+ * with `null` (Low tier) no texture and no `USE_WINDOW_TABLE` define exist and every window is dark.
+ */
+export function createCityWallMaterial(table: WindowTable | null): ShaderMaterial {
+  const uniforms: Record<string, { value: unknown }> = {
+    ...UniformsUtils.merge([UniformsLib.fog]),
+    uRise: { value: 1 },
+    uWallLight: { value: wallLight() },
+    uBloomOnly: { value: 0 },
+    uWindowLit: { value: new Color().setRGB(WINDOW_LIT_RGB[0], WINDOW_LIT_RGB[1], WINDOW_LIT_RGB[2]) },
+    uWindowDark: { value: new Color("#1a1030") },
+  };
+  if (table) uniforms.uLitTable = { value: createWindowTexture(table) };
+  return new ShaderMaterial({
+    uniforms,
+    defines: table ? { USE_WINDOW_TABLE: "" } : {},
+    vertexShader: CITY_WALL_VERTEX_SHADER,
+    fragmentShader: CITY_WALL_FRAGMENT_SHADER,
+    fog: true,
+  });
 }
 
 /** Releases every material (called from the renderer's dispose). */

@@ -12,8 +12,13 @@ export const DEFAULT_BBOX: Bbox = Object.freeze({
 export const DEFAULT_TIMEOUT_MS = 60000;
 export const MAX_SIDE_M = 1500;
 
+export const ONLY_MODES = ["streets", "buildings", "both"] as const;
+export type OnlyMode = (typeof ONLY_MODES)[number];
+
 export type FetchArgs = {
   shortName: string;
+  /** Which queries run: streets, buildings, or both (default). */
+  only: OnlyMode;
   bbox: Bbox;
   /** Undefined means the caller uses its default endpoint. */
   endpoint: string | undefined;
@@ -44,11 +49,11 @@ function parseBboxText(text: string): { ok: true; value: Bbox } | { ok: false; e
 }
 
 /**
- * Pure. Parses `--name`, `--bbox`, `--endpoint`, `--timeout-ms` (argv excludes node and script).
- * Checks in order: Short_Name, Bbox shape, checkBbox, side length, endpoint, timeout.
+ * Pure. Parses `--name`, `--bbox`, `--endpoint`, `--timeout-ms`, `--only` (argv excludes node and script).
+ * Checks in order: Short_Name, Bbox shape, checkBbox, side length, endpoint, timeout, only.
  */
 export function parseFetchArgs(argv: readonly string[]): ParseFetchArgsResult {
-  const known = ["--name", "--bbox", "--endpoint", "--timeout-ms"];
+  const known = ["--name", "--bbox", "--endpoint", "--timeout-ms", "--only"];
   const values = new Map<string, string>();
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i] as string;
@@ -108,5 +113,13 @@ export function parseFetchArgs(argv: readonly string[]): ParseFetchArgsResult {
     timeoutMs = Number(timeoutText);
   }
 
-  return { ok: true, value: { shortName, bbox, endpoint, timeoutMs } };
+  let only: OnlyMode = "both";
+  const onlyText = values.get("--only");
+  if (onlyText !== undefined) {
+    const match = ONLY_MODES.find((m) => m === onlyText);
+    if (!match) return fail("--only", "must be streets, buildings or both");
+    only = match;
+  }
+
+  return { ok: true, value: { shortName, only, bbox, endpoint, timeoutMs } };
 }

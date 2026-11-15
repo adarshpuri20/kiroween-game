@@ -50,7 +50,7 @@ describe("sky and ground", () => {
         const pos = dome.geometry.getAttribute("position");
         for (let i = 0; i < pos.count; i++) expect(pos.getY(i)).toBeGreaterThanOrEqual(-1e-9);
 
-        const ground = handle.scene.getObjectByName("ground") as Mesh;
+        const ground = handle.scene.getObjectByName("deck") as Mesh;
         // Task 6.1: the ground is a lit Lambert material that reads its baked colour from vertex colours.
         const mat = ground.material as MeshLambertMaterial;
         expect(mat).toBeInstanceOf(MeshLambertMaterial);
@@ -60,8 +60,11 @@ describe("sky and ground", () => {
         expect(ground.geometry.getAttribute("color")).toBeDefined();
         expect((handle.scene.background as Color).getHexString()).toBe(new Color(NIGHT_BACKGROUND_COLOUR).getHexString());
         const e = handle.data.extent;
-        expect(ground.scale.x).toBeGreaterThanOrEqual(e.maxX - e.minX + 4 * SKY_RADIUS);
-        expect(ground.scale.z).toBeGreaterThanOrEqual(e.maxY - e.minY + 4 * SKY_RADIUS);
+        // Task 9.2: the plate is gone. The deck follows the outline, so it is far smaller than the sky rim.
+        expect(ground.scale.toArray()).toEqual([1, 1, 1]);
+        ground.geometry.computeBoundingBox();
+        const bb = ground.geometry.boundingBox!;
+        expect(bb.max.x - bb.min.x).toBeLessThan(e.maxX - e.minX + 4 * SKY_RADIUS);
 
         expect(sky.getObjectByName("moon")).toBeDefined();
         expect(sky.getObjectByName("stars")).toBeDefined();

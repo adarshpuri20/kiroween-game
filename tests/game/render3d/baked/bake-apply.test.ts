@@ -6,12 +6,20 @@ import { describe, expect, it } from "vitest";
 import { bakeEnvironment, bakeLampPost, createBakeField } from "../../../../game/render3d/baked/bake-apply";
 import { BAKE } from "../../../../game/render3d/baked/bake-lighting";
 import { createMaterials } from "../../../../game/render3d/materials";
-import { renderedValue } from "../../../../game/render3d/pipeline/shading-model";
+import { BAND_B, inRange } from "../../../../game/render3d/city/environment-band";
+import { renderedValue, wallOutput } from "../../../../game/render3d/pipeline/shading-model";
+import type { CityInput } from "../../../../game/render3d/city/loader";
+import { syntheticCity } from "../../../support/synthetic-city";
 import { buildSceneData, type SceneData } from "../../../../game/render3d/scene-data";
 import { buildWorld } from "../../../../game/render3d/scene-world";
-import { inEnvironmentBand, relativeLuminance } from "../../../../game/render3d/visibility";
+import { relativeLuminance } from "../../../../game/render3d/visibility";
 import type { Maze } from "../../../../maze/types";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../../support/gaslamp";
+
+/** CityInput from synthetic blocks (already validated shape: rings and raw heights). */
+function validCity(maze: Maze): CityInput {
+  return syntheticCity(maze, true);
+}
 
 function syntheticMaze(blocks: number): Maze {
   const corridors = Array.from({ length: blocks }, (_, i) => ({
@@ -28,7 +36,8 @@ function syntheticMaze(blocks: number): Maze {
   return { seed: 7, junctions, corridors, treats: [], powerUps: [] } as unknown as Maze;
 }
 
-const NAMES = ["ground", "sidewalk", "asphalt", "walls", "roofs"] as const;
+const NAMES = ["deck", "sidewalk", "asphalt", "walls", "roofs"] as const;
+const STREET_NAMES = ["deck", "sidewalk", "asphalt"] as const;
 
 function build(data: SceneData): { scene: Scene; mesh: (n: string) => Mesh } {
   const scene = new Scene();
@@ -47,7 +56,8 @@ function meshNames(scene: Scene): string[] {
 }
 
 describe("bake at scene build (Gaslamp Stage)", () => {
-  const data = gaslampAvailable && gaslampMaze ? buildSceneData(gaslampMaze) : null;
+  // The real buildings file is not committed yet: synthetic blocks go through the production pipeline.
+  const data = gaslampAvailable && gaslampMaze ? buildSceneData(gaslampMaze, validCity(gaslampMaze)) : null;
 
   it(gaslampName("writes a colour attribute on every environment mesh"), () => {
     if (!data) return;
@@ -72,11 +82,26 @@ describe("bake at scene build (Gaslamp Stage)", () => {
     // **Validates: Requirements 17.2, 17.3, 21.7**
     if (!data) return;
     const { mesh } = build(data);
+    // Band B (task 13.1): each mesh has its class range. Baked vertices carry AO (darker) and lamp light
+    // (brighter, capped at BAKE_POOL_PEAK_LUM), so the checks are: never above max(class max, pool cap),
+    // never below the 0.01 visibility floor. Walls and roofs use the wall shader model for walls.
+    const maxOf: Record<string, number> = {
+      deck: Math.max(BAND_B.slabTop.max, BAKE.BAKE_POOL_PEAK_LUM),
+      sidewalk: Math.max(BAND_B.kerbWalk.max, BAKE.BAKE_POOL_PEAK_LUM),
+      asphalt: Math.max(BAND_B.asphalt.max, BAKE.BAKE_POOL_PEAK_LUM),
+      walls: BAND_B.wall.max,
+      roofs: BAND_B.roof.max,
+    };
+    const topCount = data.slab.deck.topVertexCount;
     for (const n of NAMES) {
       const c = colours(mesh(n).geometry);
       for (let i = 0; i < c.length; i += 3) {
-        const v = renderedValue([c[i]!, c[i + 1]!, c[i + 2]!], 1);
-        expect(inEnvironmentBand(v), `${n} vertex ${i / 3} renders at ${v}`).toBe(true);
+        const rgb: [number, number, number] = [c[i]!, c[i + 1]!, c[i + 2]!];
+        const v = n === "walls" ? relativeLuminance(wallOutput(rgb)) : renderedValue(rgb, 1);
+        expect(v, `${n} vertex ${i / 3} renders at ${v}`).toBeGreaterThanOrEqual(0.01);
+        expect(v, `${n} vertex ${i / 3} renders at ${v}`).toBeLessThanOrEqual(maxOf[n]!);
+        // The deck's bevel, side and patches are not baked: they sit in the slabTop band exactly (task 9.2 note).
+        if (n === "deck" && i / 3 >= topCount) expect(inRange(v, BAND_B.slabTop), `deck vertex ${i / 3} renders at ${v}`).toBe(true);
       }
     }
   });
@@ -113,14 +138,15 @@ describe("bake at scene build (Gaslamp Stage)", () => {
     if (!data) return;
     const { scene } = build(data);
     expect(meshNames(scene).sort()).toEqual(
-      ["asphalt", "edgeGlow", "ground", "moon", "moonHalo", "roofs", "sidewalk", "skyDome", "walls"].sort(),
+      ["asphalt", "deck", "mist", "moon", "moonHalo", "roofs", "roofsLow", "sidewalk", "skyDome", "streetDetail", "trees", "walls", "wallsLow"].sort(),
     );
     const { mesh } = build(data);
     const raw = buildSceneData(gaslampMaze!);
     expect(raw.streets.asphalt.indices.length).toBeGreaterThan(0);
     let tris = 0;
-    for (const n of ["ground", "sidewalk", "asphalt"]) tris += mesh(n).geometry.getIndex()!.count / 3;
-    const before = 2 + raw.streets.sidewalk.indices.length / 3 + raw.streets.asphalt.indices.length / 3;
+    // The deck is not refined by the bake, so its triangles are not bake extras (task 9.2).
+    for (const n of ["sidewalk", "asphalt"]) tris += mesh(n).geometry.getIndex()!.count / 3;
+    const before = raw.streets.sidewalk.indices.length / 3 + raw.streets.asphalt.indices.length / 3;
     expect(tris - before).toBeLessThanOrEqual(BAKE.ENV_EXTRA_TRIANGLES_MAX);
     // eslint-disable-next-line no-console
     console.log(`extra triangles: ${tris - before}`);
@@ -148,14 +174,12 @@ describe("bake edge cases", () => {
     expect(Array.from(c).every(Number.isFinite)).toBe(true);
   });
 
-  it("builds with no buildings", () => {
-    const none: SceneData["buildings"] = {
-      specs: [],
-      walls: { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), lit: new Float32Array(0), indices: new Uint32Array(0) },
-      roofs: { positions: new Float32Array(0), indices: new Uint32Array(0) },
-    };
-    const { mesh } = build({ ...base, buildings: none });
+  it("builds with no city: streets and deck only, no wall or roof mesh", () => {
+    expect(base.city).toBeNull();
+    const { mesh, scene } = build(base);
     expect(colours(mesh("asphalt").geometry).length).toBeGreaterThan(0);
+    expect(scene.getObjectByName("walls")).toBeUndefined();
+    expect(scene.getObjectByName("roofs")).toBeUndefined();
   });
 
   it("builds an empty maze without throwing", () => {
@@ -167,7 +191,7 @@ describe("bake edge cases", () => {
     const { mesh } = build(base);
     const r = bakeEnvironment(
       base,
-      { ground: mesh("ground").geometry.clone(), sidewalk: mesh("sidewalk").geometry.clone(), asphalt: mesh("asphalt").geometry.clone(), walls: mesh("walls").geometry.clone(), roofs: mesh("roofs").geometry.clone() },
+      { ground: mesh("deck").geometry.clone(), sidewalk: mesh("sidewalk").geometry.clone(), asphalt: mesh("asphalt").geometry.clone() },
     );
     expect(Object.keys(r).sort()).toEqual(["asphalt", "extraTriangles", "ground", "sidewalk"]);
   });
@@ -186,7 +210,7 @@ describe("bake edge cases", () => {
         const d = buildSceneData(syntheticMaze(blocks));
         const a = build(d);
         const b = build(d);
-        for (const n of NAMES) expect(Array.from(colours(a.mesh(n).geometry))).toEqual(Array.from(colours(b.mesh(n).geometry)));
+        for (const n of STREET_NAMES) expect(Array.from(colours(a.mesh(n).geometry))).toEqual(Array.from(colours(b.mesh(n).geometry)));
       }),
       { numRuns: 20 },
     );

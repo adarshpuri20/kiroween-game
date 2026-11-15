@@ -6,6 +6,7 @@ import type { WolfyForm } from "../../../game/render3d/actors";
 import { WOLFY, WOLFY_FRIGHTENED } from "../../../game/render3d/characters/wolfy";
 import { WOODY_FOOTPRINT_M } from "../../../game/render3d/characters/woody";
 import { monsterFootprint } from "../../../game/render3d/monster-rigs";
+import { syntheticCity } from "../../support/synthetic-city";
 import { createGroundDiscs, writeDisc } from "../../../game/render3d/ground-discs";
 import {
   ACTOR_FOOTPRINT_CAP_M,
@@ -104,8 +105,9 @@ describe("ground discs", () => {
     expect([0, DISC_RENDER_ORDER, PICKUP_RENDER_ORDER, ACTOR_RENDER_ORDER]).toEqual([0, 10, 15, 20]);
     if (!gaslampAvailable || !gaslampMaze) return;
     const h = buildScene(gaslampMaze);
-    expect(h.walls.renderOrder).toBe(0);
-    expect(h.roofs.renderOrder).toBe(0);
+    const city = buildScene(gaslampMaze, syntheticCity(gaslampMaze));
+    expect(city.walls?.renderOrder).toBe(0);
+    expect(city.roofs?.renderOrder).toBe(0);
     expect(h.props.treats.mesh.renderOrder).toBe(15);
     expect(h.props.powerUps.mesh.renderOrder).toBe(15);
     for (const rig of [h.woody, h.wolfy]) {

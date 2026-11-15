@@ -51,6 +51,51 @@ const BLEND_FRAGMENT = /* glsl */ `
     gl_FragColor = vec4( opacity * texel.rgb, 1.0 );
   }`;
 
+/**
+ * Renders the Bloom_Set (layers BLOOM | OCCLUDER, occluders black, no fog or background) into
+ * `target`, then restores every renderer, scene and camera setting it changed. Also used by the
+ * development-only frame-check hook to read the emitter frame before the blur.
+ */
+export function renderEmitters(
+  renderer: WebGLRenderer,
+  scene: Scene,
+  camera: PerspectiveCamera,
+  swap: MaterialSwap,
+  target: WebGLRenderTarget,
+  clearColour: Color,
+): void {
+  const savedMask = camera.layers.mask;
+  const savedBackground = scene.background;
+  const savedFog = scene.fog;
+  const savedTarget = renderer.getRenderTarget();
+  const savedAutoClear = renderer.autoClear;
+  const savedAlpha = renderer.getClearAlpha();
+  renderer.getClearColor(clearColour);
+  const savedR = clearColour.r;
+  const savedG = clearColour.g;
+  const savedB = clearColour.b;
+
+  try {
+    camera.layers.mask = BLOOM | OCCLUDER;
+    swap.apply();
+    scene.background = null;
+    scene.fog = null;
+    renderer.autoClear = false;
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(scene, camera);
+  } finally {
+    swap.restore();
+    scene.background = savedBackground;
+    scene.fog = savedFog;
+    camera.layers.mask = savedMask;
+    renderer.setClearColor(clearColour.setRGB(savedR, savedG, savedB), savedAlpha);
+    renderer.setRenderTarget(savedTarget);
+    renderer.autoClear = savedAutoClear;
+  }
+}
+
 export class SelectiveBloomPass extends Pass {
   readonly bloomTarget: WebGLRenderTarget;
   readonly bloom: UnrealBloomPass;
@@ -91,37 +136,9 @@ export class SelectiveBloomPass extends Pass {
   }
 
   render(renderer: WebGLRenderer, _writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget): void {
-    const { scene, camera, swap, clearColour } = this;
-    const savedMask = camera.layers.mask;
-    const savedBackground = scene.background;
-    const savedFog = scene.fog;
     const savedTarget = renderer.getRenderTarget();
     const savedAutoClear = renderer.autoClear;
-    const savedAlpha = renderer.getClearAlpha();
-    renderer.getClearColor(clearColour);
-    const savedR = clearColour.r;
-    const savedG = clearColour.g;
-    const savedB = clearColour.b;
-
-    try {
-      camera.layers.mask = BLOOM | OCCLUDER;
-      swap.apply();
-      scene.background = null;
-      scene.fog = null;
-      renderer.autoClear = false;
-      renderer.setRenderTarget(this.bloomTarget);
-      renderer.setClearColor(0x000000, 1);
-      renderer.clear();
-      renderer.render(scene, camera);
-    } finally {
-      swap.restore();
-      scene.background = savedBackground;
-      scene.fog = savedFog;
-      camera.layers.mask = savedMask;
-      renderer.setClearColor(clearColour.setRGB(savedR, savedG, savedB), savedAlpha);
-      renderer.setRenderTarget(savedTarget);
-      renderer.autoClear = savedAutoClear;
-    }
+    renderEmitters(renderer, this.scene, this.camera, this.swap, this.bloomTarget, this.clearColour);
 
     // Blur inside the bloom target (UnrealBloomPass blends its result back into its read buffer).
     this.bloom.render(renderer, this.bloomTarget, this.bloomTarget, 0, false);

@@ -9,8 +9,9 @@ import { badgeView } from "./agents/badge-model";
 import { createCoordinator, type Coordinator } from "./agents/coordinator";
 import type { BubbleWiring } from "./agents/bubble-wiring";
 import type { McpClient } from "./agents/mcp-client";
-import { bindReduceMotion, disposeOf, isThenable, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
+import { bindReduceMotion, disposeOf, isThenable, loadCityThen, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
 import { DEFAULT_CONFIG } from "./config";
+import type { BuildingsFile } from "../maze/buildings-file";
 import { createKeyboard, type KeyLike, type KeyTarget } from "./input/keyboard";
 import { createGameLoop, isFpsMeterEnabled, type FrameStats, type GameLoop, type Scheduler } from "./loop/game-loop";
 import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
@@ -65,6 +66,8 @@ export type AppDeps = {
   releasePreview?: () => void;
   /** Tab visibility; the idle loop stops while hidden and resumes on `subscribe` notifications. */
   visibility?: { isHidden: () => boolean; subscribe: (onChange: () => void) => () => void };
+  /** Loads the Stage's Buildings_File before the renderer is created (6.2). Resolves null on failure, never logs. */
+  loadCity?: (shortName: string) => Promise<BuildingsFile | null>;
 };
 
 export type App = {
@@ -175,20 +178,20 @@ export function createApp(deps: AppDeps): App | null {
     const stageId = resolved.value.stageId;
     const options: RendererOptions = { maze, index, config: DEFAULT_CONFIG, stageName: entry.displayName, reduceMotion: reduceMotion.get };
     deps.releasePreview?.();
-    const made = makeRenderer(options, maze.seed);
-    if (!isThenable(made)) return finishStart(made, ctx, stageId, options, labels);
-    starting = true;
-    made.then(
-      (renderer) => {
-        starting = false;
-        if (disposed || appState.screen !== "start") return discard(renderer);
-        finishStart(renderer, ctx, stageId, options, labels);
-      },
-      () => {
-        starting = false;
-        if (!disposed) fail("Could not start the game");
-      },
-    );
+    starting = true; // also covers the building-file load, so a second start is ignored
+    // The building file is awaited before the renderer exists and handed to the scene build.
+    loadCityThen(deps.loadCity, resolved.value.preset.shortName, (city) => {
+      starting = false;
+      if (disposed || appState.screen !== "start") return;
+      const made = makeRenderer(options, maze.seed, city);
+      if (!isThenable(made)) return finishStart(made, ctx, stageId, options, labels);
+      starting = true;
+      const done = (): void => { starting = false; };
+      made.then(
+        (renderer) => { done(); if (disposed || appState.screen !== "start") return discard(renderer); finishStart(renderer, ctx, stageId, options, labels); },
+        () => { done(); if (!disposed) fail("Could not start the game"); },
+      );
+    });
   }
 
   function discard(renderer: Renderer): void {

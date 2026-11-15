@@ -82,8 +82,11 @@ describe("render3d import rules", () => {
       .filter((f) => !rel(f).startsWith("game/render3d/"))
       .filter((f) => RENDER3D_DYNAMIC.test(code(f)))
       .map(rel);
-    const allowed = ["game/render3d-loader.ts"];
+    // main.ts also holds the development-only frame-check hook import (guarded by import.meta.env.DEV;
+    // checked in frame-check-metrics.test.ts).
+    const allowed = ["game/render3d-loader.ts", "game/main.ts"];
     expect(holders.filter((h) => !allowed.includes(h))).toEqual([]);
+    if (holders.includes("game/main.ts")) expect(code(resolve(ROOT, "game/main.ts")).match(/import\s*\(\s*["'][^"']*render3d\//g)).toHaveLength(1);
   });
 
   it("imports only the allow-listed three/examples/jsm modules, by path (no SMAAPass, no barrels)", () => {

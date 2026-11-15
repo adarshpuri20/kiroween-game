@@ -12,7 +12,9 @@ import {
 } from "../../../../game/render3d/baked/bake-lighting";
 import { ASPHALT_3D, NIGHT_GROUND_COLOUR, SIDEWALK_3D } from "../../../../game/render3d/materials";
 import { hexToLinear, renderedValue } from "../../../../game/render3d/pipeline/shading-model";
-import { ENV_VALUE_MIN } from "../../../../game/render3d/visibility";
+
+/** Lowest rendered luminance any environment surface may reach (visibility floor). */
+const VISIBILITY_FLOOR = 0.01;
 
 describe("bake maths anchors", () => {
   it("poolFalloff is 1 at the lamp and 0 at and beyond the radius", () => {
@@ -45,7 +47,7 @@ describe("POOL_GAIN tuning", () => {
     const c = bakeVertexColour(hexToLinear(hex), 1, 0);
     const lum = renderedValue(c, 1);
     expect(lum).toBeLessThanOrEqual(BAKE.BAKE_POOL_PEAK_LUM);
-    expect(lum).toBeGreaterThanOrEqual(ENV_VALUE_MIN);
+    expect(lum).toBeGreaterThanOrEqual(VISIBILITY_FLOOR);
   });
 });
 

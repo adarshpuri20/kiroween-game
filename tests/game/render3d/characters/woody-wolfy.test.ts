@@ -7,7 +7,8 @@ import type { CharSet, FormKey } from "../../../../game/render3d/characters/part
 import { WOODY, WOODY_COLOURS } from "../../../../game/render3d/characters/woody";
 import { WOLFY, WOLFY_COLOURS } from "../../../../game/render3d/characters/wolfy";
 import { ASPHALT_RENDERED_MAX_LUM, hexToLinear } from "../../../../game/render3d/pipeline/shading-model";
-import { ACTOR_SAT_MIN, ENV_VALUE_MAX, hslSaturation, relativeLuminance } from "../../../../game/render3d/visibility";
+import { ACTOR_SAT_MIN, hslSaturation, relativeLuminance } from "../../../../game/render3d/visibility";
+import { BAND_B } from "../../../../game/render3d/city/environment-band";
 import { WOODY_DISC_COLOUR } from "../../../../game/render3d/readability";
 import {
   ACTOR_TRIANGLE_CAP, FORM_KEYS, builtForm, formBox, hasFrontCue, mainBody, thirdsValue, totalTriangles,
@@ -111,7 +112,7 @@ describe("Wolfy", () => {
   });
 
   it("frightened and den body Value is above the Environment band", () => {
-    for (const k of ["frightened", "den"] as const) expect(lum(mainBody(WOLFY[k]).colour)).toBeGreaterThan(ENV_VALUE_MAX);
+    for (const k of ["frightened", "den"] as const) expect(lum(mainBody(WOLFY[k]).colour)).toBeGreaterThan(Math.max(BAND_B.wall.max, BAND_B.roof.max));
   });
 });
 

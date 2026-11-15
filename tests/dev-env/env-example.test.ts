@@ -49,7 +49,8 @@ describe(".env.example", () => {
     const listed = listedVariables();
     // npm_* variables are set by npm itself (e.g. npm_execpath), not configured by users.
     const missing = [...variablesRead()]
-      .filter(([name]) => !name.startsWith("npm_") && !listed.has(name))
+      // DEV is Vite's built-in `import.meta.env.DEV` flag, not a user variable.
+      .filter(([name]) => !name.startsWith("npm_") && name !== "DEV" && !listed.has(name))
       .map(([name, file]) => `${name} (read in ${file})`);
     expect(missing, `Missing from .env.example: ${missing.join(", ")}`).toEqual([]);
   });

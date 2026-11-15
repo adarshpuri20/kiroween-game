@@ -158,7 +158,7 @@ describe("runFetchPreset success", () => {
   it("makes one POST with User-Agent, writes .tmp, then renames to the preset path", async () => {
     const elements = [{ type: "node", id: 1, lat: 32.71, lon: -117.16 }];
     const s = setup(okJson({ elements }));
-    const code = await runFetchPreset(["--name", "gaslamp"], s.deps);
+    const code = await runFetchPreset(["--name", "gaslamp", "--only", "streets"], s.deps);
     expect(code).toBe(0);
 
     expect(s.calls).toHaveLength(1);

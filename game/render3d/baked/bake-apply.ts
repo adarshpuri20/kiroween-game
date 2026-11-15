@@ -19,7 +19,9 @@ import { hexToLinear } from "../pipeline/shading-model";
 import type { SceneData } from "../scene-data";
 import { aoFactorGround, aoFactorWall, bakeVertexColour, BAKE } from "./bake-lighting";
 import { subdivideForBake, type BakeZones, type Pt2, type Rect } from "./env-geometry";
+// Rect stays for the cell index below.
 import type { Vec3 } from "../visibility";
+import { distanceToSegment, pointInRing, type Ring } from "../city/ring";
 
 const GRID_M = 8;
 
@@ -40,18 +42,18 @@ export type BakeField = {
   distToLamp(x: number, z: number): number;
 };
 
-/** Footprint rectangles from the merged roof buffer (4 vertices per rectangle). */
-export function footprintRects(roofs: SceneData["buildings"]["roofs"]): Rect[] {
-  const out: Rect[] = [];
-  const p = roofs.positions;
-  for (let k = 0; k + 11 < p.length; k += 12) {
-    const xa = p[k] as number;
-    const xb = p[k + 3] as number;
-    const za = p[k + 2] as number;
-    const zb = p[k + 8] as number;
-    out.push({ x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(za, zb), z1: Math.max(za, zb) });
+function ringBox(ring: Ring): Rect {
+  let x0 = Infinity;
+  let z0 = Infinity;
+  let x1 = -Infinity;
+  let z1 = -Infinity;
+  for (const [x, z] of ring) {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    z0 = Math.min(z0, z);
+    z1 = Math.max(z1, z);
   }
-  return out;
+  return { x0, z0, x1, z1 };
 }
 
 type Cells = { at(x: number, z: number): readonly number[] };
@@ -76,21 +78,33 @@ function cellIndex(boxes: readonly Rect[], reach: number): Cells {
   return { at: (x, z) => map.get(key(Math.floor(x / GRID_M), Math.floor(z / GRID_M))) ?? [] };
 }
 
-export function createBakeField(data: SceneData): BakeField {
-  const lamps: Pt2[] = data.lamps.map((l) => ({ x: l.x, z: l.z }));
-  const rects = footprintRects(data.buildings.roofs);
-  const lampCells = cellIndex(lamps.map((l) => ({ x0: l.x, x1: l.x, z0: l.z, z1: l.z })), BAKE.POOL_RADIUS_M);
-  const rectCells = cellIndex(rects, BAKE.AO_RADIUS_M);
-  return {
-    zones: { lamps, rects },
-    distToFootprint(x, z) {
-      let best = Infinity;
-      for (const i of rectCells.at(x, z)) {
-        const r = rects[i] as Rect;
-        best = Math.min(best, Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1)));
+/**
+ * Metres to the nearest footprint polygon: 0 inside (or on the boundary), else the distance to the
+ * nearest edge. Infinity beyond AO_RADIUS_M of every ring. Uses the 8 m bucket grid.
+ */
+export function createFootprintDistance(rings: readonly Ring[]): (x: number, z: number) => number {
+  const cells = cellIndex(rings.map(ringBox), BAKE.AO_RADIUS_M);
+  return (x, z) => {
+    const p: [number, number] = [x, z];
+    let best = Infinity;
+    for (const i of cells.at(x, z)) {
+      const ring = rings[i] as Ring;
+      if (pointInRing(p, ring)) return 0;
+      for (let k = 0; k < ring.length; k++) {
+        best = Math.min(best, distanceToSegment(p, ring[k] as [number, number], ring[(k + 1) % ring.length] as [number, number]));
       }
-      return best;
-    },
+    }
+    return best;
+  };
+}
+
+export function createBakeField(data: Pick<SceneData, "lamps"> & { city?: { footprintRings: readonly Ring[] } | null }): BakeField {
+  const lamps: Pt2[] = data.lamps.map((l) => ({ x: l.x, z: l.z }));
+  const lampCells = cellIndex(lamps.map((l) => ({ x0: l.x, x1: l.x, z0: l.z, z1: l.z })), BAKE.POOL_RADIUS_M);
+  const distToFootprint = createFootprintDistance(data.city?.footprintRings ?? []);
+  return {
+    zones: { lamps },
+    distToFootprint,
     distToLamp(x, z) {
       let best = Infinity;
       for (const i of lampCells.at(x, z)) {
@@ -108,6 +122,8 @@ type Kind = "ground" | "wall" | "roof" | "post";
 function writeColours(g: BufferGeometry, kind: Kind, hex: string, field: BakeField): void {
   const pos = g.getAttribute("position");
   if (!pos) return;
+  // City walls and roofs arrive with palette colours and a height gradient (city/facade.ts): keep them.
+  if ((kind === "wall" || kind === "roof") && g.getAttribute("color")) return;
   const albedo: Vec3 = hexToLinear(hex);
   const out = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
@@ -145,7 +161,7 @@ function refine(g: BufferGeometry, field: BakeField): BufferGeometry {
   const pos = g.getAttribute("position");
   const idx = g.getIndex();
   if (!pos || !idx || field.zones.lamps.length === 0) return g;
-  const r = subdivideForBake(pos.array, idx.array, BAKE.CELL_M, { lamps: field.zones.lamps, rects: [] });
+  const r = subdivideForBake(pos.array, idx.array, BAKE.CELL_M, { lamps: field.zones.lamps });
   const out = new BufferGeometry();
   out.setAttribute("position", new BufferAttribute(r.positions, 3));
   out.setIndex(new BufferAttribute(r.indices, 1));
@@ -159,8 +175,8 @@ export type BakeInput = {
   ground: BufferGeometry;
   sidewalk: BufferGeometry;
   asphalt: BufferGeometry;
-  walls: BufferGeometry;
-  roofs: BufferGeometry;
+  walls?: BufferGeometry;
+  roofs?: BufferGeometry;
 };
 export type BakeResult = {
   ground: BufferGeometry;
@@ -180,14 +196,14 @@ export function bakeEnvironment(data: SceneData, input: BakeInput, albedo = ENV_
   writeColours(ground, "ground", albedo.ground, field);
   writeColours(sidewalk, "ground", albedo.sidewalk, field);
   writeColours(asphalt, "ground", albedo.asphalt, field);
-  writeColours(input.walls, "wall", albedo.wall, field);
-  writeColours(input.roofs, "roof", albedo.roof, field);
+  if (input.walls) writeColours(input.walls, "wall", albedo.wall, field);
+  if (input.roofs) writeColours(input.roofs, "roof", albedo.roof, field);
   const extraTriangles = triangles(ground) + triangles(sidewalk) + triangles(asphalt) - before;
   return { ground, sidewalk, asphalt, extraTriangles };
 }
 
 /** Lamp post AO: the base is darker. The geometry is shared by every post, so there is no pool term. */
 export function bakeLampPost(geometry: BufferGeometry, hex: string = ENV_ALBEDO.lampPost): void {
-  const field = createBakeField({ lamps: [], buildings: { roofs: { positions: new Float32Array(0) } } } as unknown as SceneData);
+  const field = createBakeField({ lamps: [] });
   writeColours(geometry, "post", hex, field);
 }

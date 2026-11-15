@@ -8,7 +8,7 @@ import { WOLFY_HEIGHT, WOODY_HEIGHT } from "../../../game/render3d/actors";
 import { WOODY_FOOTPRINT_M } from "../../../game/render3d/characters/woody";
 import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import {
-  actorScaleFactor, discDiameter, WOLFY_DISC_COLOUR, WOODY_DISC_COLOUR,
+  actorScaleFactor, DISC_MAX_M, discDiameter, WOLFY_DISC_COLOUR, WOODY_DISC_COLOUR,
 } from "../../../game/render3d/readability";
 import { applyView, buildScene, updateScene } from "../../../game/render3d/scene";
 import { MONSTER_HEIGHTS, monsterFootprint } from "../../../game/render3d/monster-rigs";
@@ -115,7 +115,7 @@ describe("updateScene", () => {
       // Instance matrices are Float32.
       expect(pos.x).toBeCloseTo(p.x, 3);
       expect(pos.z).toBeCloseTo(p.z, 3);
-      expect(scl.x * 2).toBeCloseTo(discDiameter(foot, f), 3);
+      expect(scl.x * 2).toBeCloseTo(Math.min(discDiameter(foot, f), DISC_MAX_M), 3);
     });
     expect(scene.discs.colours.slice(0, 2)).toEqual([WOODY_DISC_COLOUR, WOLFY_DISC_COLOUR]);
     expect(scene.scene.children).toContain(scene.discs.mesh);

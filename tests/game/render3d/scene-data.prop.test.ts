@@ -67,7 +67,8 @@ describe("buildSceneData", () => {
 
   it("an empty maze gives empty data without error", () => {
     const d = buildSceneData({ seed: 1, junctions: [], corridors: [], treats: [], powerUps: [] } as unknown as Maze);
-    expect(d.buildings.specs).toEqual([]);
+    expect(d.city).toBeNull();
+    expect(d.trees).toEqual([]);
     expect(d.lamps).toEqual([]);
   });
 });

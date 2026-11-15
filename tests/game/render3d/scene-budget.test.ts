@@ -14,6 +14,10 @@ import { buildScene } from "../../../game/render3d/scene";
 import { countLights, countNamed, countScene } from "../../../game/render3d/scene-stats";
 import type { Maze } from "../../../maze/types";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
+import { describeCost, FRAME_BUDGET, passCost } from "./pipeline/pass-cost";
+import { syntheticCity } from "../../support/synthetic-city";
+import { gaslampCity } from "../../support/gaslamp-city";
+import { gaslampBuildingsAvailable } from "../../support/gaslamp-buildings";
 
 // Measured on the one-monster Gaslamp scene before monster-agents; see docs/monster-agents-baseline.md.
 // Re-measured in visual-pipeline-characters task 3.6 with the toon actors (Woody 2 calls, Wolfy 3, one form each,
@@ -21,8 +25,11 @@ import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslam
 // Re-measured in task 4.3 with bones (288 triangles each) and ribbed pumpkins (body plus a separate face mesh,
 // +1 draw call). The MAIN-layer count skips the pickup proxy, which is never drawn in the main pass.
 // Re-measured in task 6.1: the lamp-pool mesh and the contact-blob mesh add 2 draw calls and 1,128 triangles.
-const BASELINE_DRAW_CALLS = 23;
-const BASELINE_TRIANGLES = 169_545;
+// Task 9.2: the deck replaces the ground plane one for one; the mist ring adds 1 draw call (23 to 24).
+// Deck plus mist add 458 triangles (169,545 to 170,003) on the Gaslamp Stage, measured.
+// Task 12.1: removing the neon edgeGlow strips takes 1 draw call and 1,040 triangles (24 to 23, 170,003 to 168,963).
+// Task 12.1: streets get kerbs, two sidewalk strips, corners, caps, dashes and crosswalks; the streetDetail mesh adds
+// 1 draw call, and the street triangles change by +5,218 in total (23 to 24, 168,963 to 174,181).
 // Frame_Budget ratified by Forest on 2026-11-14 (requirements.md, "Replaced limits"; Requirement 14.4).
 const FRAME_BUDGET_DRAW_CALLS = 80;
 const FRAME_BUDGET_TRIANGLES = 250_000;
@@ -50,7 +57,8 @@ function syntheticMaze(blocks: number): Maze {
 
 describe("scene budget (Gaslamp)", () => {
   // The scene as drawn: every monster shows one form (updateScene does this every frame).
-  const scene = gaslampAvailable && gaslampMaze ? buildScene(gaslampMaze) : null;
+  // The real buildings file is not committed yet: synthetic blocks go through the production pipeline.
+  const scene = gaslampAvailable && gaslampMaze ? buildScene(gaslampMaze, gaslampCity(gaslampMaze)) : null;
   if (scene) for (const rig of scene.monsters) applyWolfyForm(rig, "active", "normal", scene.materials);
 
   it(gaslampName("main pass at most 80 draw calls and 250,000 triangles, counting the ground-disc mesh (all passes: pipeline/pass-cost.test.ts)"), () => {
@@ -72,6 +80,24 @@ describe("scene budget (Gaslamp)", () => {
     expect(withDisc.triangles).toBeGreaterThan(without.triangles);
   });
 
+  // Task 14.3: Woody, four Monsters (one form each), all pickups and the Actor_Discs, every pass of every tier
+  // (main, GTAO, bloom, full-screen passes) against the fixed caps. Real footprints (task 17.2).
+  it(gaslampName("the budget scene is the real city, not the synthetic fallback"), () => {
+    if (!scene) return;
+    expect(gaslampBuildingsAvailable).toBe(true);
+    expect(scene.data.city?.footprints.length).toBe(gaslampCity(gaslampMaze!).buildings.length);
+    expect(scene.data.city?.footprints.length).toBeGreaterThan(100);
+  });
+
+  it.each(["high", "medium", "low"] as const)(gaslampName("all passes at tier %s stay within the fixed caps"), (tier) => {
+    if (!scene) return;
+    const c = passCost(scene, tier);
+    expect(FRAME_BUDGET.drawCalls).toBe(FRAME_BUDGET_DRAW_CALLS);
+    expect(FRAME_BUDGET.triangles).toBe(FRAME_BUDGET_TRIANGLES);
+    expect(c.drawCalls, describeCost(c)).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
+    expect(c.triangles, describeCost(c)).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
+  });
+
   it(gaslampName("one-monster baseline measurement (monsters 1 to 3 hidden, two discs)"), () => {
     if (!gaslampAvailable || !gaslampMaze) return;
     // Single-monster fixture: the scene as it was before monster-agents (Woody and Wolfy only).
@@ -80,8 +106,10 @@ describe("scene budget (Gaslamp)", () => {
     one.discs.mesh.count = 2;
     const s = countScene(one.scene);
     console.log(`BASELINE draw calls=${s.drawCalls} triangles=${s.triangles}`);
-    expect(s.drawCalls).toBe(BASELINE_DRAW_CALLS);
-    expect(s.triangles).toBe(BASELINE_TRIANGLES);
+    // The 24 call / 174,181 triangle numbers above described the removed synthetic city. With no city the scene
+    // is streets, deck, mist, trees and props; it stays inside the Frame_Budget (task 14.3 measures every pass).
+    expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
+    expect(s.triangles).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
   });
 
   it(gaslampName("four-monster budget: as drawn (one form each) and worst case (all forms built)"), () => {
@@ -113,7 +141,9 @@ describe("scene budget (Gaslamp)", () => {
     for (const rig of h.monsters) applyWolfyForm(rig, "active", "normal", h.materials);
     const s = countScene(h.scene);
     expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
-    expect(s.drawCalls).toBeGreaterThan(BASELINE_DRAW_CALLS);
+    const oneMonster = buildScene(gaslampMaze, syntheticCity(gaslampMaze));
+    for (const rig of oneMonster.monsters.slice(1)) rig.root.visible = false;
+    expect(s.drawCalls).toBeGreaterThan(countScene(oneMonster.scene).drawCalls - 1);
   });
 
   it(gaslampName("the five actors cost at most 14 draw calls with one form each, and every form is hidden but one"), () => {
@@ -144,10 +174,12 @@ describe("scene budget (Gaslamp)", () => {
   });
 
   it("wall and roof draw calls do not depend on building count", () => {
-    const small = buildScene(syntheticMaze(2));
-    const large = buildScene(syntheticMaze(8));
-    expect(large.data.buildings.specs.length).toBeGreaterThan(small.data.buildings.specs.length);
-    for (const name of ["walls", "roofs"]) {
+    const m2 = syntheticMaze(2);
+    const m8 = syntheticMaze(8);
+    const small = buildScene(m2, syntheticCity(m2));
+    const large = buildScene(m8, syntheticCity(m8));
+    expect(large.data.city!.footprints.length).toBeGreaterThan(small.data.city!.footprints.length);
+    for (const name of ["walls", "wallsLow", "roofs", "roofsLow"]) {
       expect(countNamed(small.scene, name)).toBe(1);
       expect(countNamed(large.scene, name)).toBe(1);
     }

@@ -1,5 +1,5 @@
 // Three scene assembly. buildScene needs no GL context; updateScene writes into existing objects only.
-import { Scene, Vector2, type BufferGeometry, type DataTexture, type Mesh, type ShaderMaterial } from "three";
+import { Scene, Vector2, type BufferGeometry, type DataTexture, type InstancedMesh, type Mesh, type ShaderMaterial } from "three";
 import type { Maze } from "../../maze/types";
 import { buildMazeIndex, positionToXY, type MazeIndex } from "../../planner/maze-index";
 import { DEFAULT_CONFIG, type GameConfig } from "../config";
@@ -26,12 +26,15 @@ import { createLampPools, disposeLampPools, updateLampPools, type LampPools } fr
 import { BLOOM, MAIN } from "./pipeline/layers";
 import { createGroundDiscs, disposeGroundDiscs, writeDisc, type GroundDiscs } from "./ground-discs";
 import {
-  actorScaleFactor, discColour, discDiameter, discPulse, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
+  actorScaleFactor, DISC_MAX_M, discColour, discDiameter, discPulse, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
   POWERUP_WIDTH_M,
   TREAT_TARGET_PX, TREAT_WIDTH_M,
 } from "./readability";
 import { introProgress, introRise } from "./intro";
-import { disposeMaterials, createMaterials, type Materials } from "./materials";
+import { disposeMaterials, createMaterials, setWindowTable, type Materials } from "./materials";
+import type { CityInput } from "./city/loader";
+import { setTreeSway } from "./city/tree-mesh";
+import type { QualityTier } from "./quality/tier-selector";
 import { buildSceneData, type SceneData } from "./scene-data";
 import {
   createProps, markPickupsDirty, updateBats, updateLamps, updatePickups, type Props, type View,
@@ -52,8 +55,12 @@ export type SceneHandle = {
   monsters: MonsterRig[];
   /** Same object as monsters[0]. */
   wolfy: MonsterRig;
-  walls: Mesh;
-  roofs: Mesh;
+  /** Null with no city. */
+  walls: Mesh | null;
+  roofs: Mesh | null;
+  roofsLow: Mesh | null;
+  /** Instanced trees, or null when there are none. Hidden on the Low tier. */
+  trees: InstancedMesh | null;
   /** Half the extent diagonal in metres. */
   radius: number;
   /** Camera and canvas for the bat-avoids-actors rule. Set by the renderer after each fit. */
@@ -85,8 +92,8 @@ export type SceneHandle = {
 
 const MONSTER_KINDS: readonly ActorKind[] = ["wolfy", "drac", "mummie", "franky"];
 
-export function buildScene(maze: Maze): SceneHandle {
-  const data = buildSceneData(maze);
+export function buildScene(maze: Maze, city: CityInput | null = null): SceneHandle {
+  const data = buildSceneData(maze, city);
   const materials = createMaterials();
   const scene = new Scene();
   const world = buildWorld(scene, data, materials);
@@ -103,10 +110,10 @@ export function buildScene(maze: Maze): SceneHandle {
   const e = data.extent;
   const radius = Math.hypot(e.maxX - e.minX, e.maxY - e.minY) / 2;
   setFogForCamera(scene, radius * 2, radius);
-  const meshNamed = (n: string): Mesh => world.group.getObjectByName(n) as Mesh;
   return {
     scene, data, index: buildMazeIndex(maze), seed: maze.seed, config: DEFAULT_CONFIG, materials, props,
-    woody, monsters, wolfy: monsters[0]!, walls: meshNamed("walls"), roofs: meshNamed("roofs"), radius, view: null,
+    woody, monsters, wolfy: monsters[0]!, walls: world.walls, roofs: world.roofs, roofsLow: world.roofsLow,
+    trees: world.trees, radius, view: null,
     facing: { woody: 0, wolfy: 0, monsters: monsters.map(() => 0) },
     actors: [{ x: 0, y: 0, z: 0 }, ...monsters.map(() => ({ x: 0, y: 0, z: 0 }))],
     discs, pickupScales: { treat: 1, powerUp: 1 },
@@ -114,9 +121,22 @@ export function buildScene(maze: Maze): SceneHandle {
     gradientMap: shared.gradientMap, viewportCss: shared.viewportCss,
     pose: { swing: 0, bob: 0, tail: 0, ear: 0, lean: 0 },
     pools, blobs,
-    occluders: [meshNamed("roofs")],
+    occluders: world.roofsLow ? [world.roofsLow] : [],
     bloomUniforms: (materials.wall as ShaderMaterial).uniforms as { uBloomOnly: { value: number } },
   };
+}
+
+/**
+ * Applies the quality tier to the city: Low draws no trees and no window table (all windows dark);
+ * Medium and High draw both.
+ */
+export function setCityTier(h: SceneHandle, tier: QualityTier): void {
+  if (h.trees) h.trees.visible = tier !== "low";
+  if (!h.data.city) return;
+  const wall = h.materials.wall as ShaderMaterial;
+  const has = wall.uniforms.uLitTable !== undefined;
+  if (tier === "low" && has) setWindowTable(wall, null);
+  else if (tier !== "low" && !has) setWindowTable(wall, h.data.city.windows);
 }
 
 /** Stores the fitted view, recomputes the pickup scales and marks the pickup buffers dirty. */
@@ -139,7 +159,7 @@ function writeActorDisc(
   h: SceneHandle, i: number, x: number, z: number, footprintM: number, factor: number, colour: string,
   tick: number, reduceMotion: boolean,
 ): void {
-  writeDisc(h.discs, i, x, z, discDiameter(footprintM, factor) * discPulse(tick, reduceMotion), colour);
+  writeDisc(h.discs, i, x, z, Math.min(discDiameter(footprintM, factor) * discPulse(tick, reduceMotion), DISC_MAX_M), colour);
 }
 
 /** Writes the actor pose into the rig uniforms, `inner.position.y` and `inner.rotation.z` (numbers only, no allocation). */
@@ -170,7 +190,9 @@ export function updateScene(
   const progress = state.resetEpoch > 0 ? 1 : introProgress(tick, rate, reduceMotion);
   const rise = introRise(progress, 0);
   (h.materials.wall as ShaderMaterial).uniforms.uRise!.value = rise;
-  h.roofs.scale.y = rise;
+  if (h.roofs) h.roofs.scale.y = rise;
+  if (h.roofsLow) h.roofsLow.scale.y = rise;
+  if (h.trees) setTreeSway(h.trees, tick, reduceMotion);
 
   const w = interpolatedXY(h.index, prev, state, "woody", alpha);
   const wp = toScene(w.x, w.y, 0);

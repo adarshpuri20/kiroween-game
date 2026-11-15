@@ -10,18 +10,21 @@ import { drawHudLayer } from "../render/hud-layer";
 import type { CanvasSize } from "../render/layout";
 import type { Renderer, RendererOptions } from "../render/renderer";
 import type { GameState } from "../sim/state";
-import { bufferRatio, fitCamera, FOV_DEG, idleDrift, RENDER3D_MARGIN, TILT_DEG, type CameraPose } from "./camera";
+import { bufferRatio, fitCameraToPoints, FOV_DEG, idleDrift, slabFitMargins, TILT_DEG, type CameraPose } from "./camera";
+import { validateCity } from "./city/loader";
+import type { BuildingsFile } from "../../maze/buildings-file";
 import { monsterAnchors3d } from "./anchors";
 import { watchContext } from "./context-loss";
 import { setBlobTier } from "./contact-blobs";
 import { introProgress, introTiltDeg } from "./intro";
+import { registerFrameCheckTarget } from "./frame-check/target";
 import { MaterialSwap } from "./pipeline/material-swap";
 import { createPipeline, type PipelineHandle, type PipelineOptions } from "./pipeline/pipeline";
 import { measureRender } from "./quality/probe-measure";
 import { parseQualityOverride } from "./quality/quality-override";
 import { createTierController } from "./quality/tier-controller";
 import type { QualityTier } from "./quality/tier-selector";
-import { applyFog, applyView, buildScene, disposeScene, updateScene } from "./scene";
+import { applyFog, applyView, buildScene, disposeScene, setCityTier, updateScene } from "./scene";
 import { createVignette } from "./vignette";
 
 export type Renderer3DOptions = RendererOptions & {
@@ -33,6 +36,8 @@ export type Renderer3DOptions = RendererOptions & {
   seed: number;
   /** Called once when the WebGL context is lost; the app swaps to Renderer_2D. */
   onContextLost: () => void;
+  /** The Stage's loaded Buildings_File, or null/absent for streets, slab and trees only. */
+  city?: BuildingsFile | null;
   /** `location.search`, read for `?quality=`. Default "". */
   search?: string;
   /** Millisecond clock for the Tier_Probe, supplied from the edge (main.ts). Default: a clock that never advances. */
@@ -69,7 +74,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   gl.toneMapping = ACESFilmicToneMapping;
   gl.outputColorSpace = SRGBColorSpace;
   gl.shadowMap.enabled = false;
-  const handle = buildScene(maze);
+  const handle = buildScene(maze, options.city ? validateCity(options.city, maze) : null);
   const vignette = createVignette();
   const swap = new MaterialSwap(handle.occluders, handle.bloomUniforms);
   const camera = new PerspectiveCamera(FOV_DEG, 4 / 3, 1, 2000);
@@ -81,7 +86,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
 
   let size: CanvasSize = { width: 800, height: 600 };
   let dpr = 1;
-  let pose: CameraPose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
+  let pose: CameraPose = fitCameraToPoints(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG);
   let distance = 1;
   let disposed = false;
   let lastPrev: GameState | null = null;
@@ -91,7 +96,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   let seenTick = -1;
 
   function refit(): void {
-    pose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
+    pose = fitCameraToPoints(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG);
     const t = pose.target;
     const p = pose.position;
     distance = Math.hypot(p.x - t.x, p.y - t.y, p.z - t.z);
@@ -131,6 +136,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     if (next.fellBack) forcedLow = true;
     next.resize(size.width, size.height, dpr);
     setBlobTier(handle.blobs, next.tier);
+    setCityTier(handle, next.tier);
     pipeline = next;
     return next;
   }
@@ -162,6 +168,9 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   }
 
   refit();
+  if (import.meta.env.DEV) {
+    registerFrameCheckTarget({ gl, camera, handle, swap, render: renderFrame, place: () => placeCamera(TILT_DEG) });
+  }
 
   return {
     get size() {
@@ -219,6 +228,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     dispose() {
       if (disposed) return;
       disposed = true;
+      if (import.meta.env.DEV) registerFrameCheckTarget(null);
       unwatch();
       pipeline?.dispose();
       pipeline = null;

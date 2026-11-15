@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import type { CharSet, FormKey } from "../../../../game/render3d/characters/parts";
-import { ACTOR_SAT_MIN, ENV_VALUE_MAX, hslSaturation } from "../../../../game/render3d/visibility";
+import { ACTOR_SAT_MIN, hslSaturation } from "../../../../game/render3d/visibility";
+import { BAND_B } from "../../../../game/render3d/city/environment-band";
 import { ASPHALT_RENDERED_MAX_LUM } from "../../../../game/render3d/pipeline/shading-model";
 import { palette } from "../../../../game/render/palette";
 import {
@@ -110,7 +111,7 @@ describe.each(cases)("$label", ({ set, slot, form, label, name }) => {
 
   if (form !== "active") {
     it("body Value is above the Environment_Value_Band", () => {
-      expect(litLuminance(mainBody(set, form).colour)).toBeGreaterThan(ENV_VALUE_MAX);
+      expect(litLuminance(mainBody(set, form).colour)).toBeGreaterThan(Math.max(BAND_B.wall.max, BAND_B.roof.max));
     });
   }
 });

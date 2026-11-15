@@ -13,11 +13,13 @@ import { Color, Matrix4, type BufferGeometry, type InstancedMesh, type Mesh, typ
 import { DEFAULT_CONFIG } from "../../game/config";
 import type { CanvasSize } from "../../game/render/layout";
 import { createRound, type GameState } from "../../game/sim/state";
-import { fitCamera, projectToCanvas, RENDER3D_MARGIN, TILT_DEG, type CameraPose } from "../../game/render3d/camera";
+import { fitCameraToPoints, projectToCanvas, slabFitMargins, TILT_DEG, type CameraPose } from "../../game/render3d/camera";
+import { syntheticCity } from "./synthetic-city";
+import type { CityInput } from "../../game/render3d/city/loader";
 import { RIM_COLOUR, rimTerm } from "../../game/render3d/characters/rim";
 import { ACTOR_LIFT, GRADIENT_BANDS } from "../../game/render3d/characters/toon";
-import { MOON_POSITION } from "../../game/render3d/lighting";
-import { hexToLinear, lambertRadiance } from "../../game/render3d/pipeline/shading-model";
+import { KEY_DIR } from "../../game/render3d/lighting";
+import { hexToLinear, lambertRadiance, NORMAL_SOUTH, WALL_SHADE_SOUTH } from "../../game/render3d/pipeline/shading-model";
 import type { QualityTier } from "../../game/render3d/quality/tier-selector";
 import { applyView, buildScene, updateScene, type SceneHandle } from "../../game/render3d/scene";
 import { buildMazeIndex } from "../../planner/maze-index";
@@ -38,8 +40,6 @@ export const ACTOR_IDS: Readonly<Record<ActorName, PixelId>> = {
   woody: ID.WOODY, wolfy: ID.WOLFY, drac: ID.DRAC, mummie: ID.MUMMIE, franky: ID.FRANKY,
 };
 
-/** The GL pipeline draws the neon strip over the asphalt with a polygon offset; this is its depth equivalent. */
-const GLOW_DEPTH_BIAS = 2e-5;
 const GROUND_HEIGHT_MAX_M = 0.5;
 const BODY_RADIUS_OF_BLOB = 0.5;
 
@@ -65,25 +65,27 @@ function colourOf(geo: BufferGeometry, mesh: Mesh): { attr: ArrayLike<number> | 
 }
 
 /** Lit radiance of `albedo` (linear) plus an optional emissive, as three floats. */
-function lit(albedo: Vec3t, emissive: Vec3t = [0, 0, 0]): Vec3t {
-  const l = lambertRadiance(albedo);
-  return [l[0] + emissive[0], l[1] + emissive[1], l[2] + emissive[2]];
+function lit(albedo: Vec3t, emissive: Vec3t = [0, 0, 0], wall = false): Vec3t {
+  // Walls are drawn by the wall shader: south-facing light times its shade (shading-model.ts WALL_SHADE_SOUTH).
+  const l = wall ? lambertRadiance(albedo, NORMAL_SOUTH) : lambertRadiance(albedo);
+  const g = wall ? WALL_SHADE_SOUTH : 1;
+  return [l[0] * g + emissive[0], l[1] * g + emissive[1], l[2] * g + emissive[2]];
 }
 
-function perVertexLit(attr: ArrayLike<number>, emissive?: Vec3t): Float32Array {
+function perVertexLit(attr: ArrayLike<number>, emissive?: Vec3t, wall = false): Float32Array {
   const out = new Float32Array(attr.length);
-  for (let v = 0; v < attr.length; v += 3) out.set(lit([attr[v]!, attr[v + 1]!, attr[v + 2]!], emissive), v);
+  for (let v = 0; v < attr.length; v += 3) out.set(lit([attr[v]!, attr[v + 1]!, attr[v + 2]!], emissive, wall), v);
   return out;
 }
 
-function drawLitMesh(raster: Raster, cam: Camera, mesh: Mesh, id: PixelId, unlit = false, bias = 0): void {
+function drawLitMesh(raster: Raster, cam: Camera, mesh: Mesh, id: PixelId, unlit = false, bias = 0, wall = false): void {
   const geo = mesh.geometry;
   const { attr, flat } = colourOf(geo, mesh);
   const e = (mesh.material as MeshLambertMaterial).emissive;
   const emissive: Vec3t = e ? [e.r, e.g, e.b] : [0, 0, 0];
   const colours = attr
-    ? (unlit ? attr : perVertexLit(attr, emissive))
-    : unlit ? [flat.r, flat.g, flat.b] : lit([flat.r, flat.g, flat.b], emissive);
+    ? (unlit ? attr : perVertexLit(attr, emissive, wall))
+    : unlit ? [flat.r, flat.g, flat.b] : lit([flat.r, flat.g, flat.b], emissive, wall);
   const pos = geo.getAttribute("position").array;
   const idx = geo.getIndex()?.array ?? null;
   const instanced = (mesh as InstancedMesh).isInstancedMesh === true;
@@ -95,10 +97,8 @@ function drawLitMesh(raster: Raster, cam: Camera, mesh: Mesh, id: PixelId, unlit
   }
 }
 
-const MOON_DIR = (() => {
-  const l = Math.hypot(MOON_POSITION.x, MOON_POSITION.y, MOON_POSITION.z);
-  return [MOON_POSITION.x / l, MOON_POSITION.y / l, MOON_POSITION.z / l] as const;
-})();
+// The key light direction (Band B: from above, behind the camera, slightly west).
+const MOON_DIR = KEY_DIR;
 const RIM_LINEAR = hexToLinear(RIM_COLOUR);
 
 /** Toon radiance per vertex of an Actor body: band from the moon, lift, rim from the view direction. */
@@ -171,9 +171,10 @@ function stateFor(maze: Maze, cells: Record<ActorName, Cell>): GameState {
 }
 
 /** Builds and rasterises the Gaslamp (or any) Maze at `size` with the Actors on `cells`. */
-export function buildFrame(maze: Maze, size: CanvasSize, cells: Record<ActorName, Cell>): Frame {
-  const handle = buildScene(maze);
-  const pose = fitCamera(handle.data.extent, size, RENDER3D_MARGIN, TILT_DEG);
+export function buildFrame(maze: Maze, size: CanvasSize, cells: Record<ActorName, Cell>, city?: CityInput): Frame {
+  // Synthetic blocks unless the caller passes a city (the real-footprint Greyscale_Test, task 17.3).
+  const handle = buildScene(maze, city ?? syntheticCity(maze));
+  const pose = fitCameraToPoints(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG);
   applyView(handle, pose, size);
   const state = stateFor(maze, cells);
   updateScene(handle, state, state, 0, true, 0);
@@ -182,8 +183,8 @@ export function buildFrame(maze: Maze, size: CanvasSize, cells: Record<ActorName
   const raster = createRaster(size.width, size.height);
   const world = handle.scene.getObjectByName("world")!;
   const named = (n: string): Mesh => world.getObjectByName(n) as Mesh;
-  for (const n of ["ground", "asphalt", "sidewalk", "walls", "roofs"]) drawLitMesh(raster, camera, named(n), ID.ENV);
-  drawLitMesh(raster, camera, named("edgeGlow"), ID.ENV, true, GLOW_DEPTH_BIAS);
+  for (const n of ["deck", "asphalt", "sidewalk", "roofs"]) if (world.getObjectByName(n)) drawLitMesh(raster, camera, named(n), ID.ENV);
+  if (world.getObjectByName("walls")) drawLitMesh(raster, camera, named("walls"), ID.ENV, false, 0, true);
   drawLitMesh(raster, camera, handle.props.lampPosts, ID.ENV);
   drawActors(raster, camera, handle);
   drawLitMesh(raster, camera, handle.props.treats.mesh, ID.PICKUP);

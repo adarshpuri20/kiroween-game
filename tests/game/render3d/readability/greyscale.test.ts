@@ -16,9 +16,12 @@ import {
   ACTOR_NAMES, buildFrame, frameLuminance, measureActor, placeActors, type ActorMeasure, type ActorName, type CellKind, type Frame,
 } from "../../../support/readability-frame";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../../support/gaslamp";
+import { gaslampBuildings, gaslampBuildingsAvailable, gaslampBuildingsName } from "../../../support/gaslamp-buildings";
+import { validateCity, type CityInput } from "../../../../game/render3d/city/loader";
 import type { QualityTier } from "../../../../game/render3d/quality/tier-selector";
 
 const SIZE = { width: 1536, height: 864 };
+const SIZE_FHD = { width: 1920, height: 1080 };
 const TIERS: readonly QualityTier[] = ["high", "medium", "low"];
 const KINDS: readonly CellKind[] = ["junction", "straight"];
 export const MIN_RATIO = 3;
@@ -34,11 +37,11 @@ export function sampleFailure(name: string, kind: string, tier: string, m: Actor
   return null;
 }
 
-function runVariant(variant: number): string[] {
+function runVariant(variant: number, size = SIZE, city?: CityInput): string[] {
   const failures: string[] = [];
   for (const name of ACTOR_NAMES) {
     for (const kind of KINDS) {
-      const frame: Frame = buildFrame(gaslampMaze!, SIZE, placeActors(gaslampMaze!, name as ActorName, kind, variant));
+      const frame: Frame = buildFrame(gaslampMaze!, size, placeActors(gaslampMaze!, name as ActorName, kind, variant), city);
       for (const tier of TIERS) {
         const msg = sampleFailure(name[0]!.toUpperCase() + name.slice(1), kind, tier, measureActor(frame, tier, name, frameLuminance(frame, tier)));
         if (msg) failures.push(msg);
@@ -70,6 +73,22 @@ describe(gaslampName("Greyscale_Test at 1536x864 on the Gaslamp Stage"), () => {
   it.skipIf(!gaslampAvailable)("every Actor reads at least 3:1 against its ground ring at every tier (30 samples)", () => {
     expect(runVariant(0)).toEqual([]);
   }, 300_000);
+
+  it.skipIf(!gaslampAvailable)("at 1920x1080 on synthetic footprints every Actor reads at least 3:1 at every tier (30 samples)", () => {
+    expect(runVariant(0, SIZE_FHD)).toEqual([]);
+  }, 300_000);
+
+  it.skipIf(!gaslampAvailable || !gaslampBuildingsAvailable)(
+    gaslampBuildingsName("with the real Gaslamp buildings: every Actor reads at least 3:1 at 1536x864 and 1920x1080 (60 samples)"),
+    () => {
+      const city = validateCity(gaslampBuildings!, gaslampMaze!);
+      expect(city).not.toBeNull();
+      expect(city!.buildings.length).toBeGreaterThan(0);
+      expect(runVariant(0, SIZE, city!)).toEqual([]);
+      expect(runVariant(0, SIZE_FHD, city!)).toEqual([]);
+    },
+    600_000,
+  );
 
   it.skipIf(!gaslampAvailable)(
     "Feature: visual-pipeline-characters, Property 21: the second seeded pair of cells also reads at least 3:1 (30 samples)",

@@ -7,7 +7,7 @@ import { createRenderer, type Renderer, type RendererOptions } from "./render/re
 import { chooseRenderer, createRendererFactory, detectWebgl, type Render3dModuleLike } from "./render-select";
 import { load3d } from "./render3d-loader";
 import { createReduceMotion } from "./settings/reduce-motion";
-import { STAGE_REGISTRY } from "./stages";
+import { buildingsUrlFor, STAGE_REGISTRY } from "./stages";
 import { createStartPreview } from "./start-preview";
 
 function boot(): void {
@@ -44,6 +44,10 @@ function boot(): void {
     glCanvas = null;
     stage?.classList.remove("is-3d");
   };
+
+  if (import.meta.env.DEV) {
+    void import("./render3d/frame-check/hook");
+  }
 
   const mcpUrl = import.meta.env.VITE_MCP_URL;
   const { DEV: isDevBuild } = import.meta.env; // Vite's built-in flag, not a user variable
@@ -112,6 +116,17 @@ function boot(): void {
       warn: (line) => console.warn(line),
     },
     makeRenderer,
+    // Only the 3D renderer uses building data; the 2D path makes no request.
+    // Reached through the lazy chunk, so the entry bundle gains no render3d import.
+    ...(choice === "3d"
+      ? {
+          loadCity: (shortName: string) =>
+            load3d().then(
+              (mod) => mod.loadCityFile(shortName, { urlFor: buildingsUrlFor }),
+              () => null,
+            ),
+        }
+      : {}),
     make2d,
     unmountGlCanvas,
     doc: document as unknown as Parameters<typeof createApp>[0]["doc"],

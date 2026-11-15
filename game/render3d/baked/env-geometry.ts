@@ -6,8 +6,8 @@ import { BAKE } from "./bake-lighting";
 
 export type Pt2 = { x: number; z: number };
 export type Rect = { x0: number; z0: number; x1: number; z1: number };
-/** Lamp points and building footprint rectangles (xz plane, metres). */
-export type BakeZones = { lamps: readonly Pt2[]; rects: readonly Rect[] };
+/** Lamp points (xz plane, metres). Footprint distance is handled by the polygon distance in bake-apply. */
+export type BakeZones = { lamps: readonly Pt2[] };
 export type RefinedMesh = { positions: Float32Array; indices: Uint32Array };
 
 const GRID_M = 8;
@@ -15,16 +15,11 @@ const KEY = 2 ** 26;
 const MAX_PASSES = 32;
 
 /**
- * Zone boxes (broad phase): a lamp zone is a circle of POOL_RADIUS_M (the pool is 0 beyond it),
- * a footprint zone is the rectangle grown by AO_RADIUS_M. Lamp boxes come first, then footprints.
+ * Zone boxes (broad phase): a lamp zone is a circle of POOL_RADIUS_M (the pool is 0 beyond it).
  */
 export function zoneBoxes(zones: BakeZones): Rect[] {
   const lr = BAKE.POOL_RADIUS_M;
-  const ar = BAKE.AO_RADIUS_M;
-  const out: Rect[] = [];
-  for (const l of zones.lamps) out.push({ x0: l.x - lr, z0: l.z - lr, x1: l.x + lr, z1: l.z + lr });
-  for (const r of zones.rects) out.push({ x0: r.x0 - ar, z0: r.z0 - ar, x1: r.x1 + ar, z1: r.z1 + ar });
-  return out;
+  return zones.lamps.map((l) => ({ x0: l.x - lr, z0: l.z - lr, x1: l.x + lr, z1: l.z + lr }));
 }
 
 type Tri = readonly [number, number, number, number, number, number];
@@ -51,36 +46,8 @@ function triHitsCircle(t: Tri, px: number, pz: number, r: number): boolean {
   return (d0 >= 0 && d1 >= 0 && d2 >= 0) || (d0 <= 0 && d1 <= 0 && d2 <= 0);
 }
 
-/** Exact triangle versus box overlap (separating axes along the three edge normals; box axes are done by the caller). */
-function triHitsBox(t: Tri, b: Rect): boolean {
-  const cx = [b.x0, b.x1, b.x1, b.x0];
-  const cz = [b.z0, b.z0, b.z1, b.z1];
-  for (let k = 0; k < 3; k++) {
-    const a = k * 2;
-    const e = ((k + 1) % 3) * 2;
-    const nx = -(t[e + 1]! - t[a + 1]!);
-    const nz = t[e]! - t[a]!;
-    let tMin = Infinity;
-    let tMax = -Infinity;
-    for (let v = 0; v < 3; v++) {
-      const d = nx * t[v * 2]! + nz * t[v * 2 + 1]!;
-      tMin = Math.min(tMin, d);
-      tMax = Math.max(tMax, d);
-    }
-    let bMin = Infinity;
-    let bMax = -Infinity;
-    for (let v = 0; v < 4; v++) {
-      const d = nx * cx[v]! + nz * cz[v]!;
-      bMin = Math.min(bMin, d);
-      bMax = Math.max(bMax, d);
-    }
-    if (tMax < bMin || bMax < tMin) return false;
-  }
-  return true;
-}
-
-/** True when the triangle touches any zone (lamp circle or grown footprint box). Uniform grid, fixed build order. */
-function zoneIndex(boxes: readonly Rect[], lampCount: number): (t: Tri) => boolean {
+/** True when the triangle touches any lamp circle. Uniform grid, fixed build order. */
+function zoneIndex(boxes: readonly Rect[]): (t: Tri) => boolean {
   if (boxes.length === 0) return () => false;
   let minX = Infinity;
   let minZ = Infinity;
@@ -116,7 +83,7 @@ function zoneIndex(boxes: readonly Rect[], lampCount: number): (t: Tri) => boole
         for (const i of cells[r * cols + c] as number[]) {
           const b = boxes[i] as Rect;
           if (!(x0 <= b.x1 && x1 >= b.x0 && z0 <= b.z1 && z1 >= b.z0)) continue;
-          if (i < lampCount ? triHitsCircle(t, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, BAKE.POOL_RADIUS_M) : triHitsBox(t, b)) return true;
+          if (triHitsCircle(t, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, BAKE.POOL_RADIUS_M)) return true;
         }
       }
     }
@@ -139,7 +106,7 @@ export function subdivideForBake(
 ): RefinedMesh {
   const pos: number[] = Array.from(positions);
   let idx: number[] = Array.from(indices);
-  const inZone = zoneIndex(zoneBoxes(zones), zones.lamps.length);
+  const inZone = zoneIndex(zoneBoxes(zones));
   const len = (a: number, b: number): number =>
     Math.hypot(
       (pos[a * 3] as number) - (pos[b * 3] as number),

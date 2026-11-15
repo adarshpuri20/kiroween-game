@@ -4,7 +4,6 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   buildStreets,
-  GLOW_WIDTH,
   SIDEWALK_WIDTH,
   STREET_WIDTH,
   type RibbonGeometry,
@@ -41,7 +40,8 @@ describe("buildStreets", () => {
         for (const [x, y] of polyline) {
           // Points within 1e-9 of their predecessor are merged, so skip those.
           if (!hasCentrePoint(g.asphalt, x, y, 1e-6)) return false;
-          if (!hasCentrePoint(g.sidewalk, x, y, 1e-6)) return false;
+          // Sidewalk strips sit 11 to 14 m beside the centreline (mitre scale 1 to 2), never on it.
+          if (hasCentrePoint(g.sidewalk, x, y, 1e-6)) return false;
         }
         return true;
       }),
@@ -53,7 +53,7 @@ describe("buildStreets", () => {
     fc.assert(
       fc.property(fc.array(point, { maxLength: 1 }), (polyline) => {
         const g = buildStreets([{ polyline }]);
-        return [g.asphalt, g.sidewalk, g.glow].every((r) => r.positions.length === 0 && r.indices.length === 0);
+        return [g.asphalt, g.sidewalk].every((r) => r.positions.length === 0 && r.indices.length === 0);
       }),
       propConfig("short polylines"),
     );
@@ -65,7 +65,7 @@ describe("buildStreets", () => {
         const corridors = lines.map((polyline) => ({ polyline }));
         const a = buildStreets(corridors);
         const b = buildStreets(corridors);
-        for (const k of ["asphalt", "sidewalk", "glow"] as const) {
+        for (const k of ["asphalt", "sidewalk"] as const) {
           expect(Array.from(a[k].positions)).toEqual(Array.from(b[k].positions));
           expect(Array.from(a[k].indices)).toEqual(Array.from(b[k].indices));
           const count = a[k].positions.length / 3;
@@ -84,10 +84,12 @@ describe("buildStreets", () => {
     expect(SIDEWALK_WIDTH).toBe(3);
     expect(width(g.asphalt)).toBeCloseTo(STREET_WIDTH, 9);
     expect(width(g.asphalt)).toBeCloseTo(22, 9);
-    expect(width(g.sidewalk)).toBeCloseTo(STREET_WIDTH + 2 * SIDEWALK_WIDTH, 9);
-    expect(width(g.sidewalk)).toBeCloseTo(28, 9);
-    expect(width(g.glow)).toBeCloseTo(GLOW_WIDTH, 9);
-    expect(g.glow.positions.length / 3).toBe(8);
+    // The sidewalk is two strips, one each side of the carriageway, 1.6 m wide each (12.4 to 14 m out).
+    // Task 15.4 widened the kerb to 10.6 to 12.4 m, so the sidewalk starts at 12.4 m; its outer edge is unchanged.
+    expect(width(g.sidewalk)).toBeCloseTo(SIDEWALK_WIDTH - 1.4, 9);
+    const zs = Array.from({ length: g.sidewalk.positions.length / 3 }, (_, i) => g.sidewalk.positions[i * 3 + 2] as number);
+    expect(Math.max(...zs)).toBeCloseTo(STREET_WIDTH / 2 + SIDEWALK_WIDTH, 9);
+    expect(Math.min(...zs)).toBeCloseTo(-(STREET_WIDTH / 2 + SIDEWALK_WIDTH), 9);
   });
 
   it("sharp corners and reversals stay finite", () => {
@@ -96,14 +98,14 @@ describe("buildStreets", () => {
       { polyline: [[0, 0], [50, 0], [0, 0.0001]] },
       { polyline: [[0, 0], [0, 0], [10, 0], [10, 0]] },
     ]);
-    for (const r of [g.asphalt, g.sidewalk, g.glow]) {
+    for (const r of [g.asphalt, g.sidewalk]) {
       for (const v of r.positions) expect(Number.isFinite(v)).toBe(true);
     }
   });
 
   it("an empty list gives empty buffers", () => {
     const g = buildStreets([]);
-    for (const r of [g.asphalt, g.sidewalk, g.glow]) {
+    for (const r of [g.asphalt, g.sidewalk]) {
       expect(r.positions.length).toBe(0);
       expect(r.indices.length).toBe(0);
     }

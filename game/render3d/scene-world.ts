@@ -7,13 +7,17 @@ import {
   Float32BufferAttribute,
   Fog,
   Group,
+  InstancedMesh,
   Mesh,
   Points,
   SphereGeometry,
   type Scene,
 } from "three";
-import { bakeEnvironment } from "./baked/bake-apply";
-import type { Materials } from "./materials";
+import { bakeEnvironment, createBakeField } from "./baked/bake-apply";
+import { bakeDetail } from "./baked/bake-detail";
+import { createTreeMesh } from "./city/tree-mesh";
+import { setWindowTable, type Materials } from "./materials";
+import { deckGeometry, mistGeometry, restoreDeckColours, roofGeometry, wallGeometry } from "./scene-geometry";
 import { createLights } from "./lighting";
 import { FOG_COLOUR, NIGHT_BACKGROUND_COLOUR } from "./materials";
 import { ribbonToGeometry } from "./mesh-parts";
@@ -27,45 +31,6 @@ export const FOG_AT_FAR_CORNER = 0.55;
 function named<T extends Mesh | Points>(o: T, name: string): T {
   o.name = name;
   return o;
-}
-
-function wallGeometry(d: SceneData["buildings"]["walls"]): BufferGeometry {
-  const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(d.positions, 3));
-  g.setAttribute("normal", new BufferAttribute(d.normals, 3));
-  g.setAttribute("uv", new BufferAttribute(d.uvs, 2));
-  g.setAttribute("aLit", new BufferAttribute(d.lit, 1));
-  g.setIndex(new BufferAttribute(d.indices, 1));
-  return g;
-}
-
-function roofGeometry(d: SceneData["buildings"]["roofs"]): BufferGeometry {
-  const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(d.positions, 3));
-  g.setIndex(new BufferAttribute(d.indices, 1));
-  g.computeVertexNormals();
-  return g;
-}
-
-/** Two-triangle ground rectangle in world coordinates (y = 0), centred at (cx, cz). */
-function worldQuad(cx: number, cz: number, w: number, d: number): BufferGeometry {
-  const g = new BufferGeometry();
-  const x0 = cx - w / 2;
-  const x1 = cx + w / 2;
-  const z0 = cz - d / 2;
-  const z1 = cz + d / 2;
-  g.setAttribute("position", new BufferAttribute(Float32Array.from([x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1]), 3));
-  g.setIndex(new BufferAttribute(Uint32Array.from([0, 2, 1, 0, 3, 2]), 1));
-  return g;
-}
-
-/** Maps the baked world-space ground back to the unit plane that the ground mesh scales and moves. */
-function toLocalGround(g: BufferGeometry, cx: number, cz: number, w: number, d: number): BufferGeometry {
-  const pos = g.getAttribute("position");
-  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, (pos.getX(i) - cx) / w, 0, (pos.getZ(i) - cz) / d);
-  pos.needsUpdate = true;
-  g.computeVertexNormals();
-  return g;
 }
 
 function skyGeometry(): BufferGeometry {
@@ -85,7 +50,16 @@ function skyGeometry(): BufferGeometry {
   return g;
 }
 
-export type World = { group: Group; sky: Group; ground: Mesh };
+export type World = {
+  group: Group;
+  sky: Group;
+  deck: Mesh;
+  /** Present only when a city was loaded. */
+  walls: Mesh | null;
+  roofs: Mesh | null;
+  roofsLow: Mesh | null;
+  trees: InstancedMesh | null;
+};
 
 /** Adds the static meshes and lights to `scene` and sets background and fog. */
 export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
@@ -99,35 +73,51 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
   group.name = "world";
   scene.add(group);
 
-  const groundMargin = 2 * SKY_RADIUS; // each side, so the plane reaches past the sky dome rim
-  const gw = e.maxX - e.minX + 2 * groundMargin;
-  const gd = e.maxY - e.minY + 2 * groundMargin;
-  // Baked_Lighting (task 2.5): writes vertex colours on the geometries and refines the ground and
-  // streets near lamps and footprints. No mesh is added. Materials read the colours via vertexColors.
-  const wallGeo = wallGeometry(data.buildings.walls);
-  const roofGeo = roofGeometry(data.buildings.roofs);
+  // The deck follows the neighbourhood outline; nothing lies beyond it but the mist (no square plate).
+  const city = data.city;
+  const deckData = data.slab.deck;
+  setWindowTable(m.wall, city?.windows ?? null);
+  const wallGeo = city ? wallGeometry(city.walls, city.windows) : null;
+  const roofGeo = city ? roofGeometry(city.roofs) : null;
+  // Baked_Lighting: writes vertex colours on the street and deck geometries near lamps and footprints.
+  // City walls and roofs keep their facade colours. Materials read the colours via vertexColors.
   const baked = bakeEnvironment(data, {
-    ground: worldQuad(cx, cz, gw, gd),
+    ground: deckGeometry(deckData),
     sidewalk: ribbonToGeometry(data.streets.sidewalk),
     asphalt: ribbonToGeometry(data.streets.asphalt),
-    walls: wallGeo,
-    roofs: roofGeo,
+    ...(wallGeo && roofGeo ? { walls: wallGeo, roofs: roofGeo } : {}),
   });
-  const ground = named(new Mesh(toLocalGround(baked.ground, cx, cz, gw, gd), m.ground), "ground");
-  ground.position.set(cx, -0.06, cz);
-  ground.scale.set(gw, 1, gd);
+  restoreDeckColours(baked.ground, deckData);
+  const detailGeo = ribbonToGeometry(data.streets.detail);
+  bakeDetail(detailGeo, data.streets.detail.classes, createBakeField(data));
+  const deck = named(new Mesh(baked.ground, m.deck), "deck");
+  const mist = named(new Mesh(mistGeometry(data.slab.mist), m.mist), "mist");
+  mist.layers.mask = MAIN; // after the deck; transparent, so it draws last and writes no depth
   const sidewalk = named(new Mesh(baked.sidewalk, m.sidewalk), "sidewalk");
   const asphalt = named(new Mesh(baked.asphalt, m.asphalt), "asphalt");
-  const edgeGlow = named(new Mesh(ribbonToGeometry(data.streets.glow), m.glow), "edgeGlow");
-  const walls = named(new Mesh(wallGeo, m.wall), "walls");
-  const roofs = named(new Mesh(roofGeo, m.roof), "roofs");
-  walls.frustumCulled = false; // uRise changes the height in the shader
-  // Layers (design.md, "Layers"): roofs are left off AO, edgeGlow is drawn on MAIN only.
-  for (const o of [ground, sidewalk, asphalt]) o.layers.mask = MAIN | AO;
-  edgeGlow.layers.mask = MAIN;
-  walls.layers.mask = MAIN | AO | OCCLUDER;
-  roofs.layers.mask = MAIN | OCCLUDER;
-  group.add(ground, sidewalk, asphalt, edgeGlow, walls, roofs);
+  const streetDetail = named(new Mesh(detailGeo, m.streetDetail), "streetDetail");
+  // Layers (design.md, "Draw calls and layers"): the full-detail walls and roofs are MAIN only; the AO and
+  // bloom passes draw the 2-triangle `wallsLow` and cap-only `roofsLow` instead.
+  for (const o of [deck, sidewalk, asphalt]) o.layers.mask = MAIN | AO;
+  streetDetail.layers.mask = MAIN; // kept out of AO and the Bloom_Set
+  group.add(deck, mist, sidewalk, asphalt, streetDetail);
+  let walls: Mesh | null = null;
+  let roofs: Mesh | null = null;
+  let roofsLow: Mesh | null = null;
+  if (city && wallGeo && roofGeo) {
+    walls = named(new Mesh(wallGeo, m.wall), "walls");
+    roofs = named(new Mesh(roofGeo, m.roof), "roofs");
+    const wallsLow = named(new Mesh(wallGeometry(city.wallsLow, city.windows), m.wall), "wallsLow");
+    roofsLow = named(new Mesh(roofGeometry(city.roofsLow), m.roof), "roofsLow");
+    for (const w of [walls, wallsLow]) w.frustumCulled = false; // uRise changes the height in the shader
+    walls.layers.mask = MAIN;
+    wallsLow.layers.mask = AO | OCCLUDER;
+    roofs.layers.mask = MAIN;
+    roofsLow.layers.mask = OCCLUDER;
+    group.add(walls, wallsLow, roofs, roofsLow);
+  }
+  const trees = createTreeMesh(data.trees, "high"); // hidden on the Low tier by setCityTier
+  if (trees) group.add(trees);
 
   const sky = new Group();
   sky.name = "sky";
@@ -148,7 +138,7 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
 
   const lights = createLights();
   scene.add(lights.moonlight, lights.hemisphere);
-  return { group, sky, ground };
+  return { group, sky, deck, walls, roofs, roofsLow, trees };
 }
 
 /**

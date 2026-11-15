@@ -48,6 +48,24 @@ export function loadGaslampNames(): string {
   return typeof text === "string" ? text : "";
 }
 
+/**
+ * Building files are served as static assets (visual-city-shape 6.2, Requirements 2.1, 2.2): the `?url`
+ * query makes Vite emit each file and return its URL, so the JSON never enters the JavaScript bundle.
+ * The glob is eager only so the URL strings are available synchronously; the file content is not
+ * loaded here. With no matching file the record is empty and no request is ever made.
+ */
+const BUILDINGS_GLOB: Record<string, unknown> = import.meta.glob("../maze/presets/*.buildings.json", {
+  query: "?url",
+  import: "default",
+  eager: true,
+});
+
+/** Static asset URL of a Stage's Buildings_File, or undefined when the Stage has none. */
+export function buildingsUrlFor(shortName: string): string | undefined {
+  const url = BUILDINGS_GLOB[`../maze/presets/${shortName}.buildings.json`];
+  return typeof url === "string" ? url : undefined;
+}
+
 export const STAGE_REGISTRY: readonly StageEntry[] = [
   { displayName: "Gaslamp Quarter, San Diego", loadPresetText: loadGaslampText, loadNamesText: loadGaslampNames },
 ];

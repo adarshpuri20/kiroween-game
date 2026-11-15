@@ -14,6 +14,10 @@ export const TREAT_WIDTH_M = 4.6; // bone: 3.4 m bar plus 2 x 0.6 m knobs
 export const POWERUP_WIDTH_M = 4.8; // pumpkin diameter
 export const MAX_PICKUP_SCALE = 5;
 export const DISC_SCALE = 1.6;
+/** Slab_Margin (Requirement 6.1). The slab outline reads it from here, so slab and disc cap share one source. */
+export const SLAB_MARGIN_M = 20;
+/** Widest ground disc (diameter): radius = margin - 6 m clearance - 1.5 m outline grid error (F2, task 15.6). */
+export const DISC_MAX_M = 2 * (SLAB_MARGIN_M - 7.5);
 export const DISC_RENDER_ORDER = 10;
 export const PICKUP_RENDER_ORDER = 15;
 export const ACTOR_RENDER_ORDER = 20; // buildings, roofs and the rest stay at 0

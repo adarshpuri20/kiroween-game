@@ -2,15 +2,12 @@
 // Environment surfaces stay quiet (low value, low saturation); Actors sit above the band with
 // a saturated body colour. See Requirement 17.
 
+// Environment_Value_Band_B lives in city/environment-band.ts; re-exported here.
+export { BAND_B } from "./city/environment-band";
+
 /** Linear-light RGB triple, each channel nominally 0..1. */
 export type Vec3 = readonly [number, number, number];
 
-/** Lowest rendered Value (relative luminance) allowed for an Environment surface. */
-export const ENV_VALUE_MIN = 0.01;
-/** Highest rendered Value allowed for an Environment surface. */
-export const ENV_VALUE_MAX = 0.12;
-/** Highest HSL saturation of an Environment base colour. */
-export const ENV_SAT_MAX = 0.45;
 /** Lowest HSL saturation of an Actor's main body colour. */
 export const ACTOR_SAT_MIN = 0.45;
 
@@ -34,9 +31,4 @@ export function hslSaturation(hex: string): number {
   if (d === 0) return 0;
   const l = (max + min) / 2;
   return d / (1 - Math.abs(2 * l - 1));
-}
-
-/** True when `value` lies inside the Environment_Value_Band (inclusive). */
-export function inEnvironmentBand(value: number): boolean {
-  return value >= ENV_VALUE_MIN && value <= ENV_VALUE_MAX;
 }

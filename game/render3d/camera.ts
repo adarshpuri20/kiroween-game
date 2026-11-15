@@ -6,8 +6,12 @@ import type { Vec3 } from "./world";
 export const TILT_DEG = 35;
 export const FOV_DEG = 40;
 export const MIN_DISTANCE = 50;
-/** Tallest building (m); the fit includes the roof line at this height. */
-export const MAX_BUILDING_HEIGHT = 9;
+/**
+ * Box height (m) of the extent-only helpers `fitCamera` and `fitFill`. They are not used by the renderer
+ * (it fits `fitCameraToPoints` to the slab frame points, whose roofs sit at MAX_HEIGHT); the frozen anchor
+ * and actor-size tests use them as a fixed pose generator.
+ */
+export const EXTENT_FIT_HEIGHT_M = 9;
 /** HUD band plus 16 px on top, 16 px sides, 32 px bottom for the HTML attribution label. */
 export const RENDER3D_MARGIN = { side: 16, top: 84, bottom: 32 } as const;
 /** Largest idle-drift yaw (degrees) and distance growth the fit allows for. */
@@ -98,7 +102,7 @@ function corners(extent: Extent): Vec3[] {
   const out: Vec3[] = [];
   for (const x of [extent.minX, extent.maxX]) {
     for (const y of [extent.minY, extent.maxY]) {
-      for (const h of [0, MAX_BUILDING_HEIGHT]) out.push({ x, y: h, z: -y });
+      for (const h of [0, EXTENT_FIT_HEIGHT_M]) out.push({ x, y: h, z: -y });
     }
   }
   return out;
@@ -160,14 +164,23 @@ function centredPose(
 
 /** True when the pose, and every idle-drift variant of it, keeps all points inside the rectangle. */
 function fitsWithDrift(pose: CameraPose, canvas: CanvasSize, rect: Rect, slack: number, pts: readonly Vec3[]): boolean {
-  for (const scale of [1, 1 + DRIFT_SCALE]) {
-    for (const s of YAW_SAMPLES) {
-      const variant = driftPose(pose, s * DRIFT_YAW_DEG, scale);
-      const px = projectAll(variant, canvas, pts);
-      if (!px || !insideRect(px, rect, slack)) return false;
-    }
+  for (const variant of driftVariants(pose)) {
+    const px = projectAll(variant, canvas, pts);
+    if (!px || !insideRect(px, rect, slack)) return false;
   }
   return true;
+}
+
+/**
+ * The ten idle-drift variants of a pose: yaw samples within ±DRIFT_YAW_DEG at scale 1 and 1 + DRIFT_SCALE.
+ * The fit and the occlusion caps share this one definition of the drift range.
+ */
+export function driftVariants(pose: CameraPose): CameraPose[] {
+  const out: CameraPose[] = [];
+  for (const scale of [1, 1 + DRIFT_SCALE]) {
+    for (const s of YAW_SAMPLES) out.push(driftPose(pose, s * DRIFT_YAW_DEG, scale));
+  }
+  return out;
 }
 
 function driftPose(pose: CameraPose, yawDeg: number, scale: number): CameraPose {
@@ -189,21 +202,49 @@ function driftPose(pose: CameraPose, yawDeg: number, scale: number): CameraPose 
 }
 
 /**
- * Smallest camera distance (found by doubling then bisection, so deterministic) at which the extent's
- * box (ground to 30 m) stays inside the margin rectangle, including idle-drift variants.
+ * Fit for the extent's box (ground to EXTENT_FIT_HEIGHT_M): a wrapper over `fitCameraToPoints`.
  * `extent` must already include the street ribbons and sidewalks.
  */
 export function fitCamera(extent: Extent, canvas: CanvasSize, margins: Margins, tiltDeg: number): CameraPose {
-  const rect = usableRect(canvas, margins);
-  const slack = Math.min(0.5, (rect.right - rect.left) / 4, (rect.bottom - rect.top) / 4);
   const ext: Extent = {
     minX: Number.isFinite(extent.minX) ? extent.minX : 0,
     minY: Number.isFinite(extent.minY) ? extent.minY : 0,
     maxX: Number.isFinite(extent.maxX) ? extent.maxX : 0,
     maxY: Number.isFinite(extent.maxY) ? extent.maxY : 0,
   };
-  const pts = corners(ext);
-  const center: Vec3 = { x: (ext.minX + ext.maxX) / 2, y: 0, z: -(ext.minY + ext.maxY) / 2 };
+  return fitCameraToPoints(corners(ext), canvas, margins, tiltDeg);
+}
+
+/** Margins for the slab fit: the side and bottom margins keep the slab out of the 2% Outer_Ring band. */
+export function slabFitMargins(canvas: CanvasSize): Margins {
+  return {
+    side: Math.max(16, Math.ceil(0.02 * canvas.width) + 2),
+    top: 84,
+    bottom: Math.max(32, Math.ceil(0.02 * canvas.height) + 2),
+  };
+}
+
+/**
+ * Smallest camera distance (doubling then bisection, deterministic) at which every point stays inside the
+ * margin rectangle, including idle-drift variants. The target is re-centred on the projected points.
+ * Non-finite points are ignored; with no usable point the fit is for the origin.
+ */
+export function fitCameraToPoints(points: readonly Vec3[], canvas: CanvasSize, margins: Margins, tiltDeg: number): CameraPose {
+  const rect = usableRect(canvas, margins);
+  const slack = Math.min(0.5, (rect.right - rect.left) / 4, (rect.bottom - rect.top) / 4);
+  const finite = points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
+  const pts: readonly Vec3[] = finite.length > 0 ? finite : [{ x: 0, y: 0, z: 0 }];
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const p of pts) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.z < minZ) minZ = p.z;
+    if (p.z > maxZ) maxZ = p.z;
+  }
+  const center: Vec3 = { x: (minX + maxX) / 2, y: 0, z: (minZ + maxZ) / 2 };
   const build = (d: number): CameraPose => centredPose(center, d, tiltDeg, FOV_DEG, canvas, rect, pts);
   const fits = (d: number): CameraPose | null => {
     const pose = build(d);

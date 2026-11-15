@@ -9,7 +9,7 @@ const quad = (w: number): { p: number[]; i: number[] } => ({
   p: [0, 0, 0, w, 0, 0, w, 0, w, 0, 0, w],
   i: [0, 2, 1, 0, 3, 2],
 });
-const lampAt = (x: number, z: number): BakeZones => ({ lamps: [{ x, z }], rects: [] });
+const lampAt = (x: number, z: number): BakeZones => ({ lamps: [{ x, z }] });
 
 function maxEdgeInCircle(m: { positions: Float32Array; indices: Uint32Array }, cx: number, cz: number, r: number): number {
   let worst = 0;
@@ -57,18 +57,12 @@ describe("subdivideForBake", () => {
 
   it("does nothing without zones and is deterministic", () => {
     const q = quad(100);
-    const none = subdivideForBake(q.p, q.i, 4, { lamps: [], rects: [] });
+    const none = subdivideForBake(q.p, q.i, 4, { lamps: [] });
     expect(none.indices.length).toBe(6);
     const a = subdivideForBake(q.p, q.i, 4, lampAt(50, 50));
     const b = subdivideForBake(q.p, q.i, 4, lampAt(50, 50));
     expect(Array.from(a.positions)).toEqual(Array.from(b.positions));
     expect(Array.from(a.indices)).toEqual(Array.from(b.indices));
-  });
-
-  it("splits near a footprint rectangle", () => {
-    const q = quad(100);
-    const out = subdivideForBake(q.p, q.i, 4, { lamps: [], rects: [{ x0: 40, z0: 40, x1: 60, z1: 60 }] });
-    expect(out.indices.length).toBeGreaterThan(6);
   });
 });
 

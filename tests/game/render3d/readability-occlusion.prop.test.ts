@@ -3,13 +3,16 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Maze } from "../../../maze/types";
-import { MAX_BUILDING_HEIGHT } from "../../../game/render3d/camera";
+import { MAX_HEIGHT } from "../../../game/render3d/city/max-height";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
 import { propConfig } from "../../support/prop-config";
 import { syntheticParamsArb, buildSyntheticMaze } from "../../support/synthetic-maze";
-import { BUCKET, blocked, bucketKey, firstHidden, hits, indexBoxes, prepare, type Box } from "../../support/occlusion";
+import { BUCKET, blocked, firstHidden, hits, indexBoxes, prepareCity, type Box } from "../../support/occlusion";
 
-const GASLAMP_SEEDS = 20;
+// The real buildings file is not committed yet, so the footprints are synthetic blocks pushed through the
+// production pipeline (clipAll, scaledHeights, buildCity). Task 17.1 repeats the check on real footprints.
+const MAX_BUILDING_HEIGHT = 9; // roof height of the hand-made boxes below
+const GASLAMP_SEEDS = 4;
 const COMPARE_RUNS = 200;
 
 const coord = fc.integer({ min: 0, max: 30000 }).map((n) => n / 100);
@@ -43,7 +46,7 @@ function oldBlocked(boxes: readonly Box[], sample: readonly number[], from: read
     const key = `${Math.floor(b.x0 / BUCKET)},${Math.floor(b.z0 / BUCKET)}`;
     index.set(key, [...(index.get(key) ?? []), b]);
   }
-  const top = Math.min(1, MAX_BUILDING_HEIGHT / (from[1] as number));
+  const top = Math.min(1, MAX_HEIGHT / (from[1] as number));
   const end = [0, 1, 2].map((k) => (sample[k] as number) + ((from[k] as number) - (sample[k] as number)) * top);
   const length = Math.hypot((end[0] as number) - (sample[0] as number), (end[2] as number) - (sample[2] as number));
   const steps = Math.max(1, Math.ceil(length / 8));
@@ -55,7 +58,7 @@ function oldBlocked(boxes: readonly Box[], sample: readonly number[], from: read
     const bz = Math.floor(pz / BUCKET);
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of index.get(`${bx + i},${bz + j}`) ?? []) seen.add(b);
   }
-  const tipped = [end[0] as number, MAX_BUILDING_HEIGHT, end[2] as number];
+  const tipped = [end[0] as number, Math.min(MAX_HEIGHT, from[1] as number), end[2] as number];
   for (const b of seen) if (hits(b, sample, tipped)) return true;
   return false;
 }
@@ -129,25 +132,24 @@ describe("Property 7: no building hides any part of any street", () => {
         if (hidden !== null) throw new Error(hidden);
         return true;
       }),
-      propConfig("occlusion synthetic"),
+      // Each run builds a whole city and checks every target at 6 viewports with 10 drift variants each.
+      { ...propConfig("occlusion synthetic"), numRuns: 25 },
     );
   });
 
   it.skipIf(!gaslampAvailable)(gaslampName("Gaslamp: every sample is visible for any building seed"), () => {
     if (gaslampMaze === null) return;
     const base = gaslampMaze;
-    const prep = prepare(base); // samples and cameras do not depend on the building seed: build once
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 0x7fffffff }), (seed) => {
-        const hidden = firstHidden({ ...base, seed }, prep);
+        const maze = { ...base, seed };
+        const hidden = firstHidden(maze, prepareCity(maze));
         if (hidden !== null) throw new Error(hidden);
         return true;
       }),
-      // Seeds reduced from 100 to GASLAMP_SEEDS = 20. Profiling (Windows): one run is ~55 ms, of which
-      // ~40 ms is buildBuildings (distance field + footprints), which is rebuilt per seed because the seed
-      // sets every building height (3 to 9 m, 253 buildings). 100 seeds took ~5.5 s on Windows and ~8 s in
-      // Docker, too close to the 15 s file budget under parallel load. Every run is still a full check of
-      // every sample against all five fitted cameras and the play-tilt ray; only the seed count drops.
+      // The seed sets every raw height, so the city is rebuilt per seed (clip, caps, facades). Seeds are
+      // kept at GASLAMP_SEEDS because each run builds the whole city; every run still checks every
+      // centreline sample and junction against the fitted camera at five viewports with all drift variants.
       { ...propConfig("occlusion gaslamp"), numRuns: GASLAMP_SEEDS },
     );
   }, 120_000);

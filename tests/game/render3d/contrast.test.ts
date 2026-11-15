@@ -1,25 +1,35 @@
-// Feature: render-3d-readability, Property 3 (colours): asphalt, wall, roof and edge-glow contrast.
-// Updated in visual-pipeline-characters task 2.4: environment colours are albedo values that must
-// render inside the Environment_Value_Band, so the old 4.5:1 asphalt-to-wall contrast no longer applies.
-// **Validates: Requirements 2.3, 2.4, 3.9, 9.9**
+// Feature: render-3d-readability, Property 3 (colours): asphalt, wall and roof contrast.
+// Updated in visual-city-shape task 13.1: the environment colours come from the Gaslamp_Palette and are
+// checked against Environment_Value_Band_B (walls at least 2 x asphalt, roofs lighter than walls).
+// **Validates: Requirements 2.3, 2.4, 3.9, 9.9, 10.1, 10.2, 10.3**
 import { describe, expect, it } from "vitest";
-import { contrastRatio, relativeLuminance } from "../../../game/render/palette";
-import { ASPHALT_3D, EDGE_GLOW_3D, ROOF_3D, WALL_3D } from "../../../game/render3d/materials";
+import { BAND_B, inRange } from "../../../game/render3d/city/environment-band";
+import { ASPHALT, STUCCO } from "../../../game/render3d/city/palette";
+import { ASPHALT_3D, ROOF_3D, WALL_3D } from "../../../game/render3d/materials";
+import { hexToLinear, lambertRadiance, renderedLuminance, wallOutput } from "../../../game/render3d/pipeline/shading-model";
+import { relativeLuminance } from "../../../game/render3d/visibility";
+
+const asphalt = renderedLuminance(lambertRadiance(hexToLinear(ASPHALT_3D)));
+const wall = relativeLuminance(wallOutput(hexToLinear(WALL_3D)));
+const roof = renderedLuminance(lambertRadiance(hexToLinear(ROOF_3D)));
 
 describe("render3d readability colours", () => {
-  it("walls are lighter than the asphalt (hex #c0b0dc against #9a88b8)", () => {
-    expect(WALL_3D).toBe("#c0b0dc");
-    expect(ASPHALT_3D).toBe("#9a88b8");
-    expect(contrastRatio(ASPHALT_3D, WALL_3D)).toBeGreaterThanOrEqual(1.3);
-    expect(relativeLuminance(WALL_3D)).toBeGreaterThan(relativeLuminance(ASPHALT_3D));
+  it("the 3D colours are the palette colours", () => {
+    expect(ASPHALT_3D).toBe(ASPHALT);
+    expect(WALL_3D).toBe(STUCCO);
   });
 
-  it("roofs are darker than walls", () => {
-    expect(ROOF_3D).toBe("#988cb4");
-    expect(relativeLuminance(ROOF_3D)).toBeLessThan(relativeLuminance(WALL_3D));
+  it("asphalt, walls and roofs render inside Band B", () => {
+    expect(inRange(asphalt, BAND_B.asphalt)).toBe(true);
+    expect(inRange(wall, BAND_B.wall)).toBe(true);
+    expect(inRange(roof, BAND_B.roof)).toBe(true);
   });
 
-  it("edge glow is at least 1.5x as luminous as the old #8e5fd1", () => {
-    expect(relativeLuminance(EDGE_GLOW_3D)).toBeGreaterThanOrEqual(1.5 * relativeLuminance("#8e5fd1"));
+  it("walls render at least 2 x the asphalt", () => {
+    expect(wall / asphalt).toBeGreaterThanOrEqual(2);
+  });
+
+  it("roofs are lighter than walls as rendered (they face the sky)", () => {
+    expect(roof).toBeGreaterThan(wall);
   });
 });

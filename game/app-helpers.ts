@@ -1,4 +1,5 @@
 // Small pure helpers for app.ts, split out to keep that file under the size limit.
+import type { BuildingsFile } from "../maze/buildings-file";
 import type { FrameStats } from "./loop/game-loop";
 import type { Renderer } from "./render/renderer";
 import type { ReduceMotion } from "./settings/reduce-motion";
@@ -72,4 +73,17 @@ export function bindReduceMotion(doc: DocumentLike, reduceMotion: ReduceMotion, 
     if (checkbox && checkbox.checked !== on) checkbox.checked = on;
     onChange();
   });
+}
+
+/**
+ * Loads a Stage's Buildings_File, then calls `next(city)`; `city` is null when there is no loader or
+ * the load fails. Without a loader `next` runs synchronously, so the start path stays synchronous.
+ */
+export function loadCityThen(
+  load: ((shortName: string) => Promise<BuildingsFile | null>) | undefined,
+  shortName: string,
+  next: (city: BuildingsFile | null) => void,
+): void {
+  if (!load) return next(null);
+  load(shortName).then(next, () => next(null));
 }

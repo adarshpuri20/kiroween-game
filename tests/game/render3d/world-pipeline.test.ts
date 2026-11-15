@@ -13,11 +13,13 @@ import {
 } from "../../../game/render3d/pipeline/shading-model";
 import { buildScene } from "../../../game/render3d/scene";
 import { countLights } from "../../../game/render3d/scene-stats";
-import { WALL_FRAGMENT_SHADER, WALL_VERTEX_SHADER } from "../../../game/render3d/window-texture";
+import { CITY_WALL_FRAGMENT_SHADER as WALL_FRAGMENT_SHADER, CITY_WALL_VERTEX_SHADER as WALL_VERTEX_SHADER } from "../../../game/render3d/window-texture";
 import type { Vec3 } from "../../../game/render3d/visibility";
 import { buildSyntheticMaze } from "../../support/synthetic-maze";
+import { syntheticCity } from "../../support/synthetic-city";
 
-const h = buildScene(buildSyntheticMaze({ cols: 3, rows: 3, spacing: 10, seed: 0 }));
+const maze = buildSyntheticMaze({ cols: 4, rows: 4, spacing: 60, seed: 0 });
+const h = buildScene(maze, syntheticCity(maze));
 const named = (n: string): Mesh => h.scene.getObjectByName(n) as Mesh;
 
 describe("layers", () => {
@@ -45,28 +47,39 @@ describe("layers", () => {
     expect(TREAT_BLOOM_INTENSITY).toBe(0.5);
   });
 
-  it("edgeGlow is on MAIN only, proxies are not on MAIN", () => {
-    expect(named("edgeGlow").layers.mask).toBe(MAIN);
+  it("proxies are not on MAIN", () => {
     expect(named("treatProxy").layers.mask & MAIN).toBe(0);
     expect(named("treatAoProxy").layers.mask & MAIN).toBe(0);
     expect(named("treatAoProxy").layers.mask & BLOOM).toBe(0);
   });
 
-  it("roofs are not on AO; ground, streets, walls and lamp posts are", () => {
-    expect(named("roofs").layers.mask & AO).toBe(0);
-    for (const n of ["ground", "sidewalk", "asphalt", "walls", "lampPosts"]) expect(named(n).layers.mask & AO, n).toBe(AO);
+  it("the city exists and the draw-call table's layers hold", () => {
+    expect(h.data.city, "synthetic city survived clipping").not.toBeNull();
+    const mask = (n: string): number => named(n).layers.mask;
+    expect(mask("deck")).toBe(MAIN | AO);
+    expect(mask("asphalt")).toBe(MAIN | AO);
+    expect(mask("sidewalk")).toBe(MAIN | AO);
+    expect(mask("streetDetail")).toBe(MAIN);
+    expect(mask("walls")).toBe(MAIN);
+    expect(mask("wallsLow")).toBe(AO | OCCLUDER);
+    expect(mask("roofs")).toBe(MAIN);
+    expect(mask("roofsLow")).toBe(OCCLUDER);
+    expect(mask("trees")).toBe(MAIN);
+    expect(mask("mist")).toBe(MAIN);
+    expect(named("lampPosts").layers.mask & AO).toBe(AO);
   });
 
-  it("walls and roofs are occluders; roofs are in the swap list, the wall is not", () => {
-    expect(named("walls").layers.mask & OCCLUDER).toBe(OCCLUDER);
-    expect(named("roofs").layers.mask & OCCLUDER).toBe(OCCLUDER);
-    expect(h.occluders).toEqual([named("roofs")]);
+  it("only wallsLow (windows) and roofsLow reach the bloom render; roofsLow is the only swapped occluder", () => {
+    expect(h.occluders).toEqual([named("roofsLow")]);
+    for (const n of ["walls", "roofs", "deck", "asphalt", "sidewalk", "streetDetail", "trees", "mist"]) {
+      expect(named(n).layers.mask & (BLOOM | OCCLUDER), n).toBe(0);
+    }
     const swap = new MaterialSwap(h.occluders, h.bloomUniforms);
     swap.apply();
     expect(h.bloomUniforms.uBloomOnly.value).toBe(1);
     swap.restore();
     expect(h.bloomUniforms.uBloomOnly.value).toBe(0);
-    expect(named("roofs").material).toBe(h.materials.roof);
+    expect(named("roofsLow").material).toBe(h.materials.roof);
   });
 
   it("sky objects are not on AO", () => {
@@ -87,14 +100,14 @@ describe("wall shader and environment materials", () => {
 
   it("ground, sidewalk, asphalt, roof and lamp post use baked vertex colours with a white material colour", () => {
     const m = createMaterials();
-    for (const mat of [m.ground, m.sidewalk, m.asphalt, m.roof, m.lampPost]) {
+    for (const mat of [m.deck, m.sidewalk, m.asphalt, m.roof, m.lampPost]) {
       expect(mat.vertexColors).toBe(true);
       expect(mat.color.getHexString()).toBe("ffffff");
     }
   });
 
   it("every environment geometry carries a colour attribute with 3 components", () => {
-    for (const n of ["ground", "sidewalk", "asphalt", "walls", "roofs"]) {
+    for (const n of ["deck", "sidewalk", "asphalt", "walls", "roofs"]) {
       expect(named(n).geometry.getAttribute("color")?.itemSize, n).toBe(3);
     }
     expect(named("lampPosts").geometry.getAttribute("color")?.itemSize).toBe(3);

@@ -2,11 +2,11 @@
 // Ambient occlusion and warm lamp light are folded into linear vertex colours once, at scene build.
 //   colour = albedo * ao + tint * POOL_GAIN * poolFalloff(nearest lamp)
 //
-// POOL_GAIN tuning (task 2.5, with pipeline/shading-model.ts): the ground, sidewalk and asphalt
-// at a lamp base (ao = 1, falloff = 1) render at or below BAKE_POOL_PEAK_LUM = 0.06 and above
-// ENV_VALUE_MIN. The design's starting value 0.9 renders the sidewalk at 0.129 (over the 0.12
-// band limit). Measured peak luminance (ground / sidewalk / asphalt): gain 0.18 gives about
-// 0.040 / 0.059 / 0.040. The sidewalk is the limiter; the tuned value is POOL_GAIN = 0.18.
+// POOL_GAIN tuning (task 2.5, re-tuned in visual-city-shape task 13.1 for the brighter Band B light,
+// with pipeline/shading-model.ts): the ground, sidewalk and asphalt at a lamp base (ao = 1, falloff = 1)
+// render at or below BAKE_POOL_PEAK_LUM = 0.06. The pool term is added to the albedo, so it scales with
+// the light; the brighter key light needs a smaller gain. Measured peak (asphalt / sidewalk / slab top)
+// at gain 0.03: about 0.039 / 0.058 / 0.044. The sidewalk is the limiter.
 //
 // Bake time on the Gaslamp Stage: see BAKE_TIME_MS note in bake-apply.ts.
 import { hexToLinear } from "../pipeline/shading-model";
@@ -25,7 +25,7 @@ export const BAKE = {
   /** Warm gaslight, converted to linear at use. */
   POOL_TINT: "#ffb454",
   /** Tuned so the baked ground peak renders at BAKE_POOL_PEAK_LUM or below (see header). */
-  POOL_GAIN: 0.18,
+  POOL_GAIN: 0.03,
   /** Rendered luminance cap of the ground at a lamp base. */
   BAKE_POOL_PEAK_LUM: 0.06,
   /**

@@ -1,5 +1,6 @@
 // Renderer selector: picks Renderer_3D when WebGL works, Renderer_2D otherwise.
 // No static or dynamic import of render3d/ here; the lazy chunk arrives through `load3d`.
+import type { BuildingsFile } from "../maze/buildings-file";
 import type { Renderer, RendererOptions } from "./render/renderer";
 
 export type RendererChoice = "3d" | "2d";
@@ -25,13 +26,17 @@ export function detectWebgl(createCanvas: () => { getContext(id: string): unknow
   }
 }
 
-export type RendererFactory = (options: RendererOptions, mazeSeed: number) => Renderer | Promise<Renderer>;
+/** `city` is the Stage's loaded Buildings_File; only the 3D renderer reads it. */
+export type RendererFactory = (
+  options: RendererOptions, mazeSeed: number, city?: BuildingsFile | null,
+) => Renderer | Promise<Renderer>;
 
 /** Structural view of the lazy chunk's options and module, so this file never names render3d/. */
 export type Render3dOptionsLike = RendererOptions & {
   glCanvas: HTMLCanvasElement;
   reduceMotion: () => boolean;
   seed: number;
+  city?: BuildingsFile | null;
   onContextLost: () => void;
   search?: string;
   nowMs?: () => number;
@@ -55,13 +60,15 @@ export type SelectorDeps = {
 };
 
 export function createRendererFactory(deps: SelectorDeps): RendererFactory {
-  return (options, mazeSeed) => {
+  return (options, mazeSeed, city) => {
     if (chooseRenderer(deps.webglAvailable, deps.search) === "2d") return deps.make2d(options);
-    return create3d(deps, options, mazeSeed);
+    return create3d(deps, options, mazeSeed, city ?? null);
   };
 }
 
-async function create3d(deps: SelectorDeps, options: RendererOptions, seed: number): Promise<Renderer> {
+async function create3d(
+  deps: SelectorDeps, options: RendererOptions, seed: number, city: BuildingsFile | null,
+): Promise<Renderer> {
   let mounted = false;
   try {
     const mod = await deps.load3d();
@@ -72,6 +79,7 @@ async function create3d(deps: SelectorDeps, options: RendererOptions, seed: numb
       glCanvas,
       reduceMotion: deps.reduceMotion,
       seed,
+      city,
       onContextLost: deps.onContextLost,
       search: deps.search,
       nowMs: deps.nowMs,

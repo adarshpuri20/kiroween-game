@@ -8,7 +8,7 @@ import {
   fitFill,
   RENDER3D_MARGIN,
   idleDrift,
-  MAX_BUILDING_HEIGHT,
+  EXTENT_FIT_HEIGHT_M,
   projectToCanvas,
   TILT_DEG,
   type CameraPose,
@@ -29,7 +29,7 @@ const canvasArb = fc.record({ width: fc.integer({ min: 320, max: 2560 }), height
 
 function cornersOf(e: Extent) {
   const out = [];
-  for (const x of [e.minX, e.maxX]) for (const y of [e.minY, e.maxY]) for (const h of [0, MAX_BUILDING_HEIGHT]) out.push({ x, y: h, z: -y });
+  for (const x of [e.minX, e.maxX]) for (const y of [e.minY, e.maxY]) for (const h of [0, EXTENT_FIT_HEIGHT_M]) out.push({ x, y: h, z: -y });
   return out;
 }
 
@@ -46,9 +46,9 @@ function insideCanvas(pose: CameraPose, canvas: CanvasSize, e: Extent, m: { side
 const margins = RENDER3D_MARGIN;
 
 describe("camera", () => {
-  it("constants: tilt 35, 9 m fit box, margins 16 / 84 / 32", () => {
+  it("constants: tilt 35, 9 m extent-helper box, margins 16 / 84 / 32", () => {
     expect(TILT_DEG).toBe(35);
-    expect(MAX_BUILDING_HEIGHT).toBe(9);
+    expect(EXTENT_FIT_HEIGHT_M).toBe(9);
     expect(RENDER3D_MARGIN).toEqual({ side: 16, top: 84, bottom: 32 });
   });
 

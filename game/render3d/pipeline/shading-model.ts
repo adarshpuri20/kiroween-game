@@ -8,14 +8,16 @@
 import {
   HEMI_INTENSITY,
   HEMI_SKY_COLOUR,
+  HEMI_GROUND_COLOUR,
+  KEY_DIR,
   MOON_COLOUR,
   MOON_INTENSITY,
-  MOON_POSITION,
 } from "../lighting";
+import { BAND_B } from "../city/environment-band";
 import { relativeLuminance, type Vec3 } from "../visibility";
 
 /** Rendered luminance the street must not exceed (Requirement 8.6, 9.10). */
-export const ASPHALT_RENDERED_MAX_LUM = 0.035;
+export const ASPHALT_RENDERED_MAX_LUM = BAND_B.asphalt.max;
 
 /** sRGB electro-optical transfer: encoded 0..1 to linear 0..1. */
 export function srgbToLinear(c: number): number {
@@ -63,15 +65,46 @@ export function acesFilmic(c: Vec3): Vec3 {
 
 const MOON_LIN = hexToLinear(MOON_COLOUR);
 const SKY_LIN = hexToLinear(HEMI_SKY_COLOUR);
+const GROUND_LIN = hexToLinear(HEMI_GROUND_COLOUR);
 
-/** cos of the angle between the moon direction and straight up: 190 / 391.7. */
-export const MOON_COS_UP =
-  MOON_POSITION.y / Math.hypot(MOON_POSITION.x, MOON_POSITION.y, MOON_POSITION.z);
+/** Surface normals the model covers (Scene_Space: x east, y up, z south toward the camera). */
+export const NORMAL_UP: Vec3 = [0, 1, 0];
+export const NORMAL_SOUTH: Vec3 = [0, 0, 1];
 
-/** Linear radiance leaving an up-facing Lambert surface of colour `albedo` (linear). */
-export function lambertRadiance(albedo: Vec3): Vec3 {
-  const irr = (i: 0 | 1 | 2): number => MOON_LIN[i] * MOON_INTENSITY * MOON_COS_UP + SKY_LIN[i] * HEMI_INTENSITY;
+/** cos of the angle between the key light direction and straight up (0.72). */
+export const MOON_COS_UP = KEY_DIR[1];
+/** cos between the key light and a south-facing wall (0.60). */
+export const KEY_COS_SOUTH = KEY_DIR[2];
+
+/** The wall shader multiplies by 0.75 + 0.25 * max(dot(n, normalize(0.3, 0.6, 0.5)), 0); value for a south wall. */
+export const WALL_SHADE_SOUTH = 0.75 + 0.25 * (0.5 / Math.hypot(0.3, 0.6, 0.5));
+
+/**
+ * Linear radiance leaving a Lambert surface of colour `albedo` (linear) with unit `normal`
+ * (default up-facing): key light cosine plus the hemisphere mix for that normal.
+ */
+export function lambertRadiance(albedo: Vec3, normal: Vec3 = NORMAL_UP): Vec3 {
+  const cos = Math.max(0, normal[0] * KEY_DIR[0] + normal[1] * KEY_DIR[1] + normal[2] * KEY_DIR[2]);
+  const t = 0.5 + 0.5 * normal[1];
+  const irr = (i: 0 | 1 | 2): number =>
+    MOON_LIN[i] * MOON_INTENSITY * cos + (GROUND_LIN[i] * (1 - t) + SKY_LIN[i] * t) * HEMI_INTENSITY;
   return [(albedo[0] / Math.PI) * irr(0), (albedo[1] / Math.PI) * irr(1), (albedo[2] / Math.PI) * irr(2)];
+}
+
+/** Tone-mapped output colour (linear, 0..1) of a south-facing wall, as the wall shader draws it. */
+export function wallOutput(albedo: Vec3): Vec3 {
+  const r = lambertRadiance(albedo, NORMAL_SOUTH);
+  return acesFilmic([r[0] * WALL_SHADE_SOUTH, r[1] * WALL_SHADE_SOUTH, r[2] * WALL_SHADE_SOUTH]);
+}
+
+/** Hue in degrees (0..360) of a linear colour, from its sRGB encoding. 0 for greys. */
+export function linearHue(c: Vec3): number {
+  const [r, g, b] = [linearToSrgb(c[0]), linearToSrgb(c[1]), linearToSrgb(c[2])];
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d < 1e-6) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
 }
 
 /** Relative luminance of the tone-mapped output (what WCAG computes from the encoded pixel). */

@@ -5,6 +5,7 @@ import { buildPresetJson, isEmptyResponse, isOverpassResponse } from "../preset"
 import type { Bbox } from "../types";
 import { resolveEndpoint } from "./env";
 import { parseFetchArgs, type FetchArgs } from "./fetch-args";
+import { runFetchBuildings } from "./fetch-buildings";
 
 export const USER_AGENT = "kiroween-game-maze-core/1.0.0 (preset fetch)";
 
@@ -39,9 +40,9 @@ export function presetOutputPath(shortName: string): string {
 
 const TIMED_OUT = Symbol("timed-out");
 
-type Fetched = { ok: true; response: unknown } | { ok: false; reason: string };
+export type Fetched = { ok: true; response: unknown } | { ok: false; reason: string };
 
-async function requestOverpass(args: FetchArgs, query: string, deps: FetchDeps): Promise<Fetched> {
+export async function requestOverpass(args: FetchArgs, query: string, deps: FetchDeps): Promise<Fetched> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -93,6 +94,17 @@ export async function runFetchPreset(argv: readonly string[], deps: FetchDeps): 
     return 1;
   }
   const args = parsed.value;
+
+  if (args.only !== "buildings") {
+    const code = await runStreets(args, deps);
+    if (code !== 0) return code;
+  }
+  if (args.only !== "streets") return runFetchBuildings(args, deps, requestOverpass);
+  return 0;
+}
+
+/** The street query and write step (the original behaviour). */
+async function runStreets(args: FetchArgs, deps: FetchDeps): Promise<number> {
   const query = buildQuery(args.bbox);
 
   const fetched = await requestOverpass(args, query, deps);

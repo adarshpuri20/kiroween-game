@@ -2,7 +2,7 @@
 // **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7**
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { fitCamera, projectToCanvas, TILT_DEG, MAX_BUILDING_HEIGHT, RENDER3D_MARGIN, type CameraPose } from "../../../game/render3d/camera";
+import { EXTENT_FIT_HEIGHT_M, fitCamera, projectToCanvas, TILT_DEG, RENDER3D_MARGIN, type CameraPose } from "../../../game/render3d/camera";
 import { easeOutCubic, INTRO_SECONDS, introProgress, introRise, introTiltDeg } from "../../../game/render3d/intro";
 import type { Extent } from "../../../game/render/layout";
 import { propConfig } from "../../support/prop-config";
@@ -88,7 +88,7 @@ describe("intro", () => {
         const pose = withTilt(fitCamera(e, canvas, margins, TILT_DEG), tilt);
         for (const x of [e.minX, e.maxX]) {
           for (const y of [e.minY, e.maxY]) {
-            for (const h of [0, MAX_BUILDING_HEIGHT]) {
+            for (const h of [0, EXTENT_FIT_HEIGHT_M]) {
               const p = projectToCanvas(pose, canvas, { x, y: h, z: -y });
               if (!p || p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) return false;
             }

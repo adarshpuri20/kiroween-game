@@ -1,33 +1,27 @@
-// Window pattern for the merged wall mesh: GLSL strings plus the TS mirror of the bit lookup.
-// No Three.js import. The lit bit is baked per wall quad (see buildings.ts), so the shader and the
-// TS code read the same data and cannot disagree. Bit index = floor * BAYS + bay (at most 20 bits,
-// exact in a float32). Requires WebGL2 (integer shifts), which the Three.js version in use needs anyway.
-import { BAYS, FLOOR_HEIGHT } from "./buildings";
+// City wall shader (visual-city-shape task 8.3): GLSL strings only, no Three.js import.
+// Lit windows come from an R8 table read with `texelFetch`; `aWin` = (offset, bays, floors) per vertex.
+// With USE_WINDOW_TABLE undefined (Low tier, or no table) every window is dark and no texture exists.
+// In the bloom-only render the lit colour is scaled by WINDOW_BLOOM_GAIN and everything else is black,
+// so only windows reach the Bloom_Set.
+import { BAY_WIDTH as CITY_BAY_WIDTH, FLOOR_HEIGHT as CITY_FLOOR_HEIGHT, WINDOW_BLOOM_GAIN } from "./city/windows";
 
 /** Warm yellow of a lit window. */
 export const WINDOW_LIT_RGB: readonly [number, number, number] = [1, 0.81, 0.36];
 /** Metres per bay along the wall. */
-export const BAY_WIDTH = 2;
+export const BAY_WIDTH = CITY_BAY_WIDTH;
 
-/** TS mirror of the shader lookup: is the window at metres (u, v) on a quad with this mask lit? */
-export function windowLitAt(mask: number, u: number, v: number): boolean {
-  const bay = Math.min(BAYS - 1, Math.max(0, Math.floor(u / BAY_WIDTH)));
-  const floor = Math.max(0, Math.floor(v / FLOOR_HEIGHT));
-  return Math.floor(mask / 2 ** (floor * BAYS + bay)) % 2 === 1;
-}
-
-export const WALL_VERTEX_SHADER = /* glsl */ `
-attribute float aLit;
+export const CITY_WALL_VERTEX_SHADER = /* glsl */ `
+attribute vec3 aWin;
 attribute vec3 color;
 uniform float uRise;
 varying vec2 vUv;
-varying float vLit;
+flat varying vec3 vWin;
 varying vec3 vNormal;
 varying vec3 vColor;
 #include <fog_pars_vertex>
 void main() {
   vUv = uv;
-  vLit = aLit;
+  vWin = aWin;
   vColor = color;
   vNormal = normalize(normalMatrix * normal);
   vec3 p = position;
@@ -38,32 +32,40 @@ void main() {
 }
 `;
 
-export const WALL_FRAGMENT_SHADER = /* glsl */ `
-// uWallLight is the night light scale of an up-facing Lambert surface (shading-model.ts), so the baked
-// vertex colour (albedo x AO + pool light) lands in the same Environment_Value_Band as the lit materials.
-// uBloomOnly is 1 only during the bloom render: lit windows keep their colour, everything else is black.
+export const CITY_WALL_FRAGMENT_SHADER = /* glsl */ `
 uniform vec3 uWallLight;
 uniform vec3 uWindowLit;
 uniform vec3 uWindowDark;
 uniform float uBloomOnly;
+#ifdef USE_WINDOW_TABLE
+uniform sampler2D uLitTable;
+#endif
 varying vec2 vUv;
-varying float vLit;
+flat varying vec3 vWin;
 varying vec3 vNormal;
 varying vec3 vColor;
 #include <fog_pars_fragment>
 void main() {
-  float bayF = vUv.x / ${BAY_WIDTH.toFixed(1)};
-  float floorF = vUv.y / ${FLOOR_HEIGHT.toFixed(1)};
+  float bayF = vUv.x / ${CITY_BAY_WIDTH.toFixed(1)};
+  float floorF = vUv.y / ${CITY_FLOOR_HEIGHT.toFixed(1)};
   vec2 cell = vec2(fract(bayF), fract(floorF));
   bool inWindow = cell.x > 0.2 && cell.x < 0.8 && cell.y > 0.25 && cell.y < 0.75;
-  int bay = int(clamp(floor(bayF), 0.0, ${(BAYS - 1).toFixed(1)}));
-  int fl = int(max(floor(floorF), 0.0));
-  int bits = int(vLit + 0.5);
-  bool lit = ((bits >> (fl * ${BAYS} + bay)) & 1) == 1;
+  bool lit = false;
+  #ifdef USE_WINDOW_TABLE
+  int bay = int(floor(bayF));
+  int fl = int(floor(floorF));
+  int bays = int(vWin.y + 0.5);
+  int floors = int(vWin.z + 0.5);
+  if (bays > 0 && bay >= 0 && bay < bays && fl >= 0 && fl < floors) {
+    int i = int(vWin.x + 0.5) + fl * bays + bay;
+    ivec2 size = textureSize(uLitTable, 0);
+    lit = texelFetch(uLitTable, ivec2(i % size.x, i / size.x), 0).r > 0.5;
+  }
+  #endif
   float shade = 0.75 + 0.25 * max(dot(vNormal, normalize(vec3(0.3, 0.6, 0.5))), 0.0);
   vec3 colour = vColor * uWallLight * shade;
   if (inWindow) colour = lit ? uWindowLit : uWindowDark;
-  if (uBloomOnly > 0.5) colour = (inWindow && lit) ? uWindowLit : vec3(0.0);
+  if (uBloomOnly > 0.5) colour = (inWindow && lit) ? uWindowLit * ${WINDOW_BLOOM_GAIN.toFixed(2)} : vec3(0.0);
   gl_FragColor = vec4(colour, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

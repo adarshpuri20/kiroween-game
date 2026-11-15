@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify.ts",
     "fetch:preset": "tsx maze/scripts/fetch-preset.ts",
+    "fetch:buildings": "tsx maze/scripts/fetch-preset.ts --only buildings",
     "names:export": "tsx scripts/names-export.ts",
     "stats": "tsx maze/scripts/stats.ts",
     "dev": "vite --config game/vite.config.ts",
@@ -36,6 +37,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "polygon-clipping": "0.15.7",
     "zod": "4.6.7"
   }
 }

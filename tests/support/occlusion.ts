@@ -1,11 +1,18 @@
-// Ray and box helpers for the building-occlusion property (render-3d-readability, Property 7).
+// Ray and box helpers for the building-occlusion property (render-3d-readability Property 7, now on the
+// visual-city-shape pipeline). Footprints come from clipAll and heights from scaledHeights, so the test
+// checks production output with an independent exact segment-versus-prism test.
 import type { Maze } from "../../maze/types";
-import { buildBuildings, buildingGrid } from "../../game/render3d/buildings";
-import { fitCamera, MAX_BUILDING_HEIGHT, RENDER3D_MARGIN, TILT_DEG, type CameraPose } from "../../game/render3d/camera";
-import { CELL } from "../../game/render3d/footprints";
-import { SIDEWALK_WIDTH, STREET_WIDTH } from "../../game/render3d/streets";
 import { mazeExtent } from "../../game/render/extent";
 import type { CanvasSize } from "../../game/render/layout";
+import { driftVariants, fitCameraToPoints, slabFitMargins, TILT_DEG, type CameraPose } from "../../game/render3d/camera";
+import { buildCity } from "../../game/render3d/city/scene-city";
+import { DETAIL } from "../../game/render3d/city/detail-config";
+import type { CityInput } from "../../game/render3d/city/loader";
+import { streetTargets } from "../../game/render3d/city/heights";
+import { MAX_HEIGHT } from "../../game/render3d/city/max-height";
+import { pointInRing, segmentsIntersect } from "../../game/render3d/city/ring";
+import type { Ring } from "../../game/render3d/city/ring";
+import { syntheticCity } from "./synthetic-city";
 
 export const VIEWPORTS: readonly CanvasSize[] = [
   { width: 1280, height: 720 },
@@ -15,7 +22,6 @@ export const VIEWPORTS: readonly CanvasSize[] = [
   { width: 2520, height: 1080 }, // 21:9
 ];
 export const SAMPLE_SPACING = 5;
-export const LATERAL = [-11, 0, 11] as const;
 export const BUCKET = 32;
 export const SHRINK = 1e-6; // a segment that only grazes a box face does not count as hidden
 export const TILT = (TILT_DEG * Math.PI) / 180;
@@ -39,22 +45,6 @@ export function indexBoxes(boxes: readonly Box[]): BoxIndex {
     else map.set(key, [box]);
   }
   return map;
-}
-
-/** Building boxes in Scene_Space (x east, z = -y), indexed by bucket. */
-export function boxIndex(maze: Maze): BoxIndex {
-  const grid = buildingGrid(maze);
-  const boxes: Box[] = [];
-  for (const spec of buildBuildings(maze)) {
-    for (const cell of spec.cells) {
-      const c = cell % grid.cols;
-      const r = (cell - c) / grid.cols;
-      const x0 = grid.minX + c * CELL;
-      const y0 = grid.minY + r * CELL;
-      boxes.push({ x0, x1: x0 + CELL, z0: -(y0 + CELL), z1: -y0, h: spec.height });
-    }
-  }
-  return indexBoxes(boxes);
 }
 
 /** Slab test of the segment a + t (b - a), t in [0, 1], against one box. */
@@ -85,20 +75,21 @@ export function hits(box: Box, a: readonly number[], b: readonly number[]): bool
  */
 export function blocked(index: BoxIndex, sample: readonly number[], from: readonly number[]): boolean {
   const dy = from[1] as number;
-  const top = Math.min(1, MAX_BUILDING_HEIGHT / dy);
+  const top = Math.min(1, MAX_HEIGHT / dy);
   const sx = sample[0] as number;
   const sz = sample[2] as number;
   const ex = sx + ((from[0] as number) - sx) * top;
   const ez = sz + ((from[2] as number) - sz) * top;
-  const tipped = [ex, MAX_BUILDING_HEIGHT, ez];
+  const tipped = [ex, Math.min(MAX_HEIGHT, dy), ez];
   const minX = Math.min(sx, ex);
   const maxX = Math.max(sx, ex);
   const minZ = Math.min(sz, ez);
   const maxZ = Math.max(sz, ez);
-  // A box has its low corner in a bucket; it overlaps the segment box only if x0 in (minX - CELL, maxX).
-  const bx0 = Math.floor((minX - CELL) / BUCKET);
+  // A box has its low corner in a bucket; it overlaps the segment box only if x0 in (minX - 64, maxX).
+  const reach = 64;
+  const bx0 = Math.floor((minX - reach) / BUCKET);
   const bx1 = Math.floor(maxX / BUCKET);
-  const bz0 = Math.floor((minZ - CELL) / BUCKET);
+  const bz0 = Math.floor((minZ - reach) / BUCKET);
   const bz1 = Math.floor(maxZ / BUCKET);
   for (let ix = bx0; ix <= bx1; ix++) {
     for (let iz = bz0; iz <= bz1; iz++) {
@@ -113,61 +104,129 @@ export function blocked(index: BoxIndex, sample: readonly number[], from: readon
   return false;
 }
 
-/** Corridor points every 5 m, plus points 11 m either side (perpendicular to the segment). */
-export function* samples(maze: Maze): Generator<[number, number, number]> {
-  for (const k of maze.corridors) {
-    const pl = k.polyline as readonly Pt[];
-    for (let i = 0; i + 1 < pl.length; i++) {
-      const [ax, ay] = pl[i] as Pt;
-      const [bx, by] = pl[i + 1] as Pt;
-      const len = Math.hypot(bx - ax, by - ay);
-      if (len === 0) continue;
-      const nx = -(by - ay) / len;
-      const ny = (bx - ax) / len;
-      const n = Math.max(1, Math.ceil(len / SAMPLE_SPACING));
-      for (let s = 0; s <= n; s++) {
-        const px = ax + ((bx - ax) * s) / n;
-        const py = ay + ((by - ay) * s) / n;
-        for (const off of LATERAL) yield [px + nx * off, 0, -(py + ny * off)];
+/** A building as a prism: scene [x, z] ring and height. */
+export type Prism = { ring: Ring; h: number; x0: number; x1: number; z0: number; z1: number };
+
+function prismOf(ring: Ring, h: number): Prism {
+  const xs = ring.map((p) => p[0]);
+  const zs = ring.map((p) => p[1]);
+  return { ring, h, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+}
+
+/** True when the segment a to b passes through the prism (a grazing contact does not count). */
+export function hitsPrism(p: Prism, a: readonly number[], b: readonly number[]): boolean {
+  const dy = (b[1] as number) - (a[1] as number);
+  // Part of the segment below the roof: y(t) <= h - SHRINK.
+  const tMax = dy > 1e-12 ? Math.min(1, (p.h - SHRINK - (a[1] as number)) / dy) : 1;
+  if (tMax <= 0) return false;
+  const q0: Pt = [a[0] as number, a[2] as number];
+  const q1: Pt = [q0[0] + ((b[0] as number) - q0[0]) * tMax, q0[1] + ((b[2] as number) - q0[1]) * tMax];
+  const n = p.ring.length;
+  // The shrink keeps a segment that only touches the boundary from counting: test the midpoint of each crossing.
+  if (pointInRing(q0, p.ring) && !onBoundary(p.ring, q0)) return true;
+  if (pointInRing(q1, p.ring) && !onBoundary(p.ring, q1)) return true;
+  let crossings = 0;
+  for (let i = 0; i < n; i++) {
+    if (segmentsIntersect(q0, q1, p.ring[i] as Pt, p.ring[(i + 1) % n] as Pt)) crossings++;
+  }
+  if (crossings < 2) return false;
+  // Two or more crossings: sample the middle of the segment to reject a pure graze.
+  for (const t of [0.25, 0.5, 0.75]) {
+    const m: Pt = [q0[0] + (q1[0] - q0[0]) * t, q0[1] + (q1[1] - q0[1]) * t];
+    if (pointInRing(m, p.ring) && !onBoundary(p.ring, m)) return true;
+  }
+  return false;
+}
+
+function onBoundary(ring: Ring, q: Pt): boolean {
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i] as Pt;
+    const b = ring[(i + 1) % ring.length] as Pt;
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    const len2 = dx * dx + dz * dz;
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / len2));
+    if (Math.hypot(a[0] + t * dx - q[0], a[1] + t * dz - q[1]) < 1e-4) return true;
+  }
+  return false;
+}
+
+export type PrismIndex = Map<number, Prism[]>;
+
+export function indexPrisms(prisms: readonly Prism[]): PrismIndex {
+  const map: PrismIndex = new Map();
+  for (const p of prisms) {
+    for (let ix = Math.floor(p.x0 / BUCKET); ix <= Math.floor(p.x1 / BUCKET); ix++) {
+      for (let iz = Math.floor(p.z0 / BUCKET); iz <= Math.floor(p.z1 / BUCKET); iz++) {
+        const key = bucketKey(ix, iz);
+        const list = map.get(key);
+        if (list) list.push(p);
+        else map.set(key, [p]);
       }
     }
   }
+  return map;
 }
 
-export function fitPose(maze: Maze, canvas: CanvasSize): CameraPose {
-  const e = mazeExtent(maze);
-  const reach = STREET_WIDTH / 2 + SIDEWALK_WIDTH;
-  const ext = { minX: e.minX - reach, minY: e.minY - reach, maxX: e.maxX + reach, maxY: e.maxY + reach };
-  return fitCamera(ext, canvas, RENDER3D_MARGIN, TILT_DEG);
-}
-
-/** Everything that does not depend on the building seed: corridor samples and the five fitted cameras. */
-export type Prepared = {
-  samples: [number, number, number][];
-  poses: { v: CanvasSize; from: number[] }[];
-};
-
-export function prepare(maze: Maze): Prepared {
-  return {
-    samples: [...samples(maze)],
-    poses: VIEWPORTS.map((v) => {
-      const p = fitPose(maze, v).position;
-      return { v, from: [p.x, p.y, p.z] };
-    }),
-  };
-}
-
-/** Returns a description of the first hidden sample, or null. `prep` may be shared across building seeds. */
-export function firstHidden(maze: Maze, prep: Prepared = prepare(maze)): string | null {
-  const index = boxIndex(maze);
-  // Parallel ray at exactly the play tilt (toward the camera: up and south).
-  const parallel = [0, Math.cos(TILT), Math.sin(TILT)] as const;
-  for (const s of prep.samples) {
-    for (const { v, from } of prep.poses) {
-      if (blocked(index, s, from)) return `camera ray hidden at ${JSON.stringify(s)} in ${v.width}x${v.height}`;
+/** True when a prism hides `sample` from `from`: only the part of the line below MAX_HEIGHT can hit. */
+export function prismBlocked(index: PrismIndex, sample: readonly number[], from: readonly number[]): boolean {
+  const dy = from[1] as number;
+  const top = Math.min(1, MAX_HEIGHT / dy);
+  const sx = sample[0] as number;
+  const sz = sample[2] as number;
+  const ex = sx + ((from[0] as number) - sx) * top;
+  const ez = sz + ((from[2] as number) - sz) * top;
+  const tipped = [ex, Math.min(MAX_HEIGHT, dy), ez];
+  const seen = new Set<Prism>();
+  const steps = Math.max(1, Math.ceil(Math.hypot(ex - sx, ez - sz) / (BUCKET / 2)));
+  for (let s = 0; s <= steps; s++) {
+    const px = sx + ((ex - sx) * s) / steps;
+    const pz = sz + ((ez - sz) * s) / steps;
+    for (let i = -1; i <= 1; i++) {
+      for (let j = -1; j <= 1; j++) {
+        for (const p of index.get(bucketKey(Math.floor(px / BUCKET) + i, Math.floor(pz / BUCKET) + j)) ?? []) seen.add(p);
+      }
     }
-    const far = [s[0] + parallel[0] * 1000, parallel[1] * 1000, s[2] + parallel[2] * 1000];
-    if (blocked(index, s, far)) return `parallel ray at tilt ${TILT_DEG} hidden at ${JSON.stringify(s)}`;
+  }
+  for (const p of seen) if (hitsPrism(p, sample, tipped)) return true;
+  return false;
+}
+
+/**
+ * The street points the caps protect (Property 9): junctions plus centreline points every 3 m, at y = 0
+ * (scene space). `streetTargets` is the production definition; the prism test below is independent of it.
+ */
+export function samples(maze: Maze): [number, number, number][] {
+  return streetTargets(maze).map(([x, z]): [number, number, number] => [x, 0, z]);
+}
+
+export type BuiltCity = { prisms: Prism[]; poses: { v: CanvasSize; from: number[] }[] };
+
+/** Builds the synthetic city through the production pipeline and fits the camera at every viewport (with drift). */
+export function prepareCity(maze: Maze, input: CityInput | null = syntheticCity(maze)): BuiltCity {
+  const built = buildCity(maze, input, DETAIL);
+  const city = built.city;
+  const prisms = city ? city.footprints.map((f, i) => prismOf(city.footprintRings[i] as Ring, f.height)) : [];
+  const poses: BuiltCity["poses"] = [];
+  for (const v of VIEWPORTS) {
+    const fit: CameraPose = fitCameraToPoints(built.framePoints, v, slabFitMargins(v), TILT_DEG);
+    for (const d of driftVariants(fit)) poses.push({ v, from: [d.position.x, d.position.y, d.position.z] });
+  }
+  return { prisms, poses };
+}
+
+/** Returns a description of the first hidden sample, or null. */
+export function firstHidden(maze: Maze, prep: BuiltCity = prepareCity(maze)): string | null {
+  const index = indexPrisms(prep.prisms);
+  for (const s of samples(maze)) {
+    for (const { v, from } of prep.poses) {
+      if (prismBlocked(index, s, from)) return `camera ray hidden at ${JSON.stringify(s)} in ${v.width}x${v.height}`;
+    }
   }
   return null;
+}
+
+/** Fit of the extent only (used by tests that need a pose without a city). */
+export function extentOf(maze: Maze): ReturnType<typeof mazeExtent> {
+  return mazeExtent(maze);
 }
