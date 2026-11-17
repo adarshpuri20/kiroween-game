@@ -397,3 +397,7 @@ Aim: catch a miss while it is cheap, before Kiro builds more tasks on top of it.
 - 11:26 PT: Gate 6: the grade fix works. FC1, FC2, FC4 and F4 pass at every tier (FC1 2.38 / 2.45 / 2.22). The monster FC5 readings stay inconclusive while Chrome is occluded. Frame luminance fell 33.8 to 29.3. Spec C at 42; Kiro idle.
 
 - 11:40 PT: STOP. Kiro shows "Error sending prompt: You have reached your monthly usage limit. Please return next month to continue building." This account is out of credits mid task 15 (Drac): drac.ts, the frame-check actor-spots and actors-out files, and the drac/mummie/franky tests had changed. Spec C at 42 of its tasks. Claude is now checking the working tree on the device VM before any commit.
+
+- 11:49 PT: Verified the working tree on the device VM: tsc clean; vitest 2,146 passed, 2 failed (Drac WIP: footprint table 10.5 vs 9 m, and silhouette IoU). Moved the scratch (prof-tmp, scratch-probe-15-1.mjs) to _to_delete/2026.11.15-spec-c-scratch. Committed everything as a WIP commit on the new branch wip/spec-c-2026-11-15 (no attribution lines) and pushed from Kiro PowerShell. main stays at Spec B. Progress note docs/planning/2026.11.15/kiroween26_progress_2026.11.15.1150.md. Check-ins paused: Kiro cannot run until Forest decides how to continue.
+
+- 11:52 PT: Forest chose "Pause until I am back". No more check-ins scheduled. The branch wip/spec-c-2026-11-15 is as pushed (0be68a1); only this log line is uncommitted.
