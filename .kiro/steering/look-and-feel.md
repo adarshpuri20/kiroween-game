@@ -3,7 +3,7 @@ inclusion: always
 ---
 # Look and feel (Forest's direction, 2026-11-14)
 
-**Vibe:** spooky Halloween night in a real city, playful not gory, suitable for all ages. It should feel like a polished modern arcade game, not a prototype.
+**Vibe:** spooky Halloween night in a real city, menacing and refined, aimed at players 13 and up (Forest, 2026-11-16): not a toddler game, but still no gore. It should feel like a polished modern arcade game, not a prototype.
 
 ## 3D direction (Forest, 2026-11-14 02:12)
 - The game is shown as a **tilted 3D diorama** of the real neighbourhood at night (Three.js), camera about 50° from vertical, the **whole maze always visible**. No chase camera.
@@ -30,3 +30,12 @@ inclusion: always
 - Visual effects live in the renderer only. The simulation stays pure and deterministic; effects read sim events, they never change gameplay.
 - Sound (if added) is original or generated with Web Audio, off by default, with a visible toggle.
 - Every visual change keeps the existing tests green and adds tests for any new logic (combo maths, effect timing, reduce-motion switch).
+
+
+## Direction update (Forest, 2026-11-16 16:26)
+- **Audience 13+.** Characters look more evil and more refined, not cute. No gore.
+- **Monsters: monster first, with ghost-like accents** (Forest 16:34, "more leaning to monster"). Solid, menacing full-body monsters (hunched werewolf, gaunt vampire in a high-collar cape, bandaged mummy, stitched brute) with ghostly accents only (spectral trail, eye and edge glow, slight translucency at the trailing edges). No bell-shaped arcade-ghost bodies. Original designs only (see ip-rules).
+- **Wolfy must not look like Woody.** Clearly different silhouette, colour and posture at gameplay zoom.
+- **Woody** stays the hero puppy, refined to match the older tone.
+- **Feel:** smooth turning, a readable death beat, chase tension effects and sound as monsters close in.
+- **World:** a full 3D night map, not a slab hovering in space; a refined moon; real stars, not dots.

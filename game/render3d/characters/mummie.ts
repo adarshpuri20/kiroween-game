@@ -1,12 +1,13 @@
 // Mummie (mummy): original folklore design. A stooped sand-coloured figure with proud lathe ring bands,
-// arms held forward and one bare glowing eye gap. No film wrapping pattern. Authored to footprint-table.ts (slot 2).
+// arms held forward and one bare glowing eye gap, and trailing wrap geometry at the arms.
+// No film wrapping pattern. Authored to footprint-table.ts (slot 2).
 // Front is +z, feet on y = 0. Frightened and den Forms are pale with no glowing parts.
 import { FOOTPRINT_M, HEIGHTS_M } from "../footprint-table";
-import { blob, darkEye, glowEye, lathe, mk, BAND, LIMB, type V3 } from "./part-kit";
+import { blob, darkEye, lathe, mk, BAND, LIMB, type V3 } from "./part-kit";
 import type { CharPart, CharSet } from "./parts";
 
-const SAND = "#e8c547";
-const BANDC = "#b8962e";
+const SAND = "#c8a84b";
+const BANDC = "#8a6a20";
 const GAP = "#2a1a3a";
 const PALE = "#f7f1de";
 const PALE_BAND = "#e6dcb0";
@@ -42,14 +43,16 @@ const ACTIVE: CharPart[] = [
   lathe("armLeft", SAND, [-2.9, 13, 2.2], [1.0, 6.4, 1.0], LIMB, { rot: [ARM_ROT, 0, 0], frontCue: true }),
   lathe("armRight", SAND, [2.9, 13, 2.2], [1.0, 6.4, 1.0], LIMB, { rot: [ARM_ROT, 0, 0], frontCue: true }),
   blob("eyeGap", GAP, [0.8, 17.8, 4.55], [0.95, 0.75, 0.4], { outline: false, accent: true }),
-  glowEye("eye", [0.8, 17.8, 4.8], [0.42, 0.42, 0.3]),
+  blob("eye", "#ffb347", [0.8, 17.8, 4.8], [0.42, 0.42, 0.3], { outline: false, bloom: true, accent: true }),
+  lathe("wrapLeft", BANDC, [-3.5, 9.0, -1.5], [0.4, 8, 0.4], LIMB, { rot: [-0.3, 0.1, 0], outline: false, accent: true }),
+  lathe("wrapRight", BANDC, [3.2, 11.0, -1.2], [0.4, 9, 0.4], LIMB, { rot: [0.2, -0.1, 0], outline: false, accent: true }),
 ];
 
 const FRIGHT_ARM = Math.PI + 0.93;
 const FRIGHTENED: CharPart[] = [
   lathe("legLeft", DEEP, [-2, 0, 0.3], [1.6, 2.6, 1.6], LIMB),
   lathe("legRight", DEEP, [2, 0, 0.3], [1.6, 2.6, 1.6], LIMB),
-  mk("body", "capsule", DEEP, [0, 5.4, 0], [7.4, 9, 6.4]),
+  mk("body", "capsule", DEEP, [0, 3.8, 0], [7.4, 7, 6.4]),
   lathe("band1", PALE_BAND, [0, 4, 0], [3.8, 0.9, 3.3], BAND, { outline: false }),
   lathe("band2", PALE_BAND, [0, 5, 0], [3.8, 0.9, 3.3], BAND, { outline: false }),
   lathe("band3", PALE_BAND, [0, 6, 0], [3.8, 0.9, 3.3], BAND, { outline: false }),

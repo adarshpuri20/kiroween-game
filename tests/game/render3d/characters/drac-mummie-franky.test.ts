@@ -143,10 +143,10 @@ describe("active form specifics", () => {
     const p = ACTORS[1].set.active;
     const bands = p.filter((x) => x.name.startsWith("band"));
     expect(bands.length).toBeGreaterThanOrEqual(3);
-    for (const b of bands) expect(b).toMatchObject({ shape: "lathe", colour: "#b8962e" });
+    for (const b of bands) expect(b).toMatchObject({ shape: "lathe", colour: "#8a6a20" });
     expect(p.filter((x) => x.name.startsWith("arm") && x.frontCue)).toHaveLength(2);
     expect(p.filter((x) => x.bloom)).toHaveLength(1);
-    expect(p.find((x) => x.name === "body")!.colour).toBe("#e8c547");
+    expect(p.find((x) => x.name === "body")!.colour).toBe("#c8a84b");
   });
 
   it("Franky: blue body, three panel colours, seams, spark bloom, lime eyes, mismatched ears, no green skin", () => {

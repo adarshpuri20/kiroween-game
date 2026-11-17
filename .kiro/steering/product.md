@@ -20,7 +20,7 @@ Casual web players and the hackathon judges, on desktop with a keyboard. Touch i
 - 3 lives. A power-up lets the puppy chase the monsters for about 8 seconds.
 - **Neighbourhoods are stages.** When starting a new game the player picks a neighbourhood (the built-in Gaslamp preset, or later any address they type) and the maze is built from it. Each neighbourhood has its own high score, kept in the browser and keyed by the maze's stable neighbourhood ID.
 - Gaslamp (Downtown San Diego) is the built-in default stage and the offline fallback.
-- Tone: spooky but friendly, suitable for all ages.
+- Tone: menacing and refined for players 13 and up, no gore (Forest, 2026-11-16).
 
 ## Cast (all original designs)
 - **Woody**, the puppy.

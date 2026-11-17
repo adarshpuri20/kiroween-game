@@ -1,0 +1,334 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Fix the two red tests (C.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900520063
+      },
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900533140
+      },
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794902381022
+      }
+    ],
+    "1.2 Drac full redesign (C.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900520202
+      },
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794902507215
+      }
+    ],
+    "1.3 Write property test for Drac front/back IoU (C.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900520369
+      }
+    ],
+    "1.4 Wolfy redesign (C.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900520541
+      },
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794902509405
+      }
+    ],
+    "1.5 Write property test for Wolfy–Woody silhouette distinction (C.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900520647
+      }
+    ],
+    "1.6 Mummie redesign (C.4)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900520787
+      },
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794902511819
+      }
+    ],
+    "1.7 Franky redesign (C.5)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900520917
+      },
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794902514168
+      }
+    ],
+    "1.8 Woody refinement (C.6)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900521026
+      },
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794902516408
+      }
+    ],
+    "1.9 Animation system (C.7)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900521111
+      }
+    ],
+    "1.10 Write property test for animation functions (C.7)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900521311
+      }
+    ],
+    "1.11 C group budget gate and build report (C.8)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900521651
+      }
+    ],
+    "2.1 Castle placement (H.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900521765
+      }
+    ],
+    "2.2 Write property test for castle placement (H.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900521883
+      }
+    ],
+    "2.3 Castle mesh (H.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900521978
+      }
+    ],
+    "2.4 Castle state machine (H.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900522095
+      }
+    ],
+    "2.5 Leap arc (H.4)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900522229
+      }
+    ],
+    "2.6 Write property test for leap arc (H.4)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900522367
+      }
+    ],
+    "2.7 Introduction prompts (H.5)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900522716
+      }
+    ],
+    "2.8 Merge castle, surroundings placeholder, and budget headroom (H.6)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900522933
+      }
+    ],
+    "2.9 H group budget gate and browser gate (H.7)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900523074
+      }
+    ],
+    "3.1 Smooth facing (M.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900523254
+      }
+    ],
+    "3.2 Write property test for smoothFacing (M.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900523385
+      }
+    ],
+    "3.3 Arc cornering (M.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900523555
+      }
+    ],
+    "3.4 Write property test for smoothPosition (M.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900523667
+      }
+    ],
+    "3.5 Death beat sim state (M.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900523825
+      }
+    ],
+    "3.6 Write property test for death beat state machine (M.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900524012
+      }
+    ],
+    "3.7 Death beat renderer and HUD (M.4)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900524185
+      }
+    ],
+    "3.8 M group budget gate and browser gate (M.5)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900524341
+      }
+    ],
+    "4.1 Brighter monster lights (S.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900524535
+      }
+    ],
+    "4.2 Proximity tension (S.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900524740
+      }
+    ],
+    "4.3 Write property test for proximity tension (S.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900524913
+      }
+    ],
+    "4.4 WebAudio engine and synth (S.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900525101
+      }
+    ],
+    "4.5 Announcer (S.4)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900525243
+      }
+    ],
+    "4.6 S group budget gate and browser gate (S.5)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900525368
+      }
+    ],
+    "5.1 City surroundings (W.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900525514
+      }
+    ],
+    "5.2 Write property test for surroundings triangle budget (W.1)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900525702
+      }
+    ],
+    "5.3 Refined moon (W.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900526225
+      }
+    ],
+    "5.4 Write property test for moon sphere (W.2)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900526513
+      }
+    ],
+    "5.5 Refined star field (W.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900526835
+      }
+    ],
+    "5.6 Write property test for star field determinism (W.3)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900527099
+      }
+    ],
+    "5.7 Final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900527299
+      }
+    ],
+    "6. Final checkpoint — Ensure all tests pass": [
+      {
+        "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794900527564
+      }
+    ]
+  }
+}

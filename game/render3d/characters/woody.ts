@@ -52,12 +52,12 @@ function eye(name: string, side: 1 | -1): CharPart {
 }
 
 export const WOODY_ACTIVE: readonly CharPart[] = [
-  { name: "body", shape: "capsule", colour: C.body, pos: [0, 9, 0], size: [6.4, 11, 6.4], rot: [0, 0, Math.PI / 2], radial: 16, outline: true },
+  { name: "body", shape: "capsule", colour: C.body, pos: [0, 9, 0], size: [5.8, 12, 5.8], rot: [0, 0, Math.PI / 2], radial: 16, outline: true },
   leg("legFrontLeft", 1, 1),
   leg("legFrontRight", 1, -1),
   leg("legBackLeft", -1, 1),
   leg("legBackRight", -1, -1),
-  { name: "head", shape: "sphere", colour: C.body, pos: [6.2, 15.8, 0], size: [8.4, 8.4, 8.4], radial: 16, outline: true },
+  { name: "head", shape: "sphere", colour: C.body, pos: [6.7, 15.8, 0], size: [8.4, 8.4, 8.4], radial: 16, outline: true },
   { name: "snout", shape: "sphere", colour: C.body, pos: [10.0, 14.9, 0], size: [4.2, 3.2, 3.6], radial: 16, outline: true, accent: true, frontCue: true },
   eye("eyeLeft", 1),
   eye("eyeRight", -1),

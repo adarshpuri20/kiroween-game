@@ -78,3 +78,4 @@ One entry per use of Kiro. Records which Kiro surface and feature was used, what
 | 2026-11-14 | .kiro/settings/mcp.json | Created with Kiro's exact proposed content (server `monster-agents`, command `npm run --silent mcp`) | Kiro's agent cannot write under `.kiro/settings/`; spec monster-agents task 6.5 / input item 8 |
 | 2026-11-14 | docs/dev-env-checks.md | Marked Property 12 resolved, corrected the path, named the regression test (Kiro supplied the text; its Bug Fix chat had no edit tool) | Keep the record accurate |
 | 2026-11-13 | docs/dev-env-checks.md | Filled the Independent_Linux_Check row | That row is Claude's by the dev-env spec |
+| 2026-11-16 | .kiro/steering/look-and-feel.md, .kiro/steering/product.md | Tone changed to "menacing and refined, 13+, no gore"; added a "Direction update (Forest, 2026-11-16 16:26)" section | Forest's new direction; steering is loaded into every Kiro session |
