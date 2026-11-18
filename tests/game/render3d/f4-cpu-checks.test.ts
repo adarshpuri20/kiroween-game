@@ -7,12 +7,15 @@ import { fitCameraToPoints, projectToCanvas, slabFitMargins, TILT_DEG, type Came
 import { BLOOM, OCCLUDER } from "../../../game/render3d/pipeline/layers";
 import { buildScene } from "../../../game/render3d/scene";
 import { DetailClass } from "../../../game/render3d/city/strip";
-import { DASH_WIDTH_M } from "../../../game/render3d/city/street-paint";
+import { BONE_HALF_M, CROSSWALK_CLEARANCE_M, DASH_WIDTH_M, PICKUP_CLEARANCE_GAP_M } from "../../../game/render3d/city/street-paint";
 import { CLASS_ID } from "../../../game/render3d/frame-check/classes";
-import { discCoverage, dashShareUncovered, projectedDetail, quadsOfClass } from "../../../game/render3d/frame-check/project-detail";
+import { discCoverage, projectedDetail, quadsOfClass } from "../../../game/render3d/frame-check/project-detail";
+import { minQuadDistance } from "../../support/paint-clearance";
 import { F4_MIN_DETAIL_PIXELS_1080, F4_REFERENCE_AREA, FC4_MAX_BLOOM_SHARE, MIN_CLASS_PIXELS } from "../../../game/render3d/frame-check/thresholds";
 import { POOL_RADIUS_M } from "../../../game/render3d/lamp-pools";
-import { TREAT_WIDTH_M } from "../../../game/render3d/readability";
+import {
+  pickupScale, POWERUP_TARGET_PX, POWERUP_WIDTH_M, TREAT_TARGET_PX, TREAT_WIDTH_M,
+} from "../../../game/render3d/readability";
 import { buildSceneData } from "../../../game/render3d/scene-data";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../support/gaslamp";
 import { gaslampCity } from "../../support/gaslamp-city";
@@ -110,11 +113,40 @@ describe("F4 CPU checks", () => {
     }
   });
 
-  it(gaslampName("H3: at least 35% of the dash length is clear of treats"), () => {
-    if (!data || !gaslampMaze) return;
-    const share = dashShareUncovered(data.streets.detail, data.treats, TREAT_WIDTH_M);
-    console.log(`H3 uncovered dash share ${share.toFixed(3)}`);
-    expect(share).toBeGreaterThanOrEqual(0.35);
+  // Task 7.5 (P1) replaces H3: no paint within the clearance of a bone (quad edge to bone centre, in the plane).
+  it(gaslampName("P1: no lane marking or crosswalk within the clearance of a bone"), () => {
+    if (!data) return;
+    const lane = minQuadDistance(data.streets.detail, DetailClass.MARKING, data.treats);
+    const cross = minQuadDistance(data.streets.detail, DetailClass.CROSSWALK, data.treats);
+    console.log(`P1 nearest lane paint to a bone ${lane.toFixed(2)} m, nearest crosswalk ${cross.toFixed(2)} m, paint ${JSON.stringify(data.streets.paint)}`);
+    expect(lane).toBeGreaterThanOrEqual(CROSSWALK_CLEARANCE_M);
+    expect(cross).toBeGreaterThanOrEqual(CROSSWALK_CLEARANCE_M);
+    expect(data.streets.paint.crosswalksDropped).toBe(0);
+  });
+
+  it(gaslampName("P1: paint keeps clear of power-ups by the pumpkin radius at the measured scale plus 0.7 m"), () => {
+    if (!data) return;
+    for (const vp of VIEWPORTS) {
+      const pose = fitCameraToPoints(data.framePoints, vp, slabFitMargins(vp), TILT_DEG);
+      const scale = pickupScale(pose, vp, data.extent, POWERUP_WIDTH_M, POWERUP_TARGET_PX);
+      const need = (POWERUP_WIDTH_M / 2) * scale + PICKUP_CLEARANCE_GAP_M;
+      const lane = minQuadDistance(data.streets.detail, DetailClass.MARKING, data.powerUps);
+      const cross = minQuadDistance(data.streets.detail, DetailClass.CROSSWALK, data.powerUps);
+      console.log(`P1 powerUp ${vp.width}x${vp.height} scale ${scale.toFixed(3)} need ${need.toFixed(2)} nearest lane ${lane.toFixed(2)} crosswalk ${cross.toFixed(2)}`);
+      expect(lane).toBeGreaterThanOrEqual(need);
+      expect(cross).toBeGreaterThanOrEqual(need);
+    }
+  });
+
+  it(gaslampName("P1: dashes clear the rendered bone radius at each gate viewport"), () => {
+    if (!data) return;
+    for (const vp of VIEWPORTS) {
+      const pose = fitCameraToPoints(data.framePoints, vp, slabFitMargins(vp), TILT_DEG);
+      const scale = pickupScale(pose, vp, data.extent, TREAT_WIDTH_M, TREAT_TARGET_PX);
+      const lane = minQuadDistance(data.streets.detail, DetailClass.MARKING, data.treats);
+      console.log(`P1 bone ${vp.width}x${vp.height} scale ${scale.toFixed(3)} radius ${(BONE_HALF_M * scale).toFixed(2)} nearest lane ${lane.toFixed(2)}`);
+      expect(lane).toBeGreaterThanOrEqual(BONE_HALF_M * scale);
+    }
   });
 
   it(gaslampName("H1: lamp pool discs cover crosswalks and dashes"), () => {
@@ -122,8 +154,10 @@ describe("F4 CPU checks", () => {
     const cross = discCoverage(data.streets.detail, DetailClass.CROSSWALK, data.lamps, POOL_RADIUS_M);
     const lane = discCoverage(data.streets.detail, DetailClass.MARKING, data.lamps, POOL_RADIUS_M);
     console.log(`H1 crosswalk covered ${cross.toFixed(3)} lane covered ${lane.toFixed(3)} dashWidth ${DASH_WIDTH_M}`);
-    // Confirmed: a pool disc hides most crosswalk area in the flat ID frame, so F4 counts without pools.
-    expect(cross).toBeGreaterThan(0.5);
+    // Confirmed: a pool disc hides a large share of crosswalk area in the flat ID frame, so F4 counts without pools.
+    // Restated in task 7.5: P1 slides crosswalks past bones, and so partly out of the pools, on purpose.
+    // The share was > 0.5 before P1 and measures 0.478 after it. F4 still counts without pools.
+    expect(cross).toBeGreaterThanOrEqual(0.45);
     expect(lane).toBeLessThan(0.5);
     expect(DASH_WIDTH_M).toBe(2);
   });

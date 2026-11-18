@@ -39,7 +39,7 @@ describe("runStats", () => {
         "Junctions: 38",
         "Corridors: 60",
         "Total corridor length (m): 6049.6",
-        "Treats: 475",
+        "Treats: 469",
       ].join("\n") + "\n",
     );
   });

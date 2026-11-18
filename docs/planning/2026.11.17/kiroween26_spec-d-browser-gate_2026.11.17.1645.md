@@ -60,3 +60,13 @@ Kiro's measured results (design.md): per-tier totals unchanged from gate M (High
 Browser frame checks, live turning and a listen test: NOT RUN. Chrome stayed unresponsive at every check-in from 22:50 to 23:38 (display asleep). Carried with the Gate D-M checks to the next session with the display on.
 
 Decision: checkpoint commit of the green S state; group P starts.
+
+## Gate D-P (pickups and street clarity), 2026-11-18 01:10 PT
+
+Scope: tasks 7.1-7.10. P2 investigation (`docs/p2-bones-investigation.md`): the sim eats every bone in both directions; the likely cause of "bones not eatable" is two parallel corridors 10.9 m apart on the Gaslamp west edge drawn as one 22 m street with two bone rows (not yet confirmed by play). Fixes: one bone row per street (shadow rule), bones placed on the path, lane dashes and crosswalks moved clear of bones, P3 clarity checklist. Treats on Gaslamp: 469 (was 475).
+
+Independent device-VM check (fresh copy, npm ci): `npx tsc --noEmit` clean; `npx vitest run` in 6 shards: 348 files, 2,439 tests, all green.
+
+Kiro's measured results (design.md): High 78 calls / 188,770 triangles; Medium 63 / 160,510; Low 35 / 92,326 (caps hold). Bundle 272.9 KB gzip. CPU-estimated clean lane pixels after aligned dashes: 458 at 1536x864 (need 256 under the 2x rule; was 1,176) and 1,584 at 1920x1080 (need 400) — still above the rule but much lower; recheck in the browser.
+
+Browser frame checks: NOT RUN (Chrome unresponsive since 22:50, display asleep). Forest's next playtest is the real confirmation of the bones fix.

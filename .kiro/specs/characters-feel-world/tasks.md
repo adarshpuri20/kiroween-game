@@ -305,14 +305,14 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - **Browser gate M: stop here; Claude runs the frame checks before the next group starts.**
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2_
 
-- [ ] 7. Group P: Pickups and street clarity (starts after gate S; order: P2 investigation, P2 shadow rule, P2 bones on the path, P1, P3, gate)
+- [x] 7. Group P: Pickups and street clarity (starts after gate S; order: P2 investigation, P2 shadow rule, P2 bones on the path, P1, P3, gate)
 
-  - [ ] 7.1 P2 investigation test and report (no production change)
+  - [x] 7.1 P2 investigation test and report (no production change)
     - Add `tests/game/sim/treat-walk.prop.test.ts`: for the Gaslamp maze and fast-check synthetic mazes (`tests/support/synthetic-maze.ts`), for every corridor with treats and each direction, place Woody next to a corridor end (`dir` toward the other end), call `advanceWoody` with random per-tick budgets summing to the corridor length, and assert every treat on the corridor is marked eaten. Second case: start mid-corridor, move a random distance, reverse through `applyEvents`, and assert every treat between the reversal point and the far end is eaten. Expected to pass; if it fails on any maze, fix the sim first and report.
     - Write the investigation report to `docs/` (for example `docs/p2-bones-investigation.md`; do not edit `docs/kiro-usage-log.md`): the cause table from design P2 (seven causes, each supported or not, with code evidence), the probe result for the parallel corridors on the Gaslamp preset (ids and 77.8 m / 77.6 m, about 15.6 m apart), and the measured pixel offset of the bone hover (`projectToCanvas`, 2.2 m times scale) at 1536x864 and 1920x1080. Record the fix (task 7.2). Note that the up-to-2 m render lag from M2 is a smoothing effect, not an eating failure.
     - _Requirements: 25.2, 25.4, 25.5_
 
-  - [ ] 7.2 Shadow rule: one bone row per street (P2, maze-core)
+  - [x] 7.2 Shadow rule: one bone row per street (P2, maze-core)
     - Create `maze/shadow.ts`: `SHADOW_MAX_GAP_M = 21`, `SHADOW_MIN_SHARE = 0.6`, `SHADOW_SAMPLE_M = 4`, `shadowedCorridors(corridors): ReadonlySet<string>` (visit by length descending then ID; a corridor not yet shadowed shadows later corridors that share no junction and have at least 60% of their samples, every 4 m with at least 3, within 21 m of it; bounding-box test skips far pairs; the result is independent of input order).
     - Modify `maze/treats.ts`: `placeTreats(corridors, spacing, skip?)` places no treat on a corridor in `skip`. Modify `maze/generate.ts` to pass `shadowedCorridors(corridors)`. Both corridors stay walkable and keep their dashes.
     - Update on purpose the existing maze-core and preset tests that assert "a treat on every corridor longer than the spacing" or the Gaslamp bone count (475 before; record the new count, estimate about 469). Unit tests of `treatDistances` and `placeTreats` without `skip` stay as they are.
@@ -320,13 +320,13 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Add unit tests on the Gaslamp preset (the two parallel corridors: only the longer carries treats) and two synthetic mazes.
     - _Requirements: 25.3, 25.4, 25.5, 29.4, 29.6_
 
-  - [ ] 7.3 Write property test for one bone row per street (P2)
+  - [x] 7.3 Write property test for one bone row per street (P2)
     - **Property 26: One bone row per street: no two corridors that share no junction and run within 21 m of each other over at least 60% of the shorter one both carry treats; `shadowedCorridors` gives the same set for any ordering; the corridor kept is the longer one (smaller ID on a tie)**
     - **Validates: Requirements 25.3, 25.5**
     - Use `propConfig("Feature: characters-feel-world, Property 26: one bone row per street")`, ≥ 100 runs.
     - _Requirements: 25.3, 25.5_
 
-  - [ ] 7.4 Write property tests for bones on the path (P2)
+  - [x] 7.4 Write property tests for bones on the path (P2)
     - **Property 24: Bones lie on the Pickup_Line: for any generated maze (Gaslamp included) the plane position of every treat via `positionToXY` is within 1 mm of its corridor polyline; the render hover changes only the vertical coordinate**
     - **Validates: Requirements 25.1, 25.3, 25.5**
     - **Property 25: Walking a street eats every bone on it (extend the test of task 7.1 to the post-shadow mazes; the property statement is in design.md)**
@@ -335,7 +335,7 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Add a live-path `buildScene` test: every rendered Bone instance position equals a position Woody passes through (plane position on the corridor polyline).
     - _Requirements: 25.1, 25.2, 25.3, 25.5_
 
-  - [ ] 7.5 P1 dash and crosswalk placement away from bones
+  - [x] 7.5 P1 dash and crosswalk placement away from bones
     - Modify `game/render3d/city/street-paint.ts`: add `PICKUP_CLEARANCE_GAP_M = 0.7`, `BONE_HALF_M`, `DASH_CLEARANCE_M = 4.0`, `CROSSWALK_CLEARANCE_M = 3.0`, `MIN_DASH_M = 2`, `alignedDashRanges(len, treatArcs)` (one dash per gap between bones, centred, at most `DASH_LENGTH_M`, pieces under `MIN_DASH_M` dropped; a corridor with no treats keeps the old `dashRanges`) and `crosswalkWindow(armLen, treatArcs)` (smallest `s0 >= CROSSWALK_FROM_M` with `[s0, s0 + 2]` at least 3.0 m from every treat; `null` when none fits). `DASH_WIDTH_M` stays 2.0.
     - Modify `street-detail.ts`, `street-junctions.ts` (`PlanItem.treatArcs`, full-polyline arcs ascending) and `scene-data.ts` (pass treats to `buildStreets`). Treat arc = `distance * polylineLength / length`, minus `trimStart` for the trimmed frame; mirror arcs at a corridor's `to` end. Slid crosswalks drop dashes within `CROSSWALK_CLEAR_M` (2.5 m); an arm too short for any window drops its crosswalk (count them).
     - Assert power-up clearance: `distance >= POWERUP_WIDTH_M / 2 * scale + 0.7`, with the measured `powerUp` scale recorded.
@@ -344,32 +344,32 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Report per-tier totals (the dashes add about 110 triangles, no draw call). Mark frame checks "pending browser check".
     - _Requirements: 24.1, 24.2, 24.4, 24.5, 24.6_
 
-  - [ ] 7.6 Write property test for dashes clear of bones (P1)
+  - [x] 7.6 Write property test for dashes clear of bones (P1)
     - **Property 22: Dashes keep clear of bones: for any corridor length 1 m to 250 m and treat arcs from `treatDistances(length, 12)`, `alignedDashRanges` ranges are ascending, non-overlapping, inside `[0, length]`, between `MIN_DASH_M` and `DASH_LENGTH_M` long, and keep at least 4.0 m between every dash midline and every treat arc; on the Gaslamp preset and synthetic mazes every MARKING quad is at least 3.0 m (quad edge to bone centre, in the plane) from every treat**
     - **Validates: Requirements 24.1, 24.2**
     - Use `propConfig("Feature: characters-feel-world, Property 22: dashes keep clear of bones")`, ≥ 100 runs. This is the CPU projection of the scene; the browser ID-frame check is a gate item.
     - _Requirements: 24.1, 24.2_
 
-  - [ ] 7.7 Write property test for crosswalks clear of bones (P1)
+  - [x] 7.7 Write property test for crosswalks clear of bones (P1)
     - **Property 23: Crosswalks keep clear of bones: for any arm length 12 m to 250 m and treat arcs from `treatDistances`, `crosswalkWindow` returns `null` only when no window fits, else a start at least `CROSSWALK_FROM_M` with `[s0, s0 + 2]` at least 3.0 m from every treat and below `CROSSWALK_FROM_M + 12 m`; every CROSSWALK quad of the built Gaslamp and synthetic streets is at least 3.0 m from every treat**
     - **Validates: Requirements 24.1, 24.2**
     - Use `propConfig("Feature: characters-feel-world, Property 23: crosswalks keep clear of bones")`, ≥ 100 runs.
     - _Requirements: 24.1, 24.2_
 
-  - [ ] 7.8 Bone contrast rule and pickup styling check (P1)
+  - [x] 7.8 Bone contrast rule and pickup styling check (P1)
     - Add a palette test: `contrastRatio(palette.bone, MARKING) >= 2.5` (hand calculation `#fff3d6` over `#9a9680` is 2.70; record the exact value), and bones keep at least 3:1 over the street core as already pinned by `SPRITE_COLOURS`.
     - Keep the bone hover (2.2 m times scale) and spin as the raised, stylised look; do not add geometry unless the F4 or contrast test fails. If a styling change is needed (for example an outline), keep it inside the existing pickup draw calls and report triangles.
     - Add a live-path `buildScene` test that bone and power-up materials/geometry are present and distinguishable (colour and shape) from the street detail classes.
     - Report per-tier totals.
     - _Requirements: 24.3, 24.4, 24.5, 24.6, 26.2_
 
-  - [ ] 7.9 P3 clarity checklist
+  - [x] 7.9 P3 clarity checklist
     - Add `docs/clarity-checklist.md` with the six checklist items from design P3 as the gate checklist (HUD overlap, edible colours, no paint near bones and one bone row, no effect hiding a bone/street/actor with portal glow alpha ≤ 0.35, Reduce_Motion static, no new texture or post-process pass), each with a "measured value or n/a" field, and the rule that a new visual effect adds a line for itself.
     - Add `tests/game/render/hud-layout.test.ts`: HUD element boxes are pairwise disjoint at 1536x864 and 1920x1080 (uses the HUD layout data; adjust the layout code only if a test fails, and report).
     - Add a test that edible colours (bone white `#fff3d6`, pumpkin orange) are not used by any other pickup-sized element in the palette tables.
     - _Requirements: 26.1, 26.2, 26.3, 26.4_
 
-  - [ ] 7.10 P group budget gate and browser gate (P)
+  - [x] 7.10 P group budget gate and browser gate (P)
     - Run the budget tests. Report exact per-tier totals (High at most 78 calls, cap 80 calls and 250,000 triangles).
     - Run `npm run build`, then `npm run check:bundle`; record the exact total gzip size.
     - Fill the P rows of the Measured results table in `design.md` (lane clean px, crosswalks slid and dropped, bone offset px, bone count before and after, power-up scale). List every file placed in `_to_delete/`.

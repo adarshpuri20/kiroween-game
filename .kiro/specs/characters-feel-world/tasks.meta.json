@@ -48,6 +48,14 @@
     "4.3 Write property test for proximity tension (S.2)": {
       "status": "passed",
       "lastRunTimestamp": 1794985805717
+    },
+    "7.4 Write property tests for bones on the path (P2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794989446496
+    },
+    "7.7 Write property test for crosswalks clear of bones (P1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794990892477
     }
   },
   "executionHistory": {
@@ -1076,6 +1084,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964482263
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794987984134
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794988438717
       }
     ],
     "7.2 Shadow rule: one bone row per street (P2, maze-core)": [
@@ -1083,6 +1101,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964482385
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794988561095
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794988835806
       }
     ],
     "7.3 Write property test for one bone row per street (P2)": [
@@ -1090,6 +1118,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964482501
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794988971005
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794989212765
       }
     ],
     "7.4 Write property tests for bones on the path (P2)": [
@@ -1097,6 +1135,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964482639
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794989333604
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794989600258
       }
     ],
     "7.5 P1 dash and crosswalk placement away from bones": [
@@ -1104,6 +1152,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964482830
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794989729853
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794990383286
       }
     ],
     "7.6 Write property test for dashes clear of bones (P1)": [
@@ -1111,6 +1169,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964482946
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794990505300
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794990702710
       }
     ],
     "7.7 Write property test for crosswalks clear of bones (P1)": [
@@ -1118,6 +1186,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483068
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794990850312
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794991055538
       }
     ],
     "7.8 Bone contrast rule and pickup styling check (P1)": [
@@ -1125,6 +1203,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483191
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794991179320
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794991387559
       }
     ],
     "7.9 P3 clarity checklist": [
@@ -1132,6 +1220,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483319
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794991509408
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794991818924
       }
     ],
     "7.10 P group budget gate and browser gate (P)": [
@@ -1139,6 +1237,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483430
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794991949012
+      },
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794992166905
       }
     ],
     "8.1 Boundary stub retention in dead-end removal (R1)": [
@@ -1327,6 +1435,13 @@
         "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794986918640
+      }
+    ],
+    "7. Group P: Pickups and street clarity (starts after gate S; order: P2 investigation, P2 shadow rule, P2 bones on the path, P1, P3, gate)": [
+      {
+        "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794992167118
       }
     ]
   }

@@ -12,6 +12,7 @@ import { ATTRIBUTION, GENERATOR_VERSION, resolveOptions, validateSeed } from './
 import { placePowerUps } from './power-ups';
 import { makeProjection, round2 } from './projection';
 import { selectWays } from './select-ways';
+import { shadowedCorridors } from './shadow';
 import { simplify } from './simplify';
 import { chooseStartAndDen } from './start-den';
 import { placeTreats } from './treats';
@@ -81,7 +82,7 @@ export function generateMazeDetailed(
 
   const corridors = assignCorridorIds(graph.corridors);
   const powerUps = placePowerUps(graph, startDen.puppyStart, startDen.den, opts.powerUpCount);
-  const treats = placeTreats(corridors, opts.treatSpacing);
+  const treats = placeTreats(corridors, opts.treatSpacing, shadowedCorridors(corridors));
 
   const junctions: Junction[] = [...graph.junctions.values()]
     .sort((p, q) => p.id - q.id)

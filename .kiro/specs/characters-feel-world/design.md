@@ -584,10 +584,10 @@ Groups H, S and W files are the ones named in their sections above.
 | Dash length not within 2.3 m of a bone, Gaslamp, today | 0.64 |
 | Lane clean px today, 1536x864 / 1920x1080 (need 128 / 200) | 1,176 / 3,731 (CPU estimate) |
 | Lane clean px, clipping at clearance 4.0 m (floor for the aligned layout) | 256 / 921 (probe); aligned layout pending |
-| Lane clean px after P1 (aligned dashes), both viewports | pending |
-| Crosswalks slid and dropped on Gaslamp | pending |
-| Bone screen offset from hover (px) | pending |
-| Bone count before and after the shadow rule (Gaslamp, 475 before) | pending (estimate about 469) |
+| Lane clean px after P1 (aligned dashes), both viewports | 458 at 1536x864 (need 128, 2x rule 256) and 1,584 at 1920x1080 (need 200, rule 400); was 1,176 and 3,734 (CPU estimate, `f4-cpu-checks.test.ts` H2). Crosswalk clean px 167 at 1536x864 (was 158) and 877 at 1920x1080 (was 824). 4 dashes dropped. Browser F4 pending browser check |
+| Crosswalks slid and dropped on Gaslamp | 81 slid, 0 dropped (4 dashes dropped). Nearest lane paint to a bone 3.84 m, nearest crosswalk 3.02 m (rule 3.0 m). Power-up: scale 3.071 at 1536x864 and 2.388 at 1920x1080, nearest paint 11.28 m (lane) and 10.03 m (crosswalk), need 8.07 m and 6.43 m. Bone/marking contrast 2.7018 (rule 2.5); bone over street core 18.18. H1 crosswalk-under-pools share 0.478 (lane 0.021), rule restated to >= 0.45 |
+| Bone screen offset from hover (px) | 2.32 px at 1536x864 and 2.36 px at 1920x1080 |
+| Bone count before and after the shadow rule (Gaslamp, 475 before) | 475 before, 469 after. One shadowed corridor `49112938-10040862975-10281361617` (77.554 m) dropped; `1041765553-10040862974-10281361616` (77.761 m) kept; centrelines 10.7 to 11.1 m apart; `SHADOW_MAX_GAP_M` 22 (strict, = `STREET_WIDTH`). P2 cause: two parallel corridors drawn in one street ribbon, so two bone rows |
 | Gaslamp boundary dead ends, default rules | west 5, north 2, east 0, south 0 (probe) |
 | Gaslamp boundary stubs kept after R1 and portals found | pending (estimate: east 2, one west-east pair) |
 | Gaslamp Puppy_Start, Den and power-ups before and after R1 | pending |
@@ -595,9 +595,14 @@ Groups H, S and W files are the ones named in their sections above.
 | Den path distance to nearest portal junction | pending |
 | Portal triangles and `streetDetail` triangles before and after P and R | pending |
 | Totals per tier after group S (task 4.6, `scene-budget.test.ts`, same figures as gate M) | High 78 calls / 189,396 triangles; Medium 63 / 161,064; Low 35 / 92,808 (caps 80 / 250,000 hold at every tier; High at most 78). `pass-cost.test.ts` model for the same scene: High 78 / 157,264; Medium 63 / 130,784; Low 35 / 84,891. Group S adds no draw call and no triangle |
-| Totals per tier after groups P, R, H, W | pending |
+| Totals per tier after group P (task 7.10, `scene-budget.test.ts`, 469 treats) | High 78 calls / 188,770 triangles; Medium 63 / 160,510; Low 35 / 92,326 (caps 80 / 250,000 hold; High at most 78). Change since group S: High -626, Medium -554, Low -482 triangles, calls unchanged. `pass-cost.test.ts` model: High 78 / 156,638; Medium 63 / 130,230; Low 35 / 84,409. High pass split: main 34/108,768, shadow 4/37,810, gtao normal 12/28,472, bloom emitter 9/13,701 |
+| Totals per tier after groups R, H, W | pending |
 | Bundle size after group S (`npm run build` then `npm run check:bundle`) | total 271.3 KB gzip: entry `index-DSZbosFa.js` 59.1 KB, chunk `render3d-D5dwyugf.js` 212.2 KB. Change since gate M (267.4 / 55.5 / 211.9): total +3.9 KB, entry +3.6 KB, render3d +0.3 KB (`vite build` reports 60.30 and 219.03 kB gzip, in 1000-byte units) |
-| Bundle size after groups P, R, H, W | pending |
+| Bundle size after group P (`npm run build` then `npm run check:bundle`) | total 272.9 KB gzip: entry `index-8Tehb7en.js` 59.6 KB, chunk `render3d-DWxQq-7m.js` 213.2 KB. Change since gate S (271.3 / 59.1 / 212.2): total +1.6 KB, entry +0.5 KB, render3d +1.0 KB (`vite build` reports 60.88 and 220.11 kB gzip, in 1000-byte units) |
+| Bundle size after groups R, H, W | pending |
+| Group P: FC4 CPU bloom-share estimate (`f4-cpu-checks.test.ts` walls, limit 0.02) | 0.0120 at 1536x864; 0.0128 at 1920x1080 (browser FC4 pending browser check) |
+| Group P frame checks FC1 to FC5 and F4 / ID-frame bone-paint adjacency at every tier | pending browser check |
+| `_to_delete/` files added by group P | `vitest.probe.config.ts`, `probe-p2.ts`, `vitest.probe-p1.config.ts`, `probe-p1.ts` (all after the gate S commit at 23:46 on 2026-11-17). Earlier probes `probe-design.ts`, `probe-design2.ts`, `probe-pickup-scale.ts`, `probe-boundary.ts` (16:47 to 17:00 on 2026-11-17) date from design work before gate M |
 | Group S: monster light pool gain and eye glow gain | pool gain 1.3, eye glow gain 1.35; `POOL_SCALE` stays 1.8 |
 | Group S: FC4 CPU bloom-share estimate (`f4-cpu-checks.test.ts`, limit 0.02) | 0.0121 at 1536x864; 0.0130 at 1920x1080 (browser FC4 pending browser check) |
 | Group S: tension distance cost | about 0.046 ms per call on Gaslamp, called once per sim tick |

@@ -50,7 +50,10 @@ export function buildSceneData(maze: Maze, city: CityInput | null = null): Scene
   const outline = built.outline.map((p): [number, number] => [p[0], p[1]]);
   const data = built.city;
   return {
-    streets: buildStreets(maze.corridors),
+    streets: buildStreets(maze.corridors, maze.treats, maze.powerUps.map((p): [number, number] => {
+      const xy = positionToXY(index, { kind: "junction", junctionId: p.junctionId });
+      return [xy.x, xy.y];
+    })),
     city: data,
     slab: {
       outline,

@@ -9,7 +9,12 @@ import { validateCity } from "../../../game/render3d/city/loader";
 import { buildScene, disposeScene, setCityTier, updateScene } from "../../../game/render3d/scene";
 import { buildMazeIndex } from "../../../planner/maze-index";
 import { createRound } from "../../../game/sim/state";
-import { gaslampMaze } from "../../support/gaslamp";
+import { DetailClass } from "../../../game/render3d/city/strip";
+import { CROSSWALK_CLEARANCE_M } from "../../../game/render3d/city/street-paint";
+import { quadsOfClass } from "../../../game/render3d/frame-check/project-detail";
+import { gaslampMaze, gaslampName } from "../../support/gaslamp";
+import { gaslampCity } from "../../support/gaslamp-city";
+import { minQuadDistance } from "../../support/paint-clearance";
 import { gaslampBuildings, gaslampBuildingsAvailable, gaslampBuildingsName } from "../../support/gaslamp-buildings";
 
 function meshNamed(h: ReturnType<typeof buildScene>, name: string): Mesh {
@@ -25,6 +30,39 @@ function maxY(m: Mesh): number {
   for (let i = 0; i < pos.count; i++) best = Math.max(best, pos.getY(i));
   return best;
 }
+
+describe("live scene path: lane paint away from bones (P1)", () => {
+  it.skipIf(!gaslampMaze)(gaslampName("the streetDetail mesh has MARKING quads and none is within the clearance of a bone instance"), () => {
+    const maze = gaslampMaze!;
+    const h = buildScene(maze, gaslampCity(maze));
+    const round = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
+    updateScene(h, round, round, 0, false, 0);
+    const detail = meshNamed(h, "streetDetail");
+    const pos = detail.geometry.getAttribute("position");
+    // The ID frame reads one class id per vertex of this mesh from the scene data (id-render.ts).
+    const classes = h.data.streets.detail.classes;
+    expect(classes.length).toBe(pos.count);
+    const quads = { positions: pos.array as ArrayLike<number>, classes };
+    expect(quadsOfClass(quads, DetailClass.MARKING).length).toBeGreaterThan(0);
+
+    const bones = meshNamed(h, "treats") as InstancedMesh;
+    expect(bones.count).toBe(maze.treats.length);
+    const mat = new Matrix4();
+    const at = new Vector3();
+    const points: { x: number; z: number }[] = [];
+    for (let i = 0; i < bones.count; i++) {
+      bones.getMatrixAt(i, mat);
+      at.setFromMatrixPosition(mat);
+      points.push({ x: at.x, z: at.z });
+    }
+    const lane = minQuadDistance(quads, DetailClass.MARKING, points);
+    const cross = minQuadDistance(quads, DetailClass.CROSSWALK, points);
+    console.log(`P1 live ${bones.count} bones, nearest lane ${lane.toFixed(2)} m, crosswalk ${cross.toFixed(2)} m`);
+    expect(lane).toBeGreaterThanOrEqual(CROSSWALK_CLEARANCE_M);
+    expect(cross).toBeGreaterThanOrEqual(CROSSWALK_CLEARANCE_M);
+    disposeScene(h);
+  });
+});
 
 describe("live scene path", () => {
   it.skipIf(!gaslampBuildingsAvailable)(gaslampBuildingsName("walls, roofs and spotlight pools are the new ones"), () => {

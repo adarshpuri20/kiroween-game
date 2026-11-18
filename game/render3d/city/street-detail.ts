@@ -2,15 +2,23 @@
 // Kerbs, markings and crosswalks go to one `detail` buffer (one mesh, vertex classes); sidewalks go to
 // their own buffer. Pure geometry, no Three.js. Scene_Space (x east, y up, z = -y).
 import { appendCorner, KERB_HEIGHT_M, KERB_INNER_M, KERB_OUTER_M, WALK_OUTER_M } from "./street-corners";
-import { appendCrosswalk, appendDashes, CROSSWALK_CLEAR_M, CROSSWALK_MIN_ARM_M } from "./street-paint";
+import {
+  appendCrosswalk, appendDashes, CROSSWALK_CLEAR_M, CROSSWALK_CLEARANCE_M, CROSSWALK_FROM_M, CROSSWALK_MIN_ARM_M,
+  CROSSWALK_TO_M, crosswalkWindow, POWERUP_CLEARANCE_M, type KeepOut,
+} from "./street-paint";
 import { planJunctions, type PlanItem } from "./street-junctions";
-import { arcLengths, DetailClass, newBuf, quad, strip, trimPolyline, type Buf, type Pt, type V3 } from "./strip";
+import { arcLengths, DetailClass, newBuf, pointAt, quad, strip, trimPolyline, type Buf, type Pt, type V3 } from "./strip";
 
 const Y = KERB_HEIGHT_M;
 const END_KERB_M = 0.4;
 const END_WALK_M = 3;
 
-export type StreetParts = { walk: Buf; detail: Buf };
+/** Crosswalks moved past bones or dropped; dashes dropped by the planar check (bends, power-ups). */
+export type PaintStats = { crosswalksSlid: number; crosswalksDropped: number; dashesDropped: number };
+/** A crosswalk slides at most this far past CROSSWALK_FROM_M (one bone period), in steps of this size. */
+const CROSSWALK_MAX_SLIDE_M = 12;
+const CROSSWALK_SLIDE_STEP_M = 0.5;
+export type StreetParts = { walk: Buf; detail: Buf; stats: PaintStats };
 
 /** Kerb top, kerb face and sidewalk along `sub`, on both sides. */
 function appendCrossSection(walk: Buf, detail: Buf, sub: readonly Pt[]): void {
@@ -41,10 +49,31 @@ function outward(pts: readonly Pt[], atStart: boolean): { e: Pt; ux: number; uz:
   return { e, ux: (e.x - o.x) / len, uz: (e.z - o.z) / len };
 }
 
-export function buildStreetParts(items: readonly PlanItem[]): StreetParts {
+/** `powerUps`: power-up centres in Scene_Space; paint keeps POWERUP_CLEARANCE_M from them. */
+export function buildStreetParts(items: readonly PlanItem[], powerUps: readonly Pt[] = []): StreetParts {
   const walk = newBuf();
   const detail = newBuf();
   const plan = planJunctions(items);
+  const stats: PaintStats = { crosswalksSlid: 0, crosswalksDropped: 0, dashesDropped: 0 };
+  // Every bone and power-up in the plane: paint keeps its distance from them across bends and from other corridors.
+  const keep: KeepOut[] = powerUps.map((p) => ({ x: p.x, z: p.z, r: POWERUP_CLEARANCE_M }));
+  for (const item of items) {
+    if (item.pts.length < 2 || !item.treatArcs) continue;
+    const cum = arcLengths(item.pts);
+    for (const a of item.treatArcs) {
+      const p = pointAt(item.pts, cum, a);
+      keep.push({ x: p.x, z: p.z, r: CROSSWALK_CLEARANCE_M });
+    }
+  }
+  /** First bone-free window from `arcs` (from the junction) whose stripes also pass the planar check; null if none. */
+  const placeCrosswalk = (pts: readonly Pt[], total: number, arcs: readonly number[], atStart: boolean): number | null => {
+    let s = crosswalkWindow(total, arcs);
+    while (s !== null && s < CROSSWALK_FROM_M + CROSSWALK_MAX_SLIDE_M) {
+      if (appendCrosswalk(detail, pts, atStart, s, keep)) return s;
+      s = crosswalkWindow(total, arcs, s + CROSSWALK_SLIDE_STEP_M);
+    }
+    return null;
+  };
   items.forEach((item, i) => {
     const pts = item.pts;
     if (pts.length < 2) return;
@@ -53,9 +82,25 @@ export function buildStreetParts(items: readonly PlanItem[]): StreetParts {
     const total = (arcLengths(pts).at(-1) as number);
     const crossStart = (plan.degStart[i] as number) >= 3 && total >= CROSSWALK_MIN_ARM_M;
     const crossEnd = (plan.degEnd[i] as number) >= 3 && total >= CROSSWALK_MIN_ARM_M;
-    if (sub) appendDashes(detail, sub, crossStart ? CROSSWALK_CLEAR_M : 0, crossEnd ? CROSSWALK_CLEAR_M : 0);
-    if (crossStart) appendCrosswalk(detail, pts, true);
-    if (crossEnd) appendCrosswalk(detail, pts, false);
+    const arcs = item.treatArcs ?? [];
+    // Crosswalk start arcs, measured from each junction; null when the arm has no clear window.
+    const fromStart = crossStart ? placeCrosswalk(pts, total, arcs, true) : null;
+    const fromEnd = crossEnd ? placeCrosswalk(pts, total, arcs.map((a) => total - a).reverse(), false) : null;
+    if (crossStart && fromStart === null) stats.crosswalksDropped++;
+    if (crossEnd && fromEnd === null) stats.crosswalksDropped++;
+    if (fromStart !== null && fromStart > CROSSWALK_FROM_M) stats.crosswalksSlid++;
+    if (fromEnd !== null && fromEnd > CROSSWALK_FROM_M) stats.crosswalksSlid++;
+    if (sub) {
+      const trim = plan.trimStart[i] as number;
+      const keepOut: [number, number][] = [];
+      const w = CROSSWALK_TO_M - CROSSWALK_FROM_M;
+      if (fromStart !== null) keepOut.push([fromStart - CROSSWALK_CLEAR_M - trim, fromStart + w + CROSSWALK_CLEAR_M - trim]);
+      if (fromEnd !== null) keepOut.push([total - fromEnd - w - CROSSWALK_CLEAR_M - trim, total - fromEnd + CROSSWALK_CLEAR_M - trim]);
+      stats.dashesDropped += appendDashes(
+        detail, sub, crossStart ? CROSSWALK_CLEAR_M : 0, crossEnd ? CROSSWALK_CLEAR_M : 0,
+        arcs.map((a) => a - trim), keepOut, keep,
+      );
+    }
     if (plan.degStart[i] === 1) {
       const o = outward(pts, true);
       appendEndCap(walk, detail, o.e, o.ux, o.uz);
@@ -66,5 +111,5 @@ export function buildStreetParts(items: readonly PlanItem[]): StreetParts {
     }
   });
   for (const c of plan.corners) appendCorner(c, detail, walk);
-  return { walk, detail };
+  return { walk, detail, stats };
 }

@@ -10,7 +10,8 @@ const OUTER_M = 14;
 const MAX_TRIM_SHARE = 0.45;
 const STRAIGHT_TOL = 0.05;
 
-export type PlanItem = { pts: Pt[]; from?: number; to?: number };
+/** `treatArcs`: bone positions as arc lengths along the full polyline, ascending. */
+export type PlanItem = { pts: Pt[]; from?: number; to?: number; treatArcs?: number[] };
 
 /** One corridor end at a junction of degree 3 or more, after trimming. */
 export type Arm = {

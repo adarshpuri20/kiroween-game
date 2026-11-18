@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_OPTIONS, generateMaze } from "../../maze";
 import type { Maze, Preset } from "../../maze";
+import { shadowedCorridors } from "../../maze/shadow";
 import { treatDistances } from "../../maze/treats";
 import { GASLAMP_PRESET } from "./support/gaslamp";
 import { PROP_CONFIG } from "./support/prop-config";
@@ -60,8 +61,14 @@ function checkMaze(maze: Maze, spacing: number): void {
     list.push(t.distance);
     byCorridor.set(t.corridorId, list);
   }
+  const shadowed = shadowedCorridors(maze.corridors);
   for (const c of maze.corridors) {
     const actual = byCorridor.get(c.id) ?? [];
+    // Shadow rule (characters-feel-world 7.2): a corridor inside a longer corridor's street has no Treats.
+    if (shadowed.has(c.id)) {
+      expect(actual).toEqual([]);
+      continue;
+    }
     const lMm = Math.round(c.length * 1000);
     const sMm = Math.round(spacing * 1000);
     const want = oracleMm(lMm, sMm);

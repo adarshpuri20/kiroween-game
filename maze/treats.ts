@@ -48,11 +48,16 @@ function compareIds(a: string, b: string): number {
 
 /**
  * Places Treats on every Corridor and returns them sorted by Corridor_ID
- * (UTF-16 order), then by distance.
+ * (UTF-16 order), then by distance. Corridors whose ID is in `skip` get no Treats.
  */
-export function placeTreats(corridors: readonly TreatCorridor[], spacing: number): Treat[] {
+export function placeTreats(
+  corridors: readonly TreatCorridor[],
+  spacing: number,
+  skip?: ReadonlySet<string>,
+): Treat[] {
   const treats: Treat[] = [];
   for (const c of corridors) {
+    if (skip?.has(c.id)) continue;
     for (const distance of treatDistances(c.length, spacing)) {
       treats.push({ corridorId: c.id, distance });
     }
