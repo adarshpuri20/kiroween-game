@@ -10,6 +10,8 @@ export type SpotlightActor = "woody" | "wolfy" | "drac" | "mummie" | "franky";
 
 export const POOL_SCALE = 1.8; // pool diameter = disc diameter x 1.8 (was 1.35)
 export const POOL_RING_MIN_M = 5; // the pool shows at least this much ring outside the disc (Property 18)
+/** Intensity gain for monster pools only (Woody's pool is unchanged). Alpha stays <= 0.75 * 1.3 < 1. */
+export const MONSTER_POOL_GAIN = 1.3;
 export const DEN_DIM = 0.4; // intensity multiplier in the den form
 export const POOL_EDGE_CLEARANCE_M = 5; // the circle stays at least this far inside the slab edge
 
@@ -47,7 +49,7 @@ export function spotlightColour(actor: SpotlightActor, form: WolfyForm): string 
 export function spotlightFor(
   i: SpotlightInput, slabDistance: (x: number, z: number) => number,
 ): SpotlightOut {
-  const dim = i.den ? DEN_DIM : 1;
+  const dim = (i.den ? DEN_DIM : 1) * (i.actor === "woody" ? 1 : MONSTER_POOL_GAIN);
   const maxRadius = Math.max(0, slabDistance(i.x, i.z) - POOL_EDGE_CLEARANCE_M);
   return {
     colour: spotlightColour(i.actor, i.form),

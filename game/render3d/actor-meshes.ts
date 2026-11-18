@@ -12,8 +12,13 @@ export function createWoody(shared: RigShared): WoodyRig {
   return createActorRig("woody", WOODY, shared);
 }
 
+/** Linear gain on the monster eye glow (MeshBasicMaterial colour multiplies the vertex colours). Woody keeps 1. */
+export const MONSTER_EYE_GAIN = 1.35;
+
 export function createMonsterRig(name: string, set: CharSet, shared: RigShared, frontYaw = 0): WolfyRig {
-  return createActorRig(name, set, shared, frontYaw);
+  const rig = createActorRig(name, set, shared, frontYaw);
+  rig.glowMaterial.color.setScalar(MONSTER_EYE_GAIN);
+  return rig;
 }
 
 function groupKey(form: WolfyForm): "active" | "frightened" | "den" {

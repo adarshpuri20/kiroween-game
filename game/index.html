@@ -25,12 +25,22 @@
           <div class="field">
             <label for="reduce-motion"><input type="checkbox" id="reduce-motion" /> Reduce motion</label>
           </div>
+          <div class="field sound-field">
+            <label for="sound-on"><input type="checkbox" id="sound-on" /> Sound</label>
+            <label for="sound-volume" class="sound-volume-label">Volume
+              <input type="range" id="sound-volume" min="0" max="100" step="5" value="60" />
+            </label>
+          </div>
+          <div class="field">
+            <label for="announcer-on"><input type="checkbox" id="announcer-on" checked /> Announcer</label>
+          </div>
           <p id="high-score-line" class="score-line"></p>
           <p id="error-area" class="error" hidden></p>
           <button type="button" id="play">Play</button>
           <button type="button" id="play-again" hidden>Play again</button>
           <button type="button" id="change-neighbourhood" hidden>Change neighbourhood</button>
         </div>
+        <p id="announcer-banner" class="announcer-banner" hidden></p>
         <span id="agents-badge" class="agents-badge agents-badge--amber" aria-label="Agents: local, monsters plan in the browser" hidden>Agents: local</span>
         <p id="attribution" class="attribution">© OpenStreetMap contributors</p>
         <div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>

@@ -48,3 +48,15 @@ Shape language (CPU silhouettes, gameplay camera tilt, 4 px/m; image `gateDM_sil
 Browser frame checks (FC1-FC5, F4, per-tier budgets, live turning): NOT RUN. Chrome produced no animation frames (requestAnimationFrame never fired, screenshot timed out): the display was asleep or Chrome was covered. The frame checks and the live turning check are carried to the next session with the display on, before gate S closes.
 
 Decision: checkpoint commit of the green M state now so Kiro is not idle; group S starts; the M frame checks run as soon as the display is on.
+
+## Gate D-S (chase tension, light and sound), 2026-11-17 23:45 PT
+
+Scope: tasks 4.1-4.6 (brighter monster lights, proximity tension, WebAudio engine and code-generated synth sound effects, grainy announcer with original lines). Moved ahead of P/R/H by Forest (20:31). Kiro marked 4.6 done at about 23:35.
+
+Independent device-VM check (fresh copy, npm ci): `npx tsc --noEmit` clean; `npx vitest run` in 6 shards: 340 files, 2,372 tests, all green.
+
+Kiro's measured results (design.md): per-tier totals unchanged from gate M (High 78 calls / 189,396 triangles; Medium 63 / 161,064; Low 35 / 92,808; caps 80 / 250,000 hold). Bundle 271.3 KB gzip (gate M 267.4 KB).
+
+Browser frame checks, live turning and a listen test: NOT RUN. Chrome stayed unresponsive at every check-in from 22:50 to 23:38 (display asleep). Carried with the Gate D-M checks to the next session with the display on.
+
+Decision: checkpoint commit of the green S state; group P starts.

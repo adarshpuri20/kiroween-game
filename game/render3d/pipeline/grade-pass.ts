@@ -13,6 +13,7 @@ import {
   GRADE_W_LOW,
 } from "./grade";
 import { VIGNETTE_COLOUR, VIGNETTE_MAX_ALPHA, VIGNETTE_START } from "../vignette";
+import { TENSION_ALPHA_MAX, TENSION_COLOUR } from "../proximity-tension";
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const vec3 = (v: readonly [number, number, number]): string => `vec3(${f(v[0])}, ${f(v[1])}, ${f(v[2])})`;
@@ -22,6 +23,7 @@ export const GRADE_GLSL = `
 uniform float uGradeStrength;
 uniform float uGrey;
 uniform float uVigMax;
+uniform float uTension;
 vec3 deathLook(vec3 c) {
   float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
   return mix(c, vec3(y * 0.8), uGrey);
@@ -39,8 +41,9 @@ vec3 gradeColour(vec3 c) {
 }
 vec4 vignetteColour(vec4 c, vec2 uv) {
   float d = length(uv - 0.5) / 0.7071;
-  float a = smoothstep(${f(VIGNETTE_START)}, 1.0, d) * uVigMax;
-  return vec4(mix(c.rgb, ${vec3(VIGNETTE_COLOUR)}, a), c.a);
+  float a = smoothstep(${f(VIGNETTE_START)}, 1.0, d) * mix(uVigMax, ${f(TENSION_ALPHA_MAX)}, uTension);
+  vec3 edge = mix(${vec3(VIGNETTE_COLOUR)}, ${vec3(TENSION_COLOUR)}, uTension);
+  return vec4(mix(c.rgb, edge, a), c.a);
 }
 `;
 
@@ -69,6 +72,7 @@ export class GradeOutputPass extends OutputPass {
     this.uniforms["uGradeStrength"] = { value: strength };
     this.uniforms["uGrey"] = { value: 0 }; // death beat: 0 normal, 1 grey (death-beat.ts)
     this.uniforms["uVigMax"] = { value: VIGNETTE_MAX_ALPHA };
+    this.uniforms["uTension"] = { value: 0 }; // proximity tension tint (proximity-wiring.ts)
     this.material.fragmentShader = gradeFragmentShader();
     this.material.needsUpdate = true;
   }

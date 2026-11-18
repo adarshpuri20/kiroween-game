@@ -6,7 +6,14 @@ import { createApp, type App } from "./app";
 import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
 import { chooseRenderer, createRendererFactory, detectWebgl, type Render3dModuleLike } from "./render-select";
 import { load3d } from "./render3d-loader";
+import { getAudioEngine } from "./audio/audio-engine";
+import { bindSound } from "./audio/sound-binding";
+import { createSoundAdapter } from "./audio/sound-adapter";
+import { createAnnouncer } from "./audio/announcer";
+import { bindAnnouncerBanner, bindAnnouncerToggle } from "./audio/announcer-banner";
+import { createAnnouncerSettings } from "./settings/announcer-settings";
 import { createReduceMotion } from "./settings/reduce-motion";
+import { createSoundSettings } from "./settings/sound-settings";
 import { buildingsUrlFor, STAGE_REGISTRY } from "./stages";
 import { createStartPreview } from "./start-preview";
 
@@ -20,6 +27,19 @@ function boot(): void {
     getStorage: () => window.localStorage,
     prefersReduced: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
+
+  // Sound is off until the player turns it on; the AudioContext waits for the first gesture.
+  const audioEngine = getAudioEngine();
+  bindSound(document, createSoundSettings({ getStorage: () => window.localStorage }), audioEngine);
+  // Announcer (S.4): on by default; a voice when sound is on, else the HUD banner.
+  const announcerSettings = createAnnouncerSettings({ getStorage: () => window.localStorage });
+  bindAnnouncerToggle(document, announcerSettings);
+  bindAnnouncerBanner({ el: document.getElementById("announcer-banner"), source: window });
+  const audio = createSoundAdapter({
+    output: audioEngine,
+    announce: createAnnouncer({ settings: announcerSettings, engine: audioEngine }),
+  });
+  // TODO(group H): speak the taglines from intro-prompt.ts here when it exists.
 
   const search = window.location.search;
   const stage = canvas.parentElement;
@@ -102,6 +122,7 @@ function boot(): void {
         }
       : {}),
     reduceMotion,
+    audio,
     bubbles: createBubbleWiring(
       createBubbleLayer(document, document.getElementById("bubble-layer") as HTMLDivElement | null),
       reduceMotion.get,

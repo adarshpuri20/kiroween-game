@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { createGroundDiscs, writeDisc } from "../../../game/render3d/ground-discs";
 import { MAIN } from "../../../game/render3d/pipeline/layers";
-import { POOL_RING_MIN_M, POOL_SCALE } from "../../../game/render3d/spotlight-model";
+import { MONSTER_POOL_GAIN, POOL_RING_MIN_M, POOL_SCALE } from "../../../game/render3d/spotlight-model";
 import { hideSpotlight, makeSlabDistance, writeSpotlight } from "../../../game/render3d/spotlights";
 
 const BOX = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
@@ -31,7 +31,7 @@ describe("spotlight pools in the ground-disc mesh", () => {
     writeSpotlight(d, "drac", "den", 3, 4, 10, 0, true, () => 1000);
     const pool = Math.max(10 * POOL_SCALE, 10 + 2 * POOL_RING_MIN_M); // a 10 m disc is widened by the minimum ring
     expect(d.pool.getX(7)).toBeCloseTo(10 / pool, 6);
-    expect(d.pool.getY(7)).toBeCloseTo(0.4, 6);
+    expect(d.pool.getY(7)).toBeCloseTo(0.4 * MONSTER_POOL_GAIN, 6);
     expect(scaleOf(d.mesh, 7)).toBeCloseTo(pool / 2, 5);
     const p = new Vector3();
     const m = new Matrix4();

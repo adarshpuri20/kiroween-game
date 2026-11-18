@@ -56,6 +56,7 @@ import { toScene, type Vec3 } from "./world";
 import { createMotion, type ActorMotion } from "./smooth-motion";
 import { smoothedActor } from "./scene-motion";
 import { createDeathFx, isHeldScreen, updateDeathFx, type DeathFx } from "./death-beat";
+import { createTension, updateTension, type TensionState } from "./proximity-wiring";
 
 export type SceneHandle = {
   scene: Scene;
@@ -105,6 +106,7 @@ export type SceneHandle = {
   viewportCss: Vector2;
   /** Death beat look (grey amount, vignette alpha, camera nudge) for this frame; the renderer pushes it to the shaders. */
   fx: DeathFx;
+  tension: TensionState;
   /** Scratch pose written each frame. */
   pose: ActorPose;
   /** Distance travelled per actor (Woody, then the monsters); the leg phase follows it. */
@@ -163,7 +165,7 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
     discs, slabDistance: makeSlabDistance(data.slab.outline, slabBoxOf(data)), pickupScales: { treat: 1, powerUp: 1 },
     rigs: [woody.rig, ...monsters.map((m) => m.rig)],
     gradientMap: shared.gradientMap, viewportCss: shared.viewportCss,
-    fx: createDeathFx(),
+    fx: createDeathFx(), tension: createTension(),
     pose: { swing: 0, bob: 0, tail: 0, ear: 0, lean: 0 },
     travel: createTravel(1 + monsters.length),
     blobs,
@@ -241,6 +243,7 @@ export function updateScene(
   writePose(h.woody, h.pose, h.travel, "woody", 0, tick, { moving: woodyMoving, reduceMotion, form: "active", x: wp.x, z: wp.z, factor: woodyFactor, tSec });
   h.woody.inner.scale.setScalar(woodyFactor);
   updateDeathFx(h.fx, h.woody.inner, state, alpha, h.config, tSec, reduceMotion);
+  updateTension(h.tension, h.index, state, tick, reduceMotion);
   writeActorDisc(h, "woody", "active", wp, woodyFoot, woodyFactor, discColour("woody", "active"), tick, reduceMotion);
 
   h.actors[0] = wp;

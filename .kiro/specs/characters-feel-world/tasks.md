@@ -602,16 +602,16 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - **Browser gate H: stop here; Claude runs the frame checks before the next group starts.**
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 16.1, 17.2_
 
-- [ ] 4. Group S: Chase tension, light and sound (starts after gate M)
+- [x] 4. Group S: Chase tension, light and sound (starts after gate M)
 
-  - [ ] 4.1 Brighter monster lights (S.1)
+  - [x] 4.1 Brighter monster lights (S.1)
     - Modify `game/render3d/spotlight-model.ts`: the design targets `POOL_SCALE` 1.55. Read the current value first (the first draft noted 1.8; the design says 1.35). If it is already ≥ 1.55, record the current value in the task report and skip the change. If it is < 1.55, update to `1.55`. The M0 size factor already enlarges pools; confirm the combined effect.
     - Run CPU bloom-share estimate to confirm FC4 ≤ 2%. Mark "pending browser check".
     - Add live-path test: assert the `POOL_SCALE` constant in `spotlight-model.ts` is ≥ 1.55 and the spotlight pools are in the scene graph.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 8.1, 8.2_
 
-  - [ ] 4.2 Proximity tension (S.2)
+  - [x] 4.2 Proximity tension (S.2)
     - Create `game/render3d/proximity-tension.ts` (< 150 lines).
     - Export `HEARTBEAT_PERIOD_TICKS = 72`, `DEFAULT_MAX_DIST_M = 300`, `proximityTension(pathDistM, maxDistM): number`, `heartbeatAlpha(tick, tension, reduceMotion): number`.
     - `proximityTension`: `Math.max(0, 1 - pathDistM / maxDistM) ** 2`. Pure; returns `[0, 1]`, monotone non-increasing.
@@ -621,7 +621,7 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-  - [ ] 4.3 Write property test for proximity tension (S.2)
+  - [x] 4.3 Write property test for proximity tension (S.2)
     - **Property 6: proximityTension ∈ [0,1] and monotone non-increasing**
     - **Validates: Requirements 9.1, 9.2**
     - **Property 7: heartbeatAlpha ∈ [0,1]; heartbeatAlpha = 0 under Reduce_Motion for all inputs**
@@ -629,7 +629,7 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Use `propConfig("Feature: characters-feel-world, Property 6: proximityTension range and monotonicity")` and `propConfig("Feature: characters-feel-world, Property 7: heartbeatAlpha bounds and Reduce_Motion")`, ≥ 100 runs each.
     - _Requirements: 9.1, 9.2, 9.3_
 
-  - [ ] 4.4 WebAudio engine and synth (S.3)
+  - [x] 4.4 WebAudio engine and synth (S.3)
     - Create `game/audio/audio-engine.ts` (< 300 lines): export `SoundEvent` type, `AudioEngine` class, `getAudioEngine()` singleton. `AudioContext` created lazily on first `pointerdown` or `keydown` event (listened once; removed after first fire). Before first gesture, `play()` is a no-op. If `typeof AudioContext === "undefined"`, the singleton is a silent no-op implementation — no console errors, no gameplay effect. `setMute(on)` and `setVolume(v)` methods.
     - Create `game/audio/synth.ts` (< 300 lines): one pure synthesis function per event — `synthTreatPickup`, `synthPowerPickup`, `synthMonsterNear` (rising sting tracking the Proximity_Tension intensity), `synthCatch`, `synthFrightened`, `synthEatMonster`, `synthStageClear`, `synthGameOver`. Each creates oscillator/gain/filter chains in the given `AudioContext`, renders into an `OfflineAudioContext`, and returns the resulting `AudioBuffer`. No audio asset files.
     - Add mute toggle and volume control to the existing settings HTML panel (visible; must not overlap other HUD elements).
@@ -637,7 +637,7 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
-  - [ ] 4.5 Announcer (S.4)
+  - [x] 4.5 Announcer (S.4)
     - Create `game/audio/announcer.ts` (< 150 lines).
     - Export `ANNOUNCER_LINES` (original lines: "Woody has fallen.", "Last life.", "The hunt is over.", "The maze is clear.", "He turned the tide."). No Pac-Man names, no studio film lines.
     - Export `speak(line, engine, enabled)`: uses `window.speechSynthesis` with `utterance.pitch = 0.6`, `utterance.rate = 0.85`. Applies a WebAudio crackle layer: 100 ms noise burst through a `BiquadFilterNode` (bandpass ~3 kHz) mixed under the voice at −12 dB gain. When `SpeechSynthesis` unavailable or `enabled === false`: dispatch `CustomEvent("announcer-line", { detail: line })` for HUD banner. Never calls any audio API before first user gesture.
@@ -648,7 +648,7 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 7.7, 7.8, 7.9, 7.10, 7.11, 20.5_
 
-  - [ ] 4.6 S group budget gate and browser gate (S.5)
+  - [x] 4.6 S group budget gate and browser gate (S.5)
     - Report exact per-tier totals of calls and triangles (High, Medium, Low; cap 80 calls and 250,000 triangles).
     - Run `npm run build` then `npm run check:bundle`; record exact total gzip size.
     - Confirm all frame checks are marked "pending browser check".

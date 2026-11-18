@@ -17,7 +17,8 @@ import { createGameLoop, isFpsMeterEnabled, type FrameStats, type GameLoop, type
 import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
 import type { RendererFactory } from "./render-select";
 import { createReduceMotion, type ReduceMotion } from "./settings/reduce-motion";
-import { createRound, type GameState, type SimContext } from "./sim/state";
+import type { SoundAdapter } from "./audio/sound-adapter";
+import { createRound, type Effect, type GameState, type SimContext } from "./sim/state";
 import { buildStageMaze, resolveStage, STAGE_REGISTRY, type StageEntry } from "./stages";
 import { createHighScoreStore, type KeyValueStorage } from "./storage/high-score-store";
 import { createShell, type DocumentLike, type Shell } from "./ui/shell";
@@ -48,6 +49,7 @@ export type AppDeps = {
   onCoordinator?: (coordinator: Coordinator | null) => void;
   /** Intent bubbles (built in main.ts over `#bubble-layer`); absent: no bubbles. */
   bubbles?: BubbleWiring;
+  audio?: SoundAdapter; // built in main.ts; absent: no sound; read-only on the sim
   /** Shared Reduce_Motion setting. Created from `getStorage` when absent. */
   reduceMotion?: ReduceMotion;
   /** Renderer factory; may return a Promise while the 3D chunk loads. Defaults to Renderer_2D. */
@@ -219,6 +221,7 @@ export function createApp(deps: AppDeps): App | null {
       ctx,
       initial,
       ...(coordinator ? { beatPlans: (s: GameState) => coordinator.onTick(s) } : {}),
+      ...(deps.audio ? { onTick: (p: GameState, n: GameState, e: readonly Effect[]) => deps.audio?.onTick(p, n, e, ctx.index) } : {}),
       scheduler: deps.scheduler,
       store,
       drain: keyboard.drain,

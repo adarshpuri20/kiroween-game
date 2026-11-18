@@ -594,8 +594,18 @@ Groups H, S and W files are the ones named in their sections above.
 | Mean and 10th-percentile Woody to nearest monster path length, with and without portals | pending |
 | Den path distance to nearest portal junction | pending |
 | Portal triangles and `streetDetail` triangles before and after P and R | pending |
-| Totals per tier after each later group | pending |
-| Bundle size after each group | pending |
+| Totals per tier after group S (task 4.6, `scene-budget.test.ts`, same figures as gate M) | High 78 calls / 189,396 triangles; Medium 63 / 161,064; Low 35 / 92,808 (caps 80 / 250,000 hold at every tier; High at most 78). `pass-cost.test.ts` model for the same scene: High 78 / 157,264; Medium 63 / 130,784; Low 35 / 84,891. Group S adds no draw call and no triangle |
+| Totals per tier after groups P, R, H, W | pending |
+| Bundle size after group S (`npm run build` then `npm run check:bundle`) | total 271.3 KB gzip: entry `index-DSZbosFa.js` 59.1 KB, chunk `render3d-D5dwyugf.js` 212.2 KB. Change since gate M (267.4 / 55.5 / 211.9): total +3.9 KB, entry +3.6 KB, render3d +0.3 KB (`vite build` reports 60.30 and 219.03 kB gzip, in 1000-byte units) |
+| Bundle size after groups P, R, H, W | pending |
+| Group S: monster light pool gain and eye glow gain | pool gain 1.3, eye glow gain 1.35; `POOL_SCALE` stays 1.8 |
+| Group S: FC4 CPU bloom-share estimate (`f4-cpu-checks.test.ts`, limit 0.02) | 0.0121 at 1536x864; 0.0130 at 1920x1080 (browser FC4 pending browser check) |
+| Group S: tension distance cost | about 0.046 ms per call on Gaslamp, called once per sim tick |
+| Group S: sting throttle | 72 ticks to 36 ticks |
+| Group S: sound and announcer defaults | sound off by default; announcer on by default (banner shown when sound is off) |
+| Group S: engine voice cap | 12 |
+| Group S frame checks FC1 to FC5 at every tier | pending browser check |
+| `_to_delete/` files added by group S | none (newest file is `commit-msg-spec-d-gate-m.txt`, 2026-11-17 22:36, before the gate M commit at 22:38) |
 
 ## Testing strategy
 

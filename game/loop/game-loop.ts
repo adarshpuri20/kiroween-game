@@ -42,6 +42,8 @@ export type GameLoopOptions = {
   draw: (prev: GameState, state: GameState, alpha: number) => void;
   /** Supplies the Beat's plans for `step` (plan-ahead Coordinator). Absent: the Simulation plans locally. */
   beatPlans?: (state: GameState) => BeatPlans | undefined;
+  /** Called after every simulated Tick with the state before and after it and its Effects. Read-only (sound adapter). */
+  onTick?: (prev: GameState, next: GameState, effects: readonly Effect[]) => void;
   /** Frame-time meter, off by default. Called once per frame when enabled. */
   onFrameStats?: (stats: FrameStats) => void;
   /** Longest frame time that is counted, in ms. */
@@ -144,6 +146,7 @@ export function createGameLoop(options: GameLoopOptions): GameLoop {
         const out = step(state, ctx, i === 0 ? pending : [], options.beatPlans?.(state));
         state = out.state;
         applyEffects(out.effects);
+        options.onTick?.(prev, state, out.effects);
         if (i === 0) pending = [];
       }
     }

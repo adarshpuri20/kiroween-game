@@ -28,6 +28,7 @@ import { applyFog, applyView, buildScene, disposeScene, setCityTier, updateScene
 import { updateSceneFade } from "./scene-fade";
 import { createVignette } from "./vignette";
 import { pushDeathLook } from "./death-look";
+import { pushTension } from "./proximity-wiring";
 
 export type Renderer3DOptions = RendererOptions & {
   /** WebGL canvas created by the loader, inserted behind `#game`. */
@@ -168,6 +169,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       () => {
         const active = ensurePipeline();
         pushDeathLook(active.passes, vignette.uniforms, handle.fx);
+        pushTension(active.passes, vignette.uniforms, handle.tension);
         gl.info.reset();
         gl.clear();
         active.render();

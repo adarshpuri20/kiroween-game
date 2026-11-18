@@ -44,6 +44,10 @@
     "3.21 Write property test for turn smoothness (M5)": {
       "status": "passed",
       "lastRunTimestamp": 1794977379464
+    },
+    "4.3 Write property test for proximity tension (S.2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794985805717
     }
   },
   "executionHistory": {
@@ -443,6 +447,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487026
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794983956703
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794984386182
       }
     ],
     "4.2 Proximity tension (S.2)": [
@@ -455,6 +469,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487128
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794984504615
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794984803859
       }
     ],
     "4.3 Write property test for proximity tension (S.2)": [
@@ -467,6 +491,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487227
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794985763267
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794985940955
       }
     ],
     "4.4 WebAudio engine and synth (S.3)": [
@@ -479,6 +513,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487329
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794984923285
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794985634296
       }
     ],
     "4.5 Announcer (S.4)": [
@@ -491,6 +535,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487426
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794986064773
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794986557640
       }
     ],
     "4.6 S group budget gate and browser gate (S.5)": [
@@ -503,6 +557,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487537
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794986678426
+      },
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794986918504
       }
     ],
     "5.1 City surroundings (W.1)": [
@@ -1256,6 +1320,13 @@
         "executionId": "d8f306cb-d84c-4ddf-b0ec-c634f33b6c54",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794982626510
+      }
+    ],
+    "4. Group S: Chase tension, light and sound (starts after gate M)": [
+      {
+        "executionId": "bb44ebab-4fa1-436b-a5e8-3ea7dc715bdb",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794986918640
       }
     ]
   }

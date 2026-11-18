@@ -6,7 +6,7 @@ import {
   WOODY_DISC_COLOUR,
 } from "../../../game/render3d/readability";
 import {
-  DEN_DIM, POOL_EDGE_CLEARANCE_M, POOL_RING_MIN_M, POOL_SCALE, spotlightFor, type SpotlightActor, type SpotlightInput,
+  DEN_DIM, MONSTER_POOL_GAIN, POOL_EDGE_CLEARANCE_M, POOL_RING_MIN_M, POOL_SCALE, spotlightFor, type SpotlightActor, type SpotlightInput,
 } from "../../../game/render3d/spotlight-model";
 import { propConfig } from "../../support/prop-config";
 
@@ -49,8 +49,14 @@ describe("spotlightFor", () => {
   });
 
   it("dims in the den and is static under Reduce_Motion", () => {
-    expect(spotlightFor({ ...base, den: true, reduceMotion: true }, FAR).intensity).toBe(DEN_DIM);
-    expect(spotlightFor({ ...base, reduceMotion: true }, FAR).intensity).toBe(1);
+    expect(spotlightFor({ ...base, den: true, reduceMotion: true }, FAR).intensity).toBeCloseTo(DEN_DIM * MONSTER_POOL_GAIN, 12);
+    expect(spotlightFor({ ...base, reduceMotion: true }, FAR).intensity).toBe(MONSTER_POOL_GAIN);
+  });
+
+  it("brightens monster pools only; Woody's pool is unchanged (Req 8)", () => {
+    expect(MONSTER_POOL_GAIN).toBeGreaterThan(1);
+    expect(spotlightFor({ ...base, actor: "woody", reduceMotion: true }, FAR).intensity).toBe(1);
+    expect(spotlightFor({ ...base, actor: "wolfy", reduceMotion: true }, FAR).intensity).toBe(MONSTER_POOL_GAIN);
   });
 
   it("shrinks to stay inside the slab, and is zero at the edge", () => {
@@ -70,8 +76,9 @@ describe("spotlightFor", () => {
         const out = spotlightFor(i, () => dist);
         const frightened = i.actor !== "woody" && (i.form === "frightened" || i.form === "frightenedFlash");
         expect(out.colour).toBe(frightened ? FRIGHTENED_DISC_COLOUR : SIGNATURE[i.actor]);
-        expect(out.intensity).toBe((i.den ? DEN_DIM : 1) * discPulse(i.tick, i.reduceMotion));
-        if (i.reduceMotion) expect(out.intensity).toBe(i.den ? DEN_DIM : 1);
+        const gain = i.actor === "woody" ? 1 : MONSTER_POOL_GAIN;
+        expect(out.intensity).toBe((i.den ? DEN_DIM : 1) * gain * discPulse(i.tick, i.reduceMotion));
+        if (i.reduceMotion) expect(out.intensity).toBe((i.den ? DEN_DIM : 1) * gain);
         expect(out.diameter).toBeGreaterThanOrEqual(0);
         expect(out.diameter).toBeLessThanOrEqual(
           Math.max(POOL_SCALE * i.discDiameter, i.discDiameter + 2 * POOL_RING_MIN_M) + 1e-9,
