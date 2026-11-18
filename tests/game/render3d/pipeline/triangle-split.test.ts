@@ -24,7 +24,7 @@ const BY_NAME: Record<string, Category> = {
   asphalt: "streets", sidewalk: "streets", streetDetail: "streets",
   deck: "slab", mist: "slab",
   trees: "trees",
-  actorSilhouettes: "actors",
+  actorSilhouettes: "actors", actorFaces: "actors",
 };
 
 function visibleChain(o: Object3D): boolean {

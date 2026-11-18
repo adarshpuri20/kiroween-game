@@ -43,7 +43,8 @@ export const BY_NAME: Readonly<Record<string, ClassName>> = {
 };
 
 /** Atmosphere that counts as sky: left undrawn so the clear colour (class 0) shows. */
-const HIDDEN_NAMES = ["sky", "bats"] as const;
+// `actorFaces` (task 9.3) is left out of the ID frame until its class pass exists (design F3); the 3D head still shows.
+const HIDDEN_NAMES = ["sky", "bats", "actorFaces"] as const;
 
 const DETAIL_CLASS: Record<number, ClassName> = {
   [DetailClass.KERB_TOP]: "kerb",

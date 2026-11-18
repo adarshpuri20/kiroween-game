@@ -11,7 +11,8 @@ import { buildSyntheticMaze } from "../../../support/synthetic-maze";
 import { syntheticCity } from "../../../support/synthetic-city";
 import { WOODY } from "../../../../game/render3d/characters/woody";
 import { MONSTER_FRONT_YAW, MONSTER_SETS } from "../../../../game/render3d/monster-rigs";
-import { FACINGS, maskIoU, silhouetteMask, type FacingName, type Mask } from "../../../support/silhouette";
+import { FACINGS, MASK_SIZE, maskIoU, silhouetteMask, type FacingName, type Mask } from "../../../support/silhouette";
+import { faceDisc, silhouetteMaskWithFace } from "../../../support/silhouette-face";
 
 export const SIDE_IOU_MAX = 0.35;
 export const FRONT_IOU_MAX = 0.8;
@@ -46,11 +47,25 @@ export const MONSTER_SIDE_CEILING = 0.6;
 // Second pass (Forest 2026-11-17 21:54, per-monster heights and builds): target for monster pairs is 0.50; six pairs
 // stay above it. Measured worst Mummie-Franky west 0.5978 (east 0.5971), so the ceiling is 0.60 (was 0.66).
 
-describe("shape language: all-pairs silhouette Mask_IoU", () => {
+const faceCache = new Map<string, Mask>();
+/** Part-list silhouette plus the camera-facing head quad (task 9.4; design F5). */
+function faceMaskOf(a: Actor, f: FacingName): Mask {
+  const k = `${a.name}/${f}`;
+  let m = faceCache.get(k);
+  if (!m) { m = silhouetteMaskWithFace(a.set, nextFacing(0, FACINGS[f]), a.frontYaw); faceCache.set(k, m); }
+  return m;
+}
+
+// Task 9.4 worst pair per view, measured with the head quads on the heads (9.2 big heads, 9.3 quads):
+//   parts only (before the quad):  east Mummie-Franky 0.5825 | west Wolfy-Franky 0.5784 | north Wolfy-Franky 0.7595 | south Mummie-Franky 0.6610
+// The with-face values are printed by the report-only test below ("SHAPE WORST (with face quads)").
+
+// silhouette limits measured on body parts only; faces are told apart by art and colour (orchestrator decision, 9.4);
+// see the face-distinctness test.
+describe("shape language: all-pairs silhouette Mask_IoU (body parts only; the rule)", () => {
   it("every pair stays within its limit (Woody pairs at the target); reports the worst pair per view", () => {
     const failures: string[] = [];
     const worst: Record<string, { pair: string; v: number }> = {};
-    const over: string[] = [];
     ACTORS.forEach((a, i) => ACTORS.slice(i + 1).forEach((b) => {
       for (const { facing, max } of VIEWS) {
         const v = maskIoU(maskOf(a, facing), maskOf(b, facing));
@@ -58,13 +73,47 @@ describe("shape language: all-pairs silhouette Mask_IoU", () => {
         if (!worst[facing] || v > worst[facing]!.v) worst[facing] = { pair, v };
         const monsters = a.name !== "Woody";
         const limit = max === SIDE_IOU_MAX && monsters ? MONSTER_SIDE_CEILING : max;
-        if (v > max) over.push(`${pair} ${facing} ${v.toFixed(4)}`);
         if (v > limit) failures.push(`${pair} ${facing}: ${v.toFixed(4)} > ${limit}`);
       }
     }));
-    console.info(`SHAPE WORST ${VIEWS.map((x) => `${x.facing} ${worst[x.facing]!.pair} ${worst[x.facing]!.v.toFixed(4)}`).join(" | ")}`);
-    console.info(`SHAPE PAIRS OVER TARGET (${over.length}): ${over.join("; ")}`);
+    console.info(`SHAPE WORST (parts only) ${VIEWS.map((x) => `${x.facing} ${worst[x.facing]!.pair} ${worst[x.facing]!.v.toFixed(4)}`).join(" | ")}`);
     expect(failures).toEqual([]);
+  });
+});
+
+describe("shape language: with the face disc (report only)", () => {
+  const worstPerView = (): Record<string, { pair: string; v: number }> => {
+    const worst: Record<string, { pair: string; v: number }> = {};
+    ACTORS.forEach((a, i) => ACTORS.slice(i + 1).forEach((b) => {
+      for (const { facing } of VIEWS) {
+        const v = maskIoU(faceMaskOf(a, facing), faceMaskOf(b, facing));
+        if (!worst[facing] || v > worst[facing]!.v) worst[facing] = { pair: `${a.name}-${b.name}`, v };
+      }
+    }));
+    return worst;
+  };
+  it("worst pair per view lies in [0, 1] and is deterministic; no limit is asserted", () => {
+    const first = worstPerView();
+    console.info(`SHAPE WORST (with face quads) ${VIEWS.map((x) => `${x.facing} ${first[x.facing]!.pair} ${first[x.facing]!.v.toFixed(4)}`).join(" | ")}`);
+    faceCache.clear();
+    const second = worstPerView();
+    for (const { facing } of VIEWS) {
+      expect(first[facing]!.v).toBeGreaterThanOrEqual(0);
+      expect(first[facing]!.v).toBeLessThanOrEqual(1);
+      expect(second[facing]).toEqual(first[facing]);
+    }
+  });
+});
+
+describe("shape language: the face disc sits on the head", () => {
+  it("the projected face disc centre lies inside the part-list mask in every facing", () => {
+    for (const a of ACTORS) {
+      for (const f of Object.keys(FACINGS) as FacingName[]) {
+        const d = faceDisc(a.set, nextFacing(0, FACINGS[f]), a.frontYaw);
+        expect(d.r, a.name).toBeGreaterThan(0);
+        expect(maskOf(a, f).data[Math.floor(d.y) * MASK_SIZE + Math.floor(d.x)], `${a.name} ${f}`).toBe(1);
+      }
+    }
   });
 });
 

@@ -104,3 +104,23 @@ Browser (display awake, Chrome 1080x1729, 06:10 PT):
 - Live frame time at High: mean 16.7 ms, max 17.1 ms over 120 frames.
 - Portal marker at the east end reads as neon chevrons on the road; the west end shows a soft glow at the map edge. A wrap was not caught live in this short check.
 - Open item (carried into group F, which reworks the heads): monster FC5 at Medium dips below 3:1 at some positions. Fix with a stronger monster rim or emissive outline at Medium/Low so FC5 holds at every sampled position.
+
+## Gate D-F (faces), 2026-11-18 08:25 PT — NOT PASSED (browser)
+
+Scope: tasks 9.1-9.6: face atlas packer with vector fallback and asset provenance, big-head proportions (head width R >= 1.15 x body), camera-facing head quads with the painterly-neon faces (Wolfy, Drac, Mummie; Franky and Woody on the vector fallback), face-distinctness test (body-only silhouette rule, with-face IoU report-only), Medium/Low monster boost (lift 1.8, rim 0.75, outline mix 0.45).
+
+Independent device-VM check (fresh copy, npm ci): `npx tsc --noEmit` clean; `npx vitest run` in 6 shards: 379 files, 2,724 tests, all green.
+
+Browser (display awake, Chrome 1080x1729, 08:20 PT), samples after monsters are out:
+| Tier | FC1 | FC2 | FC4 | FC5 lowest monster per sample | F4 | Result |
+|---|---|---|---|---|---|---|
+| High | 2.39-2.40 | 1.95-1.98 | 0.11% | Wolfy 3.56, Mummie 5.06, Mummie 4.55 | pass | PASS (3/3) |
+| Medium | 2.39-2.43 | 1.98-2.00 | 0.11% | Mummie 2.63, Mummie 2.59, Mummie 2.15 (Wolfy 2.75 once) | pass | FAIL (0/3) |
+| Low | 2.06-2.10 | 2.02-2.03 | 0.06% | Wolfy 2.73, Mummie 2.88, Mummie 2.37 | pass | FAIL (0/3) — regressed from gate R, where Low passed |
+- Live frame time at High: mean 16.7 ms, max 16.9 ms.
+- In-game look (gateDF_ingame_faces_2026.11.18.0820.png): at the gameplay camera the face quads are small and washed out; Wolfy's red werewolf face does not read, Drac's pale face reads faintly, Woody is unchanged (fallback). The heads are not visibly bigger than the bodies. Forest's 01:23 direction ("faces bigger than the body itself", the face as the striking feature) is not met yet.
+
+Follow-up before group H (task group F2, added at this gate):
+1. Faces read in play: head quad at least about 1.8x the body width and at least half of the character's on-screen height; face material unlit (not darkened by scene lighting, not blown out by bloom), drawn above the body; verify with in-game crops at 40/80 px at every tier.
+2. FC5 at Medium and Low: find why the boost made Medium/Low worse in the browser (Mummie down to 2.15) and fix it so FC5 >= 3.0 at every sample at every tier; the CPU model is not the authority, the browser frame check is.
+Checkpoint commit of the green test state is made as WIP so the work is saved; group F is not closed until the browser gate passes.

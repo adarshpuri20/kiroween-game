@@ -1,0 +1,60 @@
+// characters-feel-world task 9.4 (orchestrator decision): the actors' faces are told apart by art and colour, because the
+// silhouette limits are measured on body parts only. Every pair of the five normal-variant face tiles (atlas cell, 128 px
+// downsampled to 48 px) is compared with two alpha-weighted measures (definitions in tests/support/face-distinct.ts):
+//   colour: Euclidean distance between mean linear-RGB colours (0..sqrt 3)
+//   pattern: mean absolute difference of the 8 x 8 linear-luminance grids, transparent = black (0..1)
+// A pair passes if EITHER measure clears its threshold. Sources: Wolfy, Drac, Mummie from assets-src/faces/*_neo.png,
+// Woody and Franky from the vector fallback (the faces the game draws until their images land).
+// **Validates: Requirements 32.5, 32.7**
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { CELL_SIZE } from "../../../../game/render3d/characters/faces/face-layout";
+import { rasteriseVectorFace } from "../../../../game/render3d/characters/faces/vector-face";
+import { cellFromImage, colourDistance, patternDistance, tileOf } from "../../../support/face-distinct";
+import { decodePng, type Rgba } from "../../../support/png-decode";
+
+const NAMES = ["Woody", "Wolfy", "Drac", "Mummie", "Franky"] as const;
+const NEO: Record<number, string> = { 1: "wolfy", 2: "drac", 3: "mummie" };
+
+function cellOf(actor: number): Rgba {
+  const file = NEO[actor];
+  if (file !== undefined) {
+    const url = new URL(`../../../../assets-src/faces/${file}_neo.png`, import.meta.url);
+    return cellFromImage(decodePng(new Uint8Array(readFileSync(fileURLToPath(url)))));
+  }
+  return { width: CELL_SIZE, height: CELL_SIZE, data: rasteriseVectorFace(actor, 0) };
+}
+
+// Measured (colour / pattern): Woody-Wolfy 0.4527/0.1369, Woody-Drac 0.4236/0.0808, Woody-Mummie 0.0596/0.0965,
+// Woody-Franky 0.7807/0.0972, Wolfy-Drac 0.3720/0.0798, Wolfy-Mummie 0.4988/0.1631, Wolfy-Franky 0.6837/0.0441,
+// Drac-Mummie 0.4489/0.1172, Drac-Franky 0.3917/0.0615, Mummie-Franky 0.8058/0.1362.
+// Thresholds are 0.7 x the smallest value that every pair needs from that measure: colour 0.26 (0.7 x 0.372, the smallest
+// colour among the nine pairs other than Woody-Mummie, whose mean colours are close) and pattern 0.03 (0.7 x 0.0441,
+// the smallest pattern distance). A pair passes if EITHER clears; all ten pass on pattern with a 1.47x margin, nine
+// also on colour. Woody vs Wolfy must clear BOTH (margins 1.74x colour, 4.5x pattern).
+export const COLOUR_MIN = 0.26;
+export const PATTERN_MIN = 0.03;
+
+const tiles = NAMES.map((_, k) => tileOf(cellOf(k)));
+const pairs = NAMES.flatMap((a, i) => NAMES.slice(i + 1).map((b, j) => ({ a, b, i, j: i + 1 + j })));
+
+describe("face distinctness (normal variant, 48 px tiles)", () => {
+  const rows = pairs.map((p) => ({ ...p, colour: colourDistance(tiles[p.i]!, tiles[p.j]!), pattern: patternDistance(tiles[p.i]!, tiles[p.j]!) }));
+  it("reports every pair", () => {
+    for (const r of rows) console.info(`FACE PAIR ${r.a}-${r.b} colour ${r.colour.toFixed(4)} pattern ${r.pattern.toFixed(4)}`);
+    expect(rows).toHaveLength(10);
+  });
+  it("is deterministic", () => {
+    const again = NAMES.map((_, k) => tileOf(cellOf(k)));
+    expect(again.map((t) => Array.from(t.data))).toEqual(tiles.map((t) => Array.from(t.data)));
+  });
+  it.each(rows)("$a vs $b differs clearly (colour or pattern)", ({ colour, pattern }) => {
+    expect(colour >= COLOUR_MIN || pattern >= PATTERN_MIN).toBe(true);
+  });
+  it("Woody vs Wolfy differs clearly (Wolfy must not look like Woody)", () => {
+    const r = rows.find((x) => x.a === "Woody" && x.b === "Wolfy")!;
+    expect(r.colour).toBeGreaterThanOrEqual(COLOUR_MIN);
+    expect(r.pattern).toBeGreaterThanOrEqual(PATTERN_MIN);
+  });
+});

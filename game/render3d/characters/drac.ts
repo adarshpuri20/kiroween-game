@@ -49,7 +49,7 @@ const ACTIVE: CharPart[] = [
   lathe("collarLeft", COLLAR, [-2.3, 22.8, -1.0], [1.3, 7.6, 1.3], CONE, { rot: [-0.3, 0.4, 0], outline: true, accent: true }),
   lathe("collarRight", COLLAR, [2.3, 22.8, -1.0], [1.3, 7.6, 1.3], CONE, { rot: [-0.3, -0.4, 0], outline: true, accent: true }),
   // Head: narrow pale sphere
-  mk("face", "sphere", HEAD, [0, 25, 0.6], [3.2, 4.4, 2.4], { radial: 16, outline: true, accent: true, frontCue: true }),
+  mk("face", "sphere", HEAD, [0, 25, 0.6], [4.4, 5.2, 3.2], { radial: 16, outline: true, accent: true, frontCue: true }),
   // Fangs: two tiny cone tips below the lips
   lathe("fangLeft", FANG, [-0.35, 23.6, 1.7], [0.22, 0.8, 0.22], CONE, { rot: [Math.PI, 0, 0], outline: false }),
   lathe("fangRight", FANG, [0.35, 23.6, 1.7], [0.22, 0.8, 0.22], CONE, { rot: [Math.PI, 0, 0], outline: false }),
@@ -67,7 +67,7 @@ const FRIGHTENED = [
   // Collar folded down — smaller, less upright
   lathe("collarLeft", "#3a1890", [-1.6, 16.5, -0.6], [0.9, 3.0, 0.9], CONE, { rot: [-0.1, 0.2, 0], outline: true, accent: true }),
   lathe("collarRight", "#3a1890", [1.6, 16.5, -0.6], [0.9, 3.0, 0.9], CONE, { rot: [-0.1, -0.2, 0], outline: true, accent: true }),
-  mk("face", "sphere", "#ffffff", [0, 19.2, 0.5], [3.0, 3.6, 2.6], { radial: 16, outline: true, accent: true, frontCue: true }),
+  mk("face", "sphere", "#ffffff", [0, 19.2, 0.5], [4.0, 3.6, 2.8], { radial: 16, outline: true, accent: true, frontCue: true }),
   darkEye("eyeLeft", [-0.7, 19.5, 1.8], [0.5, 0.56, 0.32]),
   darkEye("eyeRight", [0.7, 19.5, 1.8], [0.5, 0.56, 0.32]),
 ];

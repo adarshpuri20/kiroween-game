@@ -1,0 +1,113 @@
+// characters-feel-world task 9.6 (Requirements 32.12 to 32.14): FC5 of every monster at every tier and position.
+// **Validates: Requirements 32.12, 32.13, 32.14**
+// Each monster stands on six junctions from pickActorJunctions(maze, 8) (rotating the five actors over the picks) on the
+// Gaslamp scene and two synthetic mazes, at 1536x864 and 1920x1080, at High, Medium and Low (tests/support/fc5-model.ts).
+// The model does not reproduce the gate D-R Medium-only dips (fc5-model.ts, MEDIUM_BLOOM_HALO), so per the task's
+// fallback: the >= 3.0 assertion runs on Gaslamp, and on every maze the Medium/Low boost must raise each sample.
+// The synthetic blocks put bright roofs inside the 12 px ring and fail at every tier, High included (report only).
+import { describe, expect, it } from "vitest";
+import { pickActorJunctions } from "../../../game/render3d/frame-check/actor-spots";
+import { HIGH_BOOST, TIER_BOOST } from "../../../game/render3d/characters/tier-boost";
+import type { QualityTier } from "../../../game/render3d/quality/tier-selector";
+import type { Maze } from "../../../maze/types";
+import { actorLuminance, frameLuminance, measureFc5, type Fc5Sample } from "../../support/fc5-model";
+import { gaslampAvailable, gaslampMaze } from "../../support/gaslamp";
+import { gaslampCity } from "../../support/gaslamp-city";
+import { buildFrame, type ActorName, type Cell } from "../../support/readability-frame";
+import { buildSyntheticMaze } from "../../support/synthetic-maze";
+
+const TIERS: readonly QualityTier[] = ["high", "medium", "low"];
+const SIZES = [{ width: 1536, height: 864 }, { width: 1920, height: 1080 }];
+const NAMES: readonly ActorName[] = ["woody", "wolfy", "drac", "mummie", "franky"];
+const MONSTERS = NAMES.slice(1);
+const SPOTS = 6;
+/** WOLFY_MIN_CONTRAST. */
+const WOLFY_FLOOR = 3.1;
+
+/** `s` with the tier's boost, `base` the same frame and ring with the High (unboosted) actor values. */
+type Row = { maze: string; size: string; tier: QualityTier; name: ActorName; spot: number; s: Fc5Sample; base: Fc5Sample };
+
+function cellOf(maze: Maze, id: number): Cell {
+  const j = maze.junctions.find((q) => q.id === id)!;
+  return { kind: "junction", position: { kind: "junction", junctionId: id }, x: j.x, y: j.y };
+}
+
+function collect(): Row[] {
+  const mazes: [string, Maze, ReturnType<typeof gaslampCity> | undefined][] = [
+    ["synthetic-A", buildSyntheticMaze({ cols: 5, rows: 5, spacing: 70, seed: 11 }), undefined],
+    ["synthetic-B", buildSyntheticMaze({ cols: 6, rows: 4, spacing: 60, seed: 29 }), undefined],
+  ];
+  if (gaslampAvailable && gaslampMaze) mazes.unshift(["gaslamp", gaslampMaze, gaslampCity(gaslampMaze)]);
+  const rows: Row[] = [];
+  for (const [label, maze, city] of mazes) {
+    const ids = pickActorJunctions(maze, 8);
+    for (let r = 0; r < SPOTS; r++) {
+      const cells = Object.fromEntries(NAMES.map((n, a) => [n, cellOf(maze, ids[(r + a) % ids.length]!)])) as Record<ActorName, Cell>;
+      for (const size of SIZES) {
+        const frame = buildFrame(maze, size, cells, city);
+        for (const tier of TIERS) {
+          const boost = TIER_BOOST[tier];
+          const ground = frameLuminance(frame, tier);
+          const body = actorLuminance(frame, boost);
+          const plain = tier === "high" ? body : actorLuminance(frame, HIGH_BOOST);
+          for (const name of MONSTERS) {
+            const s = measureFc5(frame, tier, name, boost, ground, body);
+            const base = measureFc5(frame, tier, name, HIGH_BOOST, ground, plain);
+            if (s && base) rows.push({ maze: label, size: `${size.width}x${size.height}`, tier, name, spot: r, s, base });
+          }
+        }
+      }
+    }
+  }
+  return rows;
+}
+
+describe("FC5 of the monsters per tier and position (CPU model)", () => {
+  const rows = collect();
+
+  it("samples at least 6 positions per monster at every tier", () => {
+    for (const tier of TIERS) {
+      for (const name of MONSTERS) {
+        const spots = new Set(rows.filter((r) => r.tier === tier && r.name === name).map((r) => `${r.maze}/${r.spot}`));
+        expect(spots.size, `${name} ${tier}`).toBeGreaterThanOrEqual(6);
+      }
+    }
+  });
+
+  it("reports the minimum ratio per monster and tier", () => {
+    for (const maze of [...new Set(rows.map((r) => r.maze))]) {
+      for (const pick of ["base", "s"] as const) {
+        const line = TIERS.map((t) => `${t}: ${MONSTERS.map((n) => {
+          const v = rows.filter((r) => r.maze === maze && r.tier === t && r.name === n);
+          return `${n} ${Math.min(...v.map((r) => r[pick].ratio)).toFixed(2)}`;
+        }).join(" ")}`);
+        console.info(`F4 FC5 MODEL min ratio ${maze} ${pick === "s" ? "after" : "before"} | ${line.join(" | ")}`);
+      }
+    }
+    expect(rows.length).toBeGreaterThan(0);
+  });
+
+  // Gate D-R reference (browser): the model does not reproduce the Medium-only dips (see the task 9.6 report), so the
+  // pass/fail assertion runs on the Gaslamp stage only, and the synthetic mazes are a report and a monotonic guard.
+  it.skipIf(!gaslampAvailable).each(TIERS)(
+    "Gaslamp, tier %s: every monster at every sampled position reads at least 3.0 (Wolfy 3.1) and above the ring's 95th percentile",
+    (tier) => {
+      const bad = rows
+        .filter((r) => r.maze === "gaslamp" && r.tier === tier)
+        .filter((r) => !r.s.pass || (r.name === "wolfy" && r.s.ratio < WOLFY_FLOOR))
+        .map((r) => `${r.name} ${r.size} spot ${r.spot}: ratio ${r.s.ratio.toFixed(2)} actor ${r.s.actorMean.toFixed(3)} ring ${r.s.ringMean.toFixed(3)} p95 ${r.s.ringP95.toFixed(3)}`);
+      expect(bad).toEqual([]);
+    },
+  );
+
+  it.each(["medium", "low"] as const)("tier %s: the boost raises FC5 at every sample of every maze (never lowers it)", (tier) => {
+    const worse = rows
+      .filter((r) => r.tier === tier && !(r.s.ratio > r.base.ratio))
+      .map((r) => `${r.name} ${r.maze} ${r.size} spot ${r.spot}: ${r.base.ratio.toFixed(3)} -> ${r.s.ratio.toFixed(3)}`);
+    expect(worse).toEqual([]);
+  });
+
+  it("High is unboosted: its samples equal the base samples", () => {
+    for (const r of rows.filter((q) => q.tier === "high")) expect(r.s.ratio).toBe(r.base.ratio);
+  });
+}, 600_000);

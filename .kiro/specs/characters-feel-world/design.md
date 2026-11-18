@@ -12,6 +12,7 @@ Order of work (Forest, 2026-11-17): **C, M, P, R, H, S, W**. Each group ends wit
 | M | M0 bigger characters, M1 smooth facing, M2 arc cornering, M4 walk cycle by distance, M5 measured smoothness, M3 death beat | Designed here |
 | P | Pickups and street clarity | Designed in part 2 |
 | R | Edge wrap portals | Designed in part 2 |
+| F | Painted faces on camera-facing head quads, bigger heads, Medium and Low actor contrast (Requirement 32) | Designed below (runs after R, before H) |
 | H | Castle, leap arcs, intro prompts, return arcs | Carried over (below) |
 | S | Monster lighting, proximity tension, sound | Carried over (below) |
 | W | City surroundings, moon, stars | Carried over (below) |
@@ -482,6 +483,151 @@ Mazes: the Gaslamp preset, plus two hand fixtures in `tests/support/portal-mazes
 4. **Portal colour.** Violet-white `#c9b6ff` is a proposal; Drac is also violet. A different hue would need a palette decision.
 5. **Shadowed second carriageway.** Only the longer carriageway of a dual pair carries bones; the other is still walkable. Alternatives (merge the two corridors, or draw narrower streets) change maze-core and the street width and are not proposed here.
 
+## Group F: faces (Requirement 32)
+
+Order: F1 atlas tool and layout, F2 vector fallback and loader, F3 head quads and part-list changes, F4 tier boost and the FC5 model, F5 frame-check class, budget and silhouette tests, then the browser gate. Render-only: the Sim, Planner and MCP server are untouched.
+
+### F0 Facts from the code
+
+- **Source art** (`assets-src/faces/`, all 512 x 512): `wolfy_neo.png` 336 KB, `drac_neo.png` 278 KB, `mummie_neo.png` 298 KB (identical copies in `assets-src/faces/neo/`; raw 513 x 515 originals in `raw/`). There is no `franky_neo.png` or `woody_neo.png`; `flat/*.png` are another style and are not used. The Wolfy image (viewed) is a head with pointed ears, a dark outline and lime eyes. It looks cut out; the atlas tool checks the PNG alpha channel and fails if the four corners are opaque.
+- **Rig** (`characters/rig.ts`): per Form, one toon body mesh (layers MAIN + AO), one glow mesh for `bloom` parts (MAIN + BLOOM), one outline hull (MAIN). Each monster's glow mesh is drawn in the main pass and again in the bloom pass (`budget-model.ts`: actors main 14 calls, bloom 4 calls).
+- **Heads today** are part-list spheres (`head`, `snout`, eye and ear parts, face decals) inside the body mesh; they turn with the actor.
+- **Tier behaviour** (`quality/pass-list.ts`): High renders `render, gtao, bloom, output`; Medium `render, bloom (0.5 scale), output`; Low renders directly with no composer, no bloom and no grade pass. Rim, lift and outline are constants shared by all tiers (`RIM_UNIFORMS` in `toon.ts`, `OUTLINE_COLOUR` in `outline.ts`).
+- **Death look** (`death-look.ts`): High and Medium grey the whole frame in the grade pass (`uGrey`); Low has no grade pass, so its death look is a 75% grey wash in the vignette quad.
+- **Frame check**: `id-render.ts` classes a mesh by its rig root or by `BY_NAME`; merged meshes with per-instance classes (`groundDiscs`, `actorSilhouettes`) have special cases.
+
+### F1 Face atlas: packed at load time in the browser
+
+**Decision (orchestrator, supersedes the earlier build-time draft): load time, no new dependency.** The browser imports the individual face PNGs that exist (Vite asset imports of `assets-src/faces/<actor>_neo.png`), draws them at a fixed cell layout onto one 2D canvas, and uploads that canvas as one texture. There is no `build:faces` script, no `pngjs`, and no committed atlas PNG or JSON.
+
+**Reason:** the project rule requires a pinned version and a clean `npm ci` in Docker for any dependency change. Load-time packing needs no dependency, so `package.json` and the lock file stay unchanged.
+
+Trade-offs accepted: up to three requests (one per existing source PNG, same origin) instead of one; canvas resampling can differ slightly by browser, so determinism is tested on the pure layout and on the adapter calls (cell, rectangle, order), not on pixel bytes; the packing runs after `buildScene` returns (the quads stay hidden behind a placeholder texture), so the 1,500 ms scene-build ceiling is not touched.
+
+- **Layout** (`characters/faces/face-layout.ts`, pure): 512 x 512, a 4 x 4 grid of 128 px cells. `cell = 2 * actorIndex + variant`, actor order `ACTOR_CLASSES` (woody, wolfy, drac, mummie, franky), variant 0 normal and 1 frightened. Cells 10 to 15 are unused and transparent. `faceUv(actorIndex, variant)` returns the cell rectangle inset by 0.5 texel. Art is scaled to 116 px inside the cell, leaving a 6 px transparent margin for the Medium/Low edge glow (F4).
+- **Packer** (`faces/face-atlas.ts`, edge code, plus pure `face-pack.ts`). `packAtlasOnCanvas(sources, adapter)` draws each loaded image scaled to 116 px into its cell through a small `CanvasAdapter` (`createCanvas(w, h)`, `drawImage(img, x, y, w, h)`, `fillVectorFace(cell, raster)`, `getImageData`). Tests pass a fake adapter and assert the calls; no DOM is needed in Node. Edge-colour bleed into transparent texels is done on the canvas data after drawing (4 px), in pure code on the RGBA array.
+- **Sources.** Wolfy, Drac and Mummie come from `assets-src/faces/wolfy_neo.png`, `drac_neo.png`, `mummie_neo.png`, found with `import.meta.glob("/assets-src/faces/*_neo.png", { query: "?url", import: "default", eager: true })` in `faces/face-assets.ts` (eager glob of URLs; with no match the record is empty and no request is made). `<actor>_neo_frightened.png` is used for the frightened cell when it exists. Franky and Woody have no image yet and use the vector fallback until `franky_neo.png` and `woody_neo.png` arrive; no code change is needed then.
+- **Frightened cells.** If no `_frightened` source exists, the cell is derived from the normal one on the canvas: luminance mapped onto the pale-cyan ramp of `palette.frightenedWolfy`, then two large dark round eyes (`EYE_DARK`) and a small round mouth drawn by the shared vector rasteriser over the painted eyes. The glowing lime eyes are gone and the face shape cue (round eyes, open mouth) does not depend on colour alone.
+- **Per-cell stats.** After packing, `meanLum` (mean linear luminance of opaque texels) and `eyes` (centroids of lime pixels, up to two) are computed from the canvas RGBA in pure code and feed `faceGain` and the eye gain. `painted: false` marks vector cells.
+- **Size.** There is no packed file. The shipped face art is the sum of the three source PNGs, about 912 KB (wolfy 336 KB, drac 278 KB, mummie 298 KB). The build may convert or resize them only with tools already in the project; if it cannot, they ship as they are and the task reports the bundle and asset size. No size cap test; the test records the measured total.
+- **Loader.** `buildScene` creates a 1 x 1 transparent placeholder texture and keeps the quads hidden, so the build time does not change. `loadFaceAtlas(urls, loadImage, adapter)` loads the images, packs them, and swaps the texture image (sRGB, trilinear mipmaps, anisotropy 4). A missing URL, a failed load or a canvas that cannot be created uses the vector rasteriser for that cell (or the whole atlas), with no `console` call of its own (the browser's own network message for a failed request cannot be suppressed; the glob avoids any request when a file is absent). The image loader and canvas adapter are injected, so tests run without a GL context or DOM.
+- **Vector fallback face** (`faces/vector-face.ts`, pure): `rasteriseVectorFace(actorIndex, variant)` returns a 128 x 128 RGBA8 raster of circles and ellipses with 1 px antialiasing, in each actor's signature colour (Woody: tan round face, floppy ears, dark eyes; Wolfy red-amber with pointed ears and lime eyes; Drac violet with a collar line; Mummie sand with bands; Franky blue with bolts). Frightened variants use pale cyan and round dark eyes. The packer and the whole-atlas fallback use the same function, so a missing cell looks the same either way.
+
+### F2 Big heads (Requirement 32.1)
+
+The head is the camera-facing quad, so it is no wider across the street than the actor's footprint: **quad diameter D = active footprint at model scale 1** (`footprint-table.ts`; Woody 7.67 from `woody.ts`). Frightened Forms use their own, smaller footprint. The painted art fills about 90% of the quad. The footprint cap `ACTOR_FOOTPRINT_CAP_M` (28 m) and `actorScaleFactor` therefore do not change.
+
+**Target: head-to-body ratio R = D / torso width at least 1.15** (D at least 15% wider than the `body` part measured across the street). Torso width across the street is `size[2]` for Woody and Wolfy (authored facing +x) and `size[0]` for Drac, Mummie and Franky (authored facing +z, turned by `frontYaw`).
+
+| Actor | Height (m) | D (m) | Torso across today (m) | R today | Change |
+|---|---|---|---|---|---|
+| Woody | 20 | 7.67 | 5.8 | 1.32 | none |
+| Wolfy | 18 | 8.6 | 4.4 | 1.95 | none |
+| Drac | 30 | 9.6 | 3.6 | 2.67 | none |
+| Mummie | 25 | 8.4 | 4.8 | 1.75 | none |
+| Franky | 20 | 9.5 | 9.4 | 1.01 | `body` roundedBox x 9.4 to 8.2 (R 1.16) |
+
+D over height is 0.38, 0.48, 0.32, 0.34 and 0.48. Bodies keep the 3.23 heights and builds. Only Franky's torso narrows by 1.2 m, and the shoulder-width cue stays on his panel and arm parts. Both numbers (R at least 1.15, D = footprint) are Kiro's proposal; Forest decides at gate F (open point 2).
+
+**Part-list changes.** In the active and frightened Forms of every actor, the `head`, `snout`, eye, ear and face-decal parts (and for Mummie `bandHead`) are removed from the rendered body, because the painted head replaces them. One part per Form is kept as `skull` with a new optional flag `silhouetteOnly: true` and the old head position and a sphere of diameter D: `build-geometry.ts` skips it for body, glow and hull, and `actor-silhouettes.ts` includes it, so the through-wall silhouette (`SILHOUETTE_MAX_TRIANGLES` 1,200 per actor) still shows a head. Den Forms are unchanged: no quad, the 3D den head stays, eyes closed (Requirement 1.6). Collars, bolts, bandage wraps and hunch geometry stay in the body. The skull part's `pos` is the quad anchor.
+
+**Pinned values that change on purpose** (listed in the task report with old and new): `rig-hashes.test.ts` hashes for all five actors (part lists change), Franky's torso in the footprint check, actor triangle counts (they drop; `scene-budget.test.ts` bounds are lower bounds only for the cap), `silhouette.test.ts` and `shape-language.test.ts` (F5). `footprint-table.ts` values and `ACTOR_SIZE_FACTOR` do not change.
+
+### F3 Head quads (Requirements 32.4, 32.6 to 32.9, 32.16)
+
+**One mesh:** `actorFaces`, an `InstancedMesh` of five instances over one 4-vertex, 2-triangle quad, named for the live-path test, `frustumCulled = false`, `castShadow = false`, `layers.mask = MAIN` only (not AO, not BLOOM, not SHADOW_ONLY), `renderOrder = ACTOR_RENDER_ORDER`. It adds one draw call (main pass) and 10 triangles at every tier.
+
+**Material** (`faces/face-material.ts`, `ShaderMaterial`, `fog: false`, `alphaToCoverage: true`, `transparent: false`, depth test and write on; the same includes as `outline.ts` for tone mapping and colour space, so Low tone-maps correctly):
+
+| Name | Kind | Meaning |
+|---|---|---|
+| `aCell` | instance attribute vec4 | cell UV rect `(u0, v0, du, dv)`; a mirrored face uses negative `du` |
+| `aActor`, `aRoll`, `aTint` | instance attributes | actor index 0 to 4, frightened wobble roll (radians), tint multiplier |
+| `uAtlas`, `uGrey`, `uGain[5]` | uniforms | atlas, death-beat grey amount, per-cell gain from `meanLum` |
+| `uEdge`, `uEdgeColour[5]` | uniforms | Medium/Low edge glow strength and the five signature colours |
+| `uEyeGain` | uniform | linear multiplier on lime eye texels |
+
+Vertex shader: billboard. Instance position is the world anchor; the corners are added along the camera right and up vectors, scaled by the instance scale (D times the actor scale), plus the roll. Fragment shader: sample atlas; `gain`; eye texels (lime test) times `uEyeGain` so they glow with no bloom pass; grey mix; edge glow (below).
+
+**Per frame** (`faces/face-quads.ts`, `updateFaceQuads`, no allocation): for each actor, `inner.matrixWorld * skull.pos` gives the anchor (so bob and lean carry over), scale is D times `inner.scale`; the instance is hidden (zero scale) for the den Form and for an absent monster; the cell is `faceUv(actor, variant)` with `variant = form is frightened or frightenedFlash ? 1 : 0`; `aTint` is white, or `TINT_COLOURS[rig material]` for the frightened flash and bright states, so the face flashes with the body; `aRoll` is a small wobble (sin of render time, 6 degrees) for frightened monsters. **Heading cue:** `faceFlip(prev, yaw)` returns +1 or -1 from the sign of the screen-x component of the rendered yaw with a dead band of 0.3, so a face looks toward the direction of travel and does not flicker on north-south streets.
+
+**Depth, occlusion, through-wall.** The quad sits in the head's own position with the normal depth test, so buildings hide it like any actor mesh and the see-through fade works unchanged. With the 3D head sphere gone from the rendered body, nothing in front of the quad hides it except body parts that are really closer to the camera. The merged through-wall silhouette (GreaterDepth, bias `SILHOUETTE_BIAS_M`) includes the `skull` sphere, so a hidden head is outlined; the painted face itself shows only when the actor is visible. AO: the quad is not in the AO layer, so GTAO does not draw it, and GTAO's result darkens it slightly from the skull depth below; accepted.
+
+**Death beat (32.6).** `death-look.ts` gains `applyFaceGrey(faceUniforms, fx)` writing `fx.grey` to `uGrey`, called from the same `pushDeathLook`. The face shader greys with pure luminance (no 0.8 factor). At High and Medium the grade pass then applies its own `y * 0.8`, which on an already grey pixel gives the same value as on the rest of the frame, so faces match the screen. At Low (wash only) the face shader is what makes the face fully grey. Reduce_Motion keeps `fx.grey` as the static state, as today.
+
+**Reduce_Motion (32.8).** No wobble (`aRoll` 0), no grey fade (static state), eye gain constant; the face is a static image. The heading flip is an instant state change, not an animation.
+
+**Bloom and FC4 (32.9).** The quad is not on the BLOOM layer, so it never enters the bloom render and adds 0 emitter pixels; the eye glow is the shader gain. The monsters' eye-only glow meshes (Wolfy, Drac, Mummie) go away with the eye parts; Franky keeps his bolt-tip sparks. Requirement 1.4 is met by the painted eyes with the gain. Property 1 changes on purpose: an active form has a `bloom` part or a face cell with `eyes` in the manifest. Considered and rejected: putting the quad on BLOOM with a `uBloomOnly` eye mask like the wall shader. That adds a second call in the bloom pass (High 80 after F) and breaks the cap once group H adds the castle (81).
+
+**Frame check (32.12).** `id-render.ts` gets a special case for `actorFaces`, like `actorSilhouettes`: a `ShaderMaterial` that shares the real material's atlas uniform and billboard vertex shader (`FACE_VERTEX`, exported), discards texels below alpha 0.5 and writes the class of `ACTOR_CLASSES[aActor]` as red. Face pixels are therefore classed as the actor (`actorWoody` to `actorFranky`), and FC5's actor mean, clean-pixel count and the ring exclusion include the face. `BY_NAME` stays as is.
+
+### F4 Monster FC5 at Medium and Low (Requirements 32.12 to 32.14)
+
+**What the code and the gate numbers show.**
+
+| Tier | FC1 | FC5 at gate D-R (1536 x 864 and 1920 x 1080, 3 frames) |
+|---|---|---|
+| High | 2.40 | all pass, lowest Wolfy 4.97 |
+| Medium | 2.40 to 2.45 | 1 of 3 frames passes; dips Wolfy 2.66, Mummie 2.90, Franky 2.77 |
+| Low | 2.06 to 2.10 | all 3 pass, lowest Mummie 3.42, Franky 3.39 |
+
+1. **No CPU test sees position or tier.** `contrast-actors.test.ts` compares an actor colour with one constant, `ASPHALT_RENDERED_MAX_LUM` (0.04), and the tier argument of its edge test is unused. The real FC5 ring (`metrics.ts`, 12 px around the actor, every class except actors, discs, pickups, lamp pools and the actor's own pool) also holds walls (0.08 to 0.16), roofs (to 0.18) and kerb and sidewalk (0.04 to 0.08). With an actor mean A, the ratio needs a ring mean of at most (A + 0.05) / 3 - 0.05, which is 0.117 for A = 0.30. A ring that is part wall misses it. So the dips depend on where the actor stands.
+2. **Rim, lift and outline are the same at every tier** (`toon.ts`, `rim.ts`, `outline.ts`), so Requirement 32.13's "stronger at Medium and Low" needs a tier input that does not exist.
+3. **The outline drags the mean down.** Pixels with all eight neighbours in the actor class count as clean actor pixels. The 2.5 px dark outline (`#0b0616`, luminance about 0.005) puts one to two clean pixels per edge into that mean at every tier.
+4. **Hypothesis for Medium only (not yet measured).** High has GTAO, which darkens ground next to walls inside the 3 m radius; Medium has none and has a 0.5 scale bloom that spreads lit-window light wider over the ring; Low has neither bloom nor lit windows (FC1 shows Low walls darker, 2.06 to 2.10). That fits Medium being worst. The task confirms or rejects it first: Claude runs `__frameCheck.run({ actorsOut: true })` at Medium, High and Low and records `actorMean`, `ringMean` and `ringP95` per actor (all in `fc5.actors[i]`). The fix below does not depend on which cause is right.
+
+**Fix 1: a tier boost for bodies** (`characters/tier-boost.ts`, pure table plus `setActorTier(handle, tier)`, called next to `setBlobTier` and `setCityTier` in `gl-renderer.ts` when the pipeline is built). It writes the shared uniforms only: no new program, no new draw call, no per-frame write.
+
+| Tier | `ACTOR_LIFT` | `RIM_STRENGTH` | Outline colour mix toward signature colour |
+|---|---|---|---|
+| High | 1.5 (as now) | 0.45 (as now) | 0 (dark outline, as now) |
+| Medium, Low | 1.8 (proposal) | 0.75 (proposal) | 0.45 (proposal): an emissive, tinted outline at about 0.12 luminance instead of 0.005 |
+
+**Fix 2: a face edge glow at Medium and Low.** The face shader samples the cell alpha at four 1.5 texel offsets and, where the texel is transparent and a neighbour is opaque, outputs the actor's signature colour at `uEdge` strength inside the 6 px margin. `uEdge` is 0 at High. It costs four texture reads and no pass.
+
+**Face luminance floor.** Faces are unlit, so their luminance does not depend on the tier. `faceGain(meanLum)` (pure, `face-pack.ts`) solves by bisection, using `acesFilmic` from `shading-model.ts`, for the smallest gain with a rendered mean luminance of at least `FACE_MIN_LUM = 0.25` (3.3:1 against the asphalt maximum), capped at 1.6. The loader computes the gain from the packed `meanLum`; if the cap is not enough the cell is reported by a test on the three source images (not a console call) and Forest decides on the art.
+
+**Final numbers** (lift, rim, mix, edge strength, gain cap) are tuned in the task with the CPU model below and recorded in Measured results. The proposals above are starting values.
+
+**CPU test (Requirement 32.14): `tests/game/render3d/fc5-tiers.test.ts`** with `tests/support/fc5-model.ts` (pure):
+
+- Task 9.6 builds this model. Order: first the model that fails at Medium before the fix (or a recorded reason it cannot reproduce the gate D-R numbers), then the tier boost.
+- Positions: `pickActorJunctions(maze, 8)` on the Gaslamp preset plus two synthetic mazes, each monster tried at every picked junction (at least 6 per monster), at 1536 x 864 and 1920 x 1080.
+- Actor mean A: pixel shares of face, body and outline taken from the projected silhouette (as `silhouette.test.ts` does, with the face as an alpha mask from a pure approximation of the head: the fixed head alpha shape from the vector face, so no PNG decoder is needed in Node), each with the tier's rendered luminance from `shading-model.ts` (lift, rim, outline mix, face gain).
+- Ring: the 12 px ring is ray-cast against the ground classes (asphalt, kerb and sidewalk from `STREET_WIDTH` and `SIDEWALK_WIDTH` around corridor centrelines) and the building footprints in `data.city` (wall or roof by extruded prism), with luminances from `BAND_B`. Tier terms: High multiplies ground within 3 m of a wall by 0.7 (GTAO, blend 0.85); Medium adds a bloom halo term to wall-adjacent ring pixels; Low has neither. The two tier terms are constants calibrated so that the model **fails before the fix** for Wolfy, Mummie and Franky at Medium (reproducing the gate D-R dips) and passes at High and Low.
+- Assertion: for every tier, monster and sampled position, ratio at least 3.0 and A above the ring's 95th percentile. The model is a regression guard with a margin; the browser gate remains the authority. If the model cannot reproduce the dips, the task reports that and falls back to the recorded browser numbers per position.
+
+### F5 Budget, silhouette tests and checks (Requirements 32.5, 32.15, 32.16)
+
+**Budget.** The cap stays at 80 calls and 250,000 triangles at every tier. Before is the state after group R (`scene-budget.test.ts`).
+
+| Tier | Before (calls / triangles) | After F, committed bound | After F, estimate |
+|---|---|---|---|
+| High | 78 / 189,814 | at most 79 / 189,824 | 73 / lower (see below) |
+| Medium | 63 / 161,329 | at most 64 / 161,339 | 58 / lower |
+| Low | 35 / 93,013 | at most 36 / 93,023 | 33 / lower |
+
+- **Bound:** `actorFaces` adds 1 call (main pass only) and 10 triangles (5 instances x 2). Removed head, eye and decal parts can only lower the triangle count.
+- **Estimate:** three monster glow meshes (Wolfy, Drac, Mummie) disappear with their eye parts, each saving one main-pass call and, at High and Medium, one bloom-pass call. That gives -2 at Low and -5 at High and Medium net of the face mesh. These figures are estimates; the task measures them with `scene-budget.test.ts` and `pass-cost.test.ts` and updates the `ACTORS` constants in `budget-model.ts`.
+- **Cap and Requirement 14.6.** High stays at 80 or fewer on the bound (79). Group H then adds the castle (+1), so the bound gives 80, the cap with no room. 14.6 (High at most 78) holds after F only on the estimate. Open point 1 of part 2 stays open and now depends on the measured saving.
+- **Bundle:** no change to `check:bundle` (the atlas is a static asset); the new TypeScript adds an estimated 3 to 4 KB gzip to the render3d chunk.
+
+**Silhouette and shape tests (32.15).** `silhouette.test.ts` and `shape-language.test.ts` add each head as its alpha mask (screen-aligned quad of D times the actor scale at the head anchor). Expected effects, to be measured: all pairs' IoU change because heads are bigger; Drac's front/back IoU rises because the billboard head is the same from front and back, so the 0.90 limit (Requirement 1.12) may need a restated value, and `MONSTER_SIDE_CEILING` (0.60) may move. Every changed threshold is edited on purpose and listed with its old and new value in the task report.
+
+**Decision (orchestrator, task 9.4; not Forest's).** The silhouette Mask_IoU limits stay unchanged and are measured on body parts only (Woody pairs side at most 0.35, `MONSTER_SIDE_CEILING` 0.60, north/south at most 0.8, Drac front/back 0.90). With the face disc added (0.9 x footprint) seven pairs exceed those limits, so the with-face numbers are report-only (worst pair per view: east Wolfy-Franky 0.6552, west Wolfy-Franky 0.6524, north Wolfy-Franky 0.8647, south Mummie-Franky 0.6859) and the test asserts only that values lie in [0, 1] and are deterministic. In exchange, `face-distinctness.test.ts` tells every pair of normal-variant face tiles apart at 48 px by art and colour: mean linear-RGB colour distance at least 0.26 or 8 x 8 luminance-grid distance at least 0.03 (0.7 x the smallest measured value of each; all ten pairs clear the pattern measure, nine clear colour), and Woody vs Wolfy must clear both. No Requirement 32.x says face quads count in the IoU, so requirements.md is unchanged.
+
+**Other tests.** Live-path `buildScene` test: `actorFaces` exists with 5 instances, `layers.mask === MAIN`, the material has the atlas uniform (or the vector atlas after a forced loader failure), and the call and triangle deltas match the table. Example tests: ID material class ids equal `CLASS_ID` of `ACTOR_CLASSES`; a loader failure produces no `console` call (spy); `docs/face-assets.md` exists and names every source file.
+
+**Docs and licence (32.10, 32.11).** The task creates `docs/face-assets.md` with a table of source files, size, sha256 (written by the tool), and empty columns for model id, licence, prompts, date and generator, which come from Forest and Claude because Kiro did not generate the images. The README credit line is added by the task. No access token is typed or stored.
+
+### Open points for Forest (group F)
+
+1. **High-tier calls.** After F the bound is 79 and 80 after H, against Requirement 14.6 (78). The estimate (73 after F) satisfies 14.6 if the three glow-mesh calls really disappear. Decide after the measured numbers: keep 14.6, or amend it to 80.
+2. **Head proportion.** R at least 1.15 with D equal to the footprint (Franky's torso narrows 9.4 to 8.2 m), or a different ratio.
+3. **Frightened art.** Derived cells (cyan tint plus drawn eyes) now, or generate frightened faces with the same model. Woody and Franky show the vector face until `woody_neo.png` and `franky_neo.png` exist.
+4. **Mirroring.** Faces mirror toward the direction of travel; the alternative is always front-facing.
+5. **Tier boost values** (lift 1.8, rim 0.75, outline mix 0.45) are proposals; the tinted outline at Medium and Low differs from High's dark outline.
+
 ## Group H: castle (carried over, shortened)
 
 All render-only. The sim treats a monster as being at `maze.den` in den form for the whole leap and return; `maze.den` is used directly as the Den_Entry. The Maze type, generator and serialiser are not touched.
@@ -545,6 +691,28 @@ New or changed in part 2 (groups P and R):
 | `mcp-server/tools.ts` | changed | additive `describe_maze` fields |
 | `tests/support/portal-mazes.ts` | new | fixtures for pairing and wraps |
 
+New or changed in group F (faces):
+
+| File | Status | Purpose |
+|---|---|---|
+| `game/render3d/characters/faces/face-layout.ts` | new | grid constants, `faceCell`, `faceUv` (pure) |
+| `game/render3d/characters/faces/vector-face.ts` | new | `rasteriseVectorFace` (pure RGBA8 raster, fallback) |
+| `game/render3d/characters/faces/face-pack.ts` | new | `planPack` (cell rectangles and draw order), edge bleed, `cellStats`, `faceGain` (pure; used by the packer and tests) |
+| `game/render3d/characters/faces/face-atlas.ts`, `face-assets.ts` | new | placeholder, async loader with vector fallback; Vite `?url` glob |
+| `game/render3d/characters/faces/face-material.ts` | new | billboard `ShaderMaterial`, exported `FACE_VERTEX`, uniforms |
+| `game/render3d/characters/faces/face-quads.ts` | new | `createFaceQuads`, `updateFaceQuads`, `faceFlip`, `headAnchor` |
+| `game/render3d/characters/tier-boost.ts` | new | per-tier lift, rim and outline table, `setActorTier` |
+| `game/render3d/characters/parts.ts`, `build-geometry.ts` | changed | `silhouetteOnly` flag |
+| `game/render3d/actor-silhouettes.ts` | changed | include `silhouetteOnly` parts |
+| `game/render3d/characters/{woody,wolfy,drac,mummie,franky}.ts` | changed | head parts replaced by `skull`; Franky torso 9.4 to 8.2 m |
+| `game/render3d/characters/toon.ts`, `rim.ts`, `outline.ts` | changed | tier-driven uniforms |
+| `game/render3d/scene.ts`, `gl-renderer.ts` | changed | `actorFaces` mesh, per-frame update, tier call |
+| `game/render3d/death-look.ts` | changed | `applyFaceGrey` |
+| `game/render3d/frame-check/id-render.ts` | changed | face ID material (actor class) |
+| `game/render3d/city/budget-model.ts` | changed | `ACTORS` call and triangle constants |
+| `tests/support/fc5-model.ts` | new | ring and actor luminance model |
+| `docs/face-assets.md`, `README.md` | new, changed | provenance table, credit line |
+
 Groups H, S and W files are the ones named in their sections above.
 
 ## Error handling
@@ -599,6 +767,13 @@ Groups H, S and W files are the ones named in their sections above.
 | Totals per tier after group S (task 4.6, `scene-budget.test.ts`, same figures as gate M) | High 78 calls / 189,396 triangles; Medium 63 / 161,064; Low 35 / 92,808 (caps 80 / 250,000 hold at every tier; High at most 78). `pass-cost.test.ts` model for the same scene: High 78 / 157,264; Medium 63 / 130,784; Low 35 / 84,891. Group S adds no draw call and no triangle |
 | Totals per tier after group P (task 7.10, `scene-budget.test.ts`, 469 treats) | High 78 calls / 188,770 triangles; Medium 63 / 160,510; Low 35 / 92,326 (caps 80 / 250,000 hold; High at most 78). Change since group S: High -626, Medium -554, Low -482 triangles, calls unchanged. `pass-cost.test.ts` model: High 78 / 156,638; Medium 63 / 130,230; Low 35 / 84,409. High pass split: main 34/108,768, shadow 4/37,810, gtao normal 12/28,472, bloom emitter 9/13,701 |
 | Totals per tier after group R (task 8.20, `scene-budget.test.ts`, 471 treats, portal markers present) | High 78 calls / 189,814 triangles; Medium 63 / 161,329; Low 35 / 93,013 (caps 80 / 250,000 hold; High at most 78). `pass-cost.test.ts` model: High 78 / 157,187 (main 34/91,265, shadow 4/27,341, gtao normal 12/26,802, bloom emitter 9/11,760); Medium 63 / 130,597; Low 35 / 85,065. Change since group P in `scene-budget.test.ts`: High +1,044, Medium +819, Low +687 triangles, calls unchanged |
+| Totals per tier after group F (`scene-budget.test.ts`, `pass-cost.test.ts`) | pending (bound High 79, Medium 64, Low 36 calls; estimate 73, 58, 33) |
+| Face source PNG total (KB, about 912 expected) and per-cell `meanLum` and gain | pending |
+| Head quad ratio R per actor after F, Franky torso width | pending |
+| Actor triangles after F (Woody, Wolfy, Drac, Mummie, Franky) and geometry hashes, old then new | pending |
+| FC5 per actor at Medium and Low before and after F4 (browser, `actorsOut`), and CPU model min ratio per tier | Browser: pending browser check (gate D-R before: Medium Wolfy 2.66, Mummie 2.90, Franky 2.77). CPU model (task 9.6, `fc5-tiers.test.ts`, min over 6 junctions x 2 viewports, Wolfy/Drac/Mummie/Franky): Gaslamp before High 3.11/3.67/4.50/3.62, Medium and Low 3.07/3.63/4.44/3.58; after Medium and Low 3.24/3.80/4.90/3.67, High unchanged. Synthetic-A before (all tiers about equal) 1.78/2.20/2.86/2.32 at High, after Medium 1.97/2.30/3.15/2.38; synthetic-B High 2.41/2.27/3.73/3.11, after Medium 2.49/2.35/4.12/3.16 (report only). The model does not reproduce the Medium-only dips (no lit windows or bloom in the CPU frame, ring dominated by wall and roof pixels, vector faces), so the fallback applies: assert >= 3.0 (Wolfy 3.1) on Gaslamp, and boost raises every sample on every maze |
+| Final tier boost values (lift, rim, outline mix, edge strength, gain cap) | High 1.5 / 0.45 / 0 / 0 (unchanged); Medium and Low 1.8 / 0.75 / 0.45 / 1.0 (the proposal, untuned); gain cap 1.6 unchanged |
+| Silhouette thresholds changed on purpose (old then new), including Drac front/back IoU | pending |
 | Totals per tier after groups H, W | pending |
 | Bundle size after group S (`npm run build` then `npm run check:bundle`) | total 271.3 KB gzip: entry `index-DSZbosFa.js` 59.1 KB, chunk `render3d-D5dwyugf.js` 212.2 KB. Change since gate M (267.4 / 55.5 / 211.9): total +3.9 KB, entry +3.6 KB, render3d +0.3 KB (`vite build` reports 60.30 and 219.03 kB gzip, in 1000-byte units) |
 | Bundle size after group P (`npm run build` then `npm run check:bundle`) | total 272.9 KB gzip: entry `index-8Tehb7en.js` 59.6 KB, chunk `render3d-DWxQq-7m.js` 213.2 KB. Change since gate S (271.3 / 59.1 / 212.2): total +1.6 KB, entry +0.5 KB, render3d +1.0 KB (`vite build` reports 60.88 and 220.11 kB gzip, in 1000-byte units) |
@@ -851,3 +1026,57 @@ The front/back Mask_IoU of Drac's active form at Gameplay_Zoom is at most 0.90, 
 *For any* snapshot on a preset with portals, `plan_move` returns the same plan as a local `planMonster` call on the index built from the same maze; and *for any* old-style `describe_maze` or `plan_move` input, the result contains every field it contained before this spec with the same meaning, plus only the added optional fields.
 
 **Validates: Requirements 27.6, 29.5**
+
+### Property 36: Atlas cells are valid and disjoint
+
+*For any* actor index 0 to 4 and variant 0 or 1, `faceUv` returns a rectangle inside `[0, 1]` of the cell size 1/4 less the half-texel inset, the 10 rectangles of the 5 actors and 2 variants are pairwise disjoint, and the cell index is `2 * actorIndex + variant`.
+
+**Validates: Requirements 32.2, 32.4**
+
+### Property 37: Atlas packing plan is deterministic and keeps cells apart
+
+*For any* set of available sources (any subset of the five actors and two variants), `planPack` called twice returns an identical list of draw calls (cell, rectangle, order); the atlas is 512 x 512; every cell without a source is filled from `rasteriseVectorFace` for that actor and variant; and every art rectangle lies inside its cell's 116 px area with the 6 px margin free.
+
+**Validates: Requirements 32.2, 32.3**
+
+### Property 38: Vector fallback faces are deterministic and readable
+
+*For any* actor index and variant, `rasteriseVectorFace` returns the same 128 x 128 raster on every call, with an opaque share between 0.35 and 0.90, and the frightened raster differs from the normal one; the pack plan marks `painted: false` exactly for the cells with no source.
+
+**Validates: Requirements 32.3, 32.7**
+
+### Property 39: Heads are bigger than bodies and never widen the footprint
+
+*For any* actor and Form with a head quad (active or frightened), the quad diameter D is at most that Form's footprint in `footprint-table.ts` (Woody: `WOODY_FOOTPRINT_M`), so `D * actor scale` is at most `ACTOR_FOOTPRINT_CAP_M`; and for the active Form D divided by the `body` part's across-street width is at least 1.15.
+
+**Validates: Requirements 32.1**
+
+### Property 40: Face instances follow the actor
+
+*For any* actor world matrix, Form and render time, `faceInstance` returns a centre equal to the matrix applied to the skull anchor, a positive scale equal to D times the actor scale, the normal cell for active and the frightened cell for frightened and frightenedFlash, and a zero scale for the den Form; with Reduce_Motion the roll is 0. *For any* sequence of yaw values, `faceFlip` returns +1 or -1, changes only when the screen-x component of the heading passes the 0.3 dead band, and returns the previous value inside it.
+
+**Validates: Requirements 32.1, 32.7, 32.8**
+
+### Property 41: Face grey matches the death look
+
+*For any* texel colour and grey amount `g` in `[0, 1]`, the CPU mirror of the face grey function has luminance equal to the input luminance, equals the input at `g = 0`, has equal channels at `g = 1`, and is monotone in `g` toward grey; applying the grade pass's `y * 0.8` afterwards to a face pixel at `g = 1` equals the grade pass applied to a grey pixel of the same luminance.
+
+**Validates: Requirements 32.6**
+
+### Property 42: Face gain reaches the luminance floor
+
+*For any* mean linear luminance in `(0, 1]`, `faceGain` is in `[1, 1.6]`, is non-increasing in the luminance, and the rendered luminance (`acesFilmic` of the gained mean) is at least `FACE_MIN_LUM` whenever the gain is below the cap; when the cap is reached with the floor unmet, the cell is reported as failing.
+
+**Validates: Requirements 32.12**
+
+### Property 43: Actor contrast holds at every tier and position
+
+*For any* tier (high, medium, low), monster, and sampled junction from `pickActorJunctions` on the Gaslamp preset and the synthetic mazes, at both test viewports, the modelled FC5 ratio is at least 3.0 and the modelled actor mean is above the ring's 95th percentile; before the tier boost the model fails at Medium for Wolfy, Mummie and Franky.
+
+**Validates: Requirements 32.12, 32.13, 32.14**
+
+### Property 44: Faces fit the budget and stay off the bloom layer
+
+*For any* tier, the built scene with the face mesh costs at most one more draw call and 10 more triangles than the same scene without it, every tier stays within 80 calls and 250,000 triangles, the `actorFaces` mesh has `layers.mask === MAIN` (no BLOOM, AO or SHADOW_ONLY bit), and no console call is made when the atlas loader fails.
+
+**Validates: Requirements 32.3, 32.4, 32.5, 32.9, 32.16**

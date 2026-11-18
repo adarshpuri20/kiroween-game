@@ -60,6 +60,7 @@ import { createMotion, type ActorMotion } from "./smooth-motion";
 import { smoothedActor } from "./scene-motion";
 import { createDeathFx, isHeldScreen, updateDeathFx, type DeathFx } from "./death-beat";
 import { createTension, updateTension, type TensionState } from "./proximity-wiring";
+import { createFaceQuads, disposeFaceQuads, updateFaceQuads, type FaceQuads } from "./characters/faces/face-quads";
 
 export type SceneHandle = {
   scene: Scene;
@@ -124,6 +125,8 @@ export type SceneHandle = {
   bloomUniforms: { uBloomOnly: { value: number } };
   /** Merged Actor bodies, drawn in the shadow pass only (layer SHADOW_ONLY). */
   silhouettes: SilhouetteSet;
+  /** Camera-facing head quads of the five actors (one instanced draw call, main pass only). */
+  faces: FaceQuads;
   /** See-through fade runtime; null with no city or when the fade table could not be created. */
   fade: FadeRuntime | null;
   /** Why the fade is off (table creation failed), or null. The renderer reports it once through its `warn` hook. */
@@ -156,6 +159,8 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
     })),
   ]);
   scene.add(silhouettes.mesh);
+  const faces = createFaceQuads([WOODY, ...MONSTER_SETS], [woody, ...monsters]);
+  scene.add(faces.mesh);
   const e = data.extent;
   const radius = Math.hypot(e.maxX - e.minX, e.maxY - e.minY) / 2;
   setFogForCamera(scene, radius * 2, radius);
@@ -176,7 +181,7 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
     blobs,
     occluders: world.roofsLow ? [world.roofsLow] : [],
     bloomUniforms: (materials.wall as ShaderMaterial).uniforms as { uBloomOnly: { value: number } },
-    silhouettes,
+    silhouettes, faces,
     fade: createFadeRuntime(data.city, streetTargets(maze), materials, (m) => { fadeWarning = m; }),
     get fadeWarning() { return fadeWarning; },
   };
@@ -296,6 +301,7 @@ export function updateScene(
   updatePortalFx(h, prev, state, tSec, reduceMotion); // glow on both ends, scale-in at the entry (8.16)
   updateBlobs(h, state);
   updateSilhouettes(h.silhouettes, [h.woody, ...h.monsters]);
+  updateFaceQuads(h.faces, [h.woody, ...h.monsters], tick, reduceMotion);
 }
 
 /** Releases geometries and materials. */
@@ -307,6 +313,7 @@ export function disposeScene(h: SceneHandle): void {
   for (const rig of [h.woody, ...h.monsters]) disposeActorRig(rig);
   h.gradientMap.dispose();
   disposeSilhouettes(h.silhouettes);
+  disposeFaceQuads(h.faces);
   disposeFade(h.fade);
   disposeGroundDiscs(h.discs);
   disposeContactBlobs(h.blobs);

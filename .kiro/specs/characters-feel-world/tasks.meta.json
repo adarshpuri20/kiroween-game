@@ -1718,6 +1718,90 @@
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795010314983
       }
+    ],
+    "9.1 Asset provenance doc and load-time face-atlas packer with vector fallback (F.1)": [
+      {
+        "executionId": "3b05fefd-4d1f-491f-86bb-155c152da476",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795012003698
+      },
+      {
+        "executionId": "3b05fefd-4d1f-491f-86bb-155c152da476",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795012927099
+      }
+    ],
+    "9.2 Big-head proportions (F.2)": [
+      {
+        "executionId": "3b05fefd-4d1f-491f-86bb-155c152da476",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795013235959
+      },
+      {
+        "executionId": "3b05fefd-4d1f-491f-86bb-155c152da476",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795013813336
+      }
+    ],
+    "9.3 Camera-facing head quads with the face atlas (F.3)": [
+      {
+        "executionId": "3b05fefd-4d1f-491f-86bb-155c152da476",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795013943727
+      },
+      {
+        "executionId": "3b05fefd-4d1f-491f-86bb-155c152da476",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795014411603
+      }
+    ],
+    "9.4 Readability and budget tests for faces (F.4)": [
+      {
+        "executionId": "3b05fefd-4d1f-491f-86bb-155c152da476",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795014538036
+      },
+      {
+        "executionId": "a70907ee-ce60-480c-bbd6-d0fc88feb8e7",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795015563541
+      },
+      {
+        "executionId": "a70907ee-ce60-480c-bbd6-d0fc88feb8e7",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795015922796
+      }
+    ],
+    "9.6 Monster FC5 at Medium and Low (Forest gate D-R)": [
+      {
+        "executionId": "a70907ee-ce60-480c-bbd6-d0fc88feb8e7",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795016194264
+      },
+      {
+        "executionId": "a70907ee-ce60-480c-bbd6-d0fc88feb8e7",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795017267376
+      }
+    ],
+    "9.5 F group budget gate and browser gate (F.5)": [
+      {
+        "executionId": "a70907ee-ce60-480c-bbd6-d0fc88feb8e7",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795017427254
+      },
+      {
+        "executionId": "970a763d-5e67-4b79-859e-bd6d662eecd4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795018061571
+      }
+    ],
+    "9. Group F: Faces (starts after gate R; Forest 2026-11-18 01:23)": [
+      {
+        "executionId": "970a763d-5e67-4b79-859e-bd6d662eecd4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795018061741
+      }
     ]
   }
 }

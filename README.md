@@ -60,6 +60,8 @@ The building and park outlines that shape the 3D city are also ODbL-derived from
 ## Original art and audio
 Woody the puppy and Wolfy the werewolf are original designs drawn for this project. The game uses no names, art, sprites or audio taken from other games or studio films, and no copyrighted music.
 
+Face art: the monster face images are AI-generated outside the repository with the open-licence FLUX.1-schnell model (black-forest-labs, Apache-2.0) from original prompts. `docs/face-assets.md` records the provenance of each image.
+
 All audio is synthesised in code with the Web Audio API (`game/audio/synth.ts`). The repository ships no audio asset files. Sound is off by default and starts only after the player turns it on and makes a first click or key press.
 
 ## Pre-existing code

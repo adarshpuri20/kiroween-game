@@ -16,7 +16,7 @@ import { createRound, type GameState } from "../../game/sim/state";
 import { fitCameraToPoints, projectToCanvas, slabFitMargins, TILT_DEG, type CameraPose } from "../../game/render3d/camera";
 import { syntheticCity } from "./synthetic-city";
 import type { CityInput } from "../../game/render3d/city/loader";
-import { RIM_COLOUR, rimTerm } from "../../game/render3d/characters/rim";
+import { RIM_COLOUR, RIM_STRENGTH, rimTerm } from "../../game/render3d/characters/rim";
 import { ACTOR_LIFT, GRADIENT_BANDS } from "../../game/render3d/characters/toon";
 import { KEY_DIR } from "../../game/render3d/lighting";
 import { POOL_PEAK_ALPHA } from "../../game/render3d/ground-discs";
@@ -116,8 +116,12 @@ function drawLitMesh(raster: Raster, cam: Camera, mesh: Mesh, id: PixelId, unlit
 const MOON_DIR = KEY_DIR;
 const RIM_LINEAR = hexToLinear(RIM_COLOUR);
 
+/** Per-tier body boost (characters/tier-boost.ts): the lift and the rim strength of the toon shader. */
+export type ActorBoost = { lift: number; rim: number };
+const DEFAULT_BOOST: ActorBoost = { lift: ACTOR_LIFT, rim: RIM_STRENGTH };
+
 /** Toon radiance per vertex of an Actor body: band from the moon, lift, rim from the view direction. */
-function toonColours(geo: BufferGeometry, world: Matrix4, eye: Vec3t): Float32Array {
+function toonColours(geo: BufferGeometry, world: Matrix4, eye: Vec3t, boost: ActorBoost): Float32Array {
   const pos = geo.getAttribute("position"), nor = geo.getAttribute("normal"), colr = geo.getAttribute("color");
   const e = world.elements;
   const out = new Float32Array(pos.count * 3);
@@ -136,15 +140,15 @@ function toonColours(geo: BufferGeometry, world: Matrix4, eye: Vec3t): Float32Ar
     const band = GRADIENT_BANDS[Math.min(GRADIENT_BANDS.length - 1, Math.floor((nDotL * 0.5 + 0.5) * GRADIENT_BANDS.length))]! / 255;
     const vx = eye[0] - px, vy = eye[1] - py, vz = eye[2] - pz;
     const cosNV = (nx * vx + ny * vy + nz * vz) / (Math.hypot(vx, vy, vz) || 1);
-    const rim = rimTerm(cosNV);
+    const rim = (rimTerm(cosNV) * boost.rim) / RIM_STRENGTH;
     const albedo: Vec3t = [colr.getX(v), colr.getY(v), colr.getZ(v)];
     const l = lambertRadiance(albedo);
-    for (let k = 0; k < 3; k++) out[v * 3 + k] = l[k]! * band + albedo[k]! * ACTOR_LIFT + RIM_LINEAR[k]! * rim;
+    for (let k = 0; k < 3; k++) out[v * 3 + k] = l[k]! * band + albedo[k]! * boost.lift + RIM_LINEAR[k]! * rim;
   }
   return out;
 }
 
-function drawActors(raster: Raster, cam: Camera, h: SceneHandle): void {
+export function drawActors(raster: Raster, cam: Camera, h: SceneHandle, boost: ActorBoost = DEFAULT_BOOST): void {
   const rigs = [h.woody, ...h.monsters];
   const names: readonly ActorName[] = ["woody", ...MONSTER_ORDER];
   rigs.forEach((rig, i) => {
@@ -155,7 +159,7 @@ function drawActors(raster: Raster, cam: Camera, h: SceneHandle): void {
       if (!geo || mesh.name.endsWith("-outline")) continue;
       const colours = mesh.name.endsWith("-glow")
         ? Float32Array.from(geo.getAttribute("color").array as ArrayLike<number>)
-        : toonColours(geo, mesh.matrixWorld, cam.eye);
+        : toonColours(geo, mesh.matrixWorld, cam.eye, boost);
       drawMesh(raster, cam, mesh.matrixWorld.elements, geo.getAttribute("position").array, geo.getIndex()?.array ?? null, colours, { id });
     }
   });

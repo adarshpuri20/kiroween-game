@@ -135,7 +135,7 @@ const AUTHORED_ACTIVE: readonly CharPart[] = [
   arm("armRight", -1),
   claw("clawL1", 1, 1), claw("clawL2", 1, 2), claw("clawL3", 1, 3),
   claw("clawR1", -1, 1), claw("clawR2", -1, 2), claw("clawR3", -1, 3),
-  { name: "head", shape: "sphere", colour: C.fur, pos: [3.2, 17.2, 0], size: [4.4, 4.2, 4.2], radial: 16, outline: true },
+  { name: "head", shape: "sphere", colour: C.fur, pos: [3.2, 17.2, 0], size: [5.4, 5.2, 5.2], radial: 16, outline: true },
   { name: "snout", shape: "sphere", colour: C.furDark, pos: [6, 16.6, 0], size: [5.8, 2.2, 2.2], radial: 16, outline: true, accent: true, frontCue: true },
   pointEar("earLeft", 1),
   pointEar("earRight", -1),
@@ -162,8 +162,8 @@ function bigEye(name: string, side: 1 | -1): CharPart {
 
 /** Squat and wide, ears down, big round eyes that do not glow, near-white colours. */
 const AUTHORED_FRIGHTENED: readonly CharPart[] = [
-  { name: "body", shape: "sphere", colour: C.pale, pos: [0, 5.5, 0], size: [9.5, 11, FOOT.frightened], radial: 16, outline: true },
-  { name: "head", shape: "sphere", colour: C.paleHead, pos: [4.2, 12.6, 0], size: [7.6, 7.8, 7.2], radial: 16, outline: true },
+  { name: "body", shape: "sphere", colour: C.pale, pos: [0, 5.5, 0], size: [9.5, 11, 6.4], radial: 16, outline: true },
+  { name: "head", shape: "sphere", colour: C.paleHead, pos: [4.2, 12.6, 0], size: [7.6, 7.8, FOOT.frightened], radial: 16, outline: true },
   { name: "snout", shape: "sphere", colour: C.paleDark, pos: [8.4, 12, 0], size: [3, 2.2, 2.6], radial: 16, outline: true, accent: true, frontCue: true },
   droopEar("earLeft", 1),
   droopEar("earRight", -1),

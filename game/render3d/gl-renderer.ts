@@ -15,6 +15,7 @@ import { validateCity } from "./city/loader";
 import type { BuildingsFile } from "../../maze/buildings-file";
 import { monsterAnchors3d } from "./anchors";
 import { watchContext } from "./context-loss";
+import { setActorTier } from "./characters/tier-boost";
 import { setBlobTier } from "./contact-blobs";
 import { introProgress, introTiltDeg } from "./intro";
 import { registerFrameCheckTarget, type LastDraw } from "./frame-check/target";
@@ -29,6 +30,9 @@ import { updateSceneFade } from "./scene-fade";
 import { createVignette } from "./vignette";
 import { pushDeathLook } from "./death-look";
 import { pushTension } from "./proximity-wiring";
+import { loadFaceAtlas } from "./characters/faces/face-atlas";
+import { FACE_URLS } from "./characters/faces/face-assets";
+import { setFaceAtlas } from "./characters/faces/face-quads";
 
 export type Renderer3DOptions = RendererOptions & {
   /** WebGL canvas created by the loader, inserted behind `#game`. */
@@ -149,6 +153,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     if (next.fellBack) forcedLow = true;
     next.resize(size.width, size.height, dpr);
     setBlobTier(handle.blobs, next.tier);
+    setActorTier(handle, next.tier);
     setCityTier(handle, next.tier);
     pipeline = next;
     return next;
@@ -181,6 +186,15 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     );
     if (probing) controller.onFrame(cost);
   }
+
+  // Face atlas: packed after the scene is built (the quads draw nothing until then). Never throws, never logs.
+  void loadFaceAtlas(FACE_URLS).then(
+    (atlas) => {
+      if (disposed) atlas.texture.dispose();
+      else setFaceAtlas(handle.faces, atlas);
+    },
+    () => {},
+  );
 
   refit();
   if (import.meta.env.DEV) {

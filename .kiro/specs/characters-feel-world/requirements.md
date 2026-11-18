@@ -58,6 +58,10 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 - **Turn_Sample**: A per-frame record of an actor's rendered yaw and render position at 60 fps across a junction turn.
 - **Digitigrade**: A leg form with a backward-bent hock joint, standing on the toes.
 - **Gate_C_Measurements**: FC5 ratios measured at gate C on the High tier with all monsters out: Woody 3.54, Wolfy 3.28, Drac 3.53, Mummie 6.43, Franky 5.55.
+- **Face_Atlas**: The single texture holding all Actor face images, with normal and frightened cells, built from `assets-src/faces/*_neo.png`.
+- **Head_Quad**: A camera-facing quad on an Actor's head that shows the Actor's face from the Face_Atlas.
+- **Vector_Fallback_Face**: A code-drawn face used when an Actor's face image is missing or fails to load.
+- **Painterly_Neon_Theme**: The look defined in the steering section "Painterly-neon theme": soft hand-painted illustration crossed with cyberpunk neon.
 - **Boundary_Node**: The junction in the maze whose position is closest to the slab boundary on the side that maximises clearance from the Puppy_Start. This is the attachment point for the Gate_Road and the Castle. It corresponds to `maze.den` as computed by the maze generator (the junction with the greatest path distance from the Puppy_Start), since that junction is typically near the map edge.
 
 ## Requirements
@@ -447,6 +451,42 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 5. AFTER scaling, THE Renderer SHALL produce an FC5 ratio of at least 3.3:1 for every Actor at every Rendering_Tier, SHALL keep the Wolfy–Woody Mask_IoU limits of Requirement 2 and the Drac front/back Mask_IoU limit of Requirement 1, SHALL keep each Actor at or below 4,000 triangles, and SHALL keep every Rendering_Tier within the Frame_Budget (High tier at most 78 draw calls).
 6. THE scaled Actors SHALL reach a measured screen height of at least 1.4 times the gate-C value at the test viewports, THE task report SHALL record the heights in px before and after, and THE test suite SHALL include at least one live-path `buildScene` test asserting the scaled Actors.
 7. THE Sim SHALL keep catch and pickup gameplay unchanged: the scale is render-only, and the Sim's catch distance and eat window SHALL NOT change.
+
+### Requirement 32: Faces (group F)
+
+**User Story:** As a player, I want big, clean, painted monster faces, so that each face is the striking read of its character. Forest's direction (2026-11-18 01:23), verbatim: "The face of these mosnter is the striking feature, make sure faces as bigger than then body itself and clean drawn likely drawn using Ai tools similar to a world modal tool not just code, captured the faces and loaded directly, what do you think?" Forest accepted the painterly-neon style for the faces at 01:41 and 01:44. Group F runs after group R and before groups H and W.
+
+#### Acceptance Criteria
+
+1. WHEN the game is in the playing state, THE Renderer SHALL display the head of Woody and the head of each monster larger than that Actor's body at Gameplay_Zoom, while the bodies keep the shape-language heights and builds.
+2. THE Renderer SHALL build one Face_Atlas from the accepted painterly-neon images in `assets-src/faces/*_neo.png` (Wolfy, Drac and Mummie now; Franky and Woody when available).
+3. IF a face image is missing or fails to load, THEN THE Renderer SHALL draw that Actor's face with the code-drawn Vector_Fallback_Face and SHALL write no console error.
+4. THE Renderer SHALL draw each face on a camera-facing Head_Quad that uses the Face_Atlas texture, adding at most one draw call.
+5. THE Renderer SHALL keep every Rendering_Tier within 80 draw calls and 250,000 triangles with the faces present, and the High tier within 80 draw calls.
+6. WHEN the Death_Beat plays, THE Renderer SHALL draw every face in greyscale.
+7. WHILE a monster is in its Frightened_Form, THE Renderer SHALL draw that monster's face from the frightened cells of the Face_Atlas.
+8. WHILE Reduce_Motion is enabled, THE Renderer SHALL draw each face as a static image with no animated face effect.
+9. THE Renderer SHALL keep the bloom contribution of the faces within the FC4 limit of 2% at every Rendering_Tier.
+10. THE file `docs/face-assets.md` SHALL record the model id, the licence, the prompts, the generation date and who generated each face image, and THE README SHALL credit the face art.
+11. THE face art SHALL consist of original designs only, and THE Kiro agent SHALL NOT type or store any Hugging Face access token.
+12. THE Renderer SHALL produce an FC5 ratio of at least 3.0:1 for every Actor at every Rendering_Tier at every sampled position, including Medium and Low, where Forest's gate D-R browser check measured Wolfy 2.66, Mummie 2.90 and Franky 2.77 at some positions.
+13. WHERE the Rendering_Tier is Medium or Low, THE Renderer SHALL draw a stronger monster rim or emissive outline within the draw-call and triangle caps.
+14. THE test suite SHALL include a CPU test that samples several positions per monster and asserts the FC5 ratio of requirement 12 at every Rendering_Tier.
+15. THE all-pairs silhouette test SHALL be updated on purpose for the new heads, and THE task report SHALL record the old and new value of every changed threshold or measurement.
+16. THE test suite SHALL include a live-path `buildScene` test asserting that the Head_Quads and the Face_Atlas material (or the Vector_Fallback_Face material) are present in the scene graph.
+
+### Requirement 33: Painterly-neon theme (groups H and W)
+
+**User Story:** As a player, I want the map, start screen, moon, stars, castle and surroundings to share one painterly-neon look, so that the game feels like one hand-made world. This follows Forest's art-direction decision (2026-11-18 01:41 and 01:44) and the steering section "Painterly-neon theme".
+
+#### Acceptance Criteria
+
+1. THE Renderer SHALL apply the Painterly_Neon_Theme to the map palette, the start screen, the moon, the stars, the Castle and the city surroundings.
+2. THE Painterly_Neon_Theme SHALL consist of soft hand-painted illustration shading with warm painterly texture, magenta and cyan rim light, faint glowing circuit lines, deep night blue and violet colours, and clean dark outlines with bold shapes.
+3. WHERE a 2D layer (start-screen key art, moon disc, Castle backdrop or sky) uses generated image art, THE system SHALL generate that art with the open-licence model used for the faces and SHALL record the model id, licence, prompts, date and generator in `docs/face-assets.md`.
+4. THE 3D geometry of the Castle and the surroundings SHALL keep the Frame_Budget and take its palette from the Painterly_Neon_Theme.
+5. THE theme prompts, documents and code comments SHALL describe the theme by its qualities and SHALL NOT name any studio or film; every design SHALL be original.
+6. THE Renderer SHALL keep FC1 to FC5 and the clarity rule of Requirement 26 satisfied with the theme applied, so that readability wins over decoration.
 
 ## Open Questions
 
