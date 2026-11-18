@@ -91,9 +91,9 @@ describe("Woody", () => {
 describe("Wolfy", () => {
   const glow = (k: FormKey): number => WOLFY[k].filter((p) => p.bloom).length;
 
-  it("has the red scarf", () => {
-    expect(WOLFY.active.find((p) => p.name === "scarf")?.colour).toBe("#e04848");
-    expect(WOLFY_COLOURS.scarf).toBe("#e04848");
+  it("has no scarf (characters-feel-world 1.4)", () => {
+    expect(WOLFY.active.some((p) => p.name.startsWith("scarf"))).toBe(false);
+    expect("scarf" in WOLFY_COLOURS).toBe(false);
   });
 
   it("has glowing eyes only in the active form", () => {
@@ -123,7 +123,7 @@ describe("Feature: visual-pipeline-characters, Property 17: Environment stays in
       { numRuns: 20 },
     );
     expect(hslSaturation(mainBody(WOODY.active).colour)).toBeCloseTo(0.82, 2);
-    expect(hslSaturation(mainBody(WOLFY.active).colour)).toBeCloseTo(0.49, 2);
+    expect(hslSaturation(mainBody(WOLFY.active).colour)).toBeCloseTo(1, 2); // was 0.49 for #bd7f40; #e54f00 is fully saturated
   });
 });
 

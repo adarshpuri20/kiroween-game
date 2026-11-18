@@ -10,6 +10,7 @@ import { syntheticMazeArb } from "../../support/synthetic-maze";
 
 const COUNTDOWN_TICKS = 180;
 const GRACE_TICKS = 120;
+const BEAT_TICKS = 60; // seconds.deathBeat 1.0 at 60 Ticks per second
 
 type Scenario = {
   maze: Maze;
@@ -107,29 +108,34 @@ describe("Property 10: Normal catch costs one life and resets", () => {
         expect(next.monsters.every((m) => m.denWait === 0)).toBe(true);
         expect(next.input).toBeNull();
 
+        // The catch starts the death beat on every life, the last one included (7.5).
+        expect(next.screen).toBe("deathBeat");
+        expect(next.timers.deathBeat).toBe(BEAT_TICKS);
+        const afterBeat = runSim(ctx, next, BEAT_TICKS).final;
+
         if (sc.lives === 1) {
-          expect(next.screen).toBe("gameOver");
+          expect(afterBeat.screen).toBe("gameOver");
           // Game over is final: further Ticks change nothing.
-          const later = runSim(ctx, next, 5).final;
+          const later = runSim(ctx, afterBeat, 5).final;
           expect(later.screen).toBe("gameOver");
           expect(later.lives).toBe(0);
           expect(later.score).toBe(next.score);
           return;
         }
 
-        // Lives remain: both movers reset and the countdown starts.
-        expect(next.screen).toBe("countdown");
-        expect(next.woody.pos).toEqual({ kind: "junction", junctionId: sc.maze.puppyStart });
-        for (const m of next.monsters) {
+        // Lives remain: after the beat both movers reset and the (shortened) countdown starts.
+        expect(afterBeat.screen).toBe("countdown");
+        expect(afterBeat.woody.pos).toEqual({ kind: "junction", junctionId: sc.maze.puppyStart });
+        for (const m of afterBeat.monsters) {
           expect(m.pos).toEqual({ kind: "junction", junctionId: sc.maze.den });
           expect(m.plan).toEqual([]);
         }
-        expect(next.resetEpoch).toBe(start.resetEpoch + 1);
-        expect(next.timers.countdown).toBe(COUNTDOWN_TICKS);
+        expect(afterBeat.resetEpoch).toBe(start.resetEpoch + 1);
+        expect(afterBeat.timers.countdown).toBe(COUNTDOWN_TICKS - BEAT_TICKS);
 
         // After the countdown, play begins with a 120 Tick Grace_Period in which Wolfy waits
         // at the Den and no life is lost, even if Woody walks to the Den.
-        const countdown = runSim(ctx, next, COUNTDOWN_TICKS);
+        const countdown = runSim(ctx, afterBeat, COUNTDOWN_TICKS - BEAT_TICKS);
         const playing = countdown.final;
         expect(playing.screen).toBe("playing");
         expect(playing.timers.grace).toBe(GRACE_TICKS);
@@ -154,6 +160,8 @@ describe("Property 10: Normal catch costs one life and resets", () => {
         for (let expected = 2; expected >= 0; expected--) {
           state = runSim(ctx, state, 1).final;
           expect(state.lives).toBe(expected);
+          expect(state.screen).toBe("deathBeat");
+          state = runSim(ctx, state, BEAT_TICKS).final;
           if (expected === 0) {
             expect(state.screen).toBe("gameOver");
             break;

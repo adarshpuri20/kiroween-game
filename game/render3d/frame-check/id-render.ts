@@ -16,6 +16,7 @@ import {
 } from "three";
 import type { BufferGeometry, InstancedMesh, Material, Mesh, Object3D } from "three";
 import { patchPoolShader } from "../ground-discs";
+import type { GroundDiscs } from "../ground-discs";
 import { DetailClass } from "../city/strip";
 import { GREEN, PLAZA } from "../city/palette";
 import { DECK_AREA_Y } from "../city/slab-mesh";
@@ -38,7 +39,6 @@ export const BY_NAME: Readonly<Record<string, ClassName>> = {
   treats: "pickup",
   powerUps: "pickup",
   powerUpFace: "pickup",
-  lampPools: "lampPool",
   groundDiscs: "actorDisc",
 };
 
@@ -130,16 +130,24 @@ function idDiscMaterial(orig: Material): MeshBasicMaterial {
 }
 
 /** Writes the class id of every ground-disc instance into `instanceColor`; returns the saved array. */
-function writeDiscClasses(mesh: InstancedMesh): Float32Array | null {
-  const ic = mesh.instanceColor;
+function writeDiscClasses(discs: GroundDiscs): Float32Array | null {
+  const ic = discs.mesh.instanceColor;
   if (!ic) return null;
   const saved = Float32Array.from(ic.array as Float32Array);
-  const half = Math.floor(mesh.count / 2);
-  for (let i = 0; i < mesh.count; i++) {
-    const id = i < half ? CLASS_ID.actorDisc : SPOTLIGHT_IDS[(i - half) % SPOTLIGHT_IDS.length]!;
+  const { base, capacity } = discs;
+  for (let i = 0; i < discs.mesh.count; i++) {
+    const id = i < base ? CLASS_ID.lampPool : i < base + capacity ? CLASS_ID.actorDisc : SPOTLIGHT_IDS[(i - base - capacity) % SPOTLIGHT_IDS.length]!;
     ic.setXYZ(i, id / 255, 0, 0);
   }
   ic.needsUpdate = true;
+  return saved;
+}
+
+/** `pools` ablation: zero the lamp-pool intensities so the alpha test drops them; returns the saved values. */
+function hideLampInstances(discs: GroundDiscs): Float32Array {
+  const saved = new Float32Array(discs.base).map((_, i) => discs.pool.getY(i));
+  saved.forEach((_, i) => discs.pool.setY(i, 0));
+  discs.pool.needsUpdate = true;
   return saved;
 }
 
@@ -198,8 +206,7 @@ export type Ablation = "pools" | "pickups" | "discs" | "lift";
 export const ABLATIONS: readonly Ablation[] = ["pools", "pickups", "discs", "lift"];
 
 /** Mesh names an ablation hides in the ID frame. */
-const ABLATION_HIDES: Readonly<Record<Exclude<Ablation, "lift">, readonly string[]>> = {
-  pools: ["lampPools"],
+const ABLATION_HIDES: Readonly<Record<Exclude<Ablation, "lift" | "pools">, readonly string[]>> = {
   pickups: ["treats", "powerUps", "powerUpFace"],
   discs: ["groundDiscs"],
 };
@@ -234,13 +241,14 @@ export function renderIdFrame(
   const [r, g, b] = [clear.r, clear.g, clear.b];
   const out = new Uint8Array(width * height * 4);
   let discColours: { mesh: InstancedMesh; colours: Float32Array } | null = null;
+  let lampIntensities: Float32Array | null = null;
   try {
     for (const name of HIDDEN_NAMES) {
       const o = scene.getObjectByName(name);
       if (o?.visible) { o.visible = false; hidden.push(o); }
     }
     for (const a of ablate) {
-      if (a === "lift") continue;
+      if (a === "lift" || a === "pools") continue; // pools: the lamp instances are zeroed below (merged mesh)
       for (const name of ABLATION_HIDES[a]) {
         scene.traverse((o) => { if (o.name === name && o.visible) { o.visible = false; hidden.push(o); } });
       }
@@ -266,8 +274,9 @@ export function renderIdFrame(
         return;
       }
       if (o.name === "groundDiscs") {
-        const prev = writeDiscClasses(mesh as InstancedMesh);
+        const prev = writeDiscClasses(t.handle.discs);
         if (prev) discColours = { mesh: mesh as InstancedMesh, colours: prev };
+        if (ablate.includes("pools")) lampIntensities = hideLampInstances(t.handle.discs);
         mesh.material = idDiscMaterial(first);
         made.push(mesh.material);
         return;
@@ -299,6 +308,8 @@ export function renderIdFrame(
       (restored.mesh.instanceColor.array as Float32Array).set(restored.colours);
       restored.mesh.instanceColor.needsUpdate = true;
     }
+    (lampIntensities as Float32Array | null)?.forEach((y, i) => t.handle.discs.pool.setY(i, y));
+    t.handle.discs.pool.needsUpdate = true;
     for (const o of hidden) o.visible = true;
     for (const o of lifted) { o.position.y -= LIFT_M; o.updateMatrixWorld(true); }
     for (const x of made) x.dispose();

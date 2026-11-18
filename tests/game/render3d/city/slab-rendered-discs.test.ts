@@ -56,7 +56,7 @@ function circleClearance(cx: number, cz: number, r: number, ring: Ring): number 
 /** Every drawn disc of the scene: [x, z, radius]. Hidden (zero-scale) instances are skipped. */
 function drawnDiscs(h: SceneHandle): [number, number, number][] {
   const out: [number, number, number][] = [];
-  for (let i = 0; i < h.discs.mesh.count; i++) {
+  for (let i = h.discs.base; i < h.discs.mesh.count; i++) { // skip the lamp pools (they sit at street lamps)
     h.discs.mesh.getMatrixAt(i, M);
     M.decompose(POS, Q, SCL);
     if (SCL.x > 0) out.push([POS.x, POS.z, SCL.x]);

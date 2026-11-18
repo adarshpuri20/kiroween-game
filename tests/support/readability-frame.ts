@@ -19,6 +19,7 @@ import type { CityInput } from "../../game/render3d/city/loader";
 import { RIM_COLOUR, rimTerm } from "../../game/render3d/characters/rim";
 import { ACTOR_LIFT, GRADIENT_BANDS } from "../../game/render3d/characters/toon";
 import { KEY_DIR } from "../../game/render3d/lighting";
+import { POOL_PEAK_ALPHA } from "../../game/render3d/ground-discs";
 import { hexToLinear, lambertRadiance, NORMAL_SOUTH, WALL_SHADE_SOUTH } from "../../game/render3d/pipeline/shading-model";
 import type { QualityTier } from "../../game/render3d/quality/tier-selector";
 import { applyView, buildScene, updateScene, type SceneHandle } from "../../game/render3d/scene";
@@ -148,14 +149,17 @@ function drawActors(raster: Raster, cam: Camera, h: SceneHandle): void {
 
 /** Lamp_Pool decals: additive, centre bright, rim black, drawn last with the depth test on. */
 function drawPools(raster: Raster, cam: Camera, h: SceneHandle): void {
-  const mesh = h.pools.mesh;
+  const mesh = h.discs.mesh; // the lamp pools are the first `base` instances of the merged mesh
   const geo = mesh.geometry;
   const pos = geo.getAttribute("position");
-  for (let k = 0; k < mesh.count; k++) {
+  const aPool = geo.getAttribute("aPool");
+  for (let k = 0; k < h.discs.base; k++) {
     mesh.getMatrixAt(k, mat);
     mesh.getColorAt(k, col);
     const colours = new Float32Array(pos.count * 3);
-    colours.set([col.r, col.g, col.b], 0); // vertex 0 is the circle centre
+    // vertex 0 is the circle centre; centre alpha = POOL_PEAK_ALPHA * aPool.y, the old additive intensity
+    const s = aPool.getY(k) * POOL_PEAK_ALPHA;
+    colours.set([col.r * s, col.g * s, col.b * s], 0);
     drawMesh(raster, cam, mat.elements, pos.array, geo.getIndex()?.array ?? null, colours, { id: ID.POOL, additive: true });
   }
 }

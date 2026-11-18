@@ -1,5 +1,51 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "1.5 Write property test for Wolfy–Woody silhouette distinction (C.3)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794961236608
+    },
+    "1.10 Write property test for animation functions (C.7)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794961951936
+    },
+    "3.12 Write property test for scaled actors (M0)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794971914106
+    },
+    "3.2 Write property test for smoothFacing (M1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794972954693
+    },
+    "3.13 Write property test for the yaw rate cap (M1)": {
+      "status": "failed",
+      "failingExample": "[prev=-0.5834050626191815, target=0, dtSec=0.0178666666666666] (seed 1443135127): step 0.2617993888 rad vs 15° = 0.2617993878 rad. Shrunk to the edge; the true worst case is a large turn at dt=1/60+0.0012, where MAX_YAW_RATE*dt = 0.26192 rad = 15.007°.",
+      "lastRunTimestamp": 1794973237223
+    },
+    "3.4 Write property test for smoothPosition (M2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794974260572
+    },
+    "3.14 Write property test for motion state jumps (M1, M2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794974545341
+    },
+    "3.17 Write property test for gait phase by distance (M4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794975988334
+    },
+    "3.19 Write property test for the gait blend (M4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794976288612
+    },
+    "3.18 Write property test for gait continuity through turns (M4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794977087131
+    },
+    "3.21 Write property test for turn smoothness (M5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794977379464
+    }
+  },
   "executionHistory": {
     "1.1 Fix the two red tests (C.1)": [
       {
@@ -28,6 +74,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794902507215
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794956619986
       }
     ],
     "1.3 Write property test for Drac front/back IoU (C.2)": [
@@ -35,6 +86,16 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900520369
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961026623
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961192384
       }
     ],
     "1.4 Wolfy redesign (C.3)": [
@@ -47,6 +108,21 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794902509405
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794956015074
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794958726591
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794960869565
       }
     ],
     "1.5 Write property test for Wolfy–Woody silhouette distinction (C.3)": [
@@ -54,6 +130,16 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900520647
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961192898
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961360837
       }
     ],
     "1.6 Mummie redesign (C.4)": [
@@ -66,6 +152,21 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794902511819
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794956015310
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794958100599
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794958396923
       }
     ],
     "1.7 Franky redesign (C.5)": [
@@ -78,6 +179,21 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794902514168
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794956015582
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794956743336
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794957983884
       }
     ],
     "1.8 Woody refinement (C.6)": [
@@ -90,6 +206,16 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794902516408
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794958513932
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794958717114
       }
     ],
     "1.9 Animation system (C.7)": [
@@ -97,6 +223,16 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900521111
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961361268
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961799581
       }
     ],
     "1.10 Write property test for animation functions (C.7)": [
@@ -104,6 +240,16 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900521311
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961800006
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961959710
       }
     ],
     "1.11 C group budget gate and build report (C.8)": [
@@ -111,6 +257,16 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900521651
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794961960168
+      },
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794962200560
       }
     ],
     "2.1 Castle placement (H.1)": [
@@ -118,6 +274,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900521765
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485962
       }
     ],
     "2.2 Write property test for castle placement (H.1)": [
@@ -125,6 +286,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900521883
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486065
       }
     ],
     "2.3 Castle mesh (H.2)": [
@@ -132,6 +298,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900521978
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486174
       }
     ],
     "2.4 Castle state machine (H.3)": [
@@ -139,6 +310,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900522095
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486298
       }
     ],
     "2.5 Leap arc (H.4)": [
@@ -146,6 +322,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900522229
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486405
       }
     ],
     "2.6 Write property test for leap arc (H.4)": [
@@ -153,6 +334,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900522367
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486509
       }
     ],
     "2.7 Introduction prompts (H.5)": [
@@ -160,6 +346,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900522716
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486624
       }
     ],
     "2.8 Merge castle, surroundings placeholder, and budget headroom (H.6)": [
@@ -167,6 +358,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900522933
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486734
       }
     ],
     "2.9 H group budget gate and browser gate (H.7)": [
@@ -174,6 +370,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900523074
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964486843
       }
     ],
     "3.1 Smooth facing (M.1)": [
@@ -237,6 +438,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900524535
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487026
       }
     ],
     "4.2 Proximity tension (S.2)": [
@@ -244,6 +450,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900524740
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487128
       }
     ],
     "4.3 Write property test for proximity tension (S.2)": [
@@ -251,6 +462,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900524913
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487227
       }
     ],
     "4.4 WebAudio engine and synth (S.3)": [
@@ -258,6 +474,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900525101
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487329
       }
     ],
     "4.5 Announcer (S.4)": [
@@ -265,6 +486,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900525243
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487426
       }
     ],
     "4.6 S group budget gate and browser gate (S.5)": [
@@ -272,6 +498,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900525368
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487537
       }
     ],
     "5.1 City surroundings (W.1)": [
@@ -279,6 +510,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900525514
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487645
       }
     ],
     "5.2 Write property test for surroundings triangle budget (W.1)": [
@@ -286,6 +522,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900525702
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487760
       }
     ],
     "5.3 Refined moon (W.2)": [
@@ -293,6 +534,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900526225
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964487873
       }
     ],
     "5.4 Write property test for moon sphere (W.2)": [
@@ -300,6 +546,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900526513
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964488039
       }
     ],
     "5.5 Refined star field (W.3)": [
@@ -307,6 +558,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900526835
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964488177
       }
     ],
     "5.6 Write property test for star field determinism (W.3)": [
@@ -314,6 +570,11 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900527099
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964488288
       }
     ],
     "5.7 Final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)": [
@@ -328,6 +589,673 @@
         "executionId": "30ea2af2-b222-4698-8744-2e51677acc3d",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794900527564
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964488526
+      }
+    ],
+    "1. Group C: Characters": [
+      {
+        "executionId": "f684aa4a-6611-469a-8fa7-56bce68545f1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794962200652
+      }
+    ],
+    "3.1 Smooth facing and motion state (M1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964479753
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794972442505
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794972803406
+      }
+    ],
+    "3.2 Write property test for smoothFacing (M1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964479863
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794972918273
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794973076057
+      }
+    ],
+    "3.3 Arc cornering by position follower (M2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964479963
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794973583237
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794973993266
+      }
+    ],
+    "3.4 Write property test for smoothPosition (M2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480067
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794974116867
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794974269183
+      }
+    ],
+    "3.5 Death beat sim state (M3)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480181
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794978029299
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794978445897
+      }
+    ],
+    "3.6 Write property test for death beat state machine (M3)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480280
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794978567801
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794978753990
+      }
+    ],
+    "3.7 Death beat renderer and HUD (M3)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480379
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794979512597
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794979964918
+      }
+    ],
+    "3.8 M group budget gate and browser gate (M)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480491
+      },
+      {
+        "executionId": "d8f306cb-d84c-4ddf-b0ec-c634f33b6c54",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794982387367
+      },
+      {
+        "executionId": "d8f306cb-d84c-4ddf-b0ec-c634f33b6c54",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794982626299
+      }
+    ],
+    "3.9 Gate-C follow-up (a): merge `lampPools` into `groundDiscs`": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480668
+      },
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964499265
+      },
+      {
+        "executionId": "9a315141-396d-4f6b-bb8f-fb2afa0a51c4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794968031888
+      },
+      {
+        "executionId": "9a315141-396d-4f6b-bb8f-fb2afa0a51c4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794968417380
+      }
+    ],
+    "3.10 Gate-C follow-up (b): Wolfy colour toward red": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480760
+      },
+      {
+        "executionId": "9a315141-396d-4f6b-bb8f-fb2afa0a51c4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794968538381
+      },
+      {
+        "executionId": "72b5a2cf-d4e2-44b0-bb99-e3080970a123",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794969688615
+      },
+      {
+        "executionId": "72b5a2cf-d4e2-44b0-bb99-e3080970a123",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794969890845
+      }
+    ],
+    "3.11 M0 bigger characters": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480870
+      },
+      {
+        "executionId": "72b5a2cf-d4e2-44b0-bb99-e3080970a123",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794970010557
+      },
+      {
+        "executionId": "5271af9c-0ba5-4ff1-96a6-611ee7d466af",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794970428894
+      },
+      {
+        "executionId": "5271af9c-0ba5-4ff1-96a6-611ee7d466af",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794971750191
+      }
+    ],
+    "3.12 Write property test for scaled actors (M0)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964480990
+      },
+      {
+        "executionId": "5271af9c-0ba5-4ff1-96a6-611ee7d466af",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794971869542
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794972131565
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794972277497
+      }
+    ],
+    "3.13 Write property test for the yaw rate cap (M1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481082
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794973191086
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794973469125
+      }
+    ],
+    "3.14 Write property test for motion state jumps (M1, M2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481179
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794974384585
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794974561880
+      }
+    ],
+    "3.15 Walk cycle driven by distance with eased gait envelope (M4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481278
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794974689841
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794975150888
+      }
+    ],
+    "3.16 Digitigrade Wolfy legs (M4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481379
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794975270179
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794975737936
+      }
+    ],
+    "3.17 Write property test for gait phase by distance (M4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481530
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794975852513
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794976003974
+      }
+    ],
+    "3.18 Write property test for gait continuity through turns (M4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481698
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977051783
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977204894
+      }
+    ],
+    "3.19 Write property test for the gait blend (M4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481796
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794976117220
+      },
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794976303349
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977039569
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977047163
+      }
+    ],
+    "3.20 Measured turning smoothness: sampler and tests (M5)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481896
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794976581343
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794976920040
+      }
+    ],
+    "3.21 Write property test for turn smoothness (M5)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964481996
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977320512
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977498309
+      }
+    ],
+    "3.22 Live-path turn smoothness check (M5)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964482100
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977643235
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794977895012
+      }
+    ],
+    "7.1 P2 investigation test and report (no production change)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964482263
+      }
+    ],
+    "7.2 Shadow rule: one bone row per street (P2, maze-core)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964482385
+      }
+    ],
+    "7.3 Write property test for one bone row per street (P2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964482501
+      }
+    ],
+    "7.4 Write property tests for bones on the path (P2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964482639
+      }
+    ],
+    "7.5 P1 dash and crosswalk placement away from bones": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964482830
+      }
+    ],
+    "7.6 Write property test for dashes clear of bones (P1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964482946
+      }
+    ],
+    "7.7 Write property test for crosswalks clear of bones (P1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483068
+      }
+    ],
+    "7.8 Bone contrast rule and pickup styling check (P1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483191
+      }
+    ],
+    "7.9 P3 clarity checklist": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483319
+      }
+    ],
+    "7.10 P group budget gate and browser gate (P)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483430
+      }
+    ],
+    "8.1 Boundary stub retention in dead-end removal (R1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483558
+      }
+    ],
+    "8.2 Portal pairing and test fixtures (R1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483670
+      }
+    ],
+    "8.3 Write property test for portal detection and pairing (R1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483794
+      }
+    ],
+    "8.4 Write property test for boundary stubs surviving dead-end removal (R1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964483961
+      }
+    ],
+    "8.5 Maze type, parser, serialiser and generator version (R1)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484060
+      }
+    ],
+    "8.6 Write property test for the portals round trip (R3)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484164
+      }
+    ],
+    "8.7 Write property test for reachability with and without portals (R3)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484276
+      }
+    ],
+    "8.8 Planner index with portal links (R2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484390
+      }
+    ],
+    "8.9 Planner consumers through portals (R2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484496
+      }
+    ],
+    "8.10 Write property test for portal links as planner edges (R2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484614
+      }
+    ],
+    "8.11 Sim movement and catches through a portal (R2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484814
+      }
+    ],
+    "8.12 Write property test for atomic portal crossing (R2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964484925
+      }
+    ],
+    "8.13 MCP schemas with portal links (R2, backward compatible)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485023
+      }
+    ],
+    "8.14 Write property test for the MCP view (R2)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485122
+      }
+    ],
+    "8.15 Portal markers in the renderer (R4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485229
+      }
+    ],
+    "8.16 Wrap effect and no smoothing across a wrap (R4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485332
+      }
+    ],
+    "8.17 Write property test for wrap detection and effects (R4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485449
+      }
+    ],
+    "8.18 Write property test for no interpolation across a wrap (R4)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485557
+      }
+    ],
+    "8.19 Gameplay balance measurement and portal coverage (R3)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485665
+      }
+    ],
+    "8.20 R group budget gate and browser gate (R)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964485790
+      }
+    ],
+    "5.7 W group budget gate, final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)": [
+      {
+        "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794964488394
+      }
+    ],
+    "3.23 Shape-language pass (Forest 19:20)": [
+      {
+        "executionId": "700ecd6a-c5ca-4822-938a-e57c351a1550",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794972438023
+      },
+      {
+        "executionId": "f5092713-a70a-41e2-9339-b5a467796499",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794980081305
+      },
+      {
+        "executionId": "b58e35b2-a2d6-4abd-b858-a428502135e9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794981162597
+      },
+      {
+        "executionId": "d8f306cb-d84c-4ddf-b0ec-c634f33b6c54",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794981324764
+      },
+      {
+        "executionId": "d8f306cb-d84c-4ddf-b0ec-c634f33b6c54",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794982267417
+      }
+    ],
+    "3. Group M: Motion and death (order: gate-C follow-ups, M0, M1, M2, M4, M5, M3, gate)": [
+      {
+        "executionId": "d8f306cb-d84c-4ddf-b0ec-c634f33b6c54",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794982626510
       }
     ]
   }

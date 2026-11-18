@@ -46,7 +46,7 @@ describe("shellModel panel (bug condition)", () => {
         const lines = [...p.resultLines];
         return (
           p.visible &&
-          p.title === "Game over" &&
+          p.title === "The hunt is over." &&
           lines.includes(`Final score ${score}`) &&
           lines.includes(`High score ${Math.max(highScore, score)}`) &&
           lines.includes(NEW_HIGH_SCORE_TEXT) === score > atStart

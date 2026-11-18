@@ -20,6 +20,12 @@ const vec3 = (v: readonly [number, number, number]): string => `vec3(${f(v[0])},
 /** The grade and vignette GLSL, spliced into the OutputShader fragment shader. */
 export const GRADE_GLSL = `
 uniform float uGradeStrength;
+uniform float uGrey;
+uniform float uVigMax;
+vec3 deathLook(vec3 c) {
+  float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return mix(c, vec3(y * 0.8), uGrey);
+}
 const vec3 GRADE_SHADOW = ${vec3(GRADE_SHADOW_GAINS)};
 const vec3 GRADE_LIGHT = ${vec3(GRADE_LIGHT_GAINS)};
 vec3 gradeColour(vec3 c) {
@@ -33,7 +39,7 @@ vec3 gradeColour(vec3 c) {
 }
 vec4 vignetteColour(vec4 c, vec2 uv) {
   float d = length(uv - 0.5) / 0.7071;
-  float a = smoothstep(${f(VIGNETTE_START)}, 1.0, d) * ${f(VIGNETTE_MAX_ALPHA)};
+  float a = smoothstep(${f(VIGNETTE_START)}, 1.0, d) * uVigMax;
   return vec4(mix(c.rgb, ${vec3(VIGNETTE_COLOUR)}, a), c.a);
 }
 `;
@@ -43,7 +49,7 @@ export function gradeFragmentShader(base: string = OutputShader.fragmentShader):
   const withPars = base.replace("varying vec2 vUv;", `varying vec2 vUv;\n${GRADE_GLSL}`);
   const withGrade = withPars.replace(
     "// color space",
-    "gl_FragColor.rgb = gradeColour(gl_FragColor.rgb);\n\n\t\t\t// color space",
+    "gl_FragColor.rgb = gradeColour(gl_FragColor.rgb);\n\t\t\tgl_FragColor.rgb = deathLook(gl_FragColor.rgb);\n\n\t\t\t// color space",
   );
   // The vignette comes last, after the sRGB conversion, like the old alpha-blended quad did.
   const at = withGrade.lastIndexOf("}");
@@ -61,6 +67,8 @@ export class GradeOutputPass extends OutputPass {
   ) {
     super();
     this.uniforms["uGradeStrength"] = { value: strength };
+    this.uniforms["uGrey"] = { value: 0 }; // death beat: 0 normal, 1 grey (death-beat.ts)
+    this.uniforms["uVigMax"] = { value: VIGNETTE_MAX_ALPHA };
     this.material.fragmentShader = gradeFragmentShader();
     this.material.needsUpdate = true;
   }

@@ -6,7 +6,7 @@ import type { CharPart, CharSet } from "./parts";
 
 /** Woody is not in footprint-table.ts (that table holds the four monsters). These are the frozen values from task 1.1. */
 export const WOODY_HEIGHT_M = 20;
-export const WOODY_FOOTPRINT_M = 10.18867924528302;
+export const WOODY_FOOTPRINT_M = 7.67; // task 3.11: was 10.18867924528302 (ears tucked, head narrowed)
 
 export const WOODY_COLOURS = {
   body: "#f2c27b",
@@ -26,7 +26,9 @@ const LEG_H = 6.8;
 const LEG_X = 3.6;
 const LEG_Z = 2.4;
 /** Ear flare away from the head (radians). Sets the widest point of the model, see WOODY_FOOTPRINT_M. */
-const EAR_FLARE = 0.3;
+const EAR_FLARE = 0.1;
+/** Ear base across the street (task 3.11: ears tucked in so the across-the-street width fits the bigger actor scale). */
+const EAR_Z = 2.4;
 
 function leg(name: string, sx: 1 | -1, sz: 1 | -1): CharPart {
   return {
@@ -37,7 +39,7 @@ function leg(name: string, sx: 1 | -1, sz: 1 | -1): CharPart {
 
 function ear(name: string, side: 1 | -1): CharPart {
   return {
-    name, shape: "lathe", colour: C.body, pos: [6.0, 18.2, side * 2.75], size: [2.0, 6.0, 1.2],
+    name, shape: "lathe", colour: C.body, pos: [6.0, 18.2, side * EAR_Z], size: [2.0, 6.0, 1.2],
     rot: [Math.PI - side * EAR_FLARE, 0, 0], radial: 16, outline: true, lathe: EAR,
     rig: { kind: 3, pivot: [6.0, 18.2] },
   };
@@ -57,7 +59,7 @@ export const WOODY_ACTIVE: readonly CharPart[] = [
   leg("legFrontRight", 1, -1),
   leg("legBackLeft", -1, 1),
   leg("legBackRight", -1, -1),
-  { name: "head", shape: "sphere", colour: C.body, pos: [6.7, 15.8, 0], size: [8.4, 8.4, 8.4], radial: 16, outline: true },
+  { name: "head", shape: "sphere", colour: C.body, pos: [6.7, 15.8, 0], size: [8.4, 8.4, 7.6], radial: 16, outline: true },
   { name: "snout", shape: "sphere", colour: C.body, pos: [10.0, 14.9, 0], size: [4.2, 3.2, 3.6], radial: 16, outline: true, accent: true, frontCue: true },
   eye("eyeLeft", 1),
   eye("eyeRight", -1),

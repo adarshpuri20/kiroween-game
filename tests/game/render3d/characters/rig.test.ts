@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../../game/config";
 import { applyWolfyForm } from "../../../../game/render3d/actor-meshes";
 import { nextFacing } from "../../../../game/render3d/actors";
+import { normaliseAngle } from "../../../../game/render3d/smooth-motion";
 import { createActorRig, TINT_COLOURS, type ActorRig } from "../../../../game/render3d/characters/rig";
 import { RIM_GLSL, RIM_STRENGTH } from "../../../../game/render3d/characters/rim";
 import { createGradientMap, RIM_UNIFORMS } from "../../../../game/render3d/characters/toon";
@@ -192,7 +193,8 @@ describe("updateScene drives the rig", () => {
     expect(scene.rigs).toHaveLength(5);
     updateScene(scene, s.prev, s.state, 0.5, false, 7);
     const a = scene.rigs.map((r) => [r.uSwing.value, r.uTail.value, r.uEar.value]);
-    updateScene(scene, s.prev, s.state, 0.5, false, 13);
+    // The leg swing follows distance travelled (anim-rig.ts), so the second frame also moves the actors.
+    updateScene(scene, s.prev, s.state, 0.9, false, 13);
     const b = scene.rigs.map((r) => [r.uSwing.value, r.uTail.value, r.uEar.value]);
     scene.rigs.forEach((_, i) => expect(a[i]).not.toEqual(b[i]));
     updateScene(scene, s.prev, s.state, 0.5, true, 13);
@@ -209,15 +211,18 @@ describe("updateScene drives the rig", () => {
     const s = states();
     if (!s || !gaslampMaze) return;
     const scene = buildScene(gaslampMaze);
+    // Task 3.15: the gait eases in from 0 on a fresh scene (no pop), so the swing is non-zero from the second frame.
     updateScene(scene, s.prev, s.state, 0.5, false, 5);
+    updateScene(scene, s.prev, s.state, 0.9, false, 5);
     expect(scene.rigs[1]!.uSwing.value).not.toBe(0);
     for (let i = 0; i < 4; i++) {
       const before = positionToXY(scene.index, s.prev.monsters[i]!.pos);
       const after = positionToXY(scene.index, s.state.monsters[i]!.pos);
-      const want = nextFacing(0, { x: after.x - before.x, y: after.y - before.y });
+      const want = normaliseAngle(nextFacing(0, { x: after.x - before.x, y: after.y - before.y }));
       expect(scene.monsters[i]!.root.rotation.y).toBeCloseTo(want, 9);
     }
-    updateScene(scene, s.state, s.state, 0.5, false, 5);
-    expect(scene.rigs[1]!.uSwing.value).toBe(0);
+    // Standing: the swing eases to zero (task 3.15) over a second of 60 fps frames instead of dropping in one frame.
+    for (let k = 1; k <= 60; k++) updateScene(scene, s.state, { ...s.state, tick: s.state.tick + k }, 0, false, 5);
+    expect(Math.abs(scene.rigs[1]!.uSwing.value)).toBeLessThan(0.01);
   });
 });

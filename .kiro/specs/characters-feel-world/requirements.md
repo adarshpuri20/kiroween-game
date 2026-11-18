@@ -2,15 +2,19 @@
 
 ## Introduction
 
-The `characters-feel-world` spec covers four groups of work for Woody's maze-chase game (Kiroween 2026):
+The `characters-feel-world` spec covers these groups of work for Woody's maze-chase game (Kiroween 2026). The order of work (Forest, 2026-11-17) is **C, M, P, R, H, S, W**. Group C is done and has passed gate C.
 
-- **C – Characters:** redesign all five actors to be menacing, full-body, and readable at gameplay zoom, absorbing the unfinished Drac work from Spec C (tasks 13–15).
+- **C – Characters (done, gated):** redesign all five actors to be menacing, full-body, and readable at gameplay zoom, absorbing the unfinished Drac work from Spec C (tasks 13–15).
+- **M – Motion and death:** starts with bigger characters (M0), then smooth turning (M1, M2; top priority, Forest's "choppy turning" complaint) with arc cornering, then the distance-driven walk cycle (M4), measured smoothness (M5), and last the readable death beat (M3).
+- **P – Pickups and street clarity:** bones read cleaner than the street, lie exactly on Woody's path, and the screen stays free of visual noise.
+- **R – Edge wrap:** streets that end at the playable map edge become wrap portals, visible to the sim, the planner and the MCP agents.
 - **H – Castle Home:** a map-agnostic gothic castle prefab attached deterministically to the maze boundary, replacing the in-maze den position for every neighbourhood.
-- **M – Motion and death:** smooth turning, arc cornering, and a readable death beat.
 - **S – Chase tension, light and sound:** brighter monster lighting, proximity tension effects, and the full WebAudio sound layer.
 - **W – World:** city surroundings that extend past the playable maze, a refined 3D moon, and varied stars.
 
-The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (Drac D1 readability). Two tests are currently red on branch `wip/spec-c-2026-11-15` (HEAD `47497a6`) and must be fixed as part of group C: `tests/game/render3d/footprint-table.test.ts` and `tests/game/render3d/readability/silhouette.test.ts`. Group H follows group C. The final checkpoint for this spec merges to `main` only after all frame checks pass.
+The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (Drac D1 readability). Two tests were red on branch `wip/spec-c-2026-11-15` (HEAD `47497a6`) and are fixed in group C: `tests/game/render3d/footprint-table.test.ts` and `tests/game/render3d/readability/silhouette.test.ts`. The final checkpoint for this spec merges to `main` only after all frame checks pass.
+
+Art direction for every group (Forest, 2026-11-17): clarity over complexity; stylised, hand-crafted, cosy-but-menacing 3D (Lo-Fi calm 3D, 2D + 3D hybrid feel), not hyper-realistic. Requirement numbers are stable: new requirements are appended from Requirement 22 onward.
 
 ## Glossary
 
@@ -37,6 +41,23 @@ The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (
 - **Castle_State**: One of three states the Castle visual is in: `idle` (faded and dim, blending into the night background), `active` (brightened, glowing, lit — when a monster is being released or is returning), or `hidden` (not yet needed, before round start).
 - **Introduction_Prompt**: A floating label above a monster showing its name and original tagline, displayed as the monster first emerges in a round.
 - **Castle_Prefab**: The single reusable gothic castle asset that is the same for every neighbourhood. It is positioned at scene-build time, requires no maze-specific data beyond the boundary attachment point, and makes no network request.
+- **Sim**: The pure, deterministic game simulation under `game/sim`.
+- **Planner**: The shared deterministic monster planner in `/planner`.
+- **MCP_Agents**: The monster agents that plan moves through the MCP server tools (`describe_maze`, `list_monsters`, `plan_move`).
+- **Maze_Generator**: The maze builder under `/maze` that turns OSM data into a Maze.
+- **Maze**: The maze graph produced by the Maze_Generator.
+- **Renderer**: The 3D renderer under `game/render3d` and its HUD overlays.
+- **Portal**: A boundary dead-end street end at the playable map edge that links to its paired Portal on the opposite side of the map. Moving through a Portal moves an actor to the paired Portal.
+- **Portal_Pair**: Two Portals on opposite map sides, paired by position along the edge.
+- **Portal_Link**: An entry in the optional `portals` list of the Maze that records one Portal_Pair as a graph edge.
+- **Wrap**: The act of an actor leaving through one Portal and appearing at the paired Portal.
+- **Bone**: A treat pickup, rendered as a bone, that Woody eats.
+- **Lane_Paint**: Street-surface markings: centreline dashes, crosswalks, and kerb paint (`street-paint.ts`).
+- **Pickup_Line**: The row of positions along a street where Bones sit, which is Woody's actual path along that street.
+- **Gait_Phase**: The phase angle of an actor's leg cycle.
+- **Turn_Sample**: A per-frame record of an actor's rendered yaw and render position at 60 fps across a junction turn.
+- **Digitigrade**: A leg form with a backward-bent hock joint, standing on the toes.
+- **Gate_C_Measurements**: FC5 ratios measured at gate C on the High tier with all monsters out: Woody 3.54, Wolfy 3.28, Drac 3.53, Mummie 6.43, Franky 5.55.
 - **Boundary_Node**: The junction in the maze whose position is closest to the slab boundary on the side that maximises clearance from the Puppy_Start. This is the attachment point for the Gate_Road and the Castle. It corresponds to `maze.den` as computed by the maze generator (the junction with the greatest path distance from the Puppy_Start), since that junction is typically near the map edge.
 
 ## Requirements
@@ -57,6 +78,9 @@ The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (
 8. THE Renderer SHALL NOT use a plain full-height bell-shaped body for any monster. Rounded cone, cape, or shoulder geometry that produces an articulated silhouette with limb or feature cues is permitted.
 9. WHEN the game is in the playing state, THE Renderer SHALL display Woody as a hero puppy with floppy ears and a readable puppy silhouette that does not resemble any monster silhouette at Gameplay_Zoom.
 10. THE Drac redesign SHALL replace the existing bell-shaped lathe cape body with a gaunt humanoid figure: a torso, articulated arms or wings, a high-collar raised behind the head, and a long flowing coat or divided cape below — producing a silhouette with a visible head, neck, shoulders, and body mass, not a featureless bell. The cape may flare at the base, but the top half of the silhouette SHALL show the vampire's head, shoulders, and collar above the cape, not just a smooth bell curve.
+11. THE Drac mesh MAY contain raised collar parts named `collar*` (for example `collarLeft` and `collarRight`); THE Drac mesh SHALL NOT contain a widow's-peak or hairline part or any other trait specific to a classic studio film design, and THE IP test `tests/ip-monsters.test.ts` and criterion 10 SHALL agree on this rule (collar names allowed for Drac; `widow*` and `hairline*` names rejected).
+12. THE Renderer SHALL produce a Drac front/back silhouette Mask_IoU of at most 0.90 at Gameplay_Zoom (accepted by Forest at gate C; the earlier 0.35 target was unrealistic).
+13. THE Wolfy legs SHALL be Digitigrade (a hock joint with a backward bend); this change is delivered with the walk-cycle work in Requirement 22, not in group C.
 
 ### Requirement 2: Wolfy–Woody distinction (C3)
 
@@ -64,10 +88,11 @@ The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (
 
 #### Acceptance Criteria
 
-1. THE Renderer SHALL produce Wolfy and Woody meshes whose active-form Mask_IoU at Gameplay_Zoom is at most 0.35.
-2. THE Renderer SHALL produce Wolfy and Woody materials that are separated by lightness: Woody's body colour SHALL have an HSL lightness of at least 0.60, and Wolfy's fur colour SHALL have an HSL lightness of at most 0.35, so the two characters read as clearly different in both darkness and saturation at gameplay zoom.
-3. Wolfy's fur colour SHALL remain in the red-amber family (HSL hue in the range 10°–40°) as approved by Forest; the separation from Woody (warm white/tan, lightness ≥ 0.60) is achieved through lightness and saturation contrast, not a hue shift.
-4. THE silhouette IoU test in `tests/game/render3d/readability/silhouette.test.ts` SHALL pass the thresholds defined in criteria 1 and 2.
+1. THE Renderer SHALL produce Wolfy and Woody meshes whose active-form Mask_IoU at Gameplay_Zoom is at most 0.35 for the side views (east and west) and at most 0.8 for the north and south views (no pair can get below about 0.5 in those views).
+2. THE Renderer SHALL produce Woody's body colour with an sRGB HSL lightness of at least 0.60, and Wolfy's fur colour with an sRGB HSL lightness of at most 0.45 (changed from 0.35: measured, no red-amber colour at or below 0.35 reaches the FC5 contrast target).
+3. THE Renderer SHALL produce Wolfy's fur colour in the red-amber family with an HSL hue between 5° and 30°, visibly redder than the pumpkin orange used for rewards (hue about 28° to 33°); the Wolfy colour SHALL be shifted about 10° to 15° redder than `#e06900` (for example near `#d0400c`) while keeping the Wolfy FC5 ratio at or above 3.3.
+4. THE silhouette IoU test in `tests/game/render3d/readability/silhouette.test.ts` SHALL pass the thresholds defined in criteria 1 to 3 and Requirement 1 criterion 12.
+5. THE Renderer SHALL produce shape-language silhouettes (task 3.23, Forest 2026-11-17 21:54: each character may have its own height and build) in which every Woody pair has a side-view (east, west) Mask_IoU of at most 0.35, every monster-versus-monster pair has a side-view Mask_IoU with a target of at most 0.50, and every pair has a north/south Mask_IoU of at most 0.8. The monster pairs did not all reach the 0.50 target in the single second pass; the measured worst, Mummie–Franky 0.5978 (west), sets the regression ceiling `MONSTER_SIDE_CEILING = 0.60` in `tests/game/render3d/readability/shape-language.test.ts`, and the remaining difference SHALL be judged by eye at gate M.
 
 ### Requirement 3: Contrast and readability (C5)
 
@@ -76,7 +101,7 @@ The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (
 #### Acceptance Criteria
 
 1. WHEN the game is in the playing state with all monsters out of the den, THE Renderer SHALL produce an FC5 ratio of at least 3:1 for every Actor at every Rendering_Tier.
-2. THE Renderer SHALL produce an FC5 ratio of at least 3.3:1 for every Actor at every Rendering_Tier (minimum margin proposed by Kiro; Drac's current measured ratio is 3.04).
+2. THE Renderer SHALL produce an FC5 ratio of at least 3.3:1 for every Actor at every Rendering_Tier. The Gate_C_Measurements are Woody 3.54, Wolfy 3.28, Drac 3.53, Mummie 6.43 and Franky 5.55; Wolfy at 3.28 is below 3.3, so the Wolfy colour change in Requirement 2 criterion 3 SHALL raise the Wolfy ratio to at least 3.3.
 3. THE Footprint_Table in `tests/game/render3d/footprint-table.test.ts` SHALL be updated to reflect the new Drac mesh footprint, with the change and the previous frozen value both recorded in the task report.
 
 ### Requirement 4: Actor animations (C6)
@@ -265,6 +290,8 @@ The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (
 2. WHEN a task is complete, `npm test` SHALL pass with no failures.
 3. WHEN a task is complete, the triangle count and draw-call count per Rendering_Tier SHALL be within the Frame_Budget.
 4. WHEN a task introduces a visual change, the task SHALL include at least one live-path test that calls `buildScene` and asserts the new geometry or material is present in the scene graph.
+5. THE Frame_Budget cap SHALL stay at 80 draw calls and 250,000 triangles at every Rendering_Tier.
+6. THE Renderer SHALL use at most 78 draw calls on the High tier, reached by merging the `lampPools` draw into the `groundDiscs` draw so lamp pools draw with the discs; the roofs draw and the treat AO proxy draw SHALL stay as they are.
 
 ### Requirement 15: Final checkpoint (X2)
 
@@ -291,6 +318,133 @@ The spec absorbs Spec C tasks 13 (final budget), 14 (final checkpoint), and 15 (
 
 1. THE Renderer SHALL place any scratch diagnostic probes under the `_to_delete/` directory, which is gitignored.
 2. WHEN a group is complete, the task report SHALL list every file placed in `_to_delete/` during that group's work.
+
+### Requirement 22: Walk cycle driven by distance travelled (M4)
+
+**User Story:** As a player, I want Woody's legs and the monsters' gaits to move smoothly, so that walking looks natural rather than choppy.
+
+#### Acceptance Criteria
+
+1. THE Renderer SHALL advance the Gait_Phase of Woody and of every monster in proportion to the distance the actor has travelled, and independent of tick count and frame count.
+2. WHEN an Actor changes between idle and run, THE Renderer SHALL ease the leg pose and amplitude over the transition with no visible pop.
+3. WHEN an Actor passes through a junction turn, THE Renderer SHALL keep the Gait_Phase continuous, with no reset and no jump.
+4. THE Wolfy legs SHALL be Digitigrade, as stated in Requirement 1 criterion 13.
+5. WHILE Reduce_Motion is enabled, THE Renderer SHALL hold each Actor in a fixed pose with no Gait_Phase advance.
+6. THE Renderer SHALL include a test that moves an actor at two different frame rates over the same distance and asserts the same Gait_Phase.
+
+### Requirement 23: Measured turning smoothness (M5)
+
+**User Story:** As a player, I want turns to look smooth, so that the choppy turning I reported no longer occurs.
+
+#### Acceptance Criteria
+
+1. THE team SHALL treat choppy turning as the top-priority complaint of this spec, and Requirement 6 (smooth facing and arc cornering, M1 and M2) SHALL be implemented before this requirement's test is written.
+2. THE test suite SHALL include a test that records Turn_Samples at 60 fps across a junction turn for each Actor (Woody, Wolfy, Drac, Mummie and Franky).
+3. WHEN the Turn_Samples of an Actor are analysed, THE test SHALL assert that no per-frame yaw step exceeds 15°.
+4. WHEN the Turn_Samples of an Actor are analysed, THE test SHALL assert that the direction of the render path changes by no more than a bounded angle per frame (the bound is proposed in the design), so no position kink occurs.
+5. WHEN an Actor changes heading, THE test SHALL assert that the rendered yaw reaches the new heading within 150 ms.
+6. WHILE Reduce_Motion is enabled, THE test SHALL assert that the rendered yaw and position snap to the new heading and grid position in the first frame.
+
+### Requirement 24: Bones read cleaner than the street (P1)
+
+**User Story:** As a player, I want bones to stand out from the street markings, so that I can tell which is which.
+
+#### Acceptance Criteria
+
+1. THE Renderer SHALL draw no Lane_Paint under or across any Bone.
+2. THE frame-check ID frame test (or a CPU projection of the scene) SHALL assert that no Bone pixel is adjacent to a Lane_Paint pixel.
+3. THE frame-check test SHALL assert a minimum contrast ratio between Bone pixels and the nearest Lane_Paint pixels; the ratio is proposed in the design.
+4. THE Renderer MAY satisfy criteria 1 to 3 by dropping centreline dashes on stretches that hold Bones, moving Lane_Paint off the Pickup_Line, dimming the dashes, or giving Bones a raised, outlined, stylised look.
+5. THE Renderer SHALL keep the draw-call and triangle counts within the Frame_Budget at every Rendering_Tier after the change.
+6. THE system SHALL include a live-path `buildScene` test asserting that the changed Lane_Paint or Bone geometry is present in the scene graph.
+
+### Requirement 25: Bones lie on Woody's path (P2)
+
+**User Story:** As a player, I want every bone I can see to be one I can eat, so that I never chase a bone I cannot collect.
+
+#### Acceptance Criteria
+
+1. THE Renderer SHALL place every visible Bone exactly on the Pickup_Line of its street, which is Woody's real path.
+2. WHEN Woody travels a street in either direction, THE Sim SHALL let Woody collect every Bone on that street.
+3. THE Renderer SHALL show one clean row of Bones per street, with no second row, lane offset, or duplicate Bone on a two-way street.
+4. THE task report for this requirement SHALL record the investigated cause of Forest's report that two-way street bones were not eatable on one-way streets, and the fix.
+5. THE test suite SHALL include a test over the Gaslamp preset and at least two other mazes that asserts every rendered Bone position equals a position Woody passes through and that Woody collects it from both travel directions.
+
+### Requirement 26: Clarity rule (P3)
+
+**User Story:** As a player, I want a clean screen, so that I always know what I can eat and where I can go.
+
+#### Acceptance Criteria
+
+1. THE Renderer SHALL display no overlapping HUD elements and no visual effect that hides a Bone, a street, or an Actor at Gameplay_Zoom.
+2. THE Renderer SHALL make edible items (Bones and power-ups) distinguishable from every non-edible street feature by shape or contrast at Gameplay_Zoom.
+3. THE art direction of every group SHALL be stylised, hand-crafted, and cosy-but-menacing 3D, and SHALL NOT use generic hyper-realistic rendering that strains performance.
+4. WHEN a new visual effect is added by any group, THE effect SHALL be checked against criteria 1 and 2 in that group's browser gate.
+
+### Requirement 27: Wrap portals in the maze graph (R1)
+
+**User Story:** As a player, I want to run off one end of the map and appear on the other side, so that edge streets lead somewhere.
+
+#### Acceptance Criteria
+
+1. WHERE a street reaches the playable map edge and ends there, THE Maze SHALL mark that end as a Portal.
+2. WHEN Woody moves through a Portal, THE Sim SHALL place Woody at the paired Portal and continue Woody's movement in the direction leading away from that Portal.
+3. WHEN a monster moves through a Portal, THE Sim SHALL place the monster at the paired Portal in the same way.
+4. THE Maze SHALL record each Portal_Pair as a Portal_Link in the maze graph, so that the Sim, the Planner and the MCP agents all read the same links.
+5. THE Planner SHALL count a Portal_Link as a graph edge in path distances, flee logic, and ambush logic.
+6. THE MCP agents' view of the maze (`describe_maze`, `plan_move`) SHALL include the Portal_Links.
+
+### Requirement 28: Portal pairing is map-agnostic and deterministic (R2)
+
+**User Story:** As a developer, I want portals found from the maze alone, so that every neighbourhood gets correct wraps with no hand placement.
+
+#### Acceptance Criteria
+
+1. THE Maze_Generator SHALL find Portal candidates as boundary dead-end streets and pair them on opposite map sides by position along the edge.
+2. IF a maze has no suitable Portal_Pair, THEN THE Maze_Generator SHALL produce a maze with no Portal_Links and no wrap.
+3. WHEN the same maze input and seed are given twice, THE Maze_Generator SHALL produce identical Portal_Links.
+4. THE test suite SHALL test Portal pairing on the Gaslamp preset and at least two other mazes, including a property test for determinism and for each Portal_Pair joining two distinct Portals on opposite sides.
+5. THE maze-core property that every treat and power-up is reachable from the Puppy_Start SHALL hold when Portal_Links are counted as edges, and SHALL also hold when they are not counted.
+
+### Requirement 29: Maze-core rules stay valid (R3)
+
+**User Story:** As a developer, I want the portal change to keep existing maze guarantees, so that no earlier spec breaks.
+
+#### Acceptance Criteria
+
+1. THE Maze type SHALL gain an optional `portals` list; WHEN a Maze JSON without a `portals` field is parsed, THE parser SHALL accept it and treat the maze as having no Portals.
+2. WHEN a Maze with Portals is serialised and parsed again, THE serialiser SHALL produce byte-identical output.
+3. WHERE a boundary dead-end street shorter than 40 m is a Portal candidate, THE dead-end removal in `maze/dead-ends.ts` SHALL keep that stub.
+4. THE task report SHALL list every maze-core rule that changes, with the reason, and SHALL state "no rule changed" for every rule that stays as it was.
+5. THE MCP server tool schemas SHALL stay backward compatible: existing fields keep their names and meaning, and Portal_Links appear only as added optional fields.
+6. THE existing maze-core tests, planner tests and MCP server tests SHALL pass without changes other than additions.
+
+### Requirement 30: Portal visual (R4)
+
+**User Story:** As a player, I want a clear visual cue when I wrap, so that the jump across the map makes sense.
+
+#### Acceptance Criteria
+
+1. WHEN an Actor wraps, THE Renderer SHALL show a short fade or glow effect at both the exit Portal and the entry Portal, with the camera unchanged.
+2. THE Renderer SHALL show each Portal as a visible marker at the street end, so the player can see where a wrap is possible.
+3. WHILE Reduce_Motion is enabled, THE Renderer SHALL apply the wrap instantly with no fade or glow animation.
+4. THE Renderer SHALL show no Actor or Bone jumping across the map without the effect in criterion 1 or, under Reduce_Motion, the marker in criterion 2.
+5. THE system SHALL include a live-path `buildScene` test asserting that the Portal markers are present in the scene graph for a maze with Portals.
+6. THE Renderer SHALL keep the draw-call and triangle counts within the Frame_Budget at every Rendering_Tier with Portal markers present.
+
+### Requirement 31: Bigger characters (M0, first item of group M)
+
+**User Story:** As a player, I want Woody and the monsters drawn larger, so that the menacing detail of the redesigned actors reads at Gameplay_Zoom (Forest, 2026-11-17 16:50: actors are only about 25 to 40 px tall at gate D-C).
+
+#### Acceptance Criteria
+
+1. THE Renderer SHALL scale Woody and all four monsters by a common factor between 1.4 and 1.6 relative to the gate-C sizes (the design picks the value), applied through the actor scale path and not by editing each part list.
+2. THE scaled footprint of every Actor in every Form SHALL stay within the street corridor width at Gameplay_Zoom, so that no Actor overlaps a building footprint while on its street (the design defines the corridor width measure); WHERE a street is too narrow for the chosen factor, THE Renderer SHALL limit the factor for all Actors equally, with no per-street size change.
+3. THE camera pose, framing and the whole-maze-visible rule SHALL remain unchanged.
+4. THE Footprint_Table and the frozen actor heights SHALL be updated on purpose to the scaled values, and THE task report SHALL list the old and new value of every changed entry.
+5. AFTER scaling, THE Renderer SHALL produce an FC5 ratio of at least 3.3:1 for every Actor at every Rendering_Tier, SHALL keep the Wolfy–Woody Mask_IoU limits of Requirement 2 and the Drac front/back Mask_IoU limit of Requirement 1, SHALL keep each Actor at or below 4,000 triangles, and SHALL keep every Rendering_Tier within the Frame_Budget (High tier at most 78 draw calls).
+6. THE scaled Actors SHALL reach a measured screen height of at least 1.4 times the gate-C value at the test viewports, THE task report SHALL record the heights in px before and after, and THE test suite SHALL include at least one live-path `buildScene` test asserting the scaled Actors.
+7. THE Sim SHALL keep catch and pickup gameplay unchanged: the scale is render-only, and the Sim's catch distance and eat window SHALL NOT change.
 
 ## Open Questions
 

@@ -35,10 +35,23 @@ function hashSet(set: CharSet): string {
 }
 
 const PINNED: Record<string, string> = {
-  woody: "b75501a8",
-  wolfy: "a0a1d2f7",
-  mummie: "0af0730e",
-  franky: "521f4d1b",
+  // characters-feel-world 1.8: Woody refinement (body capsule [5.8, 12, 5.8]). Was "b75501a8".
+  // characters-feel-world 3.11 (narrower forms so ACTOR_SIZE_FACTOR fits the 28 m cap), changed on purpose:
+  // Woody ears tucked and head narrowed. Was "38d9f70a".
+  woody: "51d5c787",
+  // 3.11: Wolfy frightened and den narrowed. Was "a7ab6bd7".
+  // 3.16: Wolfy digitigrade legs (thigh, shin, foot per side), changed on purpose. Was "c0b7d1a0".
+  // 3.23 second pass (Forest 2026-11-17 21:54): Wolfy 18 m, squashed in x and y (frightened 13.5 m). Was "f01b670e".
+  wolfy: "272c0e0d",
+  // 3.11: Mummie shorter arms, less stoop, narrower frightened and den. Was "91f58c9d".
+  // 3.23 shape language: two trailing wraps, head and eye pulled back 0.3 m, arms 0.5 m back. Was "da4c64fc".
+  // 3.23 second pass: Mummie 25 m, tilt 0.15, longer wraps, active footprint 8.4. Was "6bb4ae82".
+  mummie: "1990036b",
+  // 3.11: Franky wider torso, arms tucked in, narrower frightened and den. Was "8f70b923".
+  // 3.23 shape language: squarer torso depth 6.4 (was 6.0), panels and spark moved to the new front, arms swing
+  // forward 1.0 rad (was 0.7). Was "702fca97".
+  // 3.23 second pass: Franky 20 m, lean legs, heavy arms, small head. Was "f965f67f".
+  franky: "9aaab9af",
 };
 
 describe("Actor geometry hashes (Drac change must not touch the other four)", () => {

@@ -425,3 +425,23 @@ Aim: catch a miss while it is cheap, before Kiro builds more tasks on top of it.
 - 00:02 PT: Spec D 1.1 done; Kiro reports the full suite green (309 files, 2,148 tests). Claude verified footprint-table and readability/silhouette on the device VM: 2 files, 24 tests pass. Kiro now runs C tasks 1.2 to 1.8 in parallel (5 sub-agents: Drac, Wolfy, Mummie and others). Always allow (this workspace) also set for Read File on its own session output folder. Credits: status bar 32.12 / 50 (lagging).
 
 - 00:19 PT: STOP. The teammate account hit its monthly usage limit too ("You have reached your monthly usage limit"). Kiro's 45-minute run of parallel C tasks ended with 1.2, 1.4, 1.6 and 1.7 left in progress and 1.8 reset. Spec D at 1 of 47 (1.1 done; the 2 red tests verified green). Waiting for more credits (Forest said she will get more).
+
+- 00:22 PT: Committed and pushed WIP c28065b on wip/spec-c-2026-11-15 (spec D docs, inputs, steering, 1.1, half-done C redesigns; no attribution). Not green: tsc fails (monster-drac.test.ts imports the removed DRAC_BELL_*) and 33 tests in contrast-actors fail for the new Drac. Check-ins paused until Kiro has credits.
+
+- 14:41 PT 2026-11-17: Resumed. The teammate account has bonus credits kiroween2026, 0 used of 4,000, expiring in 45 days; the free plan shows 50 of 50 used and resets 12/01. Forest playtest notes 14:37: edge wrap; clarity over complexity and a stylized cozy-menacing style; bones polluted by centreline dashes (confirmed: street-paint.ts paints 2 m dashes at lateral 0, the bone line); bones on two-way streets reported uneatable; choppy turning is the top complaint. Added to the spec input as groups P and R and the M additions, with the new order C → M → P → R → H → S → W, and to steering. Kiro restarted: finish C and get green, update the spec, then M, with browser gates after C and after M.
+
+- 14:53 PT: Kiro was paused from about 14:41 on read-only approvals. Set Always allow (this workspace): the exact git status and git log commands (not "git *"), "Get-ChildItem *", "Select-String *" and "Select-Object *". Kiro reviewed the stalled run (Drac, Mummie, Franky and Woody edits landed; Wolfy still needs work), reset the statuses and is redoing C one at a time, starting with 1.2 Drac (monster-drac test and contrast-actors).
+
+- 16:05 PT: Kiro asked about a spec conflict on 1.4 Wolfy. Claude's own "lightness <= 0.35" rule made Wolfy too dark for the 3:1 contrast rules (best case 3.04) and the IoU <= 0.35 target unreachable in north/south views. Claude chose Kiro's recommendation: Wolfy fur at HSL lightness about 0.40-0.45 (red-amber, e.g. #c24a10, contrast >= 3.3), IoU <= 0.35 applied to the east/west views only. Forest's actual decision (red-amber, distinct from Woody) is kept; the browser gate will judge the Woody/Wolfy distinction by eye.
+
+- 16:46 PT: Gate D-C written (docs/planning/2026.11.17/kiroween26_spec-d-browser-gate_2026.11.17.1645.md). All frame checks pass at High with the monsters out (Drac 3.53, was 3.04 F). Finding: the characters are 25-40 px at gameplay zoom, so the redesign detail barely reads; actor scale or camera options go to Forest.
+
+- 16:51 PT: Forest chose bigger characters (scale about 1.4-1.6x, limited by street width, camera unchanged). Added to the spec input as the first item of M.
+
+- 17:17 PT: Spec D updated: design 83 KB, tasks 93 items (12 done) in the order C → M (gate-C follow-ups, M0 bigger characters, M1, M2, M4, ...) → P → R → H → S → W. Kiro started 3.9 (merge lampPools into groundDiscs).
+
+- 17:41 PT: 12 of 93; 3.9 in progress. No file changes for about 12 min; Kiro shows "The model response paused unexpectedly. Waiting for it to resume". The full npm test from 17:21 took 1,169 s (19.5 min) with the serial shadow-flags.prop stall again, so that file is the main time sink and the fix should move ahead of P. Re-checking in 6 min.
+
+- 18:13 PT: 3.9 not done; no file change since about 17:55 and the full test run looks stalled (shadow-flags again). Sent Kiro a status check: fix the shadow-flags.prop stall first (cap numRuns or fix the cause), then finish 3.9 (source-scan cap on id-render.ts) and group M. Lesson: write the clipboard in its own step only after Kiro is confirmed frontmost; never batch it in parallel with clicks (twice today a stale clipboard was pasted).
+
+- 18:25 PT: 3.9 done (13 of 93). Kiro changed shadow-flags.prop.test.ts; the full suite is now green, 318 files / 2,189 tests in 99.8 s (was up to 19.5 min). Now 3.10 (Wolfy redder).

@@ -9,7 +9,7 @@ import type { GameState } from "../sim/state";
 import { projectToCanvas, type CameraPose } from "./camera";
 import { introProgress } from "./intro";
 import { MONSTER_HEIGHTS, monsterFootprint, monsterForm } from "./monster-rigs";
-import { actorScaleFactor } from "./readability";
+import { ACTOR_REFERENCE_HEIGHT_M, actorScaleFactor } from "./readability";
 import { toScene } from "./world";
 
 export type CanvasAnchor = { x: number; y: number };
@@ -40,7 +40,7 @@ export function monsterAnchors3d(
     const at = toScene(xy.x, xy.y, 0);
     const height = MONSTER_HEIGHTS[i] ?? MONSTER_HEIGHTS[0]!;
     const foot = monsterFootprint(i, monsterForm(state, i, config, reduceMotion));
-    const factor = actorScaleFactor(pose, canvas, at.x, at.z, height, foot);
+    const factor = actorScaleFactor(pose, canvas, at.x, at.z, ACTOR_REFERENCE_HEIGHT_M, foot);
     const p = projectToCanvas(pose, canvas, { x: at.x, y: height * factor, z: at.z });
     return p !== null && insideCanvas(p, canvas) ? { x: p.x, y: p.y } : null;
   });

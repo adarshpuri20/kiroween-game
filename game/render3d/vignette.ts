@@ -4,6 +4,9 @@ import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial } from "
 export const VIGNETTE_START = 0.7;
 export const VIGNETTE_MAX_ALPHA = 0.55;
 
+/** Low tier has no grade pass: at full grey this flat grey wash over the scene stands in for the greyscale. */
+export const LOW_WASH_ALPHA = 0.75;
+
 export const VIGNETTE_COLOUR = [0.04, 0.01, 0.1] as const;
 
 const VERTEX = `
@@ -17,21 +20,25 @@ const FRAGMENT = `
 varying vec2 vUv;
 uniform float uStart;
 uniform float uMax;
+uniform float uWash;
 void main() {
   float d = length(vUv - 0.5) / 0.7071;
   float a = smoothstep(uStart, 1.0, d) * uMax;
-  gl_FragColor = vec4(0.04, 0.01, 0.1, a);
+  vec3 col = mix(vec3(0.04, 0.01, 0.1), vec3(0.16, 0.16, 0.18), uWash);
+  gl_FragColor = vec4(col, max(a, uWash * ${LOW_WASH_ALPHA.toFixed(2)}));
 }`;
 
 export type Vignette = {
   scene: Scene;
   camera: OrthographicCamera;
+  /** Shader uniforms: `uMax` (vignette alpha) and `uWash` (0 to 1 grey wash, death beat). */
+  uniforms: Record<string, { value: number }>;
   dispose(): void;
 };
 
 export function createVignette(): Vignette {
   const material = new ShaderMaterial({
-    uniforms: { uStart: { value: VIGNETTE_START }, uMax: { value: VIGNETTE_MAX_ALPHA } },
+    uniforms: { uStart: { value: VIGNETTE_START }, uMax: { value: VIGNETTE_MAX_ALPHA }, uWash: { value: 0 } },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     transparent: true,
@@ -48,6 +55,7 @@ export function createVignette(): Vignette {
   return {
     scene,
     camera,
+    uniforms: material.uniforms as Record<string, { value: number }>,
     dispose() {
       geometry.dispose();
       material.dispose();

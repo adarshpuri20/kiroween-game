@@ -39,3 +39,12 @@ inclusion: always
 - **Woody** stays the hero puppy, refined to match the older tone.
 - **Feel:** smooth turning, a readable death beat, chase tension effects and sound as monsters close in.
 - **World:** a full 3D night map, not a slab hovering in space; a refined moon; real stars, not dots.
+
+## Art direction and clarity (Forest, 2026-11-17 14:37)
+- **Clarity over complexity.** No noisy mechanics, no overlapping UI, no visual noise. The player always knows what they are looking at, where they can go and what they can eat.
+- **Style:** stylized and hand-crafted, in the Lo-Fi calm 3D (cozy) and 2D + 3D hybrid vein, made menacing for 13+. No generic hyper-realism that strains performance.
+- **Pickups read cleaner than the street:** no road paint overlaps or competes with bones.
+- **Motion is smooth:** no snapping turns; walk cycles follow distance travelled.
+
+## Shape language (Forest, 2026-11-17 19:20)
+Readability comes from lean, clearly different silhouettes, not from size or width (League of Legends style). Each character has its own height and build (Forest, 2026-11-17 21:54). Every character must be recognisable as a solid black outline at gameplay zoom: Woody round, Wolfy a hunched triangle wedge with ears and claws, Drac a tall thin spike flaring at the cape hem, Mummie a stiff lean column with trailing wraps, Franky a square blocky brute. Each keeps one signature feature that survives at small size. Never widen a character just to make it bigger on screen.

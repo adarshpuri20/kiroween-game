@@ -221,7 +221,9 @@ describe("scenarios: catch, grace and game over (18.6)", () => {
   const ctx = scenarioCtx([{ corridorId: "A", distance: 20 }]);
 
   it("a catch costs one life, resets both movers and starts the 120 Tick grace after the countdown", () => {
-    const caught = step(catchSetup(ctx, { score: 40 }), ctx, []).state;
+    const hit = step(catchSetup(ctx, { score: 40 }), ctx, []).state;
+    expect(hit.screen).toBe("deathBeat");
+    const caught = runSim(ctx, hit, 60).final;
     expect(caught.lives).toBe(2);
     expect(caught.screen).toBe("countdown");
     expect(caught.score).toBe(40);
@@ -230,7 +232,7 @@ describe("scenarios: catch, grace and game over (18.6)", () => {
     expect(caught.monsters.every((m) => m.pos.kind === "junction" && m.pos.junctionId === 3 && m.denWait === 0)).toBe(true);
     expect(caught.timers.frightened).toBe(0);
 
-    const afterCountdown = runSim(ctx, caught, 180).final;
+    const afterCountdown = runSim(ctx, caught, 120).final; // the beat took the first 60 of the 180 Ticks
     expect(afterCountdown.screen).toBe("playing");
     expect(afterCountdown.timers.grace).toBe(120);
 
@@ -246,13 +248,15 @@ describe("scenarios: catch, grace and game over (18.6)", () => {
   it("the third lost life leads to gameOver", () => {
     let s = step(catchSetup(ctx), ctx, []).state;
     expect(s.lives).toBe(2);
-    s = runSim(ctx, s, 180).final;
+    s = runSim(ctx, s, 180).final; // 60 beat + 120 countdown
     s = step(catchSetup(ctx, { lives: s.lives, resetEpoch: s.resetEpoch }), ctx, []).state;
     expect(s.lives).toBe(1);
-    expect(s.screen).toBe("countdown");
+    expect(s.screen).toBe("deathBeat");
     s = runSim(ctx, s, 180).final;
-    const last = step(catchSetup(ctx, { lives: s.lives, resetEpoch: s.resetEpoch }), ctx, []);
-    expect(last.state.lives).toBe(0);
+    const hit = step(catchSetup(ctx, { lives: s.lives, resetEpoch: s.resetEpoch }), ctx, []);
+    expect(hit.state.lives).toBe(0);
+    expect(hit.state.screen).toBe("deathBeat");
+    const last = { state: runSim(ctx, hit.state, 60).final };
     expect(last.state.screen).toBe("gameOver");
     const later = step(last.state, ctx, []);
     expect(later.state.screen).toBe("gameOver");
@@ -260,7 +264,7 @@ describe("scenarios: catch, grace and game over (18.6)", () => {
   });
 
   it("play again starts a fresh round on the Game over Screen", () => {
-    const over = step(catchSetup(ctx, { lives: 1, score: 70 }), ctx, []).state;
+    const over = runSim(ctx, step(catchSetup(ctx, { lives: 1, score: 70 }), ctx, []).state, 60).final;
     expect(over.screen).toBe("gameOver");
     const events: InputEvent[] = [{ type: "playAgain" }];
     const fresh = step(over, ctx, events).state;

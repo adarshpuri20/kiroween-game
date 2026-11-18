@@ -1,23 +1,23 @@
-// Lamp_Pool: one instanced flat decal of warm light on the asphalt at each gaslamp.
-// No PointLight and no shadows (Requirement 6.3). Intensity is written into the instance colour.
+// Lamp_Pool: one flat decal of warm light on the asphalt at each gaslamp. Since characters-feel-world task 3.9
+// the pools are the lowest-index instances of the groundDiscs mesh (one draw call fewer), so there is no separate
+// lampPools mesh, texture or material. No PointLight and no shadows (Requirement 6.3).
+// The instance colour stays POOL_TINT; the flicker is written into aPool.y (inner fraction 0, intensity).
 // poolIntensity is pure and derived from lampIntensity, so the pool and the glow sphere flicker together.
-import {
-  AdditiveBlending, CircleGeometry, Color, DataTexture, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial,
-  Quaternion, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3,
-} from "three";
+import { Color, Matrix4, Quaternion, Vector3 } from "three";
 import { LAMP_MAX, LAMP_MIN, lampIntensity } from "./lamps";
-import { BLOOM, MAIN } from "./pipeline/layers";
+import { POOL_PEAK_ALPHA, type GroundDiscs } from "./ground-discs";
 import type { Vec3 } from "./world";
 
 export const POOL_RADIUS_M = 14;
 export const POOL_BASE = 0.95;
 export const POOL_MIN = 0.9;
 export const POOL_MAX = 1.0;
-export const POOL_SEGMENTS = 24;
-export const POOL_Y = 0.12;
-/** Just above the asphalt (0) and below the ground discs and pickups. */
-export const POOL_RENDER_ORDER = 1;
-export const POOL_TEXTURE_SIZE = 64;
+/**
+ * Scale on aPool.y. The shader alpha is POOL_PEAK_ALPHA * aPool.y * (1 - r)^2, so this factor makes the pool
+ * centre alpha equal poolIntensity (0.9 to 1.0): the amber centre matches the old additive pool on the dark
+ * asphalt. The browser gate for M compares the look.
+ */
+export const POOL_ALPHA_SCALE = 1 / POOL_PEAK_ALPHA;
 export const POOL_TINT = "#ffb347";
 
 /** Pool intensity in [0.9, 1.0]. Constant POOL_BASE under Reduce_Motion. */
@@ -27,72 +27,34 @@ export function poolIntensity(tick: number, index: number, seed: number, reduceM
   return POOL_MIN + (POOL_MAX - POOL_MIN) * Math.min(1, Math.max(0, n));
 }
 
-/** Radial gradient: opaque white centre fading smoothly to black at the rim. Needs no GL context. */
-export function createPoolTexture(size = POOL_TEXTURE_SIZE): DataTexture {
-  const data = new Uint8Array(size * size * 4);
-  const half = (size - 1) / 2;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const d = Math.min(1, Math.hypot(x - half, y - half) / half);
-      const f = (1 - d) * (1 - d);
-      const v = Math.round(255 * f);
-      const o = (y * size + x) * 4;
-      data[o] = v; data[o + 1] = v; data[o + 2] = v; data[o + 3] = 255;
-    }
-  }
-  const tex = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
-  tex.colorSpace = SRGBColorSpace;
-  tex.minFilter = LinearFilter;
-  tex.magFilter = LinearFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 const M = new Matrix4();
 const P = new Vector3();
 const S = new Vector3(POOL_RADIUS_M, POOL_RADIUS_M, 1);
-const C = new Color();
-const TINT = new Color(POOL_TINT);
+const C = new Color(POOL_TINT);
 const FLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
+/** Just above the asphalt, below the actor discs (instances after the lamp pools draw over these). */
+const POOL_Y = 0.12;
 
-export type LampPools = { mesh: InstancedMesh };
-
-export function createLampPools(lamps: readonly Vec3[]): LampPools {
-  const material = new MeshBasicMaterial({
-    map: createPoolTexture(), color: "#ffffff", blending: AdditiveBlending, transparent: true,
-    depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-  });
-  const mesh = new InstancedMesh(new CircleGeometry(1, POOL_SEGMENTS), material, Math.max(lamps.length, 1));
-  mesh.name = "lampPools";
-  mesh.renderOrder = POOL_RENDER_ORDER;
-  mesh.frustumCulled = false;
-  mesh.count = lamps.length;
-  mesh.layers.mask = MAIN; // not in the Bloom_Set (decision C2); the lamp heads carry the glow
-  for (let i = 0; i < lamps.length; i++) {
+/** Writes one pool per lamp into instances 0 to `lamps.length - 1` of the merged mesh (`discs.base` must match). */
+export function createLampPools(discs: GroundDiscs, lamps: readonly Vec3[]): void {
+  const n = Math.min(lamps.length, discs.base);
+  for (let i = 0; i < n; i++) {
     const lamp = lamps[i]!;
     P.set(lamp.x, POOL_Y, lamp.z);
     M.compose(P, FLAT, S);
-    mesh.setMatrixAt(i, M);
-    mesh.setColorAt(i, C.copy(TINT).multiplyScalar(POOL_BASE));
+    discs.mesh.setMatrixAt(i, M);
+    discs.mesh.setColorAt(i, C.set(POOL_TINT));
+    discs.pool.setXY(i, 0, POOL_BASE * POOL_ALPHA_SCALE);
   }
-  mesh.instanceMatrix.needsUpdate = true;
-  return { mesh };
+  discs.mesh.instanceMatrix.needsUpdate = true;
+  if (discs.mesh.instanceColor) discs.mesh.instanceColor.needsUpdate = true;
+  discs.pool.needsUpdate = true;
 }
 
-/** Writes this tick's intensity into the instance colours. No allocation. */
-export function updateLampPools(pools: LampPools, tick: number, seed: number, reduceMotion: boolean): void {
-  const mesh = pools.mesh;
-  for (let i = 0; i < mesh.count; i++) {
-    mesh.setColorAt(i, C.copy(TINT).multiplyScalar(poolIntensity(tick, i, seed, reduceMotion)));
+/** Writes this tick's intensity into aPool.y of the lamp instances. No allocation. */
+export function updateLampPools(discs: GroundDiscs, tick: number, seed: number, reduceMotion: boolean): void {
+  for (let i = 0; i < discs.base; i++) {
+    discs.pool.setXY(i, 0, poolIntensity(tick, i, seed, reduceMotion) * POOL_ALPHA_SCALE);
   }
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-}
-
-export function disposeLampPools(pools: LampPools): void {
-  const material = pools.mesh.material as MeshBasicMaterial;
-  pools.mesh.geometry.dispose();
-  material.map?.dispose();
-  material.dispose();
-  pools.mesh.dispose();
+  discs.pool.needsUpdate = true;
 }

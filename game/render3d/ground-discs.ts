@@ -1,7 +1,8 @@
 // Ground discs: one instanced flat circle under each actor, drawn after buildings with depth testing off so a
 // disc always shows even when a building hides part of the actor. Unlit, so fog and lights never dim it.
-// The same mesh also carries the Tracking_Spotlight pools (instances `capacity` to `2 * capacity - 1`, Spec C
-// task 9.2): one draw call. A per-instance `aPool` attribute (inner fraction, intensity) turns a pool instance
+// The same mesh also carries the Tracking_Spotlight pools (Spec C task 9.2) and the gaslamp Lamp_Pools
+// (characters-feel-world task 3.9). Instance order: lamp pools (0 to base - 1), actor discs, spotlight pools;
+// later instances draw over earlier ones. One draw call. A per-instance `aPool` attribute (inner fraction, intensity) turns a pool instance
 // into a ring that fades out; a disc instance has inner fraction -1 and stays fully opaque.
 // writeDisc writes into existing buffers only (no per-frame allocation once a colour has been seen).
 import {
@@ -25,8 +26,10 @@ const FLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 
 export type GroundDiscs = {
   mesh: InstancedMesh;
   colours: (string | null)[];
-  /** Number of disc instances; pool `k` is instance `capacity + k`. */
+  /** Number of actor disc instances; disc `i` is instance `base + i`, spotlight pool `k` is `base + capacity + k`. */
   capacity: number;
+  /** Number of lamp-pool instances at the start of the mesh (instances 0 to `base - 1`). */
+  base: number;
   /** Per-instance (inner fraction, intensity); inner fraction -1 marks a disc. */
   pool: InstancedBufferAttribute;
 };
@@ -50,8 +53,11 @@ if (vPool.x >= 0.0) {
     );
 }
 
-export function createGroundDiscs(capacity: number): GroundDiscs {
-  const total = Math.max(capacity, 1) * 2;
+/** `lampCount` lamp-pool instances are reserved at the lowest indices (filled by `createLampPools`). */
+export function createGroundDiscs(capacity: number, lampCount = 0): GroundDiscs {
+  const base = Math.max(lampCount, 0);
+  const cap = Math.max(capacity, 1);
+  const total = base + cap * 2;
   const geometry = new CircleGeometry(1, DISC_SEGMENTS);
   // transparent stays false so the mesh keeps its opaque-list place (render order 10, before the actors);
   // custom blending still blends the pool alpha. Discs write alpha 1, so they stay opaque.
@@ -75,12 +81,13 @@ export function createGroundDiscs(capacity: number): GroundDiscs {
     M.makeScale(0, 0, 0);
     mesh.setMatrixAt(i, M);
     mesh.setColorAt(i, C.set("#ffffff"));
-    pool.setXY(i, i < capacity ? -1 : 0, 0);
+    pool.setXY(i, i >= base && i < base + cap ? -1 : 0, 0);
   }
-  return { mesh, colours, capacity: Math.max(capacity, 1), pool };
+  return { mesh, colours, capacity: cap, base, pool };
 }
 
-function place(discs: GroundDiscs, index: number, x: number, z: number, diameter: number, colour: string): void {
+function place(discs: GroundDiscs, slot: number, x: number, z: number, diameter: number, colour: string): void {
+  const index = discs.base + slot;
   const r = diameter / 2;
   P.set(x, DISC_Y, z);
   S.set(r, r, 1);
@@ -111,7 +118,7 @@ export function writePool(
 ): void {
   place(discs, discs.capacity + slot, x, z, diameter, colour);
   const inner = diameter > 0 ? Math.min(discDiameter / diameter, 1) : 0;
-  discs.pool.setXY(discs.capacity + slot, inner, intensity);
+  discs.pool.setXY(discs.base + discs.capacity + slot, inner, intensity);
   discs.pool.needsUpdate = true;
 }
 

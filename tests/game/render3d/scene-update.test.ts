@@ -8,11 +8,12 @@ import { WOLFY_HEIGHT, WOODY_HEIGHT } from "../../../game/render3d/actors";
 import { WOODY_FOOTPRINT_M } from "../../../game/render3d/characters/woody";
 import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import {
-  actorScaleFactor, DISC_MAX_M, discDiameter, WOLFY_DISC_COLOUR, WOODY_DISC_COLOUR,
+  ACTOR_REFERENCE_HEIGHT_M, actorScaleFactor, DISC_MAX_M, discDiameter, WOLFY_DISC_COLOUR, WOODY_DISC_COLOUR,
 } from "../../../game/render3d/readability";
 import { applyView, buildScene, updateScene } from "../../../game/render3d/scene";
 import { MONSTER_HEIGHTS, monsterFootprint } from "../../../game/render3d/monster-rigs";
 import { MONSTER_DISC_COLOURS } from "../../../game/render3d/readability";
+import { MAX_LAG_M, normaliseAngle } from "../../../game/render3d/smooth-motion";
 import { positionToXY } from "../../../planner/maze-index";
 import type { Mesh } from "three";
 import { countScene } from "../../../game/render3d/scene-stats";
@@ -63,17 +64,23 @@ describe("updateScene", () => {
     });
   }
 
-  it(gaslampName("3D actor position equals interpolatedXY"), () => {
+  it(gaslampName("3D actor position equals interpolatedXY under Reduce_Motion and stays within MAX_LAG_M of it otherwise"), () => {
     const s = states();
     if (!s || !gaslampMaze) return;
-    const scene = buildScene(gaslampMaze);
-    for (const alpha of [0, 0.3, 1]) {
-      updateScene(scene, s.prev, s.state, alpha, false, 30);
-      for (const [which, rig] of [["woody", scene.woody], [0, scene.wolfy]] as const) {
-        const want = interpolatedXY(scene.index, s.prev, s.state, which, alpha);
-        const got = toLocal(rig.root.position);
-        expect(got.x).toBeCloseTo(want.x, 9);
-        expect(got.y).toBeCloseTo(want.y, 9);
+    for (const reduceMotion of [true, false]) {
+      const scene = buildScene(gaslampMaze);
+      for (const alpha of [0, 0.3, 1]) {
+        updateScene(scene, s.prev, s.state, alpha, reduceMotion, 30);
+        for (const [which, rig] of [["woody", scene.woody], [0, scene.wolfy]] as const) {
+          const want = interpolatedXY(scene.index, s.prev, s.state, which, alpha);
+          const got = toLocal(rig.root.position);
+          if (reduceMotion) {
+            expect(got.x).toBeCloseTo(want.x, 9);
+            expect(got.y).toBeCloseTo(want.y, 9);
+          } else {
+            expect(Math.hypot(got.x - want.x, got.y - want.y)).toBeLessThanOrEqual(MAX_LAG_M + 1e-9);
+          }
+        }
       }
     }
   });
@@ -99,7 +106,7 @@ describe("updateScene", () => {
     const wp = scene.woody.root.position;
     const fp = scene.wolfy.root.position;
     const wf = actorScaleFactor(pose, size, wp.x, wp.z, WOODY_HEIGHT, WOODY_FOOTPRINT_M);
-    const ff = actorScaleFactor(pose, size, fp.x, fp.z, WOLFY_HEIGHT, monsterFootprint(0, "active"));
+    const ff = actorScaleFactor(pose, size, fp.x, fp.z, ACTOR_REFERENCE_HEIGHT_M, monsterFootprint(0, "active"));
     expect(wf).toBeGreaterThan(1);
     expect(scene.woody.inner.scale.x).toBeCloseTo(wf, 9);
     expect(scene.wolfy.inner.scale.y).toBeCloseTo(ff, 9);
@@ -110,14 +117,14 @@ describe("updateScene", () => {
     const q = new Quaternion();
     const discs = [[wp, WOODY_FOOTPRINT_M, wf], [fp, monsterFootprint(0, "active"), ff]] as const;
     discs.forEach(([p, foot, f], i) => {
-      scene.discs.mesh.getMatrixAt(i, m);
+      scene.discs.mesh.getMatrixAt(scene.discs.base + i, m);
       m.decompose(pos, q, scl);
       // Instance matrices are Float32.
       expect(pos.x).toBeCloseTo(p.x, 3);
       expect(pos.z).toBeCloseTo(p.z, 3);
       expect(scl.x * 2).toBeCloseTo(Math.min(discDiameter(foot, f), DISC_MAX_M), 3);
     });
-    expect(scene.discs.colours.slice(0, 2)).toEqual([WOODY_DISC_COLOUR, WOLFY_DISC_COLOUR]);
+    expect(scene.discs.colours.slice(scene.discs.base, scene.discs.base + 2)).toEqual([WOODY_DISC_COLOUR, WOLFY_DISC_COLOUR]);
     expect(scene.scene.children).toContain(scene.discs.mesh);
   });
 
@@ -158,14 +165,14 @@ describe("updateScene with four monsters", () => {
     for (let i = 0; i < 4; i++) {
       const before = positionToXY(scene.index, s.prev.monsters[i]!.pos);
       const after = positionToXY(scene.index, s.state.monsters[i]!.pos);
-      expect(scene.monsters[i]!.root.rotation.y).toBeCloseTo(Math.atan2(after.y - before.y, after.x - before.x), 9);
+      expect(scene.monsters[i]!.root.rotation.y).toBeCloseTo(normaliseAngle(Math.atan2(after.y - before.y, after.x - before.x)), 9);
       const rig = scene.monsters[i]!;
       const p = rig.root.position;
       const f = actorScaleFactor(
-        scene.view!.pose, size, p.x, p.z, MONSTER_HEIGHTS[i]!, monsterFootprint(i, "active"),
+        scene.view!.pose, size, p.x, p.z, ACTOR_REFERENCE_HEIGHT_M, monsterFootprint(i, "active"),
       );
       expect(rig.inner.scale.y).toBeCloseTo(f, 9);
-      expect(scene.discs.colours[i + 1]).toBe(MONSTER_DISC_COLOURS[i]);
+      expect(scene.discs.colours[scene.discs.base + i + 1]).toBe(MONSTER_DISC_COLOURS[i]);
     }
   });
 

@@ -13,6 +13,7 @@ import {
   enterStageCleared,
   finalizeHighScore,
   tickCountdown,
+  tickDeathBeat,
   tickDenWaits,
   tickPlayingTimers,
   tickStageClear,
@@ -123,6 +124,10 @@ export function step(state: GameState, ctx: SimContext, events: readonly InputEv
       break;
     case "stageCleared":
       next = tickStageClear(s, ctx);
+      break;
+    case "deathBeat":
+      // Held: no input, no movement, no other timers.
+      next = tickDeathBeat(s, ctx);
       break;
     case "playing": {
       const played = tickPlaying(s, ctx, beatPlans);

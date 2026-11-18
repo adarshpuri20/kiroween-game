@@ -52,14 +52,14 @@ Known limits: actors are drawn in the ID frame without their pose deformation (s
 
 | Name | ID frame change |
 | --- | --- |
-| `pools` | hides `lampPools` |
+| `pools` | zeroes the lamp-pool instances (the first `discs.base` instances of `groundDiscs`) so the alpha test drops them; there is no separate `lampPools` mesh since characters-feel-world task 3.9 |
 | `pickups` | hides `treats`, `powerUps`, `powerUpFace` |
-| `discs` | hides `groundDiscs` |
+| `discs` | hides `groundDiscs` (which also hides the lamp pools and the spotlight pools) |
 | `lift` | raises `streetDetail` by 0.1 m |
 
 The cause is the ablation whose counts rise above `f4.minDetailPixels`. Everything is restored afterwards.
 
-Since task 10.3, the F4 lane-marking and crosswalk counts come from a separate ID frame rendered without `lampPools` (`metrics.ts`, `detailIds`), because a pool disc covers every marking within 14 m of a lamp. The kerb and asphalt classes and the other checks still use the main ID frame. Lane dashes are 2.0 m wide (`DASH_WIDTH_M` in `street-paint.ts`, was 0.6 m, under 1 px at play zoom).
+Since task 10.3, the F4 lane-marking and crosswalk counts come from a separate ID frame rendered without the lamp pools (the `pools` ablation, `metrics.ts`, `detailIds`), because a pool disc covers every marking within 14 m of a lamp. The kerb and asphalt classes and the other checks still use the main ID frame. Lane dashes are 2.0 m wide (`DASH_WIDTH_M` in `street-paint.ts`, was 0.6 m, under 1 px at play zoom).
 
 ## Checks
 

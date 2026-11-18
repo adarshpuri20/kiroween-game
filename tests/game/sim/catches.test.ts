@@ -119,8 +119,7 @@ describe("life loss and Tick rules (10.7 to 10.10)", () => {
   it("two normal monsters in range cost exactly one life", () => {
     const r = resolveCatches(arrange({ 0: {}, 2: {} }), ctx);
     expect(r.state.lives).toBe(2);
-    expect(r.state.screen).toBe("countdown");
-    expect(r.state.monsters.every((m) => !m.released && m.denWait === 0)).toBe(true);
+    expect(r.state.screen).toBe("deathBeat");
   });
 
   it("a frightened catch costs no life even when a normal monster is also in range", () => {

@@ -2,15 +2,29 @@
 
 ## Overview
 
-Five groups of work (C → H → M → S → W) each ending in a browser gate before the next group starts. Groups build on each other; the castle assumes the character redesigns are merged, the motion system assumes the castle exists, and so on. Every task ends with `npx tsc --noEmit` clean and `npm test` green. Every visual change includes at least one live-path `buildScene` test. Triangle and draw-call totals are reported after every geometry task.
+Groups of work in the order set by Forest (2026-11-17): **C (done), M, S, P, R, H, W**, then the final checkpoint. Each group ends with a budget gate task and a browser gate before the next group starts. Groups build on each other: motion and death (M) come first, then sound and tension (S), pickups and street clarity (P), edge wrap portals (R), the castle (H) and the world (W).
 
-Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 runs, tagged `Feature: characters-feel-world, Property N: <text>`.
+Task IDs are stable. The IDs of the first draft are kept (C = 1.x, H = 2.x, M = 3.x, S = 4.x, W = 5.x, final = 6). Tasks added by the final requirements and design use the next free numbers: new M tasks are 3.9 to 3.22, group P is task 7, group R is task 8. The file lists the groups in execution order; the Task Dependency Graph at the end is the authority for the order of tasks.
+
+### Definition of done (every task)
+
+- `npx tsc --noEmit` is clean and the full `npm test` is green.
+- Every geometry task reports the per-tier totals (High, Medium, Low) of draw calls and triangles. Cap: 80 calls and 250,000 triangles at every tier; High target at most 78 calls. If a cap would be exceeded, stop and report; never raise the cap.
+- Every visual change has a live-path `buildScene` test that asserts the new geometry or material is in the scene graph.
+- Scratch probes live only under `_to_delete/` (gitignored) and are listed in the task report.
+- Frame checks FC1 to FC5 are marked "pending browser check"; Claude measures them at the browser gate.
+- Property tests use `propConfig` from `tests/support/prop-config.ts`, at least 100 runs, tagged `Feature: characters-feel-world, Property N: <text>` with the property number from `design.md`.
+- No `Math.random()` in new logic (use `hash32` from `prng.ts`); no file over about 300 lines; shell commands run separately (PowerShell rejects `&&`).
+
+### Group budget gate (every group's last task)
+
+Run `npm run build` and `npm run check:bundle`; record the exact total gzip size. Report per-tier calls and triangles. End with "Browser gate <group>: stop here; Claude runs the frame checks before the next group starts."
 
 ---
 
 ## Tasks
 
-- [ ] 1. Group C: Characters
+- [x] 1. Group C: Characters
 
   - [x] 1.1 Fix the two red tests (C.1)
     - In `tests/game/render3d/footprint-table.test.ts`: update the expected Drac active footprint from `9.0` to `10.5`. Record old value `9.0` and new value `10.5` in the task report.
@@ -19,7 +33,7 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit`. Must be clean.
     - _Requirements: 3.3, 5.1, 5.2, 5.3_
 
-  - [-] 1.2 Drac full redesign (C.2)
+  - [x] 1.2 Drac full redesign (C.2)
     - Rewrite `game/render3d/characters/drac.ts` as a gaunt humanoid vampire. Remove the bell-shaped lathe body entirely.
     - New active form: narrow head sphere `#f0eaf8` at ~y 20 m; widow's-peak dark blob `#1a0929`; two high-collar CONE lathe parts `#5020a0` rising above the shoulder line, one each side; slim capsule torso `#3a1060`; two coat panels (lathe with taper profile `[[1,0],[0.9,0.3],[0.7,1]]`) `#1a0040` hanging from the torso base and flaring at the hem — left and right panels with a gap between them (not a closed bell); two slim LIMB arm lathe parts `#3a1060` with `frontCue: true`; two CONE fang parts `#f8f4ff`; two `glowEye` calls, violet `#cc44ff`.
     - Total footprint of coat panels must stay within `FOOTPRINT_M[1].active = 10.5 m`. Height stays at `HEIGHTS_M[1] = 24 m`.
@@ -31,13 +45,13 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 1.10, 3.2, 5.1_
 
-  - [~] 1.3 Write property test for Drac front/back IoU (C.2)
-    - **Property 14: Drac front/back silhouette IoU ≤ 0.35 (the high collar and arm positions enforce front/back asymmetry)**
-    - **Validates: Requirements 1.1, 5.2**
-    - Use `propConfig("Feature: characters-feel-world, Property 14: Drac front/back silhouette IoU ≤ 0.35")`, ≥ 100 runs.
-    - _Requirements: 1.10, 5.2_
+  - [x] 1.3 Write property test for Drac front/back IoU (C.2)
+    - **Property 14: Drac front/back silhouette IoU ≤ 0.90 (accepted by Forest at gate C; the high collar and arm positions give front/back asymmetry)**
+    - **Validates: Requirements 1.10, 1.12**
+    - Use `propConfig("Feature: characters-feel-world, Property 14: Drac front/back silhouette IoU ≤ 0.90")`, ≥ 100 runs.
+    - _Requirements: 1.10, 1.12, 5.2_
 
-  - [-] 1.4 Wolfy redesign (C.3)
+  - [x] 1.4 Wolfy redesign (C.3)
     - Modify `game/render3d/characters/wolfy.ts`.
     - Colour update: `WOLFY_COLOURS.fur` → `#8c2800`; `WOLFY_COLOURS.furDark` → `#4a1200`. Do NOT change glowing eye colour (`#b8f53c`). Hue must remain in the red-amber family (HSL hue 10°–40°).
     - Remove `scarf`, `scarfTailLeft`, and `scarfTailRight` parts from `WOLFY_ACTIVE`.
@@ -50,13 +64,13 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 1.1, 2.1, 2.2, 2.3_
 
-  - [~] 1.5 Write property test for Wolfy–Woody silhouette distinction (C.3)
-    - **Property 13: Mask_IoU(Wolfy active, Woody active) ≤ 0.35; Wolfy HSL lightness ≤ 0.35; Woody HSL lightness ≥ 0.60**
+  - [x] 1.5 Write property test for Wolfy–Woody silhouette distinction (C.3)
+    - **Property 13: Mask_IoU(Wolfy active, Woody active) ≤ 0.35 on the side views (east, west) and ≤ 0.8 on the north and south views; Wolfy HSL lightness ≤ 0.45 (measured: no red-amber colour at or below 0.35 reaches FC5); Woody HSL lightness ≥ 0.60**
     - **Validates: Requirements 2.1, 2.2**
-    - Use `propConfig("Feature: characters-feel-world, Property 13: Wolfy–Woody IoU ≤ 0.35, lightness separation")`, ≥ 100 runs.
+    - Use `propConfig("Feature: characters-feel-world, Property 13: Wolfy–Woody IoU (side ≤ 0.35, north/south ≤ 0.8), Wolfy lightness ≤ 0.45")`, ≥ 100 runs.
     - _Requirements: 2.1, 2.2, 2.3_
 
-  - [-] 1.6 Mummie redesign (C.4)
+  - [x] 1.6 Mummie redesign (C.4)
     - Modify `game/render3d/characters/mummie.ts`.
     - Colour: `SAND` → `#c8a84b`; `BANDC` → `#8a6a20`; eye glow colour → `#ffb347` (amber).
     - Add trailing wrap parts using LIMB lathe profile: `wrapLeft` at `pos: [-3.5, 9.0, -1.5]`, `size: [0.4, 8, 0.4]`, `rot: [-0.3, 0.1, 0]`, `outline: false`, `accent: true`; `wrapRight` at `pos: [3.2, 11.0, -1.2]`, `size: [0.4, 9, 0.4]`, `rot: [0.2, -0.1, 0]`, `outline: false`, `accent: true`.
@@ -66,7 +80,7 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 1.1, 1.5_
 
-  - [-] 1.7 Franky redesign (C.5)
+  - [x] 1.7 Franky redesign (C.5)
     - Modify `game/render3d/characters/franky.ts`. Keep `BLUE = "#3f7bff"` (Forest-approved electric-blue). Do NOT recolour body.
     - Wider shoulders: arm x positions from ±4.2 → ±5.0; arm `size[0]` from 1.35 → 1.6.
     - Neck bolts: add `boltLeft` SPINDLE lathe at `pos: [-2.4, 15.5, 0]`, `size: [0.6, 2.8, 0.6]`, `rot: [0, 0, 0.26]`, colour `#10244f`; add mirrored `boltRight`; add `boltTipLeft` / `boltTipRight` bloom spheres at bolt tops, `size: [0.4, 0.4, 0.4]`, `bloom: true`, colour `#9fe0ff`.
@@ -76,7 +90,7 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 1.1, 1.5_
 
-  - [ ] 1.8 Woody refinement (C.6)
+  - [x] 1.8 Woody refinement (C.6)
     - Modify `game/render3d/characters/woody.ts`.
     - Head forward: `head` `pos[0]` from 6.2 → 6.7.
     - Body elongated: body `size` from `[6.4, 11, 6.4]` → `[5.8, 12, 5.8]`.
@@ -86,7 +100,7 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 1.9, 2.1_
 
-  - [~] 1.9 Animation system (C.7)
+  - [x] 1.9 Animation system (C.7)
     - Create `game/render3d/characters/anim.ts` (< 300 lines).
     - Export: `BoneDelta`, `PoseDelta`, `IDLE_PERIOD_TICKS = 90`, `RUN_PERIOD_TICKS = 20`.
     - Implement `idlePose(tick, slot, reduceMotion)`: sine breathing wobble on body bone (`rz ± 0.04`), ear sway for monsters with ear rigs. Slot offset `slot * 7` ticks to desynchronise characters.
@@ -99,13 +113,13 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-  - [~] 1.10 Write property test for animation functions (C.7)
+  - [x] 1.10 Write property test for animation functions (C.7)
     - **Property 5: idlePose, runPose, chaseLean, caughtPose return `{ boneDeltas: {} }` for any inputs when reduceMotion is true; chaseLean output rz is monotone non-decreasing in speed magnitude**
     - **Validates: Requirements 4.4, 6.2, 6.5**
     - Use `propConfig("Feature: characters-feel-world, Property 5: animation returns empty delta under Reduce_Motion")`, ≥ 100 runs.
     - _Requirements: 4.4_
 
-  - [~] 1.11 C group budget gate and build report (C.8)
+  - [x] 1.11 C group budget gate and build report (C.8)
     - Run budget tests. Report exact triangle and draw-call totals per tier (High, Medium, Low).
     - Run `npm run build` then `npm run check:bundle`; record exact total gzip size.
     - Confirm all frame checks are marked "pending browser check".
@@ -114,29 +128,407 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - **Browser gate C: stop here. Claude runs FC1–FC5 at all tiers and a pixel-diff before group H begins.**
     - _Requirements: 14.1, 14.2, 14.3, 14.4_
 
-- [ ] 2. Group H: Castle and leap arcs
+- [x] 3. Group M: Motion and death (order: gate-C follow-ups, M0, M1, M2, M4, M5, M3, gate)
 
-  - [~] 2.1 Castle placement (H.1)
+  - [x] 3.9 Gate-C follow-up (a): merge `lampPools` into `groundDiscs`
+    - Modify `game/render3d/ground-discs.ts` and `game/render3d/lamp-pools.ts` as in design "Frame budget, Merge". Lamp pools become the lowest-index instances of the `groundDiscs` mesh; `GroundDiscs` gains a `base` field (the lamp count) and `place()` adds it so existing `writeDisc` and `writePool` callers keep their indices. The merged mesh stays `depthTest: false`, `layers.mask = MAIN`.
+    - `updateLampPools` writes the flicker into `aPool.y` (`aPool = (0, intensity)`) and keeps the instance colour `POOL_TINT`. Remove the pool `DataTexture`, its material and the separate `lampPools` mesh.
+    - Tune the `aPool.y` scale factor so the pool centre luminance matches the old additive look; record the factor.
+    - Update the budget tests and every pinned call count: High 79 → 78, Medium 64 → 63, Low 36 → 35. Triangles stay unchanged (High 188,756; Medium 160,616; Low 92,456). Record old and new values of each pinned entry.
+    - Add a live-path `buildScene` test: no separate `lampPools` mesh; the `groundDiscs` instance count equals lamps plus actor discs plus spotlight pools; lamp instances come first.
+    - Report per-tier totals. Mark frame checks "pending browser check" (the pool look is compared at gate M).
+    - _Requirements: 14.3, 14.4, 14.5, 14.6_
+
+  - [x] 3.10 Gate-C follow-up (b): Wolfy colour toward red
+    - Modify `game/render3d/characters/wolfy.ts`: shift the fur about 10° to 15° redder than `#e06900`, target near `#d0400c`. Hue 5° to 30°, HSL lightness ≤ 0.45, visibly redder than pumpkin orange (hue about 28° to 33°). Keep `furDark` consistent, do not change the glowing eye colour, keep the part list.
+    - Verify with the CPU contrast tests that the Wolfy FC5 ratio is at least 3.3 (gate C measured 3.28); if `#d0400c` falls short, adjust the lightness within 0.45 and the hue within 5° to 30° until the ratio is at least 3.3, and record the final colour and ratio.
+    - Update the pinned hashes and tests on purpose (`tests/game/render3d/characters/rig-hashes.test.ts` Wolfy hash, Wolfy colour tests, the silhouette and readability tests). Record old and new values.
+    - Confirm the Wolfy–Woody Mask_IoU limits (side ≤ 0.35, north/south ≤ 0.8) still hold.
+    - Add a live-path `buildScene` test asserting the Wolfy fur colour in the scene graph.
+    - _Requirements: 2.2, 2.3, 3.2_
+
+  - [x] 3.11 M0 bigger characters
+    - Add `ACTOR_SIZE_FACTOR` (common factor between 1.4 and 1.6, default 1.5) in `game/render3d/readability.ts`. `wantedActorScale` uses `ACTOR_TARGET_PX * ACTOR_SIZE_FACTOR`; `MAX_ACTOR_SCALE` becomes `4.5 * ACTOR_SIZE_FACTOR`. Do not edit part lists. Camera pose, fit and the whole-maze-visible rule are untouched. Sim catch distance and eat window are untouched (render-only).
+    - Choose the factor by a test: at the Gaslamp fit and the two test viewports (1536x864 and 1920x1080), `wanted scale * footprint` for every actor and form must be at most `ACTOR_FOOTPRINT_CAP_M` (28 m, from `city/strip.ts`) and the per-actor footprint cap must never bind. Pick the largest value in [1.4, 1.6] that satisfies it. **If no factor of at least 1.4 fits, stop and report to Forest; do not shrink one actor alone.**
+    - In `game/render3d/footprint-table.ts` add scaled exports (`scaledHeightM`, `scaledFootprintM`) next to the model-scale table; update `tests/game/render3d/footprint-table.test.ts` to pin the factor and the scaled values. Record the old and new value of every changed entry in the task report.
+    - Check what scales with the factor: ground disc diameter (`DISC_MAX_M = 25 m` clamp, discs stay inside the slab margin), Tracking_Spotlight pool size (FC4 ≤ 2% by CPU estimate), contact blobs.
+    - Re-check, by tests: FC5 ≥ 3.3 for every actor at every tier by the CPU contrast tests, Wolfy–Woody Mask_IoU limits, Drac front/back IoU ≤ 0.90, each actor ≤ 4,000 triangles, every tier within budget (High ≤ 78 calls).
+    - Measure the actor screen height in px at both test viewports, before and after; the after value must be at least 1.4 times the gate-C value. Record both in the task report.
+    - Add a live-path `buildScene` test asserting the scaled actors in the scene graph.
+    - Report per-tier totals. Mark frame checks "pending browser check".
+    - _Requirements: 31.1, 31.2, 31.3, 31.4, 31.5, 31.6, 31.7_
+
+  - [x] 3.12 Write property test for scaled actors (M0)
+    - **Property 21: Scaled actors stay inside the corridor: for every actor and form at the Gaslamp fit and the test viewports, `scale * footprint` with `ACTOR_SIZE_FACTOR` is at most 28 m, the factor is the same for all actors, and the screen height is at least 1.4 times the gate-C value**
+    - **Validates: Requirements 31.1, 31.2, 31.6**
+    - Use `propConfig("Feature: characters-feel-world, Property 21: scaled actors stay inside the corridor")`, ≥ 100 runs.
+    - _Requirements: 31.1, 31.2, 31.6_
+
+  - [x] 3.1 Smooth facing and motion state (M1)
+    - Create `game/render3d/smooth-motion.ts` (< 200 lines, no Three.js imports). Export `Vec2`, constants `YAW_TAU_S = 0.03`, `MAX_YAW_RATE = 14.66` (rad/s), `POS_TAU_S = 0.05`, `MAX_LAG_M = 2`, `SNAP_DT_S = 0.25`, `SNAP_JUMP_M = 20`, type `ActorMotion`, `createMotion()`, `smoothFacing(prev, target, dtSec, reduceMotion)` and `stepMotion(m, p, targetYaw, tSec, epoch, reduceMotion)` (see design M1 and M2).
+    - `smoothFacing`: shortest signed angle, 180° tie breaks counter-clockwise (deterministic); step `d * (1 - exp(-dt / YAW_TAU_S))` limited to `MAX_YAW_RATE * dt`; result normalised to `[0, 2π)`; non-finite or negative `dt` returns the input unchanged; under Reduce_Motion returns `target` normalised.
+    - `stepMotion` (yaw part here, position added in 3.3): snaps when not `ready`, the `resetEpoch` differs, the sim position moved more than `SNAP_JUMP_M`, or the frame gap exceeds `SNAP_DT_S`; returns the state unchanged when `tSec - lastT <= 0`; snaps every frame under Reduce_Motion.
+    - Wire into `scene.ts`: `SceneHandle.facing` is replaced by `motion: ActorMotion[]` (Woody, then monsters). `updateScene` computes `tSec = (state.tick + alpha) / config.tickRate`, calls `stepMotion` and writes `root.rotation.y`. Keep `facing.woody` and `facing.wolfy` written because other code reads them. `nextFacing` stays as the pure target-yaw function.
+    - Add unit tests: a 90° turn at 60 fps reaches within 5° in ≤ 150 ms; `dt = 0` returns prev; Reduce_Motion returns target; 180° tie-break is deterministic; every per-frame step ≤ 15°.
+    - Add a live-path `buildScene` test that `updateScene` writes the smoothed yaw to the actor root.
+    - _Requirements: 6.1, 6.2, 6.4_
+
+  - [x] 3.2 Write property test for smoothFacing (M1)
+    - **Property 2: smoothFacing output ∈ [0, 2π); angular distance to target does not increase (strictly decreases unless already equal); instant snap under Reduce_Motion**
+    - **Validates: Requirements 6.1, 6.2**
+    - Use `propConfig("Feature: characters-feel-world, Property 2: smoothFacing convergence and bounds")`, ≥ 100 runs.
+    - _Requirements: 6.1, 6.2_
+
+  - [x] 3.13 Write property test for the yaw rate cap (M1)
+    - **Property 15: Yaw rate cap: for any prev, target and dtSec in (0, 1/60 + 0.0012] the angular change is at most 15°; a 90° turn at a fixed 60 fps step reaches within 5° of the target in at most 9 frames (150 ms)**
+    - **Validates: Requirements 6.1, 23.3, 23.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 15: yaw rate cap")`, ≥ 100 runs.
+    - _Requirements: 6.1, 23.3, 23.5_
+
+  - [x] 3.3 Arc cornering by position follower (M2)
+    - Add `smoothPosition(q, p, dtSec, reduceMotion)` to `game/render3d/smooth-motion.ts`: first-order follower `q += (p - q) * (1 - exp(-dt / POS_TAU_S))`, offset `p - q` clamped to `MAX_LAG_M`; Reduce_Motion returns `p`; non-finite or negative `dt` returns `q`. Extend `stepMotion` to smooth `x` and `z` with it, snapping on the same conditions as the yaw.
+    - `scene.ts`: discs, contact blobs, silhouettes, `h.actors[]` and the leg-phase distance read the smoothed position. Sim positions, collision and catch logic are not changed.
+    - Add a test: at the catch tick the render separation is at most the sim catch distance plus 4 m (2 × `MAX_LAG_M`); a bone disappears at most 2 m before rendered Woody reaches it.
+    - Add a live-path `buildScene` test: after `updateScene` through a junction, the actor root position equals the smoothed position and is within `MAX_LAG_M` of the sim position.
+    - _Requirements: 6.3, 6.4, 6.5_
+
+  - [x] 3.4 Write property test for smoothPosition (M2)
+    - **Property 3: smoothPosition is no farther from the sim position than the input and stays within MAX_LAG_M; Reduce_Motion returns the sim position exactly**
+    - **Validates: Requirements 6.3, 6.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 3: smooth position snap and bounded lag")`, ≥ 100 runs.
+    - _Requirements: 6.3, 6.5_
+
+  - [x] 3.14 Write property test for motion state jumps (M1, M2)
+    - **Property 16: stepMotion never smooths across a jump: a different resetEpoch, a sim move over SNAP_JUMP_M, a frame gap over SNAP_DT_S, or a state that is not ready returns exactly the target position and yaw; `tSec - lastT <= 0` returns the state unchanged**
+    - **Validates: Requirements 6.2, 6.4, 6.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 16: motion state never smooths across a jump")`, ≥ 100 runs.
+    - _Requirements: 6.2, 6.4, 6.5_
+
+  - [x] 3.15 Walk cycle driven by distance with eased gait envelope (M4)
+    - Modify `game/render3d/characters/anim-rig.ts` and `anim.ts` as in design M4. `advanceTravel` takes the actor factor and divides by `STRIDE_M * factor` (model stride 10 m at scale 1); steps above `MAX_STEP_M` (20 m) add nothing. Phase never resets at a turn.
+    - Add a per-actor `gait` blend in [0, 1]: `gait += (target - gait) * (1 - exp(-dt / GAIT_TAU_S))`, `GAIT_TAU_S = 0.08`, target 1 when moving and not in the den, else 0. Leg swing amplitude is multiplied by `gait`; the idle delta by `1 - gait`. Speed comes from the smoothed render displacement over the frame time, not the per-tick delta. `PoseInput` gains `factor`, `dt` and `gait`.
+    - Under Reduce_Motion `advanceTravel` adds no distance and `gait` is held at 0.
+    - Wire the factor, frame time and gait into `scene.ts`. Update the existing anim-rig stride tests for the factor.
+    - Add a test that moves an actor at two different frame rates (30 and 60 fps) over the same distance and asserts the same gait phase within 1e-6 cycles.
+    - Add a live-path `buildScene` test: Woody's leg bone rotation changes with distance travelled and is held fixed under Reduce_Motion.
+    - _Requirements: 22.1, 22.2, 22.3, 22.5, 22.6_
+
+  - [x] 3.16 Digitigrade Wolfy legs (M4)
+    - Modify `game/render3d/characters/wolfy.ts`: replace each straight lathe `leg()` with three parts sharing the same rig kind and hip pivot `[-1, 8]`: a thigh angled forward and down, a shin angled back from the hock (backward bend), and a short foot pointing to +x on the toes. Legs stay at `z = ±1.8`, inside the arm width that sets the footprint, and below the 22 m height. Frightened and den forms unchanged.
+    - Update on purpose: the pinned Wolfy hash in `rig-hashes.test.ts` (Woody, Mummie and Franky hashes stay), `wolfy.test.ts` (leg part names and the hock bend), and check that `footprint-table.test.ts` Wolfy footprint and height stay as pinned.
+    - Record Wolfy triangles before and after; the actor stays at or below 4,000. Confirm the Wolfy–Woody IoU limits and FC5 ≥ 3.3 by the CPU tests.
+    - Add a live-path `buildScene` test asserting the hock parts are present and the shin is angled backward.
+    - Report per-tier totals. Mark frame checks "pending browser check".
+    - _Requirements: 1.13, 22.4, 31.5_
+
+  - [x] 3.17 Write property test for gait phase by distance (M4)
+    - **Property 17: Gait phase follows distance, not frame rate: for any polyline path, stride factor and two frame rates the phase is the same within 1e-6 cycles and equals path length / (STRIDE_M * factor); steps over MAX_STEP_M add nothing**
+    - **Validates: Requirements 22.1, 22.6**
+    - Use `propConfig("Feature: characters-feel-world, Property 17: gait phase follows distance, not frame rate")`, ≥ 100 runs.
+    - _Requirements: 22.1, 22.6_
+
+  - [x] 3.18 Write property test for gait continuity through turns (M4)
+    - **Property 18: Gait continuity through turns: the phase is non-decreasing, never resets, and its per-frame increase is at most the largest per-frame render step divided by the stride**
+    - **Validates: Requirements 22.2, 22.3**
+    - Use `propConfig("Feature: characters-feel-world, Property 18: gait continuity through turns")`, ≥ 100 runs. Uses the turn sampler of task 3.20 if it exists; otherwise a local sampler that 3.20 reuses.
+    - _Requirements: 22.2, 22.3_
+
+  - [x] 3.19 Write property test for the gait blend (M4)
+    - **Property 19: Gait blend stays in [0, 1] and moves at most 1 - exp(-dt / GAIT_TAU_S) of the remaining gap per frame; with Reduce_Motion the phase does not advance and the blend is 0**
+    - **Validates: Requirements 22.2, 22.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 19: gait blend bounds and Reduce_Motion")`, ≥ 100 runs.
+    - _Requirements: 22.2, 22.5_
+
+  - [x] 3.20 Measured turning smoothness: sampler and tests (M5)
+    - Create `tests/support/turn-sampler.ts` (pure). Build a sim path of 40 m along one axis then an exit leg for four junction types: left, right, U-turn and T. Move at each actor's configured speed (Woody, Wolfy, Drac, Mummie, Franky), step the sim at `tickRate`, render at 60 fps with the same `alpha` interpolation, and call the same `stepMotion` and `advanceTravel` that `scene.ts` calls, through a small shared helper so the sampler cannot drift from the scene code. Return one Turn_Sample per frame: yaw, position, gait phase.
+    - Add `tests/game/render3d/turn-smoothness.test.ts`, per actor and junction: per-frame yaw step ≤ 15°; per-frame change of render-path direction ≤ 25° (the bound the design sets; analytic worst case about 22°); after a 90° heading change the yaw is within 5° of the target in ≤ 150 ms; for a U-turn within 260 ms (design exception: a 180° turn cannot meet 150 ms under the 15° per-frame limit; record it for Forest); under Reduce_Motion yaw and position equal the target in the first frame; the gait phase is non-decreasing and its per-frame increase is at most `maxStep / stride`.
+    - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6_
+
+  - [x] 3.21 Write property test for turn smoothness (M5)
+    - **Property 20: Turn smoothness across actors and junctions: for any actor, junction type and speed in the actor's configured range, 60 fps Turn_Samples have per-frame yaw step ≤ 15° and per-frame render-path direction change ≤ 25°; after a 90° heading change yaw is within 5° of the target within 150 ms (U-turn 260 ms); under Reduce_Motion the first frame matches the target**
+    - **Validates: Requirements 23.2, 23.3, 23.4, 23.5, 23.6**
+    - Use `propConfig("Feature: characters-feel-world, Property 20: turn smoothness across actors and junctions")`, ≥ 100 runs.
+    - _Requirements: 23.2, 23.3, 23.4, 23.5, 23.6_
+
+  - [x] 3.22 Live-path turn smoothness check (M5)
+    - Add a `buildScene` test on the Gaslamp preset: run `updateScene` at 60 fps through a real junction turn and assert that every actor's `root.rotation.y` changes by at most 15° per frame and every `root.position` step is at most the sim speed times the frame time plus a small tolerance.
+    - Record the largest per-frame yaw step and path-direction change in the task report (for the Measured results table).
+    - _Requirements: 23.2, 23.3, 23.4_
+
+  - [x] 3.5 Death beat sim state (M3)
+    - Modify `game/sim/state.ts`: add `"deathBeat"` to the `Screen` union; add `deathBeat: number` to `Timers`; initialise to `0` in `createRound` and `resetPositions`.
+    - Modify `game/config.ts`: add `seconds.deathBeat: 1.0` to `DEFAULT_CONFIG.seconds`; it must not exceed `countdownStep * countdownSteps`.
+    - Modify `game/sim/screens.ts`:
+      - `loseLife()`: with lives left after the decrement, keep positions frozen and enter `screen: "deathBeat"` with `timers.deathBeat = ticks(config, config.seconds.deathBeat)` (instead of calling `resetPositions` immediately). With no lives left, go straight to `"gameOver"` (unchanged).
+      - Add `tickDeathBeat(state, ctx): GameState`: decrements `deathBeat` by 1 each tick; at 0 with lives > 0 calls `resetPositions` and sets `timers.countdown = countdownTicks - ticks(deathBeat)` so the countdown shows 2 then 1 and the total from catch to control equals today's; at 0 with lives = 0 sets `screen: "gameOver"`. Other screens return the state unchanged.
+    - `step.ts` handles `"deathBeat"` like the other held screens (no player input, no monster movement).
+    - Update all existing screen-state tests for the new `deathBeat` timer field. Add a test that compares the catch-to-control tick count with the value before the change (recorded in the task report).
+    - Nothing else in the sim changes: `release.ts`, `monster-state.ts`, the `Maze` type, maze-core tests and the MCP planner view are untouched.
+    - _Requirements: 7.1, 7.3, 7.4, 7.5, 7.6_
+
+  - [x] 3.6 Write property test for death beat state machine (M3)
+    - **Property 4: tickDeathBeat decrements the timer by 1 each tick; at 0 with lives > 0 enters the countdown with timers.countdown equal to the full countdown minus the death beat ticks; at 0 with lives = 0 enters gameOver**
+    - **Validates: Requirements 7.1, 7.3, 7.4, 7.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 4: death beat state machine")`, ≥ 100 runs.
+    - _Requirements: 7.1, 7.3, 7.4, 7.5_
+
+  - [x] 3.7 Death beat renderer and HUD (M3)
+    - Modify `scene.ts` (and the renderer entry point): during `screen === "deathBeat"`: freeze all actor render positions (bypass the follower; show the last sim tick state); apply `caughtPose(deathBeatPhase, reduceMotion)` to Woody's rig, with `deathBeatPhase` derived from `timers.deathBeat` progress; set grade pass uniforms `greyAmount = 1.0`, `vignetteAlpha = 0.6` (existing grade pass, no new render target); hit-stop of a few frames at the start, never longer than 150 ms; camera nudge ±0.5 m for 2 frames at tick 0 (skip under Reduce_Motion).
+    - HUD text: large centred "Respawning in 3" during the beat, then the existing countdown shows 2 and 1 (`countdownNumber()`). On `screen === "gameOver"` show the original banner "The hunt is over." with no extra wait.
+    - Under Reduce_Motion: no hit-stop, no greyscale transition, no nudge, no flash; the respawn text and the defeat banner still show.
+    - Announcer and sounds for these events belong to group S.
+    - Add a live-path test: set the sim state to `deathBeat`, call the render update, assert the vignette uniform equals the dark value and Woody's rig shows the caught pose; and that Reduce_Motion leaves the grade unchanged.
+    - _Requirements: 7.1, 7.2, 7.5, 7.6_
+
+  - [x] 3.23 Shape-language pass (Forest 19:20)
+    - Source: Forest 2026-11-17 19:20, verbatim "It's not about being big and wide, more so on lean and shapes are very distinguishable like league of legends." (`docs/spec-inputs/characters-feel-world_input_2026.11.16.1640.md`, "Forest's clarification (2026-11-17 19:20)"; `.kiro/steering/look-and-feel.md`, "Shape language").
+    - Keep the 3.11 result: `ACTOR_SIZE_FACTOR` 1.4, the slimmer forms and the frozen footprint table. Never widen a character to win screen area: no active, frightened or den footprint may grow beyond its 3.11 value.
+    - Rework the part lists so each character reads as a solid black silhouette at gameplay zoom (squint test):
+      - Woody: rounded and soft (circles), compact and friendly.
+      - Wolfy: a hunched forward wedge (triangles) with pointed ears, long snout, long arms ending in claws, digitigrade legs (from 3.16).
+      - Drac: a tall thin vertical spike flaring at the cape hem (narrow top, sharp shoulders, wide hem).
+      - Mummie: a lean, stiff upright column with an asymmetric tilt and trailing wrap ends that break the outline.
+      - Franky: a square blocky brute (rectangles) with broad flat shoulders, small head, heavy arms, lean through the legs.
+    - Each character keeps one signature feature that survives at small size: Woody's round head and ears, Wolfy's ears and claws, Drac's cape flare, Mummie's trailing wraps, Franky's square shoulders and bolts. Add a test per character that the signature parts exist and sit where they read (for example above a height fraction or outside the body outline).
+    - Add an all-pairs silhouette Mask_IoU test over every pair of the five characters (active form), with side views (east, west) <= 0.35 and north/south <= 0.8, using the silhouette helpers in `tests/support/silhouette.ts`. Report the worst pair per view.
+    - Re-check: FC5 / CPU contrast >= 3.0 for every actor (gate floor; Wolfy's 3.1 test may stay); Drac front/back IoU <= 0.90; each actor <= 4,000 triangles; every tier within 80 calls and 250,000 triangles with High <= 78.
+    - Update pinned geometry hashes and form tests on purpose; record old and new values in the task report.
+    - Add a live-path `buildScene` test that the reworked part lists are in the built rigs (signature parts present in each built geometry).
+    - Definition of done as in the header: `npx tsc --noEmit` clean, full `npm test` green, per-tier totals reported, scratch only under `_to_delete/` (listed), frame checks "pending browser check".
+    - _Requirements: 1.1, 1.8, 1.9, 2.1, 3.2, 31.5_
+
+  - [x] 3.8 M group budget gate and browser gate (M)
+    - Run the budget tests. Report exact per-tier totals (High, Medium, Low) of calls and triangles; High must be at most 78 calls (cap 80 calls and 250,000 triangles at every tier).
+    - Run `npm run build`, then `npm run check:bundle`; record the exact total gzip size.
+    - Fill the M rows of the Measured results table in `design.md` (Wolfy colour and hue, `ACTOR_SIZE_FACTOR`, actor screen heights before and after, Wolfy triangles before and after, yaw and path-direction maxima, catch-to-control ticks, per-tier totals after the merge). List every file placed in `_to_delete/`.
+    - Confirm all frame checks are marked "pending browser check". Run `npx tsc --noEmit` and `npm test`.
+    - **Browser gate M: stop here; Claude runs the frame checks before the next group starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2_
+
+- [ ] 7. Group P: Pickups and street clarity (starts after gate S; order: P2 investigation, P2 shadow rule, P2 bones on the path, P1, P3, gate)
+
+  - [ ] 7.1 P2 investigation test and report (no production change)
+    - Add `tests/game/sim/treat-walk.prop.test.ts`: for the Gaslamp maze and fast-check synthetic mazes (`tests/support/synthetic-maze.ts`), for every corridor with treats and each direction, place Woody next to a corridor end (`dir` toward the other end), call `advanceWoody` with random per-tick budgets summing to the corridor length, and assert every treat on the corridor is marked eaten. Second case: start mid-corridor, move a random distance, reverse through `applyEvents`, and assert every treat between the reversal point and the far end is eaten. Expected to pass; if it fails on any maze, fix the sim first and report.
+    - Write the investigation report to `docs/` (for example `docs/p2-bones-investigation.md`; do not edit `docs/kiro-usage-log.md`): the cause table from design P2 (seven causes, each supported or not, with code evidence), the probe result for the parallel corridors on the Gaslamp preset (ids and 77.8 m / 77.6 m, about 15.6 m apart), and the measured pixel offset of the bone hover (`projectToCanvas`, 2.2 m times scale) at 1536x864 and 1920x1080. Record the fix (task 7.2). Note that the up-to-2 m render lag from M2 is a smoothing effect, not an eating failure.
+    - _Requirements: 25.2, 25.4, 25.5_
+
+  - [ ] 7.2 Shadow rule: one bone row per street (P2, maze-core)
+    - Create `maze/shadow.ts`: `SHADOW_MAX_GAP_M = 21`, `SHADOW_MIN_SHARE = 0.6`, `SHADOW_SAMPLE_M = 4`, `shadowedCorridors(corridors): ReadonlySet<string>` (visit by length descending then ID; a corridor not yet shadowed shadows later corridors that share no junction and have at least 60% of their samples, every 4 m with at least 3, within 21 m of it; bounding-box test skips far pairs; the result is independent of input order).
+    - Modify `maze/treats.ts`: `placeTreats(corridors, spacing, skip?)` places no treat on a corridor in `skip`. Modify `maze/generate.ts` to pass `shadowedCorridors(corridors)`. Both corridors stay walkable and keep their dashes.
+    - Update on purpose the existing maze-core and preset tests that assert "a treat on every corridor longer than the spacing" or the Gaslamp bone count (475 before; record the new count, estimate about 469). Unit tests of `treatDistances` and `placeTreats` without `skip` stay as they are.
+    - Task report: list every maze-core rule that changes (treat placement) and state "no rule changed" for the rest (way selection, clipping, projection, graph build, merge, dissolve, components, corridor ids, Puppy_Start and Den choice, power-up placement, neighbourhood id, seed handling). The `GENERATOR_VERSION` bump to `1.1.0` lands in task 8.5.
+    - Add unit tests on the Gaslamp preset (the two parallel corridors: only the longer carries treats) and two synthetic mazes.
+    - _Requirements: 25.3, 25.4, 25.5, 29.4, 29.6_
+
+  - [ ] 7.3 Write property test for one bone row per street (P2)
+    - **Property 26: One bone row per street: no two corridors that share no junction and run within 21 m of each other over at least 60% of the shorter one both carry treats; `shadowedCorridors` gives the same set for any ordering; the corridor kept is the longer one (smaller ID on a tie)**
+    - **Validates: Requirements 25.3, 25.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 26: one bone row per street")`, ≥ 100 runs.
+    - _Requirements: 25.3, 25.5_
+
+  - [ ] 7.4 Write property tests for bones on the path (P2)
+    - **Property 24: Bones lie on the Pickup_Line: for any generated maze (Gaslamp included) the plane position of every treat via `positionToXY` is within 1 mm of its corridor polyline; the render hover changes only the vertical coordinate**
+    - **Validates: Requirements 25.1, 25.3, 25.5**
+    - **Property 25: Walking a street eats every bone on it (extend the test of task 7.1 to the post-shadow mazes; the property statement is in design.md)**
+    - **Validates: Requirements 25.2, 25.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 24: bones lie on the Pickup_Line")` and `propConfig("Feature: characters-feel-world, Property 25: walking a street eats every bone on it")`, ≥ 100 runs each. Cover the Gaslamp preset and at least two other mazes.
+    - Add a live-path `buildScene` test: every rendered Bone instance position equals a position Woody passes through (plane position on the corridor polyline).
+    - _Requirements: 25.1, 25.2, 25.3, 25.5_
+
+  - [ ] 7.5 P1 dash and crosswalk placement away from bones
+    - Modify `game/render3d/city/street-paint.ts`: add `PICKUP_CLEARANCE_GAP_M = 0.7`, `BONE_HALF_M`, `DASH_CLEARANCE_M = 4.0`, `CROSSWALK_CLEARANCE_M = 3.0`, `MIN_DASH_M = 2`, `alignedDashRanges(len, treatArcs)` (one dash per gap between bones, centred, at most `DASH_LENGTH_M`, pieces under `MIN_DASH_M` dropped; a corridor with no treats keeps the old `dashRanges`) and `crosswalkWindow(armLen, treatArcs)` (smallest `s0 >= CROSSWALK_FROM_M` with `[s0, s0 + 2]` at least 3.0 m from every treat; `null` when none fits). `DASH_WIDTH_M` stays 2.0.
+    - Modify `street-detail.ts`, `street-junctions.ts` (`PlanItem.treatArcs`, full-polyline arcs ascending) and `scene-data.ts` (pass treats to `buildStreets`). Treat arc = `distance * polylineLength / length`, minus `trimStart` for the trimmed frame; mirror arcs at a corridor's `to` end. Slid crosswalks drop dashes within `CROSSWALK_CLEAR_M` (2.5 m); an arm too short for any window drops its crosswalk (count them).
+    - Assert power-up clearance: `distance >= POWERUP_WIDTH_M / 2 * scale + 0.7`, with the measured `powerUp` scale recorded.
+    - Re-check F4 by CPU (`f4-cpu-checks.test.ts`): lane clean px at 1536x864 (need 128, test rule 2x = 256) and 1920x1080 (need 200, rule 400) and crosswalk px; thresholds and the `projectedDetail` rule are not weakened. If the aligned estimate is below the 2x rule at 1536x864, lower `PICKUP_CLEARANCE_GAP_M` from 0.7 to 0.4 first and report. Replace the old H3 share test with the clearance test. Record lane px, crosswalks slid and dropped.
+    - Add a live-path `buildScene` test on Gaslamp: the `streetDetail` mesh has MARKING quads and none within the clearance of a bone instance.
+    - Report per-tier totals (the dashes add about 110 triangles, no draw call). Mark frame checks "pending browser check".
+    - _Requirements: 24.1, 24.2, 24.4, 24.5, 24.6_
+
+  - [ ] 7.6 Write property test for dashes clear of bones (P1)
+    - **Property 22: Dashes keep clear of bones: for any corridor length 1 m to 250 m and treat arcs from `treatDistances(length, 12)`, `alignedDashRanges` ranges are ascending, non-overlapping, inside `[0, length]`, between `MIN_DASH_M` and `DASH_LENGTH_M` long, and keep at least 4.0 m between every dash midline and every treat arc; on the Gaslamp preset and synthetic mazes every MARKING quad is at least 3.0 m (quad edge to bone centre, in the plane) from every treat**
+    - **Validates: Requirements 24.1, 24.2**
+    - Use `propConfig("Feature: characters-feel-world, Property 22: dashes keep clear of bones")`, ≥ 100 runs. This is the CPU projection of the scene; the browser ID-frame check is a gate item.
+    - _Requirements: 24.1, 24.2_
+
+  - [ ] 7.7 Write property test for crosswalks clear of bones (P1)
+    - **Property 23: Crosswalks keep clear of bones: for any arm length 12 m to 250 m and treat arcs from `treatDistances`, `crosswalkWindow` returns `null` only when no window fits, else a start at least `CROSSWALK_FROM_M` with `[s0, s0 + 2]` at least 3.0 m from every treat and below `CROSSWALK_FROM_M + 12 m`; every CROSSWALK quad of the built Gaslamp and synthetic streets is at least 3.0 m from every treat**
+    - **Validates: Requirements 24.1, 24.2**
+    - Use `propConfig("Feature: characters-feel-world, Property 23: crosswalks keep clear of bones")`, ≥ 100 runs.
+    - _Requirements: 24.1, 24.2_
+
+  - [ ] 7.8 Bone contrast rule and pickup styling check (P1)
+    - Add a palette test: `contrastRatio(palette.bone, MARKING) >= 2.5` (hand calculation `#fff3d6` over `#9a9680` is 2.70; record the exact value), and bones keep at least 3:1 over the street core as already pinned by `SPRITE_COLOURS`.
+    - Keep the bone hover (2.2 m times scale) and spin as the raised, stylised look; do not add geometry unless the F4 or contrast test fails. If a styling change is needed (for example an outline), keep it inside the existing pickup draw calls and report triangles.
+    - Add a live-path `buildScene` test that bone and power-up materials/geometry are present and distinguishable (colour and shape) from the street detail classes.
+    - Report per-tier totals.
+    - _Requirements: 24.3, 24.4, 24.5, 24.6, 26.2_
+
+  - [ ] 7.9 P3 clarity checklist
+    - Add `docs/clarity-checklist.md` with the six checklist items from design P3 as the gate checklist (HUD overlap, edible colours, no paint near bones and one bone row, no effect hiding a bone/street/actor with portal glow alpha ≤ 0.35, Reduce_Motion static, no new texture or post-process pass), each with a "measured value or n/a" field, and the rule that a new visual effect adds a line for itself.
+    - Add `tests/game/render/hud-layout.test.ts`: HUD element boxes are pairwise disjoint at 1536x864 and 1920x1080 (uses the HUD layout data; adjust the layout code only if a test fails, and report).
+    - Add a test that edible colours (bone white `#fff3d6`, pumpkin orange) are not used by any other pickup-sized element in the palette tables.
+    - _Requirements: 26.1, 26.2, 26.3, 26.4_
+
+  - [ ] 7.10 P group budget gate and browser gate (P)
+    - Run the budget tests. Report exact per-tier totals (High at most 78 calls, cap 80 calls and 250,000 triangles).
+    - Run `npm run build`, then `npm run check:bundle`; record the exact total gzip size.
+    - Fill the P rows of the Measured results table in `design.md` (lane clean px, crosswalks slid and dropped, bone offset px, bone count before and after, power-up scale). List every file placed in `_to_delete/`.
+    - Confirm all frame checks are marked "pending browser check". Run `npx tsc --noEmit` and `npm test`.
+    - **Browser gate P: stop here; Claude runs the frame checks (including F4 and the ID-frame bone/paint adjacency check) before the next group starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2_
+
+- [ ] 8. Group R: Edge wrap portals (order: maze-core, planner, sim, MCP, render, tests, gate)
+
+  - [ ] 8.1 Boundary stub retention in dead-end removal (R1)
+    - Modify `maze/dead-ends.ts`: `removeDeadEnds(graph, thresholdMetres, keepStart?)` gains an optional predicate on the starting degree-1 junction; a walk whose start satisfies it is kept whole (including degree-2 chain junctions) whatever its length. With no predicate the function behaves exactly as before. A stub shorter than the merge distance (8 m) still disappears through `mergeJunctions`.
+    - Add `isBoundary` support in `maze/portals.ts` (new file, detection part): `BOUNDARY_TOLERANCE_M = 25`; edge distance from the half extents `(halfW, halfH) = makeProjection(bbox).project(bbox.north, bbox.east)` as `min(halfW - |x|, halfH - |y|)`; nearest side north, east, south, west with ties in that order; position along the edge `u` in [0, 1].
+    - Wire `generate.ts` to pass `isBoundary` to `removeDeadEnds`.
+    - Add `tests/maze/dead-ends.boundary.test.ts`: a boundary stub of 39.999 m is kept with the predicate and removed without it; an interior stub of the same length is removed either way; a stub shorter than the merge distance still merges away. Update on purpose the existing tests that assert the old Gaslamp dead-end result; list them.
+    - _Requirements: 27.1, 28.1, 29.3, 29.4_
+
+  - [ ] 8.2 Portal pairing and test fixtures (R1)
+    - In `maze/portals.ts` add `PORTAL_MAX_OFFSET = 0.25`, `PORTAL_MIN_SEPARATION_M = 60` and `findPortals(graph, bbox, exclude)`: candidates are boundary degree-1 junctions not in `exclude` (Puppy_Start and Den); axes west–east and south–north; every pair with `|u(a) - u(b)| <= 0.25` and straight distance at least 60 m has cost `round(|u(a) - u(b)| * 1e6)`; sort all pairs by `(cost, lower junction id, higher junction id)` and accept greedily when neither junction is used; a `Portal` is `{ from, to, fromSide, toSide }` with `from < to`; links sorted by `from`; no valid pair gives an empty list.
+    - Wire `generate.ts`: call `findPortals` after `chooseStartAndDen`; set `portals` only when the list is non-empty.
+    - Create `tests/support/portal-mazes.ts`: a grid maze with a west and an east stub (one pair) and a cross-shaped maze with both axes (two pairs and one unpaired candidate).
+    - Add `tests/maze/portals.test.ts`: detection and pairing on the Gaslamp preset (expected one west–east pair, east `10717988842` with west `10040852408`; record the real result and the new Puppy_Start, Den and power-ups before and after), on both fixtures, determinism under shuffled junction and corridor order, exclusion of start and den, 60 m separation, no pair gives no `portals` key.
+    - Record the tolerances (25 m band, 0.25 offset) as proposals in `docs/` for Forest.
+    - _Requirements: 27.1, 28.1, 28.2, 28.3, 28.4_
+
+  - [ ] 8.3 Write property test for portal detection and pairing (R1)
+    - **Property 27: Portal detection and pairing are valid, deterministic and order independent: every candidate is a degree-1 junction within 25 m of its nearest edge and not the Puppy_Start or the Den; every Portal joins two distinct candidates on opposite sides with position difference ≤ 0.25 and straight distance ≥ 60 m; no junction in two links; links sorted by `from`; same result for any ordering and repeated calls; no valid pair gives an empty list and an absent `portals` key**
+    - **Validates: Requirements 27.1, 28.1, 28.2, 28.3**
+    - Use `propConfig("Feature: characters-feel-world, Property 27: portal detection and pairing")`, ≥ 100 runs.
+    - _Requirements: 27.1, 28.1, 28.2, 28.3, 28.4_
+
+  - [ ] 8.4 Write property test for boundary stubs surviving dead-end removal (R1)
+    - **Property 28: Boundary stubs survive dead-end removal: every walk whose start satisfies `keepStart` is kept whole whatever its length, every other walk is treated as before, and `removeDeadEnds(graph, threshold)` with no predicate returns the same graph as the old function**
+    - **Validates: Requirements 29.3**
+    - Use `propConfig("Feature: characters-feel-world, Property 28: boundary stubs survive dead-end removal")`, ≥ 100 runs.
+    - _Requirements: 29.3_
+
+  - [ ] 8.5 Maze type, parser, serialiser and generator version (R1)
+    - `maze/types.ts`: `PortalSide`, `Portal`, and optional `portals?: Portal[]` on `Maze`. `maze/options.ts` / `generate.ts`: `GENERATOR_VERSION` `1.0.0` → `1.1.0` (parsing does not check it).
+    - `maze/serialize.ts`: write `portals` after `den` only when non-empty, sorted by `from`, key order `from, to, fromSide, toSide`; a maze without portals serialises to exactly the old bytes (golden test on the Gaslamp maze with the portal rules off).
+    - `maze/parse-maze.ts`: field optional; present values must be an array of objects with integer `from < to`, side strings from the four values, opposite sides (`west/east` or `north/south`), both junctions existing, no junction in two links; an empty array parses to absent. Errors are `ParseError` with a field path such as `portals[0].toSide`.
+    - Tests: `tests/maze/serialize.portals.test.ts` and `parse-maze.portals.test.ts`: golden bytes of a portal-free maze, round trip with portals (`serializeMaze(parseMaze(serializeMaze(m))) === serializeMaze(m)`), old JSON without `portals` parses, empty list, each parse error.
+    - Task report: list every maze-core rule that changes with the reason (dead-end removal for boundary stubs, treat placement from task 7.2, `GENERATOR_VERSION`, Maze type and parser/serialiser) and "no rule changed" for each other rule. Existing maze-core, planner and MCP tests pass with additions only (edits only where listed).
+    - _Requirements: 29.1, 29.2, 29.4, 29.6_
+
+  - [ ] 8.6 Write property test for the portals round trip (R3)
+    - **Property 29: Portals round trip and old mazes still parse: byte-identical round trip with and without `portals`; a maze without portals serialises to the pre-spec bytes; removing the `portals` field parses to the maze without portals; any invalid link gives a ParseError naming the field**
+    - **Validates: Requirements 29.1, 29.2**
+    - Use `propConfig("Feature: characters-feel-world, Property 29: portals round trip and old mazes still parse")`, ≥ 100 runs.
+    - _Requirements: 29.1, 29.2_
+
+  - [ ] 8.7 Write property test for reachability with and without portals (R3)
+    - **Property 32: Reachability holds with and without portals: every treat's corridor and every power-up junction is reachable from `puppyStart` over the corridor graph alone, and still reachable when portal edges are added**
+    - **Validates: Requirements 28.5**
+    - Extend `tests/maze/reachability.test.ts`; cover the Gaslamp preset, the two fixtures and generated mazes. Use `propConfig("Feature: characters-feel-world, Property 32: reachability with and without portals")`, ≥ 100 runs.
+    - _Requirements: 28.4, 28.5_
+
+  - [ ] 8.8 Planner index with portal links (R2)
+    - `planner/types.ts`: `PORTAL_ID_PREFIX = "portal:"`, `PORTAL_LENGTH_MM = 1000`, `PortalLink`. `planner/maze-index.ts`: for each link add one `Incidence` at each end into `index.incident` (id `portal:<from>-<to>`, end `start` at `from`, end `end` at `to`, `other` the partner, `lengthMm` 1000, `heading` the outward unit vector of that side), record the link in a new `index.portals: ReadonlyMap<string, PortalLink>`, and re-sort incidence lists by `(corridorId, end)`. `index.corridors`, `treatsByCorridor`, `powerUpAt`, `positionToXY` and `canonical` are untouched. A maze without `portals` yields an index equal to today's.
+    - Tests: `tests/planner/portal-index.test.ts`: two symmetric 1000 mm incidences per link; index equality for portal-free mazes; real corridor ids never start with `portal:`.
+    - _Requirements: 27.4, 27.5_
+
+  - [ ] 8.9 Planner consumers through portals (R2)
+    - Verify, with tests and no code change unless a test fails (report any change): `distances.ts` treats a portal as a 1000 mm edge; `plan-route.ts` emits a `Traversal` with the portal id and `fromDistance`/`toDistance` 0 and 1; `plan-flee.ts` may flee through a portal and `isArrival` works; `path-length.ts`, Wolfy trail reach and Franky charge range see portals; Drac look-ahead follows Woody's corridor only; Mummie candidates include the partner of a portal junction.
+    - Tests: `tests/planner/plan-route.portal.test.ts`, `plan-flee.portal.test.ts`: plan replay contiguous and ending at the target, plan length equals the Dijkstra distance, tie-breaks deterministic; `pathLength` with portals at most without.
+    - _Requirements: 27.5_
+
+  - [ ] 8.10 Write property test for portal links as planner edges (R2)
+    - **Property 30: Portal links are edges for the planner: `pathLength` with links ≤ without; `planRoute` plans are contiguous, end at the target and equal the Dijkstra distance; two symmetric 1000 mm incidences per link; a maze without portals gives an index equal to the old one; `planFlee` returns a portal step only from a junction that has the portal incidence**
+    - **Validates: Requirements 27.4, 27.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 30: portal links are edges for the planner")`, ≥ 100 runs.
+    - _Requirements: 27.4, 27.5_
+
+  - [ ] 8.11 Sim movement and catches through a portal (R2)
+    - `game/sim/woody.ts`: in the junction branch, when `chooseOutgoing` returns a portal incidence, set Woody to `junction(inc.other)` with `arrivedBy = { corridorId: portalId, end }`, `heading` the inward unit vector of the partner's side, and continue in the same pass without spending budget. At the partner `chooseOutgoing` excludes the arrival incidence unless a press qualifies (the buffer is cleared when used; `MAX_PASSES` stays the stop). Treat sweeping and the power-up take are unchanged.
+    - `game/sim/monsters.ts` `moveSteps`: a step whose id starts with `portal:` is consumed whole at no cost; position becomes `junction(toJunction)`, the step is dropped from the plan, `last` is set to it; never a corridor Position.
+    - `game/sim/apply-plans.ts`: accept a beat plan only when every step id is a known corridor or portal; otherwise the monster plans locally.
+    - Catches: confirm the straight-line reject keeps catch false between actors on opposite sides of the map.
+    - Tests in `tests/game/sim/portal-walk.test.ts` on the Gaslamp pair and both fixtures: Woody wraps in the same tick with no budget spent, never sits on a virtual corridor, leaves along the street, a press outward returns without a bounce loop; a monster plan through a portal; `applyBeatPlans` rejects an unknown id; no catch across the map. No timer, `release.ts` or `step.ts` change.
+    - _Requirements: 27.2, 27.3, 27.4_
+
+  - [ ] 8.12 Write property test for atomic portal crossing (R2)
+    - **Property 31: Crossing a portal is atomic and lands on a valid Position: Woody at the paired junction in the same tick, budget unchanged by the wrap, position is a junction or a `maze.corridors` Position (never a portal id), outgoing incidence not the arrival one unless a qualifying press was buffered; a plan with a portal step is consumed whole by `moveSteps` (monster at `toJunction`, step dropped, `last` set); a beat plan with an unknown id is rejected by `applyBeatPlans`**
+    - **Validates: Requirements 27.2, 27.3**
+    - Use `propConfig("Feature: characters-feel-world, Property 31: crossing a portal is atomic")`, ≥ 100 runs.
+    - _Requirements: 27.2, 27.3_
+
+  - [ ] 8.13 MCP schemas with portal links (R2, backward compatible)
+    - `mcp-server/tools.ts`: `describe_maze` adds optional `portals` (count), `portalLinks` (`[{from, to}]`) and `generatorVersion`. `plan_move` input and output schemas keep their fields; returned steps and `last` may carry a portal id in the existing `corridorId` string. `list_monsters` unchanged. The server builds its maze and index from the same preset and generator as the game (`mcp-server/presets.ts`, `PRESET_SEED = 0`), so the index carries the portals.
+    - Tests in `tests/mcp-server/describe-maze.portals.test.ts`: superset output for old-style inputs; `plan_move` equals a local `planMonster` call on the same snapshot near a portal; the offline planner (`game/agents`) gets the same plan.
+    - _Requirements: 27.6, 29.5, 29.6_
+
+  - [ ] 8.14 Write property test for the MCP view (R2)
+    - **Property 35: MCP view matches the local planner and is backward compatible: `plan_move` returns the same plan as a local `planMonster` on the index built from the same maze; any old-style `describe_maze` or `plan_move` input returns every old field with the same meaning plus only added optional fields**
+    - **Validates: Requirements 27.6, 29.5**
+    - Use `propConfig("Feature: characters-feel-world, Property 35: MCP view matches the local planner")`, ≥ 100 runs.
+    - _Requirements: 27.6, 29.5_
+
+  - [ ] 8.15 Portal markers in the renderer (R4)
+    - `DetailClass` gains `PORTAL` (`city/strip.ts`, `baked/bake-detail.ts`, `city/palette.ts` albedo violet-white `#c9b6ff`, baked, not bloomed); `frame-check/classes.ts` and `id-render.ts` gain the class `portal` so F4 counts are not disturbed. `street-detail.ts` replaces the square end cap at a portal end with a pad of three nested chevrons pointing outward (6 quads, flat on the street at `PORTAL_Y`, carriageway width 21.2 m).
+    - `ground-discs.ts`: one idle glow instance per portal end (24-segment disc, radius 10 m, steady alpha 0.18, drawn at `DISC_RENDER_ORDER` 10, below pickups and actors); instance order becomes lamps, portal ends, actors, spotlights; `GroundDiscs.base` adds the portal count.
+    - No new draw call; at most 72 triangles per link (24 pad + 48 discs), at most 576 for 8 links. Report per-tier totals with portals present.
+    - Live-path `buildScene` test (`tests/game/render3d/portal-markers.test.ts`) on a maze with portals: PORTAL pad quads present, disc instance count equals lamps plus portal ends plus actors plus spotlights, no draw call added.
+    - _Requirements: 30.2, 30.5, 30.6, 26.1_
+
+  - [ ] 8.16 Wrap effect and no smoothing across a wrap (R4)
+    - Create `game/render3d/portal-fx.ts` (pure): `WRAP_JUMP_M = 20`, `detectWraps(prevXY, curXY, sameEpoch)`, `portalGlow(ageSec, reduceMotion)` (1 at the event, linear fall to the idle level over 0.35 s; constant idle level under Reduce_Motion), `wrapScaleIn(ageSec, reduceMotion)` (0.6 to 1 over 0.15 s; always 1 under Reduce_Motion). The exit disc flashes, the entry disc flashes and the actor scales in at the entry; the camera is untouched; under Reduce_Motion the wrap is instant and only the static markers show.
+    - `game/render/interpolate.ts` (used by both renderers): `interpolatedXY` returns the current position when the straight distance between previous and current tick positions exceeds 20 m. The `stepMotion` snap (`SNAP_JUMP_M`) and the gait `MAX_STEP_M` already cover a jump above 20 m. Wire the effect into `scene.ts` and the 2D renderer fallback.
+    - Tests: `tests/game/render/interpolate.wrap.test.ts`, `tests/game/render3d/portal-fx.test.ts` (ranges, Reduce_Motion constants), and a live-path test that after a wrap no frame draws an actor between the two portals and the entry disc glow is above idle.
+    - _Requirements: 30.1, 30.3, 30.4_
+
+  - [ ] 8.17 Write property test for wrap detection and effects (R4)
+    - **Property 33: Wrap detection and effect functions: a position jump over 20 m in the same epoch returns the exit at the previous position and the entry at the current one, otherwise none; `portalGlow` stays in `[idle, 1]` and is the idle constant under Reduce_Motion; `wrapScaleIn` stays in `[0.6, 1]` and is 1 under Reduce_Motion**
+    - **Validates: Requirements 30.1, 30.3**
+    - Use `propConfig("Feature: characters-feel-world, Property 33: wrap detection and effect functions")`, ≥ 100 runs.
+    - _Requirements: 30.1, 30.3_
+
+  - [ ] 8.18 Write property test for no interpolation across a wrap (R4)
+    - **Property 34: No interpolation across a wrap: for any previous and current state of one reset epoch with actor positions more than 20 m apart and any alpha in [0, 1], `interpolatedXY` returns the current position; under 20 m it returns the linear interpolation as before; every Portal_Pair the generator returns is at least 60 m apart**
+    - **Validates: Requirements 30.1, 30.4**
+    - Use `propConfig("Feature: characters-feel-world, Property 34: no interpolation across a wrap")`, ≥ 100 runs.
+    - _Requirements: 30.1, 30.4_
+
+  - [ ] 8.19 Gameplay balance measurement and portal coverage (R3)
+    - Add a scripted Gaslamp run (deterministic seed, fixed Woody route) that reports the mean and 10th-percentile Woody-to-nearest-monster path length with and without portals, and the Den's path distance to the nearest portal junction. Report the numbers; do not tune. If the mean drops by more than 25%, report to Forest as an open point.
+    - Confirm portal tests run on the Gaslamp preset plus at least two other mazes (the two fixtures) in every portal test file (Requirement 28.4).
+    - Write `docs/portals-notes.md` with the measured results, the tolerance proposals and the open points (one wrap on Gaslamp, layout change versus saved high scores, portal colour, shadowed carriageway).
+    - _Requirements: 27.5, 28.4_
+
+  - [ ] 8.20 R group budget gate and browser gate (R)
+    - Run the budget tests. Report exact per-tier totals with portal markers present (High at most 78 calls, cap 80 calls and 250,000 triangles).
+    - Run `npm run build`, then `npm run check:bundle`; record the exact total gzip size.
+    - Fill the R rows of the Measured results table in `design.md` (Gaslamp boundary stubs kept and portals found, Puppy_Start/Den/power-ups before and after, path-length means, portal triangles). List every file placed in `_to_delete/`.
+    - Confirm all frame checks are marked "pending browser check". Run `npx tsc --noEmit` and `npm test`.
+    - **Browser gate R: stop here; Claude wraps Woody on the Gaslamp pair in both directions at 1920x1080, checks the flash at both ends, no streak, visible markers, Reduce_Motion static, and runs FC1 to FC5 and F4 before the next group starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2_
+
+- [ ] 2. Group H: Castle and leap arcs (starts after gate R)
+
+  - [ ] 2.1 Castle placement (H.1)
     - Create `game/render3d/castle/castle-placement.ts` (< 150 lines).
     - Export `SlabBox`, `Vec2`, `Vec3` types and `castlePlacement(maze, slabBox, seed)` returning `{ position: Vec3; denEntryScene: Vec3; leapHeight: number }`.
-    - Use `maze.den` directly as Den_Entry (no boundary-fallback lookup). Convert `maze.den` junction coordinates to Scene_Space for `denEntryScene`.
+    - Use `maze.den` directly as Den_Entry (no boundary-fallback lookup). Convert `maze.den` junction coordinates to Scene_Space for `denEntryScene`. For a degenerate maze (no junctions or `den` missing) return a default sky position above the slab centre.
     - Castle xy: project 80 m outward past the slab edge in the direction from slab centre to `maze.den`.
     - Castle y: `Math.max(90, 59 + 35)` = 94 m.
     - Leap height: `castle.y * 0.65`.
     - Use `hash32` from `prng.ts` for any position jitter (±5 m); no `Math.random()`.
-    - Add `buildScene` test for the Gaslamp preset and two synthetic mazes (`tests/support/synthetic-maze.ts`): assert `position.y ≥ 90`, castle xy is off-slab, `denEntryScene` matches the Scene_Space of `maze.den`.
+    - Add `buildScene` test for the Gaslamp preset (now with kept stubs and portals) and two synthetic mazes (`tests/support/synthetic-maze.ts`): assert `position.y ≥ 90`, castle xy is off-slab, `denEntryScene` matches the Scene_Space of `maze.den`.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 18.1, 18.2, 18.3, 18.8, 18.9, 18.10, 18.11_
 
-  - [~] 2.2 Write property test for castle placement (H.1)
+  - [ ] 2.2 Write property test for castle placement (H.1)
     - **Property 12: castlePlacement returns a position outside the slabBox boundary for any valid Maze and SlabBox**
     - **Validates: Requirements 18.2, 18.3**
     - Use `propConfig("Feature: characters-feel-world, Property 12: castle is off-slab for any valid maze")`, ≥ 100 runs.
     - _Requirements: 18.2, 18.3_
 
-  - [~] 2.3 Castle mesh (H.2)
+  - [ ] 2.3 Castle mesh (H.2)
     - Create `game/render3d/castle/castle-mesh.ts` (< 300 lines).
-    - Export `buildCastle(seed): { geometry: BufferGeometry; bloomGeometry: BufferGeometry }`.
+    - Export `buildCastle(seed): { geometry: BufferGeometry; bloomGeometry: BufferGeometry }`. Fall back to a 1-triangle mesh if the merge fails.
     - Geometry merged into one `BufferGeometry` (target ≤ 4,000 triangles): central keep `BoxGeometry` ~30 × 50 × 30 m, dark `#1a0d26`; two flanking 8-sided lathe towers ~12 m radius, ~40 m tall with conical caps; battlement strip of merged flat boxes along the keep top.
     - `bloomGeometry`: `SphereGeometry(2, 6, 6)` for the BLOOM pass only (castle peak glow).
     - Material: `MeshStandardMaterial` with `fog: true`, dark base. Castle state uniforms (`opacity`, `emissiveIntensity`) written each frame by `castleUniforms` (created in 2.4).
@@ -145,33 +537,35 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 18.1, 18.4, 18.5, 18.6, 18.7, 18.9_
 
-  - [~] 2.4 Castle state machine (H.3)
+  - [ ] 2.4 Castle state machine (H.3)
     - Create `game/render3d/castle/castle-state.ts` (< 150 lines).
     - Export `CastleAnimState = "hidden" | "idle" | "active"`, `stepCastleState(prev, monsters, screen, anyLeapActive)`, `castleUniforms(state, tick)`.
     - `idle`: `opacity = 0.25`, `glowIntensity = 0.0`. `active`: `opacity = 1.0`, `glowIntensity` lerped to 1.0 over 20 ticks. `hidden`: before round start.
     - Transition idle → active when `anyLeapActive` is true. Active → idle 120 ticks after `anyLeapActive` last became false.
     - Wire into `scene.ts`: set castle mesh material `opacity` and `emissiveIntensity` each frame from `castleUniforms`.
+    - Add a live-path test that the castle material opacity changes between idle and active.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 18.4, 18.5_
 
-  - [~] 2.5 Leap arc (H.4)
+  - [ ] 2.5 Leap arc (H.4)
     - Create `game/render3d/castle/leap-arc.ts` (< 200 lines).
     - Export `LEAP_DURATION_TICKS = 60`, `RETURN_DURATION_TICKS = 90`, `LeapPhase`, `leapPosition(start, end, peakY, t)`, `leapT(startTick, currentTick, durationTicks)`.
     - `leapPosition` formula: `x = lerp(start.x, end.x, t)`, `z = lerp(start.z, end.z, t)`, `y = start.y + (end.y - start.y) * t + (peakY - max(start.y, end.y)) * 4 * t * (1 - t)`. Clamp `peakY` up to `max(start.y, end.y)` if below.
-    - Leap arc is render-only: sim keeps monster at `maze.den` throughout. Under Reduce_Motion: `leapT` returns 1.0 immediately.
-    - Landing beat (t ≥ 0.98): fire a scale-pulse on the Den_Entry disc via `writeDisc` on the existing ground-disc InstancedMesh.
+    - Leap arc is render-only: sim keeps monster at `maze.den` throughout. Under Reduce_Motion: `leapT` returns 1.0 immediately. The leap does not go through the M motion follower (the monster is placed from the arc; `stepMotion` snaps when the arc ends).
+    - Landing beat (t ≥ 0.98): fire a scale-pulse on the Den_Entry disc via `writeDisc` on the merged `groundDiscs` InstancedMesh (use the `base` offset from tasks 3.9 and 8.15).
     - Return arc: same `leapPosition`; start = last world position of caught monster, end = castle position; duration `RETURN_DURATION_TICKS`.
     - Wire into `scene.ts` for all four monsters: render monster at `leapPosition(castle, denEntry, leapHeight, t)` during the leap phase.
+    - Add a live-path test: during a leap the monster root is at the arc position and off the street grid.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 21.1, 21.2, 21.4, 21.5, 21.6_
 
-  - [~] 2.6 Write property test for leap arc (H.4)
-    - **Property 11: leapPosition output is a continuous path; y(0.5) ≥ peakY; y(0) = start.y; y(1) = end.y; no teleport between consecutive t steps ≤ 0.05**
+  - [ ] 2.6 Write property test for leap arc (H.4)
+    - **Property 11: leapPosition output is a continuous path; y(0.5) ≥ peakY; y(0) = start.y; y(1) = end.y; consecutive results at most 2 m apart for t steps ≤ 0.05**
     - **Validates: Requirements 19.3, 19.5**
     - Use `propConfig("Feature: characters-feel-world, Property 11: leapPosition continuity and endpoints")`, ≥ 100 runs.
     - _Requirements: 19.3, 19.5_
 
-  - [~] 2.7 Introduction prompts (H.5)
+  - [ ] 2.7 Introduction prompts (H.5)
     - Create `game/render3d/castle/intro-prompt.ts` (< 150 lines).
     - Export `IntroPromptEvent`, `MONSTER_TAGLINES` (original lines only — no Pac-Man names or studio film lines):
       - `wolfy`: "The hunger never sleeps."
@@ -179,135 +573,71 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
       - `mummie`: "She counts your steps."
       - `franky`: "Built from the best parts."
     - Export `introPromptEvent(name, life, stage): IntroPromptEvent | null`. Full display (`fullDisplay = true`) on first life, first stage only; name only on later lives; `null` after stage 2.
-    - Dispatch `CustomEvent("intro-prompt", { detail: IntroPromptEvent })` from the renderer when a monster's `released` flag first flips true in a round. HUD HTML layer listens and shows/hides a `<div>` with CSS transition.
+    - Dispatch `CustomEvent("intro-prompt", { detail: IntroPromptEvent })` from the renderer when a monster's `released` flag first flips true in a round. HUD HTML layer listens and shows/hides a `<div>` with CSS transition. The prompt must not overlap other HUD elements (task 7.9 layout test covers it).
     - Under Reduce_Motion: static text only; no fade animation.
     - Announcer may speak the tagline via audio-engine event (Group S). Announcer on/off toggle controls this.
-    - Add unit test: `introPromptEvent("wolfy", 1, 1)` returns full prompt; `introPromptEvent("wolfy", 2, 1)` returns name-only or null; `introPromptEvent("wolfy", 1, 3)` returns null.
+    - Add unit test: `introPromptEvent("wolfy", 1, 1)` returns full prompt; `introPromptEvent("wolfy", 2, 1)` returns name-only or null; `introPromptEvent("wolfy", 1, 3)` returns null. Add a live-path test that the HUD prompt element appears on release.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5_
 
-  - [~] 2.8 Merge castle, surroundings placeholder, and budget headroom (H.6)
+  - [ ] 2.8 Merge castle, surroundings placeholder, and budget headroom (H.6)
     - Create `game/render3d/castle/castle-and-surroundings.ts` (< 100 lines).
-    - Export `buildCastleAndSurroundings(castle, surroundings): Mesh`. Merges castle geometry and surroundings geometry (`null` at Low tier) into one draw call (+1 total over pre-spec baseline).
-    - **Budget headroom investigation (required before this task is done):**
-      1. Check `scene-world.ts` and `scene-props.ts`: does the star `InstancedMesh` have a separate bloom-pass draw call at Medium and Low? If yes, skip it at those tiers (save −1 call each).
-      2. Does the castle bloom proxy draw at Low tier (bloom pass is disabled at Low)? If yes, skip it at Low (save −1 call).
-      3. Report exact per-tier totals after the merge.
-    - Target: High ≤ 80 calls, Medium ≤ 78 calls, Low ≤ 78 calls.
+    - Export `buildCastleAndSurroundings(castle, surroundings): Mesh`. Merges castle geometry and surroundings geometry (`null` at Low tier) into one draw call (+1 total over the baseline after tasks 3.9 and 8.15).
+    - **Budget note:** the baseline after M, P and R is High 78, Medium 63, Low 35 calls. The castle adds one call, so High goes to 79, Medium to 64, Low to 36. Requirement 14.6 says High at most 78; the cap of 80 holds. Investigate a saving before settling on 79:
+      1. Check `scene-world.ts` and `scene-props.ts`: does the star `InstancedMesh` have a separate bloom-pass draw call at Medium and Low? If yes, skip it at those tiers (−1 call each).
+      2. Does the castle bloom proxy draw at Low tier (bloom pass is disabled at Low)? If yes, skip it at Low (−1 call).
+      3. Look for one more merge on the High tier (candidates found in the investigation).
+    - If a saving keeps High at 78, take it. If not, High stays at 79 and the report states it as the open point for Forest (keep 79 and amend Requirement 14.6, or find another merge). Never exceed 80 calls.
+    - Report exact per-tier totals after the merge.
     - Run `npx tsc --noEmit` and `npm test`.
-    - _Requirements: 18.5, 18.6, 11.2_
+    - _Requirements: 18.5, 18.6, 11.2, 14.6_
 
-  - [~] 2.9 H group budget gate and browser gate (H.7)
-    - Run budget tests. Report exact per-tier totals (High, Medium, Low).
+  - [ ] 2.9 H group budget gate and browser gate (H.7)
+    - Run budget tests. Report exact per-tier totals (High, Medium, Low); state whether High is 78 or 79 and the reason (see 2.8).
     - Confirm `position.y ≥ 90` for the castle in all three maze tests from 2.1.
     - Run `npm run build` then `npm run check:bundle`; record exact total gzip size.
     - Confirm all frame checks are marked "pending browser check".
     - If any tier exceeds 80 calls or 250,000 triangles: stop and report; never raise the cap.
-    - Run `npx tsc --noEmit` and `npm test`.
-    - **Browser gate H: stop here. Claude runs frame checks before group M begins.**
-    - _Requirements: 14.1, 14.2, 14.3, 14.4_
+    - Run `npx tsc --noEmit` and `npm test`. List every file placed in `_to_delete/`.
+    - **Browser gate H: stop here; Claude runs the frame checks before the next group starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 16.1, 17.2_
 
-- [ ] 3. Group M: Motion and death
+- [ ] 4. Group S: Chase tension, light and sound (starts after gate M)
 
-  - [~] 3.1 Smooth facing (M.1)
-    - Create `game/render3d/smooth-motion.ts` (< 200 lines).
-    - Export `FACING_TURN_MS = 100` and `smoothFacing(prev, target, dtMs, reduceMotion): number`.
-    - Exponential decay: `prev + clampAngle(target - prev) * (1 - exp(-dtMs / FACING_TURN_MS))`. Output normalised to `[0, 2π)`. `clampAngle(d)` wraps to `(-π, π]`. Under Reduce_Motion: return `target` normalised.
-    - Wire into `scene.ts` for all five actors: replace the existing `nextFacing` call.
-    - Add unit test: a 90° turn at dtMs = 100 converges; at dtMs = 0 returns prev; under Reduce_Motion returns target.
-    - Run `npx tsc --noEmit` and `npm test`.
-    - _Requirements: 6.1, 6.2_
-
-  - [~] 3.2 Write property test for smoothFacing (M.1)
-    - **Property 2: smoothFacing output ∈ [0, 2π); angular distance to target strictly decreases unless already equal; instant snap under Reduce_Motion**
-    - **Validates: Requirements 6.1, 6.2**
-    - Use `propConfig("Feature: characters-feel-world, Property 2: smoothFacing convergence and bounds")`, ≥ 100 runs.
-    - _Requirements: 6.1, 6.2_
-
-  - [~] 3.3 Arc cornering (M.2)
-    - Add `smoothPosition(prev, target, prevDir, dtMs, reduceMotion): Vec3` to `game/render3d/smooth-motion.ts`.
-    - When the dot product of `prevDir` and the new direction is below `cos(45°)` (direction change ≥ 45°): interpolate the render position along a quarter-circle arc of radius 4 m; arc pivot is computed from the junction centre. Otherwise: linear interpolation.
-    - Sim positions unchanged; collision detection unchanged. Under Reduce_Motion: return `target` directly.
-    - Wire into `scene.ts` for all five actors.
-    - Run `npx tsc --noEmit` and `npm test`.
-    - _Requirements: 6.3, 6.4, 6.5_
-
-  - [~] 3.4 Write property test for smoothPosition (M.2)
-    - **Property 3: smoothPosition under Reduce_Motion returns target exactly; arc does not move sim grid positions**
-    - **Validates: Requirements 6.3, 6.5**
-    - Use `propConfig("Feature: characters-feel-world, Property 3: smoothPosition Reduce_Motion snap")`, ≥ 100 runs.
-    - _Requirements: 6.3, 6.5_
-
-  - [~] 3.5 Death beat sim state (M.3)
-    - Modify `game/sim/state.ts`: add `"deathBeat"` to the `Screen` union; add `deathBeat: number` to `Timers`; initialise to `0` in `createRound` and `resetPositions`.
-    - Modify `game/config.ts`: add `seconds.deathBeat: 1.0` to `DEFAULT_CONFIG.seconds`.
-    - Modify `game/sim/screens.ts`:
-      - `loseLife()`: on lives > 0 after decrement, enter `screen: "deathBeat"` with `timers.deathBeat = ticks(config, config.seconds.deathBeat)` (instead of calling `resetPositions` immediately). On lives = 0, bypass deathBeat and go directly to `"gameOver"` (unchanged).
-      - Add `tickDeathBeat(state, ctx): GameState`: decrements `deathBeat` by 1 each tick; at 0 with lives > 0 calls `resetPositions`; at 0 with lives = 0 sets `screen: "gameOver"`.
-    - To keep total catch-to-control time ≤ baseline: reduce `countdownSteps` by 1 when entering countdown from `deathBeat`, or introduce a `config.seconds.postDeathCountdownSteps` field. Record the approach in the task report.
-    - Update all existing screen-state tests to include the new `deathBeat` timer field.
-    - Run `npx tsc --noEmit` and `npm test`.
-    - _Requirements: 7.1, 7.3, 7.4, 7.5, 7.6_
-
-  - [~] 3.6 Write property test for death beat state machine (M.3)
-    - **Property 4: tickDeathBeat decrements timer by 1 each tick; at 0 with lives > 0 enters countdown; at 0 with lives = 0 enters gameOver; total catch-to-control ≤ baseline**
-    - **Validates: Requirements 7.1, 7.3, 7.4, 7.5**
-    - Use `propConfig("Feature: characters-feel-world, Property 4: tickDeathBeat state machine correctness")`, ≥ 100 runs.
-    - _Requirements: 7.1, 7.3, 7.4, 7.5_
-
-  - [~] 3.7 Death beat renderer and HUD (M.4)
-    - Modify `scene.ts` (and/or the renderer entry point): during `screen === "deathBeat"`:
-      - Freeze all actor render positions (no interpolation; show the last sim tick state).
-      - Apply `caughtPose(deathBeatPhase, reduceMotion)` to Woody's rig, where `deathBeatPhase` is derived from `timers.deathBeat` progress.
-      - Set grade pass uniforms: `greyAmount = 1.0`, `vignetteAlpha = 0.6` (uniform change on existing grade pass; no new render target).
-      - Camera nudge: ±0.5 m x, 2 frames at tick 0 of the deathBeat; skip under Reduce_Motion.
-    - Add HUD text: show "Respawning in 3 … 2 … 1" large centred during `deathBeat`; use existing `countdownNumber()`.
-    - On `screen === "gameOver"`: show original defeat banner text "The hunt is over." in the HUD HTML layer.
-    - Add live-path test: set sim state to `deathBeat`, call the render update, assert the vignette uniform equals the dark value.
-    - Run `npx tsc --noEmit` and `npm test`.
-    - _Requirements: 7.1, 7.2, 7.5, 7.6_
-
-  - [~] 3.8 M group budget gate and browser gate (M.5)
-    - Report exact triangle and draw-call totals per tier (High, Medium, Low).
-    - Run `npm run build` then `npm run check:bundle`; record exact total gzip size.
-    - Confirm all frame checks are marked "pending browser check".
-    - Run `npx tsc --noEmit` and `npm test`.
-    - **Browser gate M: stop here. Claude runs frame checks before group S begins.**
-    - _Requirements: 14.1, 14.2, 14.3_
-
-- [ ] 4. Group S: Chase tension, light and sound
-
-  - [~] 4.1 Brighter monster lights (S.1)
-    - Modify `game/render3d/spotlight-model.ts`: note the current `POOL_SCALE` value is already `1.8`. Check the value and determine if it already exceeds the target of `1.55`. If `POOL_SCALE` is already ≥ 1.55, record the current value in the task report and skip the change. If it is < 1.55, update to `1.55`.
+  - [ ] 4.1 Brighter monster lights (S.1)
+    - Modify `game/render3d/spotlight-model.ts`: the design targets `POOL_SCALE` 1.55. Read the current value first (the first draft noted 1.8; the design says 1.35). If it is already ≥ 1.55, record the current value in the task report and skip the change. If it is < 1.55, update to `1.55`. The M0 size factor already enlarges pools; confirm the combined effect.
     - Run CPU bloom-share estimate to confirm FC4 ≤ 2%. Mark "pending browser check".
-    - Add live-path test: assert the `POOL_SCALE` constant in `spotlight-model.ts` is ≥ 1.55.
+    - Add live-path test: assert the `POOL_SCALE` constant in `spotlight-model.ts` is ≥ 1.55 and the spotlight pools are in the scene graph.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 8.1, 8.2_
 
-  - [~] 4.2 Proximity tension (S.2)
+  - [ ] 4.2 Proximity tension (S.2)
     - Create `game/render3d/proximity-tension.ts` (< 150 lines).
     - Export `HEARTBEAT_PERIOD_TICKS = 72`, `DEFAULT_MAX_DIST_M = 300`, `proximityTension(pathDistM, maxDistM): number`, `heartbeatAlpha(tick, tension, reduceMotion): number`.
     - `proximityTension`: `Math.max(0, 1 - pathDistM / maxDistM) ** 2`. Pure; returns `[0, 1]`, monotone non-increasing.
-    - `heartbeatAlpha`: `tension * Math.max(0, Math.sin(2 * Math.PI * tick / HEARTBEAT_PERIOD_TICKS)) ** 8`. Returns `0` when `reduceMotion` or `tension === 0`.
-    - Wire into `scene.ts`: read the nearest active monster's current path distance from `sim.GameState` each frame (read-only), call `proximityTension`, write result into the vignette uniform. The heartbeat drives the pulse on the vignette edge.
+    - `heartbeatAlpha`: `tension * Math.max(0, Math.sin(2 * Math.PI * tick / HEARTBEAT_PERIOD_TICKS)) ** 8`. Returns `0` when `reduceMotion` or `tension === 0`. Under Reduce_Motion the vignette keeps a static tint proportional to distance.
+    - Wire into `scene.ts`: read the nearest active monster's current path distance from `sim.GameState` each frame (read-only; the planner index counts portal links), call `proximityTension`, write result into the vignette uniform. The heartbeat drives the pulse on the vignette edge.
+    - Add a live-path test: the vignette uniform rises when a monster is near and stays static-tinted under Reduce_Motion.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-  - [~] 4.3 Write property test for proximity tension (S.2)
-    - **Property 6: proximityTension ∈ [0,1] and monotone non-increasing; heartbeatAlpha ∈ [0,1]; heartbeatAlpha = 0 under Reduce_Motion for all inputs**
-    - **Validates: Requirements 9.1, 9.2, 9.3**
+  - [ ] 4.3 Write property test for proximity tension (S.2)
+    - **Property 6: proximityTension ∈ [0,1] and monotone non-increasing**
+    - **Validates: Requirements 9.1, 9.2**
+    - **Property 7: heartbeatAlpha ∈ [0,1]; heartbeatAlpha = 0 under Reduce_Motion for all inputs**
+    - **Validates: Requirements 9.2, 9.3**
     - Use `propConfig("Feature: characters-feel-world, Property 6: proximityTension range and monotonicity")` and `propConfig("Feature: characters-feel-world, Property 7: heartbeatAlpha bounds and Reduce_Motion")`, ≥ 100 runs each.
     - _Requirements: 9.1, 9.2, 9.3_
 
-  - [~] 4.4 WebAudio engine and synth (S.3)
+  - [ ] 4.4 WebAudio engine and synth (S.3)
     - Create `game/audio/audio-engine.ts` (< 300 lines): export `SoundEvent` type, `AudioEngine` class, `getAudioEngine()` singleton. `AudioContext` created lazily on first `pointerdown` or `keydown` event (listened once; removed after first fire). Before first gesture, `play()` is a no-op. If `typeof AudioContext === "undefined"`, the singleton is a silent no-op implementation — no console errors, no gameplay effect. `setMute(on)` and `setVolume(v)` methods.
-    - Create `game/audio/synth.ts` (< 300 lines): one pure synthesis function per event — `synthTreatPickup`, `synthPowerPickup`, `synthMonsterNear`, `synthCatch`, `synthFrightened`, `synthEatMonster`, `synthStageClear`, `synthGameOver`. Each creates oscillator/gain/filter chains in the given `AudioContext`, renders into an `OfflineAudioContext`, and returns the resulting `AudioBuffer`. No audio asset files.
-    - Add mute toggle and volume control to the existing settings HTML panel.
-    - Add tests: engine is a no-op before first gesture; mute silences output; no-AudioContext environment is a silent no-op (create engine in an env with no `AudioContext`, assert no errors).
+    - Create `game/audio/synth.ts` (< 300 lines): one pure synthesis function per event — `synthTreatPickup`, `synthPowerPickup`, `synthMonsterNear` (rising sting tracking the Proximity_Tension intensity), `synthCatch`, `synthFrightened`, `synthEatMonster`, `synthStageClear`, `synthGameOver`. Each creates oscillator/gain/filter chains in the given `AudioContext`, renders into an `OfflineAudioContext`, and returns the resulting `AudioBuffer`. No audio asset files.
+    - Add mute toggle and volume control to the existing settings HTML panel (visible; must not overlap other HUD elements).
+    - Add tests: engine is a no-op before first gesture; mute silences output; no-AudioContext environment is a silent no-op (create engine in an env with no `AudioContext`, assert no errors); no audio asset file extensions in the repo.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
-  - [~] 4.5 Announcer (S.4)
+  - [ ] 4.5 Announcer (S.4)
     - Create `game/audio/announcer.ts` (< 150 lines).
     - Export `ANNOUNCER_LINES` (original lines: "Woody has fallen.", "Last life.", "The hunt is over.", "The maze is clear.", "He turned the tide."). No Pac-Man names, no studio film lines.
     - Export `speak(line, engine, enabled)`: uses `window.speechSynthesis` with `utterance.pitch = 0.6`, `utterance.rate = 0.85`. Applies a WebAudio crackle layer: 100 ms noise burst through a `BiquadFilterNode` (bandpass ~3 kHz) mixed under the voice at −12 dB gain. When `SpeechSynthesis` unavailable or `enabled === false`: dispatch `CustomEvent("announcer-line", { detail: line })` for HUD banner. Never calls any audio API before first user gesture.
@@ -318,33 +648,33 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 7.7, 7.8, 7.9, 7.10, 7.11, 20.5_
 
-  - [~] 4.6 S group budget gate and browser gate (S.5)
-    - Report exact triangle and draw-call totals per tier (High, Medium, Low).
+  - [ ] 4.6 S group budget gate and browser gate (S.5)
+    - Report exact per-tier totals of calls and triangles (High, Medium, Low; cap 80 calls and 250,000 triangles).
     - Run `npm run build` then `npm run check:bundle`; record exact total gzip size.
     - Confirm all frame checks are marked "pending browser check".
-    - Run `npx tsc --noEmit` and `npm test`.
-    - **Browser gate S: stop here. Claude runs frame checks before group W begins.**
-    - _Requirements: 14.1, 14.2, 14.3_
+    - Run `npx tsc --noEmit` and `npm test`. List every file placed in `_to_delete/`.
+    - **Browser gate S: stop here; Claude runs the frame checks before the next group starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 16.1, 17.2_
 
-- [ ] 5. Group W: World
+- [ ] 5. Group W: World (starts after gate H)
 
-  - [~] 5.1 City surroundings (W.1)
+  - [ ] 5.1 City surroundings (W.1)
     - Create `game/render3d/city/surroundings.ts` (< 300 lines).
     - Export `buildSurroundings(slabBox, seed, tier): BufferGeometry | null`.
     - Returns `null` at Low tier. At Medium and High: a ring of coarse dark box-buildings and a road ribbon extending ~60 m past the slab boundary in all four directions. Building heights derived from `hash32(seed, i)`. Merged into a single `BufferGeometry` (combined with the castle via `castle-and-surroundings.ts` from task 2.8). No `Math.random()`.
-    - Budget: ≤ 6,000 triangles at High, ≤ 3,000 at Medium. Report actual triangle count.
+    - Budget: at most 8,000 triangles at High (design Property 8), at most 3,000 at Medium. Report actual triangle count.
     - Add live-path `buildScene` test: assert extended surroundings geometry is present in the scene graph at Medium and High; absent at Low.
     - Report triangle and draw-call totals per tier after adding surroundings. If a cap is exceeded: stop and report.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 11.1, 11.2, 11.3_
 
-  - [~] 5.2 Write property test for surroundings triangle budget (W.1)
-    - **Property 8: buildSurroundings triangle count ≤ 6,000 for any slab size 100–600 m at High tier; returns null at Low for any slab size**
+  - [ ] 5.2 Write property test for surroundings triangle budget (W.1)
+    - **Property 8: buildSurroundings triangle count ≤ 8,000 for any slab size 100–600 m at High tier; returns null at Low for any slab size**
     - **Validates: Requirements 11.1, 11.2**
     - Use `propConfig("Feature: characters-feel-world, Property 8: surroundings triangle budget for any slab size")`, ≥ 100 runs.
     - _Requirements: 11.1, 11.2_
 
-  - [~] 5.3 Refined moon (W.2)
+  - [ ] 5.3 Refined moon (W.2)
     - Create `game/render3d/world/moon-sphere.ts` (< 200 lines).
     - Export `buildMoonSphere(seed): { sphere: Mesh; halo: Mesh; bloomProxy: Mesh }`.
     - `sphere`: `SphereGeometry(8, 16, 16)` → ~480 triangles. `DataTexture(64, 64, RGBAFormat)` procedurally generated from `hash32`: crater-like greyscale surface variation. `MeshStandardMaterial` with `roughness: 0.9`, `metalness: 0.0`, DataTexture as `map`.
@@ -356,15 +686,15 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 12.1, 12.2, 12.3_
 
-  - [~] 5.4 Write property test for moon sphere (W.2)
+  - [ ] 5.4 Write property test for moon sphere (W.2)
     - **Property 9: buildMoonSphere triangle count ≤ 600 for any seed**
     - **Validates: Requirements 12.1, 12.3**
     - Use `propConfig("Feature: characters-feel-world, Property 9: buildMoonSphere triangle count ≤ 600")`, ≥ 100 runs.
     - _Requirements: 12.1, 12.3_
 
-  - [~] 5.5 Refined star field (W.3)
+  - [ ] 5.5 Refined star field (W.3)
     - Create `game/render3d/world/star-field.ts` (< 200 lines).
-    - Export `buildStarField(seed): InstancedMesh`. Returns an `InstancedMesh` of 400 `PlaneGeometry(1, 1)` billboard quads. Each instance: position on a large hemisphere (radius ~600 m), uniform scale in `[0.5, 3.0]` from `hash32` (5% of instances — 20 — have scale in `[2.5, 3.0]`), colour alpha phase offset in instance colour's alpha channel.
+    - Export `buildStarField(seed): InstancedMesh`. Returns an `InstancedMesh` of 400 `PlaneGeometry(1, 1)` billboard quads. Each instance: position on a large hemisphere (radius ~600 m), uniform scale in `[0.5, 3.0]` from `hash32` (5% of instances — 20 — have scale in `[2.5, 3.0]`), colour alpha phase offset in instance colour's alpha channel. No star is a single-pixel dot.
     - `uTime` uniform written each frame; fragment shader: `alpha = sin(uTime + phaseOffset)^2 * 0.6 + 0.4`. Under Reduce_Motion: `uTime` is not updated (held at 0); stars display at fixed brightness.
     - Replaces the existing star `Points` draw call. Same draw call slot.
     - No `Math.random()`. All positions derived from `hash32`.
@@ -373,61 +703,110 @@ Property tests use `propConfig` from `tests/support/prop-config.ts`, ≥ 100 run
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 13.1, 13.2, 13.3, 13.4_
 
-  - [~] 5.6 Write property test for star field determinism (W.3)
-    - **Property 10: buildStarField is deterministic — same seed produces identical positions, sizes, and phase offsets across two successive calls**
+  - [ ] 5.6 Write property test for star field determinism (W.3)
+    - **Property 10: buildStarField is deterministic — same seed produces identical instance matrices, colours and scales across two successive calls**
     - **Validates: Requirements 13.1, 13.4**
     - Use `propConfig("Feature: characters-feel-world, Property 10: buildStarField determinism")`, ≥ 100 runs.
     - _Requirements: 13.1, 13.4_
 
-  - [~] 5.7 Final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)
-    - Run full budget tests at all tiers. Report exact per-tier totals for every tier (High, Medium, Low) for each group C through W.
-    - Fill in the Measured Results table in `design.md` (Drac footprint before/after, IoU values, FC5 ratios, triangle and call totals, bundle sizes).
+  - [ ] 5.7 W group budget gate, final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)
+    - Run full budget tests at all tiers. Report exact per-tier totals of calls and triangles after each group C through W (High target at most 78 calls; High 79 only if the castle saving of task 2.8 was not found and Forest accepted it).
+    - Fill in the Measured Results table in `design.md` (every row still marked pending: Drac footprint before/after, IoU values, FC5 ratios, triangle and call totals, bundle sizes).
     - Confirm: frame budget caps 80 calls and 250,000 triangles are not exceeded at any tier; `package.json` and lock file unchanged (or verify clean `npm ci` in Docker if changed).
     - Run `npm run build` then `npm run check:bundle`; record exact total gzip size.
     - Run `npx tsc --noEmit` and `npm test`. All tests must pass.
     - List any files placed in `_to_delete/` during all group work (Requirement 17.1).
     - Confirm all frame checks are "pending browser check".
-    - **This is the merge-ready checkpoint. Merge to `main` only after Claude confirms all FC1–FC5 pass simultaneously at every rendering tier (High, Medium, Low).**
-    - _Requirements: 14.1, 14.2, 14.3, 15.1, 15.2, 16.1, 17.1, 17.2_
+    - **Browser gate W: stop here; Claude runs the frame checks. This is the merge-ready checkpoint. Merge to `main` only after Claude confirms FC1–FC5 pass simultaneously at every rendering tier (High, Medium, Low).**
+    - _Requirements: 14.1, 14.2, 14.3, 14.5, 14.6, 15.1, 15.2, 16.1, 17.1, 17.2_
 
-- [~] 6. Final checkpoint — Ensure all tests pass
+- [ ] 6. Final checkpoint — Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for a faster MVP, but the property they cover will be unvalidated.
-- Forest's approved colours are hard constraints: Woody warm white/tan, Wolfy red-amber (HSL hue 10°–40°, lightness ≤ 0.35), Drac violet, Mummie sand gold, Franky electric-blue. Never shift these.
-- Task 1.1 (red tests) must be complete before any character geometry changes (1.2–1.8) can pass `npm test`.
-- Each browser gate (C.8, H.7, M.5, S.5) is a mandatory stop. The next group cannot start until Claude confirms the frame checks pass.
-- The sim–render Den_Entry agreement is enforced in task 2.1: `castlePlacement` uses `maze.den` directly; no boundary-fallback lookup. The `Maze` type, maze-core generator, `release.ts`, and `monster-state.ts` are not changed by this spec.
-- Budget headroom investigation in task 2.8 is a required deliverable, not optional.
-- After every geometry task: report exact triangle and draw-call totals per tier. If any cap would be exceeded, stop and report before continuing.
-- No `Math.random()` in any new logic; use `hash32` from `prng.ts`.
-- No file over ~300 lines.
-- Shell is Windows PowerShell; run commands separately (no `&&`).
+- Forest 2026-11-17 20:31: sounds and effects (group S) move up; order M, S, P, R, H, W, final.
+- Group order: C (done), M, S, P, R, H, W, then the final checkpoint. IDs are stable from the first draft: H = 2.x, M = 3.x (3.9 to 3.22 are new), S = 4.x, W = 5.x, final = 6, new groups P = 7.x and R = 8.x. The Task Dependency Graph sets the execution order.
+- Group C (task 1) is completed and gated. Only the text of 1.3 (Drac IoU limit 0.90) and 1.5 (Wolfy lightness ≤ 0.45, side IoU ≤ 0.35, north/south ≤ 0.8) was corrected to the final requirements; their [x] status is unchanged.
+- Property tests are written as normal sub-tasks (not marked optional) because every gameplay rule has a test and a task is not done until its tests pass (quality rules).
+- Forest's approved colours are hard constraints: Woody warm white/tan, Wolfy red-amber (HSL hue 5°–30°, lightness ≤ 0.45), Drac violet, Mummie sand gold, Franky electric-blue. Never shift them except as task 3.10 specifies.
+- Each browser gate (C, M, P, R, H, S, W) is a mandatory stop. The next group cannot start until Claude confirms the frame checks pass.
+- The sim–render Den_Entry agreement is enforced in task 2.1: `castlePlacement` uses `maze.den` directly. After group R the Den may change on Gaslamp (kept stubs); the castle tests use the new maze.
+- The Maze type gains only the optional `portals` field (task 8.5); the maze-core rule changes (boundary stub retention, shadow rule, generator version `1.1.0`) are listed in the reports of tasks 7.2, 8.1 and 8.5. `release.ts`, `monster-state.ts` and the MCP tool schemas stay backward compatible.
+- If no `ACTOR_SIZE_FACTOR` of at least 1.4 fits (task 3.11), stop and report to Forest.
+- After every geometry task: report exact per-tier totals. If any cap would be exceeded, stop and report before continuing.
+- Open points for Forest (design): High-tier call count after the castle (79 against Requirement 14.6), one wrap on Gaslamp, layout change versus saved high scores, portal colour, shadowed second carriageway, U-turn bound of 260 ms.
+- Task 3.23 (shape-language pass, Forest 19:20) runs after the M3 death tasks and before the M gate; the turning work 3.1 to 3.4 stays first.
+- No `Math.random()` in any new logic; use `hash32` from `prng.ts`. No file over ~300 lines. Shell is Windows PowerShell; run commands separately (no `&&`).
 
 ## Task Dependency Graph
 
 ```json
 {
   "waves": [
-    { "id": 0, "tasks": ["1.1"] },
-    { "id": 1, "tasks": ["1.2", "1.4", "1.6", "1.7", "1.8"] },
-    { "id": 2, "tasks": ["1.3", "1.5", "1.9"] },
-    { "id": 3, "tasks": ["1.10", "1.11"] },
-    { "id": 4, "tasks": ["2.1", "2.3"] },
-    { "id": 5, "tasks": ["2.2", "2.4", "2.5"] },
-    { "id": 6, "tasks": ["2.6", "2.7", "2.8"] },
-    { "id": 7, "tasks": ["2.9"] },
-    { "id": 8, "tasks": ["3.1", "3.5"] },
-    { "id": 9, "tasks": ["3.2", "3.3", "3.6", "3.7"] },
-    { "id": 10, "tasks": ["3.4", "3.8"] },
-    { "id": 11, "tasks": ["4.1", "4.2", "4.4"] },
-    { "id": 12, "tasks": ["4.3", "4.5"] },
-    { "id": 13, "tasks": ["4.6"] },
-    { "id": 14, "tasks": ["5.1", "5.3", "5.5"] },
-    { "id": 15, "tasks": ["5.2", "5.4", "5.6"] },
-    { "id": 16, "tasks": ["5.7"] }
+    { "id": 0, "tasks": ["3.9"] },
+    { "id": 1, "tasks": ["3.10"] },
+    { "id": 2, "tasks": ["3.11"] },
+    { "id": 3, "tasks": ["3.12"] },
+    { "id": 4, "tasks": ["3.1"] },
+    { "id": 5, "tasks": ["3.2"] },
+    { "id": 6, "tasks": ["3.13"] },
+    { "id": 7, "tasks": ["3.3"] },
+    { "id": 8, "tasks": ["3.4"] },
+    { "id": 9, "tasks": ["3.14"] },
+    { "id": 10, "tasks": ["3.15"] },
+    { "id": 11, "tasks": ["3.16"] },
+    { "id": 12, "tasks": ["3.17"] },
+    { "id": 13, "tasks": ["3.19"] },
+    { "id": 14, "tasks": ["3.20"] },
+    { "id": 15, "tasks": ["3.18"] },
+    { "id": 16, "tasks": ["3.21"] },
+    { "id": 17, "tasks": ["3.22"] },
+    { "id": 18, "tasks": ["3.5"] },
+    { "id": 19, "tasks": ["3.6"] },
+    { "id": 20, "tasks": ["3.7"] },
+    { "id": 21, "tasks": ["3.23"] },
+    { "id": 22, "tasks": ["3.8"] },
+    { "id": 23, "tasks": ["4.1", "4.2", "4.4"] },
+    { "id": 24, "tasks": ["4.3", "4.5"] },
+    { "id": 25, "tasks": ["4.6"] },
+    { "id": 26, "tasks": ["7.1"] },
+    { "id": 27, "tasks": ["7.2"] },
+    { "id": 28, "tasks": ["7.3"] },
+    { "id": 29, "tasks": ["7.4"] },
+    { "id": 30, "tasks": ["7.5"] },
+    { "id": 31, "tasks": ["7.6"] },
+    { "id": 32, "tasks": ["7.7"] },
+    { "id": 33, "tasks": ["7.8"] },
+    { "id": 34, "tasks": ["7.9"] },
+    { "id": 35, "tasks": ["7.10"] },
+    { "id": 36, "tasks": ["8.1"] },
+    { "id": 37, "tasks": ["8.2"] },
+    { "id": 38, "tasks": ["8.3"] },
+    { "id": 39, "tasks": ["8.4"] },
+    { "id": 40, "tasks": ["8.5"] },
+    { "id": 41, "tasks": ["8.6"] },
+    { "id": 42, "tasks": ["8.7"] },
+    { "id": 43, "tasks": ["8.8"] },
+    { "id": 44, "tasks": ["8.9"] },
+    { "id": 45, "tasks": ["8.10"] },
+    { "id": 46, "tasks": ["8.11"] },
+    { "id": 47, "tasks": ["8.12"] },
+    { "id": 48, "tasks": ["8.13"] },
+    { "id": 49, "tasks": ["8.14"] },
+    { "id": 50, "tasks": ["8.15"] },
+    { "id": 51, "tasks": ["8.16"] },
+    { "id": 52, "tasks": ["8.17"] },
+    { "id": 53, "tasks": ["8.18"] },
+    { "id": 54, "tasks": ["8.19"] },
+    { "id": 55, "tasks": ["8.20"] },
+    { "id": 56, "tasks": ["2.1", "2.3"] },
+    { "id": 57, "tasks": ["2.2", "2.4", "2.5"] },
+    { "id": 58, "tasks": ["2.6", "2.7", "2.8"] },
+    { "id": 59, "tasks": ["2.9"] },
+    { "id": 60, "tasks": ["5.1", "5.3", "5.5"] },
+    { "id": 61, "tasks": ["5.2", "5.4", "5.6"] },
+    { "id": 62, "tasks": ["5.7"] }
   ]
 }
 ```

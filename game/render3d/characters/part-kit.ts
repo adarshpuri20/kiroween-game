@@ -40,6 +40,16 @@ export const EYE_LIME = "#b8f53c";
 /** Frightened eye: a mid violet, dark enough to read on the pale face and light enough to keep the head lighter than the feet. */
 export const EYE_DARK = "#5b43a8";
 
+/**
+ * Scales a part by `s` in x and y and leaves z (across the street) alone, so a model gets lower and longer without
+ * getting narrower. Valid for parts that are rotated about z or not at all (angles in the x-y plane are kept).
+ */
+export function squashXY(p: CharPart, s: number): CharPart {
+  const out: CharPart = { ...p, pos: [p.pos[0] * s, p.pos[1] * s, p.pos[2]], size: [p.size[0] * s, p.size[1] * s, p.size[2]] };
+  if (p.rig) out.rig = { kind: p.rig.kind, pivot: [p.rig.pivot[0] * s, p.rig.pivot[1] * s] };
+  return out;
+}
+
 export function mk(name: string, shape: CharPart["shape"], colour: string, pos: V3, size: V3, o: Partial<CharPart> = {}): CharPart {
   return { name, shape, colour, pos, size, radial: 16, outline: true, ...o };
 }

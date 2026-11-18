@@ -78,7 +78,7 @@ describe("release clock", () => {
         pos: { kind: "corridor", corridorId: "B", distance: i === 0 ? 42 : 900 },
       })),
     };
-    const out = step(caught, ctx, []).state;
+    const out = runSim(ctx, step(caught, ctx, []).state, 60).final; // the 60 Tick death beat, then the reset
     expect(out.lives).toBe(2);
     expect(out.screen).toBe("countdown");
     expect(out.releaseClock).toBe(0);

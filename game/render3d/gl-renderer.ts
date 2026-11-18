@@ -27,6 +27,7 @@ import type { QualityTier } from "./quality/tier-selector";
 import { applyFog, applyView, buildScene, disposeScene, setCityTier, updateScene } from "./scene";
 import { updateSceneFade } from "./scene-fade";
 import { createVignette } from "./vignette";
+import { pushDeathLook } from "./death-look";
 
 export type Renderer3DOptions = RendererOptions & {
   /** WebGL canvas created by the loader, inserted behind `#game`. */
@@ -122,6 +123,13 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     camera.lookAt(t.x, t.y, t.z);
   }
 
+  /** Death beat camera nudge: slides camera and target together by `m` metres along x (no turn). */
+  function nudgeCamera(m: number): void {
+    if (m === 0) return;
+    camera.position.x += m;
+    camera.lookAt(pose.target.x + m, pose.target.y, pose.target.z);
+  }
+
   function wantedTier(): QualityTier {
     return forcedLow ? "low" : controller.tier;
   }
@@ -159,6 +167,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       probing, nowMs,
       () => {
         const active = ensurePipeline();
+        pushDeathLook(active.passes, vignette.uniforms, handle.fx);
         gl.info.reset();
         gl.clear();
         active.render();
@@ -214,6 +223,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       updateScene(handle, prev, state, alpha, rm, state.tick);
       const progress = state.resetEpoch > 0 ? 1 : introProgress(state.tick, config.tickRate, rm);
       placeCamera(progress < 1 ? introTiltDeg(progress) : TILT_DEG);
+      nudgeCamera(handle.fx.nudgeM);
       updateSceneFade(handle, camera.position, (state.tick + alpha) / config.tickRate, rm);
       renderFrame();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

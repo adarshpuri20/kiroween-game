@@ -68,7 +68,7 @@ describe("HTML shell on the real page", () => {
   it("game over shows heading, final score, high score and no picker", () => {
     applyScreen({ screen: "gameOver", score: 940, highScore: 940, highScoreAtStart: 500 });
     const text = visibleText(byId("panel"));
-    expect(text).toContain("Game over");
+    expect(text).toContain("The hunt is over.");
     expect(text).toContain("940");
     expect(text).toMatch(/High score\s+940/);
     expect(text).toContain("New high score!");

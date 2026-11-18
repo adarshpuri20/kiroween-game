@@ -1,7 +1,7 @@
 // Pure model of the HTML shell: which controls show, where focus goes and what the
 // live region and error area say. The edge (shell.ts) applies it. No DOM, no I/O.
 
-import { NEW_HIGH_SCORE_TEXT } from "../messages";
+import { DEFEAT_BANNER_TEXT, NEW_HIGH_SCORE_TEXT } from "../messages";
 import { resolveStage, STAGE_REGISTRY } from "../stages";
 import type { StageEntry } from "../stages";
 import type { GameState } from "../sim/state";
@@ -97,7 +97,7 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
     const lines = [`Final score ${sim.score}`, `High score ${Math.max(sim.highScore, sim.score)}`];
     if (sim.score > sim.highScoreAtStart) lines.push(NEW_HIGH_SCORE_TEXT);
     return {
-      panel: { visible: true, title: "Game over", resultLines: lines },
+      panel: { visible: true, title: DEFEAT_BANNER_TEXT, resultLines: lines },
       visibleControls: ["playAgain", "changeNeighbourhood"],
       focusTarget: "playAgain",
       liveMessage: "Game over",

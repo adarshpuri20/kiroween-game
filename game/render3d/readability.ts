@@ -6,8 +6,24 @@ import type { WolfyForm } from "./actors";
 import type { CameraPose } from "./camera";
 import { SIDEWALK_WIDTH, STREET_WIDTH } from "./streets";
 
-export const ACTOR_TARGET_PX = 32; // 4 px above the 28 px requirement
-export const MAX_ACTOR_SCALE = 4.5;
+export const ACTOR_TARGET_PX = 32; // gate-C screen height; 4 px above the 28 px requirement
+/**
+ * Common size factor for Woody and the four monsters (characters-feel-world task 3.11, Requirement 31).
+ * 1.4 is the low end of the 1.4 to 1.6 range of Requirement 31.1: the largest value that fits is the one at which no
+ * actor in any form hits ACTOR_FOOTPRINT_CAP_M at 1536x864 or 1920x1080 on the Gaslamp fit, after the frightened and
+ * den forms were narrowed and Woody, Wolfy, Drac and Mummie slimmed a little (see footprint-table.ts). The binding
+ * actors at 1536x864 are Mummie and Woody (about 27.8 m of the 28 m); tests/game/render3d/actor-size-factor.test.ts
+ * checks the fit.
+ */
+export const ACTOR_SIZE_FACTOR = 1.4;
+export const MAX_ACTOR_SCALE = 4.5 * ACTOR_SIZE_FACTOR;
+/**
+ * Task 3.23 second pass: every monster is scaled as if it were this tall (the old height of Drac and Franky), so a
+ * monster's on-screen height is proportional to its model height: height / reference x 32 x 1.4 px. The reference
+ * keeps footprint x scale at or below what it was for the 24 m monsters, and the shortest monster (Wolfy, 17.5 m)
+ * stays above the gate-C 32 px. Woody still scales from his own height.
+ */
+export const ACTOR_REFERENCE_HEIGHT_M = 24;
 export const TREAT_TARGET_PX = 7; // requirement 6
 export const POWERUP_TARGET_PX = 16; // requirement 14
 export const TREAT_WIDTH_M = 4.6; // bone: 3.4 m bar plus 2 x 0.6 m knobs
@@ -110,7 +126,7 @@ export function footprintCapScale(footprintWidthM: number): number {
   return footprintWidthM > 0 ? Math.max(1, ACTOR_FOOTPRINT_CAP_M / footprintWidthM) : MAX_ACTOR_SCALE;
 }
 
-/** The multiplier that makes a vertical model's projected height equal ACTOR_TARGET_PX, before the footprint cap. */
+/** The multiplier that makes a vertical model's projected height equal ACTOR_TARGET_PX * ACTOR_SIZE_FACTOR, before the footprint cap. */
 function wantedActorScale(pose: CameraPose, canvas: CanvasSize, x: number, z: number, modelHeight: number): number {
   const t = pose.tiltDeg * RAD;
   forwardUp(t, pose.yawDeg * RAD);
@@ -120,7 +136,7 @@ function wantedActorScale(pose: CameraPose, canvas: CanvasSize, x: number, z: nu
   const depth = rx * fx + ry * fy + rz * fz;
   const a = rx * ux + ry * uy + rz * uz;
   if (!(depth > 1e-6) || !(modelHeight > 0) || !(canvas.height > 0)) return 1;
-  const dq = (2 * ACTOR_TARGET_PX * Math.tan((pose.fovDeg * RAD) / 2)) / canvas.height;
+  const dq = (2 * ACTOR_TARGET_PX * ACTOR_SIZE_FACTOR * Math.tan((pose.fovDeg * RAD) / 2)) / canvas.height;
   const denom = Math.sin(t) + (a / depth + dq) * Math.cos(t);
   if (!(denom > 1e-6)) return MAX_ACTOR_SCALE;
   const wanted = clamp((dq * depth) / denom / modelHeight, 1, MAX_ACTOR_SCALE);

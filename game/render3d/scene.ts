@@ -14,7 +14,8 @@ import {
   flashOn, nextFacing, wobble, WOODY_HEIGHT, wolfyMaterial,
 } from "./actors";
 import { disposeActorRig, type ActorRig } from "./characters/rig";
-import { actorPose, type ActorKind, type ActorPose } from "./characters/pose";
+import type { ActorKind, ActorPose } from "./characters/pose";
+import { createTravel, writePose, type Travel } from "./characters/anim-rig";
 import { createGradientMap, type RigUniforms } from "./characters/toon";
 import { WOODY_FOOTPRINT_M } from "./characters/woody";
 import type { WolfyForm } from "./actors";
@@ -23,11 +24,11 @@ import {
 } from "./monster-rigs";
 import type { CameraPose } from "./camera";
 import { BLOB_COUNT, createContactBlobs, disposeContactBlobs, hideBlob, writeBlob, type ContactBlobs } from "./contact-blobs";
-import { createLampPools, disposeLampPools, updateLampPools, type LampPools } from "./lamp-pools";
+import { createLampPools, updateLampPools } from "./lamp-pools";
 import { BLOOM, MAIN } from "./pipeline/layers";
 import { createGroundDiscs, disposeGroundDiscs, writeDisc, type GroundDiscs } from "./ground-discs";
 import {
-  actorScaleFactor, discColour, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
+  ACTOR_REFERENCE_HEIGHT_M, actorScaleFactor, discColour, MONSTER_DISC_COLOURS, pickupScale, POWERUP_TARGET_PX,
   POWERUP_WIDTH_M,
   TREAT_TARGET_PX, TREAT_WIDTH_M,
 } from "./readability";
@@ -52,6 +53,9 @@ import {
 } from "./scene-props";
 import { buildWorld, setFogForCamera } from "./scene-world";
 import { toScene, type Vec3 } from "./world";
+import { createMotion, type ActorMotion } from "./smooth-motion";
+import { smoothedActor } from "./scene-motion";
+import { createDeathFx, isHeldScreen, updateDeathFx, type DeathFx } from "./death-beat";
 
 export type SceneHandle = {
   scene: Scene;
@@ -84,6 +88,8 @@ export type SceneHandle = {
   view: View | null;
   /** Last facing (yaw radians) of each actor, kept when the heading is zero. */
   facing: { woody: number; wolfy: number; monsters: number[] };
+  /** Smoothed render motion (yaw now, position in task 3.3) of Woody, then the monsters. */
+  motion: ActorMotion[];
   /** Scratch positions written each frame (Scene_Space): Woody, then the four monsters. */
   actors: Vec3[];
   /** One instanced ground disc per actor: index 0 Woody, 1 to 4 the monsters. */
@@ -97,10 +103,12 @@ export type SceneHandle = {
   /** Shared toon gradient map and the canvas CSS size read by the outline shader. */
   gradientMap: DataTexture;
   viewportCss: Vector2;
+  /** Death beat look (grey amount, vignette alpha, camera nudge) for this frame; the renderer pushes it to the shaders. */
+  fx: DeathFx;
   /** Scratch pose written each frame. */
   pose: ActorPose;
-  /** Warm light decals at the gaslamps (MAIN only). */
-  pools: LampPools;
+  /** Distance travelled per actor (Woody, then the monsters); the leg phase follows it. */
+  travel: Travel;
   /** Soft blobs under the five actors (slots 0 to 4) and four pumpkins (5 to 8); shown on Medium and Low. */
   blobs: ContactBlobs;
   /** Meshes the bloom render draws black. The wall is left out: its shader reads `uBloomOnly`. */
@@ -127,11 +135,11 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
   const shared = { gradientMap: createGradientMap(), viewportCss: new Vector2(1280, 720) };
   const woody = createWoody(shared);
   const monsters = createMonsterRigs(shared);
-  const discs = createGroundDiscs(1 + monsters.length);
+  const discs = createGroundDiscs(1 + monsters.length, data.lamps.length);
   discs.mesh.layers.mask = MAIN; // not in the Bloom_Set (decision C2)
-  const pools = createLampPools(data.lamps);
+  createLampPools(discs, data.lamps); // lamp pools are the first instances of the merged mesh (task 3.9)
   const blobs = createContactBlobs("medium"); // visible until the renderer sets the tier (task 6.2)
-  scene.add(pools.mesh, blobs.mesh, discs.mesh, woody.root);
+  scene.add(blobs.mesh, discs.mesh, woody.root);
   for (const rig of monsters) scene.add(rig.root);
   const silhouettes = buildSilhouettes([
     { rig: woody, set: WOODY, colour: discColour("woody", "active") },
@@ -150,12 +158,15 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
     roofsLow: world.roofsLow, roofTier: "high",
     trees: world.trees, radius, moonlight: world.moonlight, slabBox: slabBoxOf(data), view: null,
     facing: { woody: 0, wolfy: 0, monsters: monsters.map(() => 0) },
+    motion: [createMotion(), ...monsters.map(() => createMotion())],
     actors: [{ x: 0, y: 0, z: 0 }, ...monsters.map(() => ({ x: 0, y: 0, z: 0 }))],
     discs, slabDistance: makeSlabDistance(data.slab.outline, slabBoxOf(data)), pickupScales: { treat: 1, powerUp: 1 },
     rigs: [woody.rig, ...monsters.map((m) => m.rig)],
     gradientMap: shared.gradientMap, viewportCss: shared.viewportCss,
+    fx: createDeathFx(),
     pose: { swing: 0, bob: 0, tail: 0, ear: 0, lean: 0 },
-    pools, blobs,
+    travel: createTravel(1 + monsters.length),
+    blobs,
     occluders: world.roofsLow ? [world.roofsLow] : [],
     bloomUniforms: (materials.wall as ShaderMaterial).uniforms as { uBloomOnly: { value: number } },
     silhouettes,
@@ -194,18 +205,6 @@ function actorFactor(h: SceneHandle, x: number, z: number, height: number, footp
   return v ? actorScaleFactor(v.pose, v.canvas, x, z, height, footprintM) : 1;
 }
 
-/** Writes the actor pose into the rig uniforms, `inner.position.y` and `inner.rotation.z` (numbers only, no allocation). */
-function writePose(
-  h: SceneHandle, rig: ActorRig, kind: ActorKind, tick: number, moving: boolean, reduceMotion: boolean, form: WolfyForm,
-): void {
-  const p = actorPose(h.pose, kind, tick, moving, reduceMotion, form);
-  rig.rig.uSwing.value = p.swing;
-  rig.rig.uTail.value = p.tail;
-  rig.rig.uEar.value = p.ear;
-  rig.inner.position.y = p.bob;
-  rig.inner.rotation.z = p.lean;
-}
-
 /** Retunes the fog for a camera `distance` metres from the maze centre. */
 export function applyFog(h: SceneHandle, distance: number): void {
   setFogForCamera(h.scene, distance, h.radius);
@@ -219,6 +218,7 @@ export function updateScene(
   h: SceneHandle, prev: GameState, state: GameState, alpha: number, reduceMotion: boolean, tick: number,
 ): void {
   const rate = h.config.tickRate;
+  const tSec = (state.tick + alpha) / rate;
   const progress = state.resetEpoch > 0 ? 1 : introProgress(tick, rate, reduceMotion);
   const rise = introRise(progress, 0);
   (h.materials.wall as ShaderMaterial).uniforms.uRise!.value = rise;
@@ -228,17 +228,19 @@ export function updateScene(
   if (h.trees) setTreeSway(h.trees, tick, reduceMotion);
 
   const w = interpolatedXY(h.index, prev, state, "woody", alpha);
-  const wp = toScene(w.x, w.y, 0);
-  h.woody.root.position.set(wp.x, wp.y, wp.z);
   h.facing.woody = nextFacing(h.facing.woody, state.woody.heading);
-  h.woody.root.rotation.y = h.facing.woody;
+  const hold = isHeldScreen(state.screen);
+  const wp = smoothedActor(h, 0, toScene(w.x, w.y, 0), h.facing.woody, tSec, state.resetEpoch, reduceMotion, hold);
+  h.woody.root.position.set(wp.x, wp.y, wp.z);
+  h.woody.root.rotation.y = h.motion[0]!.yaw;
   const wBefore = positionToXY(h.index, prev.woody.pos);
   const wAfter = positionToXY(h.index, state.woody.pos);
   const woodyMoving = wBefore.x !== wAfter.x || wBefore.y !== wAfter.y;
-  writePose(h, h.woody, "woody", tick, woodyMoving, reduceMotion, "active");
   const woodyFoot = WOODY_FOOTPRINT_M;
   const woodyFactor = actorFactor(h, wp.x, wp.z, WOODY_HEIGHT, woodyFoot);
+  writePose(h.woody, h.pose, h.travel, "woody", 0, tick, { moving: woodyMoving, reduceMotion, form: "active", x: wp.x, z: wp.z, factor: woodyFactor, tSec });
   h.woody.inner.scale.setScalar(woodyFactor);
+  updateDeathFx(h.fx, h.woody.inner, state, alpha, h.config, tSec, reduceMotion);
   writeActorDisc(h, "woody", "active", wp, woodyFoot, woodyFactor, discColour("woody", "active"), tick, reduceMotion);
 
   h.actors[0] = wp;
@@ -253,22 +255,22 @@ export function updateScene(
     }
     rig.root.visible = true;
     const f = interpolatedXY(h.index, prev, state, i, alpha);
-    const fp = toScene(f.x, f.y, 0);
-    rig.root.position.set(fp.x, fp.y, fp.z);
     const before = positionToXY(h.index, (prev.monsters[i] ?? mon).pos);
     const after = positionToXY(h.index, mon.pos);
     const face = nextFacing(h.facing.monsters[i]!, { x: after.x - before.x, y: after.y - before.y });
     h.facing.monsters[i] = face;
     if (i === 0) h.facing.wolfy = face;
-    rig.root.rotation.y = face;
+    const fp = smoothedActor(h, i + 1, toScene(f.x, f.y, 0), face, tSec, state.resetEpoch, reduceMotion, hold);
+    rig.root.position.set(fp.x, fp.y, fp.z);
+    rig.root.rotation.y = h.motion[i + 1]!.yaw;
     const form = monsterForm(state, i, h.config, reduceMotion);
     const lit = flashOn(state.timers.frightened, rate, tick, reduceMotion);
     applyWolfyForm(rig, form, wolfyMaterial(form, lit, reduceMotion));
     const moving = before.x !== after.x || before.y !== after.y;
-    writePose(h, rig, MONSTER_KINDS[i]!, tick, moving, reduceMotion, form);
-    const wob = form === "frightened" || form === "frightenedFlash" ? wobble(tick, reduceMotion) : 0;
     const foot = monsterFootprint(i, form);
-    const factor = actorFactor(h, fp.x, fp.z, MONSTER_HEIGHTS[i]!, foot);
+    const factor = actorFactor(h, fp.x, fp.z, ACTOR_REFERENCE_HEIGHT_M, foot);
+    writePose(rig, h.pose, h.travel, MONSTER_KINDS[i]!, i + 1, tick, { moving, reduceMotion, form, x: fp.x, z: fp.z, factor, tSec });
+    const wob = form === "frightened" || form === "frightenedFlash" ? wobble(tick, reduceMotion) : 0;
     const base = factor;
     rig.inner.scale.set(base * (1 + wob), base, base * (1 - wob));
     const colour = i === 0 ? discColour("wolfy", form) : discColour("monster", form, MONSTER_DISC_COLOURS[i]);
@@ -277,7 +279,7 @@ export function updateScene(
     h.actors[i + 1] = fp;
   }
   updateLamps(h.props, tick, h.seed, reduceMotion);
-  updateLampPools(h.pools, tick, h.seed, reduceMotion);
+  updateLampPools(h.discs, tick, h.seed, reduceMotion);
   updatePickups(
     h.props, state.treatsEaten, state.treatsLeft, state.powerUpsTaken, tick, reduceMotion,
     h.pickupScales.treat, h.pickupScales.powerUp,
@@ -320,7 +322,6 @@ export function disposeScene(h: SceneHandle): void {
   disposeSilhouettes(h.silhouettes);
   disposeFade(h.fade);
   disposeGroundDiscs(h.discs);
-  disposeLampPools(h.pools);
   disposeContactBlobs(h.blobs);
   disposeMaterials(h.materials);
 }

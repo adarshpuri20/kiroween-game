@@ -2,6 +2,7 @@
 // real Buildings_File carries the facade pattern, the 3 m x 4 m arched windows, gothic roofs and the
 // tracking-spotlight pools, on the meshes and materials that are actually in the scene graph.
 import { describe, expect, it } from "vitest";
+import { Matrix4, Vector3 } from "three";
 import type { InstancedMesh, Mesh, ShaderMaterial } from "three";
 import { DEFAULT_CONFIG } from "../../../game/config";
 import { validateCity } from "../../../game/render3d/city/loader";
@@ -65,17 +66,33 @@ describe("live scene path", () => {
     const tris = (meshNamed(h, "roofs").geometry.index!.count + meshNamed(h, "roofDetail").geometry.index!.count) / 3;
     expect(tris).toBeGreaterThan(city3.footprints.length * 8);
 
-    // Spotlights: ten instances (5 discs, 5 pools) and an aPool attribute with pool values > 0 once actors are placed.
+    // Merged mesh (characters-feel-world task 3.9): lamp pools first, then 5 discs, then 5 spotlight pools.
+    // There is no separate lampPools mesh.
     const discs = meshNamed(h, "groundDiscs") as InstancedMesh;
-    expect(discs.count).toBe(10);
+    const lampCount = h.data.lamps.length;
+    expect(lampCount).toBeGreaterThan(0);
+    expect(h.scene.getObjectByName("lampPools")).toBeUndefined();
+    expect(h.discs.base).toBe(lampCount);
+    expect(discs.count).toBe(lampCount + 10);
     const aPool = discs.geometry.getAttribute("aPool");
     expect(aPool).toBeDefined();
-    expect(aPool.count).toBe(10);
+    expect(aPool.count).toBe(lampCount + 10);
+    const mat = new Matrix4();
+    const at = new Vector3();
+    for (let i = 0; i < lampCount; i++) {
+      discs.getMatrixAt(i, mat);
+      at.setFromMatrixPosition(mat);
+      expect(at.x).toBeCloseTo(h.data.lamps[i]!.x, 3);
+      expect(at.z).toBeCloseTo(h.data.lamps[i]!.z, 3);
+      expect(aPool.getX(i)).toBe(0);
+      expect(aPool.getY(i)).toBeGreaterThan(0);
+    }
+    // Spotlights: an aPool attribute with pool values > 0 once actors are placed.
     const round = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
     updateScene(h, round, round, 0, false, 0);
     for (let k = 0; k < 5; k++) {
-      expect(aPool.getX(5 + k)).toBeGreaterThan(0);
-      expect(aPool.getY(5 + k)).toBeGreaterThan(0);
+      expect(aPool.getX(lampCount + 5 + k)).toBeGreaterThan(0);
+      expect(aPool.getY(lampCount + 5 + k)).toBeGreaterThan(0);
     }
     expect((discs.material as { onBeforeCompile: unknown }).onBeforeCompile).toBeTypeOf("function");
     disposeScene(h);

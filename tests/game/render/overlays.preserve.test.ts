@@ -37,7 +37,7 @@ function makeState(over: Partial<GameState> = {}): GameState {
     powerUpsTaken: [],
     treatsLeft: 0,
     input: null,
-    timers: { countdown: 180, grace: 0, frightened: 0, stageClear: 0 },
+    timers: { countdown: 180, grace: 0, frightened: 0, stageClear: 0, deathBeat: 0 },
     ...over,
   };
 }

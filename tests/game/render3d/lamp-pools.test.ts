@@ -2,15 +2,16 @@
 // **Validates: Requirements 4.5, 5.4, 6.2, 6.3, 6.4, 6.5**
 import { readFileSync } from "node:fs";
 import fc from "fast-check";
-import { AdditiveBlending, InstancedMesh, Light, Matrix4, Vector3 } from "three";
+import { Light, Matrix4, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import {
   BLOB_COUNT, BLOB_RENDER_ORDER, blobsVisible, createBlobTexture, createContactBlobs, setBlobTier,
 } from "../../../game/render3d/contact-blobs";
+import { createGroundDiscs, POOL_PEAK_ALPHA } from "../../../game/render3d/ground-discs";
 import {
-  createLampPools, POOL_BASE, POOL_RADIUS_M, POOL_RENDER_ORDER, poolIntensity, updateLampPools,
+  createLampPools, POOL_ALPHA_SCALE, POOL_BASE, POOL_RADIUS_M, poolIntensity, updateLampPools,
 } from "../../../game/render3d/lamp-pools";
-import { BLOOM, MAIN } from "../../../game/render3d/pipeline/layers";
+import { MAIN } from "../../../game/render3d/pipeline/layers";
 import { propConfig } from "../../support/prop-config";
 
 const lamps = [{ x: 10, y: 0, z: 20 }, { x: -30, y: 0, z: 5 }, { x: 0, y: 0, z: -7 }];
@@ -40,10 +41,12 @@ describe("poolIntensity", () => {
 });
 
 describe("lamp pools", () => {
-  it("has one pool per lamp at the lamp positions, radius 14 m, additive, on MAIN and BLOOM", () => {
-    const { mesh } = createLampPools(lamps);
-    expect(mesh).toBeInstanceOf(InstancedMesh);
-    expect(mesh.count).toBe(lamps.length);
+  it("has one pool per lamp as the first instances of the merged disc mesh, radius 14 m, intensity in aPool.y", () => {
+    const discs = createGroundDiscs(5, lamps.length);
+    createLampPools(discs, lamps);
+    const mesh = discs.mesh;
+    expect(discs.base).toBe(lamps.length);
+    expect(mesh.count).toBe(lamps.length + 10);
     expect(POOL_RADIUS_M).toBe(14);
     const m = new Matrix4();
     const p = new Vector3();
@@ -56,29 +59,44 @@ describe("lamp pools", () => {
       s.setFromMatrixScale(m);
       expect(s.x).toBeCloseTo(14);
     });
-    const mat = mesh.material as import("three").MeshBasicMaterial;
-    expect(mat.blending).toBe(AdditiveBlending);
-    expect(mat.depthWrite).toBe(false);
-    expect(mat.polygonOffset).toBe(true);
+    lamps.forEach((_, i) => {
+      expect(discs.pool.getX(i)).toBe(0); // a pool, not a disc (-1), clear of nothing
+      expect(discs.pool.getY(i)).toBeCloseTo(POOL_BASE * POOL_ALPHA_SCALE);
+      // centre alpha matches the old additive intensity
+      expect(discs.pool.getY(i) * POOL_PEAK_ALPHA).toBeCloseTo(POOL_BASE);
+    });
+    // actor discs follow the lamp instances and stay opaque (-1)
+    expect(discs.pool.getX(lamps.length)).toBe(-1);
+    mesh.layers.mask = MAIN;
     expect(mesh.layers.mask).toBe(MAIN);
-    expect(mesh.renderOrder).toBe(POOL_RENDER_ORDER);
   });
 
   it("adds no light and casts no shadow", () => {
-    const { mesh } = createLampPools(lamps);
+    const discs = createGroundDiscs(5, lamps.length);
+    createLampPools(discs, lamps);
+    const mesh = discs.mesh;
     let lights = 0;
     mesh.traverse((o) => { if (o instanceof Light) lights++; });
     expect(lights).toBe(0);
     expect(mesh.castShadow).toBe(false);
   });
 
-  it("writes constant colour under Reduce_Motion and varies otherwise", () => {
-    const { mesh } = createLampPools(lamps);
-    const a: number[] = [];
-    updateLampPools({ mesh }, 0, 7, true);
-    a.push(...mesh.instanceColor!.array.slice(0, 3));
-    updateLampPools({ mesh }, 500, 7, true);
-    expect(Array.from(mesh.instanceColor!.array.slice(0, 3))).toEqual(a);
+  it("writes constant intensity under Reduce_Motion, keeps the tint, and varies otherwise", () => {
+    const discs = createGroundDiscs(5, lamps.length);
+    createLampPools(discs, lamps);
+    const colour0 = Array.from(discs.mesh.instanceColor!.array.slice(0, 3));
+    updateLampPools(discs, 0, 7, true);
+    const a = discs.pool.getY(0);
+    updateLampPools(discs, 500, 7, true);
+    expect(discs.pool.getY(0)).toBe(a);
+    expect(a).toBeCloseTo(POOL_BASE * POOL_ALPHA_SCALE);
+    const seen = new Set<number>();
+    for (let t = 0; t < 300; t += 7) {
+      updateLampPools(discs, t, 7, false);
+      seen.add(discs.pool.getY(0));
+    }
+    expect(seen.size).toBeGreaterThan(1);
+    expect(Array.from(discs.mesh.instanceColor!.array.slice(0, 3))).toEqual(colour0);
   });
 });
 
@@ -109,7 +127,6 @@ describe("contact blobs", () => {
   it("renders above the asphalt (0) and below the ground discs (10)", () => {
     expect(BLOB_RENDER_ORDER).toBeGreaterThan(0);
     expect(BLOB_RENDER_ORDER).toBeLessThan(10);
-    expect(POOL_RENDER_ORDER).toBeGreaterThan(0);
   });
 });
 

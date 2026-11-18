@@ -20,8 +20,9 @@ function snapshot(h: SceneHandle) {
   return {
     treats: Array.from(h.props.treats.mesh.instanceMatrix.array), treatCount: h.props.treats.mesh.count,
     pumpkins: Array.from(h.props.powerUps.mesh.instanceMatrix.array), pumpkinCount: h.props.powerUps.mesh.count,
-    pools: Array.from(h.pools.mesh.instanceMatrix.array),
-    poolColours: Array.from(h.pools.mesh.instanceColor?.array ?? []),
+    pools: Array.from(h.discs.mesh.instanceMatrix.array),
+    poolColours: Array.from(h.discs.mesh.instanceColor?.array ?? []),
+    poolAttr: Array.from(h.discs.pool.array),
     rigUniforms, actors,
   };
 }

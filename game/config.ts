@@ -31,6 +31,8 @@ export type GameConfig = {
     frightened: number;
     denWait: number;
     stageClear: number;
+    /** The catch beat after Woody is caught. Must not exceed countdownStep * countdownSteps. */
+    deathBeat: number;
     releaseInterval: number; // seconds between monster releases from the Den
   };
   mummieSpeedRatio: number; // Mummie's normal speed as a fraction of the other monsters' normal speed
@@ -57,6 +59,7 @@ export const DEFAULT_CONFIG: GameConfig = {
     frightened: 8,
     denWait: 3,
     stageClear: 3,
+    deathBeat: 1.0,
     releaseInterval: 2,
   },
   mummieSpeedRatio: 0.8,

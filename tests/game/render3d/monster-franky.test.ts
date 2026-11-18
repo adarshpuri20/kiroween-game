@@ -35,9 +35,15 @@ describe("Franky model", () => {
     expect(FRANKY_SET.den.some((p) => p.bloom)).toBe(false);
   });
 
-  it("has no neck bolts and a round head in every form", () => {
-    for (const form of FORM_KEYS) {
+  // characters-feel-world 1.7 (Req 1.1): the active form has neck bolts; the head stays round in every form.
+  it("has neck bolts with glowing tips in the active form only, and a round head in every form", () => {
+    const bolts = FRANKY_SET.active.filter((p) => /^bolt(Left|Right)$/.test(p.name));
+    expect(bolts).toHaveLength(2);
+    expect(FRANKY_SET.active.filter((p) => /^boltTip/.test(p.name) && p.bloom)).toHaveLength(2);
+    for (const form of ["frightened", "den"] as const) {
       expect(FRANKY_SET[form].some((p) => /bolt|neck/i.test(p.name))).toBe(false);
+    }
+    for (const form of FORM_KEYS) {
       expect(FRANKY_SET[form].find((p) => p.name === "head")?.shape).toBe("sphere");
     }
   });

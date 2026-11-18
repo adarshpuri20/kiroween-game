@@ -101,3 +101,59 @@ Spec name: `characters-feel-world`. Written by Claude from Forest's playtest not
 ## Open questions for Forest (do not decide them)
 
 - None from Claude. The audio source and the death and countdown style were decided on 2026-11-16 at 16:35 (above). Kiro may add its own.
+
+## Forest's playtest notes (2026-11-17 14:37 to 14:38) and new order
+
+> a map rule, once you go to farther end where road end in map it doesn't automatically spawns on the opposite side of map, woody should just appear on other side.
+> Prioritize Clarity over Complexity … Players should always know what they are looking at and where to go next without guessing. Embrace current art trends: Lo-Fi Calm 3D (cozy designs), 2D + 3D hybrid design, or stylized and hand-crafted worlds rather than generic hyper-realism that strains performance.
+> the two way street bones are not eatable on one way, make sure bones looks cleaner than street; right now street dashes visually overlap and sort of pollute the bones, difficult to tell which is which. still not smooth movement, the character walking and woody legs movements is not smooth at all.
+> It's more so choppy turning.
+
+### New order of work
+C (finish the redesigns in progress; get green) → **M first after C, with turning top priority** → **P (pickups and street clarity, new)** → **R (edge wrap, new)** → H → S → W.
+
+### M additions (choppy turning is Forest's top complaint)
+- M1 and M2 stay: smooth facing (angular damping) and arc cornering at junctions in the render. Today `nextFacing()` snaps the yaw instantly. The sim already runs at 60 Hz with `interpolatedXY`, so the jerk is the instant 90° yaw snap plus the hard corner in position.
+- M4 Walk cycle: Woody's legs and the monsters' gait animate smoothly. The phase advances with distance travelled (not with ticks or frames), with eased transitions between idle and run and through turns. No popping.
+- M5 Measured smoothness: a test samples the rendered yaw and position across a junction turn at 60 fps and asserts there is no per-frame yaw step above a bound (Kiro proposes, about 15°) and no position kink. Claude will also check by playing in the browser.
+
+### P: Pickups and street clarity (new)
+- P1 Bones read cleaner than the street: no lane dash, crosswalk or kerb paint under or across a bone. Today `street-paint.ts` paints 2 m wide, 8 m centreline dashes, and bones sit on the same centreline. Fix it, for example by dropping centreline dashes on stretches that hold pickups, moving the paint off the pickup line, or giving bones a raised, outlined, gently glowing stylized look and dimming the dashes. The test: in the frame-check ID frame, no bone pixel is adjacent to a lane-marking pixel, plus a contrast rule between bone and dash.
+- P2 "Two-way street bones are not eatable on one way": investigate and report. Every visible bone must lie on Woody's actual path and be collectable whichever way he travels the street. If bones are drawn where Woody does not pass (for example a lane offset, or both sides of a two-way street), fix it so that one clean row of bones sits exactly on the path.
+- P3 Clarity rule (Forest): no overlapping UI or noise; the player always knows where they can go and what they can eat.
+
+### R: Edge wrap (new map rule)
+- R1 Where a street reaches the edge of the playable map and ends there, the end is a wrap portal: Woody (and the monsters, so the chase stays fair and the agents' graph stays correct) leaves through it and appears at the matching portal on the opposite side of the map.
+- R2 Map-agnostic: portals are found and paired deterministically from the maze alone (boundary dead-end streets on opposite sides, paired by position along the edge). If a map has no suitable pair, there is no wrap. Test on Gaslamp plus 2 other mazes.
+- R3 Sim change: add the portal links to the maze graph so the sim, the planner and the MCP agents all see them. Keep maze-core rules valid. Note that the maze builder currently removes dead ends shorter than 40 m (`maze/dead-ends.ts`), so boundary stubs may need keeping.
+- R4 The visual: a short fade or portal glow at both ends, with the camera unchanged. Smooth and clear (Reduce_Motion: instant).
+
+### Art direction (Forest, 14:37)
+Clarity over complexity. Stylized, hand-crafted, cozy-but-menacing Halloween 3D (a Lo-Fi calm 3D, 2D + 3D hybrid feel), not hyper-realism. This applies to every group: the characters, the castle and the world.
+
+## Forest's decision (2026-11-17 16:50): bigger characters
+At gameplay zoom the redesigned actors are only about 25–40 px tall (gate D-C), so the menacing detail does not read. Forest chose **bigger characters**: scale Woody and all monsters up by about 1.4–1.6x, limited by street width so they stay on their street and do not visually merge into buildings. The whole maze stays visible (camera unchanged). Add this as the first item of group M (before the turning work), or as a C follow-up task; re-check FC5, the frozen footprint table (update it on purpose and report), the IoU rules and the caps.
+
+## Forest's clarification (2026-11-17 19:20): lean, distinct shapes, not big and wide
+Verbatim: "It's not about being big and wide, more so on lean and shapes are very distinguishable like league of legends."
+What this means for the work:
+- The goal of the M0 size change is readability, not bulk. Keep the 1.4x height from 3.11 and the slimmer forms; do not widen anyone again to win screen area.
+- Each character needs its own shape language, readable as a solid black silhouette at gameplay zoom (a "squint test"), the way League of Legends champions are told apart by outline alone:
+  - Woody (hero): rounded, soft forms (circles), compact and friendly.
+  - Wolfy: hunched forward wedge (triangles): pointed ears, long snout, long arms ending in claws, digitigrade legs.
+  - Drac: tall, thin vertical spike that flares at the cape hem (narrow top, sharp shoulders, wide hem).
+  - Mummie: lean, stiff upright column with an asymmetric tilt and trailing wrap ends that break the outline.
+  - Franky: square, blocky brute (rectangles): broad flat shoulders, small head, heavy arms; still lean through the legs.
+- One signature feature per character must survive at small size (Wolfy's ears and claws, Drac's cape flare, Mummie's trailing wraps, Franky's square shoulders and bolts, Woody's round head and ears).
+- Measure it: silhouette Mask_IoU between every pair of characters (not only Wolfy and Woody), in the side and front views, stays under the existing limits (side <= 0.35, north/south <= 0.8), plus the FC5 contrast >= 3.0.
+- Order: this goes in as a shape-language pass after the M group (turning stays first, as Forest's top complaint), before group P.
+
+## Forest's decision (2026-11-17 20:31): sounds and effects move up
+Forest: "Sounds and other effects pending as well." Asked where group S should go, Forest chose **right after motion**. New group order: M (motion and death, including the shape-language pass and gate D-M) → S (brighter monster lights, chase-proximity tension, WebAudio synth sound effects, grainy announcer) → P (pickups and street clarity) → R (edge wrap portals) → H (castle and leap arcs) → W (world) → final checkpoint. The S group's design and definition of done are unchanged; only its start moves from "after gate H" to "after gate M", and P now starts after gate S. The death beat from M3 gets its announcer voice in S.4.
+
+## Forest's confirmation (2026-11-17 21:54): different height and build
+Verbatim: "I think it is fine to have each character have different height and build."
+Context: the 3.23 first pass left monster-vs-monster side IoU at 0.46-0.65 because all four monsters shared similar frozen heights. Consequences:
+- Monster heights are unfrozen (each character gets its own height).
+- Build (body type) may differ too: footprints may change per character, including a modest widening where the build calls for it (Franky's brute shoulders), as long as every form stays under ACTOR_FOOTPRINT_CAP_M (28 m), the 1.4x factor and camera stay, and the draw-call and triangle caps hold. The "do not widen" note from 19:20 is about not making everyone big and wide for screen area; it does not forbid a broad build for one character.
+- Targets for the 3.23 second pass: monster-vs-monster side IoU <= 0.50, Woody pairs <= 0.35, north/south <= 0.8, FC5 >= 3.0.

@@ -26,6 +26,7 @@ import {
 } from "./monster-form-helpers";
 
 const ACTOR_TRIANGLE_CAP = 4000;
+// "bolt" is allowed for Franky only (characters-feel-world 1.7, Req 1.1: stitched brute with bolt geometry).
 const BANNED_NAMES = ["bolt", "standCollar", "widowsPeak", "flatTop", "skirt"];
 
 const cases = ACTORS.flatMap((a) => FORMS.map((f) => ({ ...a, form: f, label: `${a.name}:${f}` })));
@@ -45,8 +46,10 @@ describe("table", () => {
     const hud = { drac: "#a35cff", mummie: "#e8c547", franky: "#3f7bff" } as const;
     for (const a of ACTORS) {
       expect(palette[a.name]).toBe(hud[a.name]);
-      // Task 15.1 (Req 14.1): Drac's bell is a deeper violet than his HUD colour; the HUD colour is unchanged.
-      expect(mainBody(a.set, "active").colour).toBe(a.name === "drac" ? "#c34cff" : hud[a.name]);
+      // Drac's torso is a violet of its own (characters-feel-world 1.2) and Mummie's body is Forest-approved
+      // sand gold (characters-feel-world 1.6); the HUD/disc colours are unchanged.
+      const body = { drac: "#9a50ff", mummie: "#c8a84b", franky: hud.franky } as const;
+      expect(mainBody(a.set, "active").colour).toBe(body[a.name]);
     }
   });
 });
@@ -104,7 +107,10 @@ describe.each(cases)("$label", ({ set, slot, form, label, name }) => {
 
   it("has no banned part names and no wavy-hem parts", () => {
     for (const p of parts) {
-      for (const bad of BANNED_NAMES) expect(p.name.toLowerCase()).not.toContain(bad.toLowerCase());
+      for (const bad of BANNED_NAMES) {
+        if (name === "franky" && bad === "bolt") continue;
+        expect(p.name.toLowerCase()).not.toContain(bad.toLowerCase());
+      }
       expect(p.name).not.toMatch(/hem|wav|scallop|ruffle/i);
     }
     expect(name).toBeTruthy();
@@ -131,11 +137,12 @@ describe("active form specifics", () => {
     }
   });
 
-  it("Drac: violet cape, pale round face as frontCue, lining, fangs, no collar", () => {
+  it("Drac: violet gaunt torso, pale face as frontCue, two coat panels, collar, fangs", () => {
     const p = ACTORS[0].set.active;
-    expect(p.find((x) => x.name === "face")).toMatchObject({ colour: "#efe7f5", frontCue: true, accent: true });
-    expect(p.find((x) => x.name === "body")).toMatchObject({ colour: "#c34cff", shape: "lathe" });
-    expect(p.some((x) => x.colour === "#d94f7a")).toBe(true);
+    expect(p.find((x) => x.name === "face")).toMatchObject({ colour: "#f0eaf8", frontCue: true, accent: true });
+    expect(p.find((x) => x.name === "body")).toMatchObject({ colour: "#9a50ff", shape: "capsule" });
+    expect(p.filter((x) => x.name.startsWith("coat"))).toHaveLength(2);
+    expect(p.filter((x) => x.name.startsWith("collar"))).toHaveLength(2);
     expect(p.filter((x) => x.name.startsWith("fang"))).toHaveLength(2);
   });
 

@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import type { Mesh } from "three";
-import { buildScene } from "../../../../game/render3d/scene";
+import { buildScene, disposeScene } from "../../../../game/render3d/scene";
 import { CITY_WALL_FRAGMENT_SHADER, CITY_WALL_VERTEX_SHADER } from "../../../../game/render3d/wall-shader";
 import { buildSyntheticMaze } from "../../../support/synthetic-maze";
 import { syntheticCity } from "../../../support/synthetic-city";
@@ -23,12 +23,19 @@ const TABLE: Record<string, readonly [boolean, boolean]> = {
   roofDetail: [false, true], // task 5.3: finials, merlons, trim
 };
 
+// Exception to the "property tests run >= 100 times" rule: this is a build-time flag check, not an input-space
+// property. castShadow/receiveShadow are set by mesh name when buildScene runs and do not depend on the maze seed,
+// so 100 full scene builds (about 90 ms each, never disposed) only leaked GPU-side objects and heap and made full
+// runs stall for up to ~20 minutes. A few seeds still cover different maze layouts; each scene is disposed.
+const SHADOW_FLAG_RUNS = 5;
+
 describe("Property 5: shadow casters and receivers", () => {
   it("meshes in the table have the specified flags; every other mesh neither casts nor receives", () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 1000 }), (seed) => {
         const maze = buildSyntheticMaze({ cols: 3, rows: 3, spacing: 60, seed });
         const h = buildScene(maze, syntheticCity(maze));
+        try {
         const seen = new Set<string>();
         h.scene.traverse((o) => {
           const m = o as Mesh;
@@ -45,8 +52,11 @@ describe("Property 5: shadow casters and receivers", () => {
           }
         });
         for (const n of ["walls", "asphalt", "sidewalk", "streetDetail", "deck"]) expect(seen.has(n), n).toBe(true);
+        } finally {
+          disposeScene(h);
+        }
       }),
-      { ...propConfig("shadow flags"), numRuns: 100 },
+      { ...propConfig("shadow flags"), numRuns: SHADOW_FLAG_RUNS },
     );
   });
 });

@@ -160,7 +160,8 @@ describe("scene budget (Gaslamp)", () => {
     const s = countScene(four.scene);
     console.log(`FOUR-MONSTER (as drawn) draw calls=${s.drawCalls} triangles=${s.triangles}`);
     expect(four.monsters).toHaveLength(4);
-    expect(four.discs.mesh.count).toBe(10); // five discs plus five spotlight pools, one draw call
+    // lamp pools, five discs and five spotlight pools, one draw call
+    expect(four.discs.mesh.count).toBe(four.data.lamps.length + 10);
     expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);
     expect(s.triangles).toBeLessThanOrEqual(FRAME_BUDGET_TRIANGLES);
   });

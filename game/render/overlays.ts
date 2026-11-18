@@ -1,6 +1,6 @@
 // Screen overlays and the attribution label. Canvas calls only, sizes in CSS pixels.
-import type { GameConfig } from "../config";
-import type { GameState } from "../sim/state";
+import { ticks, type GameConfig } from "../config";
+import { countdownTicks, type GameState } from "../sim/state";
 import type { CanvasSize } from "./layout";
 import { NEW_HIGH_SCORE_TEXT } from "../messages";
 import { palette } from "./palette";
@@ -36,6 +36,28 @@ export function countdownNumber(state: GameState, config: GameConfig): number {
 export function drawCountdown(ctx: CanvasRenderingContext2D, state: GameState, size: CanvasSize, config: GameConfig): void {
   ctx.save();
   lines(ctx, size, [{ text: String(countdownNumber(state, config)), font: "bold 120px sans-serif" }]);
+  ctx.restore();
+}
+
+/** The number in "Respawning in N" during the catch beat: 3 at the start, then the countdown shows 2 and 1. */
+export function respawnNumber(state: GameState, config: GameConfig): number {
+  const beat = Math.max(1, ticks(config, config.seconds.deathBeat));
+  const per = Math.max(1, config.tickRate * config.seconds.countdownStep);
+  const afterBeat = Math.max(0, countdownTicks(config) - beat);
+  return Math.max(1, Math.ceil((state.timers.deathBeat + afterBeat) / per));
+}
+
+export function respawnText(n: number): string {
+  return `Respawning in ${n}`;
+}
+
+/** Catch beat text. Nothing on the last life: the defeat banner follows at once. A dark band keeps the contrast. */
+export function drawRespawn(ctx: CanvasRenderingContext2D, state: GameState, size: CanvasSize, config: GameConfig): void {
+  if (state.lives <= 0) return;
+  ctx.save();
+  ctx.fillStyle = "rgba(26, 11, 46, 0.72)";
+  ctx.fillRect(0, size.height / 2 - 60, size.width, 120);
+  lines(ctx, size, [{ text: respawnText(respawnNumber(state, config)), font: "bold 64px sans-serif" }]);
   ctx.restore();
 }
 
@@ -89,6 +111,9 @@ export function drawOverlay(
   switch (state.screen) {
     case "countdown":
       drawCountdown(ctx, state, size, config);
+      break;
+    case "deathBeat":
+      drawRespawn(ctx, state, size, config);
       break;
     case "paused":
       drawPaused(ctx, size);

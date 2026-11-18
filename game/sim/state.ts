@@ -6,7 +6,7 @@ import { type GameConfig, ticks } from "../config";
 import type { Dir } from "./events";
 import { type MonsterState, startingMonsters } from "./monster-state";
 
-export type Screen = "countdown" | "playing" | "paused" | "stageCleared" | "gameOver";
+export type Screen = "countdown" | "playing" | "paused" | "stageCleared" | "deathBeat" | "gameOver";
 
 export type WoodyState = {
   pos: Position; // junction kind means Woody is stopped there
@@ -21,6 +21,7 @@ export type Timers = {
   grace: number;
   frightened: number;
   stageClear: number;
+  deathBeat: number; // Ticks left of the catch beat
 };
 
 export type GameState = {
@@ -64,7 +65,7 @@ function startingWoody(ctx: SimContext): WoodyState {
   };
 }
 
-function countdownTicks(config: GameConfig): number {
+export function countdownTicks(config: GameConfig): number {
   return ticks(config, config.seconds.countdownStep * config.seconds.countdownSteps);
 }
 
@@ -93,6 +94,7 @@ export function createRound(ctx: SimContext, highScore: number): GameState {
       grace: 0,
       frightened: 0,
       stageClear: 0,
+      deathBeat: 0,
     },
   };
 }
@@ -118,6 +120,7 @@ export function resetPositions(state: GameState, ctx: SimContext): GameState {
       grace: 0,
       frightened: 0,
       stageClear: 0,
+      deathBeat: 0,
     },
   };
 }

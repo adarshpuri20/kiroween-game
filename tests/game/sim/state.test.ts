@@ -82,7 +82,7 @@ describe("resetPositions and restartStage", () => {
       input: "left" as const,
       monsters: createRound(ctx, 0).monsters.map((m) => ({ ...m, denWait: 4, released: true })),
       chain: 2,
-      timers: { countdown: 0, grace: 5, frightened: 9, stageClear: 0 },
+      timers: { countdown: 0, grace: 5, frightened: 9, stageClear: 0, deathBeat: 0 },
     };
     const r = resetPositions(played, ctx);
     expect(r.resetEpoch).toBe(1);

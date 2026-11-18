@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { Maze } from "../../../maze/types";
 import { buildMazeIndex } from "../../../planner/maze-index";
 import { DEFAULT_CONFIG } from "../../../game/config";
-import { createRound, type GameState, type SimContext } from "../../../game/sim/state";
+import { createRound, resetPositions, type GameState, type SimContext } from "../../../game/sim/state";
 import {
   countdownNumber,
   enterStageCleared,
   finalizeHighScore,
   loseLife,
   tickCountdown,
+  tickDeathBeat,
   tickDenWaits,
   tickPlayingTimers,
   tickStageClear,
@@ -86,7 +87,7 @@ describe("countdown", () => {
   it("starts the 120 Tick grace after every countdown", () => {
     const first = run(180, createRound(ctx, 0), (x) => tickCountdown(x, ctx));
     expect(first.timers.grace).toBe(120);
-    const afterLife = run(180, loseLife(playing(), ctx), (x) => tickCountdown(x, ctx));
+    const afterLife = run(180, resetPositions(loseLife(playing(), ctx), ctx), (x) => tickCountdown(x, ctx));
     expect(afterLife.screen).toBe("playing");
     expect(afterLife.timers.grace).toBe(120);
     const afterClear = run(
@@ -127,35 +128,55 @@ describe("stage clear", () => {
 });
 
 describe("life loss", () => {
-  it("resets positions and starts a countdown while lives remain", () => {
-    const s = loseLife(
-      playing({
-        input: "up",
-        chain: 2,
-        timers: { countdown: 0, grace: 0, frightened: 50, stageClear: 0 },
-      }),
-      ctx,
-    );
+  it("enters the death beat with positions frozen while lives remain", () => {
+    const before = playing({
+      input: "up",
+      chain: 2,
+      timers: { countdown: 0, grace: 0, frightened: 50, stageClear: 0, deathBeat: 0 },
+    });
+    const s = loseLife(before, ctx);
     expect(s.lives).toBe(2);
-    expect(s.screen).toBe("countdown");
+    expect(s.screen).toBe("deathBeat");
+    expect(s.timers.deathBeat).toBe(60);
     expect(s.timers.frightened).toBe(0);
-    expect(s.chain).toBe(0);
     expect(s.input).toBeNull();
+    expect(s.woody).toEqual(before.woody);
+    expect(s.monsters).toEqual(before.monsters);
+    expect(s.resetEpoch).toBe(before.resetEpoch);
+  });
+
+  it("the beat ends in a reset with a 120 Tick countdown", () => {
+    const s = run(60, loseLife(playing({ chain: 2 }), ctx), (x) => tickDeathBeat(x, ctx));
+    expect(s.screen).toBe("countdown");
+    expect(s.timers.countdown).toBe(120);
+    expect(s.timers.deathBeat).toBe(0);
+    expect(s.chain).toBe(0);
     expect(s.woody.pos).toEqual({ kind: "junction", junctionId: 1 });
     expect(s.monsters.every((m) => m.denWait === 0 && !m.released)).toBe(true);
     expect(s.monsters.every((m) => m.pos.kind === "junction" && m.pos.junctionId === 3)).toBe(true);
     expect(s.resetEpoch).toBe(1);
+    const mid = run(59, loseLife(playing(), ctx), (x) => tickDeathBeat(x, ctx));
+    expect(mid.screen).toBe("deathBeat");
+    expect(mid.timers.deathBeat).toBe(1);
   });
 
-  it("three lost lives lead to gameOver", () => {
+  it("three lost lives lead to gameOver after the last beat", () => {
     let s = createRound(ctx, 0);
-    s = loseLife({ ...s, screen: "playing" }, ctx);
-    expect(s.screen).toBe("countdown");
-    s = loseLife({ ...s, screen: "playing" }, ctx);
-    expect(s.screen).toBe("countdown");
+    for (const lives of [2, 1]) {
+      s = run(60, loseLife({ ...s, screen: "playing" }, ctx), (x) => tickDeathBeat(x, ctx));
+      expect(s.screen).toBe("countdown");
+      expect(s.lives).toBe(lives);
+    }
     s = loseLife({ ...s, screen: "playing" }, ctx);
     expect(s.lives).toBe(0);
-    expect(s.screen).toBe("gameOver");
+    expect(s.screen).toBe("deathBeat");
+    expect(run(59, s, (x) => tickDeathBeat(x, ctx)).screen).toBe("deathBeat");
+    expect(run(60, s, (x) => tickDeathBeat(x, ctx)).screen).toBe("gameOver");
+  });
+
+  it("tickDeathBeat leaves other screens alone", () => {
+    const s = playing();
+    expect(tickDeathBeat(s, ctx)).toBe(s);
   });
 
   it("keeps score and Treats", () => {
@@ -169,12 +190,12 @@ describe("life loss", () => {
 
 describe("playing timers", () => {
   it("counts down and clamps at 0", () => {
-    const t = tickPlayingTimers({ countdown: 0, grace: 1, frightened: 0, stageClear: 0 });
+    const t = tickPlayingTimers({ countdown: 0, grace: 1, frightened: 0, stageClear: 0, deathBeat: 0 });
     expect(t).toMatchObject({ grace: 0, frightened: 0 });
   });
 
   it("keeps frightened counting while a monster's den wait counts down", () => {
-    let t = { countdown: 0, grace: 0, frightened: 300, stageClear: 0 };
+    let t = { countdown: 0, grace: 0, frightened: 300, stageClear: 0, deathBeat: 0 };
     let m = playing().monsters.map((x, i) => (i === 0 ? { ...x, denWait: 180 } : x));
     for (let i = 0; i < 179; i++) {
       t = tickPlayingTimers(t);
@@ -190,7 +211,7 @@ describe("playing timers", () => {
   });
 
   it("clamps frightened at 0", () => {
-    const t = run(150, { countdown: 0, grace: 0, frightened: 100, stageClear: 0 }, tickPlayingTimers);
+    const t = run(150, { countdown: 0, grace: 0, frightened: 100, stageClear: 0, deathBeat: 0 }, tickPlayingTimers);
     expect(t.frightened).toBe(0);
   });
 });

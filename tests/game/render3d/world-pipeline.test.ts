@@ -30,7 +30,7 @@ describe("layers", () => {
   });
 
   it("no Actor_Disc or Lamp_Pool mesh carries the BLOOM layer (decision C2)", () => {
-    for (const n of ["groundDiscs", "lampPools"]) expect(named(n).layers.mask, n).toBe(MAIN);
+    expect(named("groundDiscs").layers.mask).toBe(MAIN); // the lamp pools are instances of this mesh
     const offenders: string[] = [];
     h.scene.traverse((o) => {
       if (/^(groundDiscs|lampPools)$/.test(o.name) && (o.layers.mask & BLOOM) !== 0) offenders.push(o.name);
@@ -126,7 +126,8 @@ describe("lights", () => {
 
 describe("pools and blobs", () => {
   it("the scene holds the lamp pools and nine contact blobs", () => {
-    expect(h.scene.getObjectByName("lampPools")).toBe(h.pools.mesh);
+    expect(h.scene.getObjectByName("lampPools")).toBeUndefined();
+    expect(h.discs.base).toBe(h.data.lamps.length);
     expect(h.scene.getObjectByName("contactBlobs")).toBe(h.blobs.mesh);
     expect(h.blobs.mesh.count).toBe(9);
   });

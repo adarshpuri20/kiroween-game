@@ -147,7 +147,7 @@ describe("step", () => {
     expect(r.state.monsters[0]!.denWait).toBe(179);
   });
 
-  it("a normal catch costs one life and restarts the countdown", () => {
+  it("a normal catch costs one life and starts the death beat", () => {
     const s = playing(two, {
       woody: woodyOn("B", 40),
       wolfy: { pos: on("B", 42), plan: [], last: null },
@@ -156,6 +156,6 @@ describe("step", () => {
     });
     const r = step(s, two, []);
     expect(r.state.lives).toBe(2);
-    expect(r.state.screen).toBe("countdown");
+    expect(r.state.screen).toBe("deathBeat");
   });
 });

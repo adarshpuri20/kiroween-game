@@ -12,7 +12,10 @@ import { palette } from "../game/render/palette";
 const FORBIDDEN_NAMES = [["Pac", "-?", "\\s?", "Man"], ["Bl", "in", "ky"], ["Pi", "n", "ky"], ["I", "n", "ky"], ["Cl", "y", "de"]].map(
   (pieces) => new RegExp(pieces.join(""), "i"),
 );
-const BANNED_PART_NAMES = /bolt|electrode|neckbolt|collar|widow/i;
+// "collar" is no longer banned: the approved characters-feel-world spec (Req 1.1, 1.10) requires Drac's high collar.
+const BANNED_PART_NAMES = /bolt|electrode|neckbolt|widow/i;
+// Franky only: bolts are allowed (characters-feel-world 1.7). Was /bolt|electrode|neckbolt|widow/i for all three.
+const FRANKY_BANNED_PART_NAMES = /electrode|widow/i;
 
 const FILES = [
   "game/render3d/characters/drac.ts",
@@ -60,15 +63,21 @@ describe("IP review: new monster designs", () => {
     const bad: string[] = [];
     for (const [monster, set] of Object.entries(SETS)) {
       for (const form of FORMS) {
-        for (const p of set[form]) if (BANNED_PART_NAMES.test(p.name)) bad.push(`${monster}.${form}.${p.name}`);
+        for (const p of set[form]) {
+          // Franky's neck bolts are required (characters-feel-world Req 1.1); every other ban still applies to him.
+          const banned = monster === "franky" ? FRANKY_BANNED_PART_NAMES : BANNED_PART_NAMES;
+          if (banned.test(p.name)) bad.push(`${monster}.${form}.${p.name}`);
+        }
       }
     }
     expect(bad).toEqual([]);
   });
 
-  it("gives Franky no neck-bolt part and no green body colour", () => {
+  // Was: "gives Franky no neck-bolt part and no green body colour" (asserted no /bolt|neck|electrode/ part in any form).
+  it("gives Franky neck bolts in the active form only, no electrode part and no green body colour", () => {
     for (const form of FORMS) {
-      expect(FRANKY_PARTS[form].some((p: Part) => /bolt|neck|electrode/i.test(p.name))).toBe(false);
+      expect(FRANKY_PARTS[form].some((p: Part) => /electrode/i.test(p.name))).toBe(false);
+      expect(FRANKY_PARTS[form].some((p: Part) => /bolt/i.test(p.name))).toBe(form === "active");
     }
     expect(greenDominant(palette.franky)).toBe(false);
     // 2D sprite fills: palette colours and any literal colour in the sprite file.
@@ -82,9 +91,9 @@ describe("IP review: new monster designs", () => {
     }
   });
 
-  it("gives Drac no collar part", () => {
+  it("gives Drac no widow's-peak or hairline part", () => {
     for (const form of FORMS) {
-      expect(DRAC_PARTS[form].some((p: Part) => /collar|widow|hairline/i.test(p.name))).toBe(false);
+      expect(DRAC_PARTS[form].some((p: Part) => /widow|hairline/i.test(p.name))).toBe(false);
     }
   });
 });

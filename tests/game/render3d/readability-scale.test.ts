@@ -54,10 +54,11 @@ describe("actor scale on Gaslamp", () => {
   });
 
   it("footprints come from the frozen table (metres, across the street)", () => {
-    expect(WOODY_FOOTPRINT_M).toBeCloseTo(10.18867924528302, 9);
-    expect(monsterFootprint(0, "active")).toBeCloseTo(8.855345911949687, 9);
-    expect(monsterFootprint(0, "frightened")).toBeCloseTo(13.836477987421386, 9);
-    expect(monsterFootprint(0, "den")).toBeCloseTo(12.452830188679247, 9);
+    // Task 3.11 values (Woody was 10.18867924528302, Wolfy frightened 13.836477987421386, den 12.452830188679247).
+    expect(WOODY_FOOTPRINT_M).toBe(7.67);
+    expect(monsterFootprint(0, "active")).toBe(8.6);
+    expect(monsterFootprint(0, "frightened")).toBe(7.5);
+    expect(monsterFootprint(0, "den")).toBe(8.4);
   });
 
   for (const canvas of VIEWPORTS) {
