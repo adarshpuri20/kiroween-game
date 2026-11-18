@@ -6,10 +6,10 @@
 //                 decoded in Node), with the edge glow as a band around the art.
 //   ring          every ENV pixel within 12 px (FC5_RING_PX) of the actor class, with the tier's contact darkening
 //                 (High GTAO, Medium and Low blobs) from readability-frame.ts. Walls, roofs, kerb and street all count.
-//   tier terms    High: GTAO x 0.7 on ground within 3 m of a wall. Medium: `MEDIUM_BLOOM_HALO` (0, see the constant).
+//   tier terms    High: GTAO x 0.7 on ground within 3 m of a wall. Medium: `MEDIUM_BLOOM_HALO` (0.4 since task 11.2, see the constant).
 // Not modelled: the painted face art itself, fog, SMAA, the Actor_Disc. The browser gate stays the authority.
 import { nextFacing } from "../../game/render3d/actors";
-import { outlineColourFor, type ActorBoost as TierBoost } from "../../game/render3d/characters/tier-boost";
+import { outlineColourFor, outlineMixFor, type ActorBoost as TierBoost } from "../../game/render3d/characters/tier-boost";
 import { FRANKY_SET } from "../../game/render3d/characters/franky";
 import { DRAC_SET } from "../../game/render3d/characters/drac";
 import { MUMMIE_SET } from "../../game/render3d/characters/mummie";
@@ -38,12 +38,14 @@ const OFFSET = 0.05;
 const EDGE_BAND = 0.1;
 /**
  * Medium only: the bloom halo of lit windows, a fraction of the neighbouring wall luminance added to ground ring pixels
- * within 3 m of a wall. Kept at 0: task 9.6 found the model cannot reproduce the gate D-R Medium-only dips. The CPU
- * frame has no lit windows and no bloom, the ring is dominated by wall and roof pixels that these ground terms do not
- * touch, and the faces are vector fallbacks, so any value would be a fit to three browser numbers. The recorded
- * browser numbers (Wolfy 2.66, Mummie 2.90, Franky 2.77 at Medium) stay the reference.
+ * within 3 m of a wall. Task 11.2 sets it to 0.4 (was 0). It is a fit, not a measurement: the CPU frame has no lit
+ * windows, so a uniform halo cannot reproduce a position-specific dip. 0.4 puts the model's Gaslamp Medium minimum
+ * (before the Mummie fix) at Wolfy 3.18 / Drac 3.67 / Franky 3.47 against the gate D-F2 browser minima 3.16 / 3.60 /
+ * 3.97, and takes Mummie from 4.85 to 4.65 in the right direction. The browser Mummie minimum 2.69 is not reached,
+ * because Mummie has the highest ratio and a halo that low would push Wolfy under 3.1 first. The browser frame check
+ * is the authority.
  */
-export const MEDIUM_BLOOM_HALO = 0;
+export const MEDIUM_BLOOM_HALO = 0.4;
 /** High only: GTAO darkens ground within WALL_RADIUS_M of a wall (design F4: x 0.7). */
 export const HIGH_WALL_AO = 0.7;
 export const WALL_RADIUS_M = 3;
@@ -162,7 +164,7 @@ export function measureFc5(
       }
     }
   }
-  const outlineLum = renderedLuminance(outlineColour(k, boost.outlineMix));
+  const outlineLum = renderedLuminance(outlineColour(k, k === 0 ? 0 : outlineMixFor(boost, k - 1)));
   // Clean actor pixels: the pixel and all eight neighbours are in the actor class (body or outline).
   let sum = 0, clean = 0;
   for (let y = by0 + 1; y < by1; y++) {

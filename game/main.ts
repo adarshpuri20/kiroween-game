@@ -2,6 +2,8 @@
 import { createBubbleLayer } from "./agents/bubble-layer";
 import { createBubbleWiring } from "./agents/bubble-wiring";
 import { createMcpClient } from "./agents/mcp-client";
+import { createFaceLayer } from "./ui/face-pop/face-pop-layer";
+import { createFacePopWiring } from "./ui/face-pop/face-pop-wiring";
 import { createApp, type App } from "./app";
 import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
 import { chooseRenderer, createRendererFactory, detectWebgl, type Render3dModuleLike } from "./render-select";
@@ -125,6 +127,10 @@ function boot(): void {
     audio,
     bubbles: createBubbleWiring(
       createBubbleLayer(document, document.getElementById("bubble-layer") as HTMLDivElement | null),
+      reduceMotion.get,
+    ),
+    facePop: createFacePopWiring(
+      createFaceLayer(document, document.getElementById("face-pop-layer")),
       reduceMotion.get,
     ),
     mcpUrlSet: Boolean(mcpUrl),

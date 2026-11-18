@@ -635,8 +635,103 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
         - 10.2 FC5 cause: `actorFaces` was hidden in the ID frame, so bright face pixels counted as ring. Faces are now in the actor class through `frame-check/id-faces.ts`. The tier boost is unchanged. The CPU model reproduces the direction, not the size, of the browser drop.
         - 10.3: `FACE_MASK_SCALE` in `tests/support/silhouette-face.ts` hard-codes the Gaslamp-fit scales (Woody 2.5, monsters 2.88).
         - Carried over: `occlusion.prop` Property 12 failed intermittently once. For Forest: `WOODY_SPEED` 51 vs 50; the portal tolerances; the 10th-percentile chase distance drops 62% with the portal; the wording of Req 29.6; the head ratio of 1.15.
+      - Browser gate D-F2 (2026-11-18 13:58) PARTIAL: High and Low pass; Medium Mummie FC5 2.69 / 2.996 in 2 of 5 samples; faces about 30-40 px on screen. Commit 49b7dbc. Follow-up in group 11 (F3).
 
-- [ ] 2. Group H: Castle and leap arcs (starts after gate F2)
+- [x] 11. Group F3: Face close-up pop and gate F2 follow-ups (starts after gate D-F2; Forest 2026-11-18 13:58)
+
+  Forest's decision (2026-11-18 13:58): the faces are 1.8 x the torso in 3D but only about 30 to 40 px tall at the play camera, so he chose a face close-up pop and not a camera move. (1) A large painted face card of a monster slides in at the screen edge when it is close and slides out when it moves away, using the same face atlas art, big and clean, not the 3D quad. (2) The card also shows on a catch and when a monster turns frightened (frightened art). (3) The play camera and the maze view do not change. (4) One or two cards at a time; the nearest monster wins; the card must not cover Woody, the score or the lives. (5) Reduce motion fades instead of sliding, and the card adds no 3D draw calls. Gate D-F2 result: High and Low pass; Medium Mummie FC5 2.69 / 2.996 in 2 of 5 samples; `scene-build-time` 2,119 ms under load (1,417 ms at gate R; ceiling 1,500 ms). The browser frame check is the authority; the CPU model is a guide. See "Group F3" in design.md and Requirement 34.
+
+  Every task: same definition of done as group F (`npx tsc --noEmit` clean, full `npm test` green, live-path `buildScene` test for visual changes, scratch only under `_to_delete/`, no new dependencies, no `&&`).
+
+  - [x] 11.1 Scene build time margin (F3.1)
+    - Measure `buildScene` alone on a quiet machine with a per-stage breakdown (existing timer or a test-only harness under `_to_delete/`). Compare with gate R (1,417 ms) and find what grew: face atlas or `faceMetrics`, the ID face material, portal markers, the tier boost.
+    - Bring the real Gaslamp build under about 1,300 ms by caching, lazy work, or moving work after the first frame. Same scene output and same determinism. Keep the 1,500 ms ceiling; do not raise it.
+    - Record the per-stage numbers before and after. This task is first so later tasks are measured on a fast build.
+    - _Requirements: 34.15, 14.1, 14.2, 14.3_
+    - **Notes (task 11.1, measured on a quiet dev machine, CPU ms via `process.cpuUsage`, scratch probes under `_to_delete/`):**
+      - The face, ID-face-material, tier-boost and big-head parts did not grow the build. Per-stage warm medians at HEAD (min of 7 in brackets): `buildSceneData` 313 to 422 (249 to 359), `buildWorld` 31 (15), `createProps` 16 (15), `createMonsterRigs` 31 (15 to 31), `buildSilhouettes` 0 to 16, `createFaceQuads` 0, `createWoody` 0, discs and portal glows 0, materials 0, fade runtime 0 (timer resolution about 15 ms). Face quads and portal markers cost under the timer resolution; `faceMetrics` is not on the `buildScene` path.
+      - Gate R comparison (worktree `_to_delete/wt-gate-r` at `6e3210a`, same probe, back to back): `buildScene` median 438 to 563 ms, min 297 to 438; `buildSceneData` median 328 to 375. HEAD before the fix: `buildScene` median 485 to 641, min 328 to 501. The difference is inside run-to-run noise (about 30 percent on this machine). The test loop itself (load + validate + build, best of 3, as `scene-build-time.test.ts` measures) gave 610 to 858 ms at HEAD and 750 to 1,032 ms at gate R; the first (cold) run is 1,250 to 2,375 ms. The 1,417 ms gate R figure is not reproduced here, so it came from a slower or loaded run.
+      - What the time is: about 65 percent is the city bake inside `buildSceneData` (wall ms, median of 7, before: `clipAll` 70, `slabOutline` 86, `buildRoofSet` 83, `buildWalls` 19, streets 8, trees 4, windows 5, rest under 4).
+      - Fix: `slabOutline` distance-field stamping (`city/slab-outline.ts`, `stamp`) inlines `distanceToSegment` with the same arithmetic and skips `Math.hypot` for nodes whose squared distance is clearly above the stored one (relative margin 1e-9). Same field values, so the same contour and outline. `slabOutline` went from 86 (min 65) to 34 ms (min 25), about 50 ms off every build (about 18 percent of the city bake).
+      - After: `buildScene` median 485 to 547, min 296 to 328 (noise again dominates); `buildSceneData` min 234. Remaining big stages: `clipAll` 59 (third-party `polygon-clipping`), `buildRoofSet` 75. Neither was changed. The "under about 1,300 ms" figure cannot be checked on this machine because the test already measures under 1,000 ms here; the saving is a fixed 50 ms CPU. A further cut needs the roof builder or `clipAll` memoised, which is a larger change. Ceiling stays 1,500 ms.
+      - Verified: `npx tsc --noEmit` clean; full `npx vitest run`: 381 files, 2,745 tests passed, 229 s. Budgets unchanged (High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023, covered by the budget tests).
+
+  - [x] 11.2 Medium Mummie FC5 (F3.2)
+    - Diagnose why Mummie dips at Medium only (bone-white body on lit asphalt or lamp pools without GTAO, the 0.45 outline mix toward the pale signature colour, the Medium bloom halo). Extend the CPU model to reproduce it, or record why it cannot.
+    - Fix with a per-monster or per-tier adjustment inside the caps (for example Mummie outline mix 0 at Medium). High unchanged.
+    - FC5 at least 3.0 at every sample at every tier in the CPU model. The orchestrator's browser frame check confirms it. FC1, FC2, FC4 and F4 not broken.
+    - Live-path test of the per-tier values.
+    - _Requirements: 34.14, 14.1, 14.2, 14.3_
+    - **Notes (task 11.2):**
+      - Diagnosis: Medium differs from Low by the half-scale selective bloom (Bloom_Set: lit windows, lamp glow, treat proxies, pumpkin faces; no actors) and the grade pass. The bloom halo raises ring pixels near lit walls and depends on window layout, which fits a dip at 2 of 5 positions. The grade pass loses 0.00% on a bone-white pixel (test), so it is not the cause. Lamp pools are excluded from the ring by the metric. The 0.45 pale outline is actor class and raises the actor mean, so the suggested mix 0 would lower FC5 (about 4% in the model) and was rejected. Face cell and edge glow are the same at Medium and Low.
+      - Fix: `TIER_BOOST.medium.outlineMixBy = { 2: 1 }` (Mummie's Medium outline is her full signature colour), `outlineMixFor` helper in `tier-boost.ts`. Shared uniforms only, no new draw call. High and Low unchanged.
+      - Pinned values, outline mix wolfy / drac / mummie / franky: High 0 x 4; Medium old 0.45 x 4, new 0.45 / 0.45 / 1 / 0.45; Low 0.45 x 4. `tier-boost.test.ts` updated on purpose, plus a live-path `buildScene` test of every tier and monster.
+      - CPU model: `MEDIUM_BLOOM_HALO` 0 -> 0.4 (a fit). Gaslamp min ratio Wolfy / Drac / Mummie / Franky: Medium before 3.34 / 3.83 / 4.85 / 3.62 (halo 0), with the halo and old mix 3.18 / 3.67 / 4.65 / 3.47, after the fix 3.18 / 3.67 / 4.86 / 3.47; High 3.16 / 3.69 / 4.47 / 3.58 and Low 3.34 / 3.83 / 4.85 / 3.62 unchanged. Every actor at every tier at every Gaslamp sample (both viewports) is at least 3.0 (Wolfy 3.1) in the model. The model shows the direction of the Medium dip, not the browser 2.69, because the CPU frame has no lit windows. The orchestrator's browser frame check confirms it.
+      - FC1, FC2, FC4, F4: not touched (outline colour uniform only), pending browser check. Budgets unchanged (High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023).
+
+  - [x] 11.3 Face-pop model: trigger and placement (F3.3)
+    - Create `game/ui/face-pop/face-pop-model.ts` and `face-pop-placement.ts` (pure, under 300 lines each). `selectFaceCards(state, prev, config)` returns up to two cards `{ monster, variant, reason, edge }`. `FACE_POP_NEAR_CELLS = 4` as a tunable constant (proposal, Forest to confirm), exit at N + 1.
+    - Unit and property tests for: nearest monster within N cells; hysteresis; catch; frightened (frightened variant); at most two cards, nearest wins, deterministic tie-break by monster index; placement never overlaps Woody's screen rect, the score or the lives at both test viewports (1536x864 and 1920x1080); the same input gives the same output.
+    - _Requirements: 34.1, 34.2, 34.3, 34.4, 34.6, 34.7, 34.8, 34.13, 14.1_
+    - **Notes (task 11.3):**
+      - Files: `game/ui/face-pop/face-pop-model.ts` (trigger), `face-pop-placement.ts` (edges), `face-pop-input.ts` (adapter from Game_State: distances, den flag, catcher); tests `tests/game/ui/face-pop/face-pop-model.test.ts` and `face-pop-placement.test.ts` (21 tests, 5 of them fast-check properties).
+      - API: `selectFaceCards(input, prev, cfg)` returns `{ cards, next }`. `cards` is at most two `{ monster, variant, reason, edge }`; `next` is the `prev` for the following beat (shown cards with start tick, last frightened flags). Start from `EMPTY_FACE_POP`. `paused` returns the previous cards unchanged. Outside `playing` and `deathBeat` no card shows.
+      - Proposals, Forest to confirm: `FACE_POP_NEAR_CELLS = 4`, exit at N + 1, `FACE_POP_MIN_SHOW_SECONDS = 0.8` (ticks via `facePopConfigFor(tickRate)`), `FACE_POP_FRIGHTENED_SHOW_SECONDS = 1.5`, `FACE_POP_CELL_M = 12`, card height 190 px at 864 (scaled with viewport height, width at most 25%), margin 16 px, clearance 8 px.
+      - Distance: the maze has no grid cells, so one cell = 12 m (the maze generator's treat spacing). Distance is path distance from one Dijkstra from Woody (`distancesFrom`/`seedsOf`, same method as `nearestActiveDistM`, portals included) plus the same-corridor shortcut; it falls back to straight-line distance when unreachable.
+      - Den: a monster with `!released` or `denWait > 0` never gets a card. Catcher: during `deathBeat`, the nearest out-of-den, non-frightened monster (`catcherIndex`); the sim stores no catcher, so it is derived from the frozen positions.
+      - HUD rectangles for the wiring in 11.4: `hudRects(canvas)` in `game/render/layout.ts` (canvas-drawn by `hud.ts`, not DOM). At 1536 wide: score {16,12,150x22}, highScore {16,36,190x22}, lives {w-232,12,224x54}. Pass score, highScore and lives (the stage name, timers and `badgeRect` are optional extras). Woody's rectangle is an input from the renderer's projection.
+      - Placement: edges left, right, bottom-left, bottom-right, top-left, top-right. A card keeps last beat's edge while it is free; otherwise the free edge farthest from Woody wins. The top corners are in practice blocked by the HUD strip. No free spot means no card.
+      - Verified: `npx tsc --noEmit` clean; full `npx vitest run`: 383 files, 2,773 tests passed, 137 s. No 3D change, so the budgets stay High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023.
+
+  - [x] 11.4 Face-pop layer: 2D HUD card from the face atlas (F3.4)
+    - Create `game/ui/face-pop/face-pop-layer.ts` (under 300 lines): a DOM or 2D layer that reuses the loaded atlas (no second load), slides in and out, and fades under Reduce_Motion. Vector fallback for Franky and Woody.
+    - No focus steal, no console errors, no 3D draw calls or triangles added (budget test unchanged: High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023).
+    - Wire it to sim state and events in the game loop, renderer only; the sim is not changed.
+    - Tests: a DOM test, a reduced-motion test (fade versus slide) and a budget test.
+    - _Requirements: 34.1, 34.5, 34.9, 34.10, 34.11, 34.12, 34.13, 14.1_
+    - **Notes (task 11.4):**
+      - Files added: `game/ui/face-pop/face-pop-layer.ts` (DOM layer, two reused cards), `face-pop-wiring.ts` (model plus layer, on a 6-tick beat or at once on a screen change, life lost or new round), `game/render3d/characters/faces/face-source.ts` (vector-face canvas fallback), test `tests/game/ui/face-pop/face-pop-layer.test.ts` (11 tests). Changed: `game/render/renderer.ts` (optional `woodyRect`, `faceSource`; 2D implements both, `faceSource` is null), `game/render3d/anchors.ts` (`woodyRect3d`), `game/render3d/gl-renderer.ts`, `game/app.ts` (`facePop` dep, frame call, clear on new round and menu, dispose), `game/main.ts`, `game/index.html` (`#face-pop-layer`), `game/styles.css`.
+      - Atlas reuse: `gl-renderer` keeps the packed atlas canvas (`atlas.texture.image`, canvas mode) and returns it from `faceSource()`. Each card draws its cell with `drawImage` (cell = 2 * actorIndex + variant); no second load. Until the atlas is packed, or in raster mode, `faceSource()` returns one canvas of vector faces (`createVectorFaceCanvas`, from `vectorAtlasRaster`). The layer cannot import `render3d/` (import rule test), so it mirrors the cell size, grid and actor order; a test checks they match `face-layout.ts`.
+      - Wiring point: `onDraw` in `app.ts`, next to the bubble wiring. Input comes from `GameState` through the 11.3 adapters, `hudRects` (score, high score, lives) and `renderer.woodyRect`. The sim is untouched. `app.ts` stays at 330 lines or fewer (comments tightened).
+      - Reduce_Motion source: the shared `createReduceMotion().get` (same as the bubbles). Motion allowed: `transform` slide in and out from the card's side plus opacity (220 ms). Reduce_Motion: opacity only (140 ms), transform stays `none`.
+      - Renderer coverage: 3D only. The 2D fallback renderer has no face art, so the wiring shows no card there (an empty frame would be worse). Franky and Woody use the atlas's own vector cells.
+      - Accessibility: `aria-hidden`, `pointer-events: none`, no tabindex, no text, no console call on any path.
+      - Budgets: no mesh, draw call or triangle added; a test asserts the scene graph object count is unchanged. Budgets unchanged: High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023.
+      - Verified: `npx tsc --noEmit` clean; full `npx vitest run`: 384 files, 2,785 tests passed, 219 s. Frame checks FC1 to FC5 and F4: pending browser check (the card look, slide and placement need a browser look).
+
+  - [x] 11.5 F3 tests and readability update (F3.5)
+    - Update the readability and budget tests on purpose; record old and new values. Check contrast for any card text (at least 4.5:1).
+    - _Requirements: 34.10, 34.12, 34.14, 14.1, 14.2_
+    - **Notes (task 11.5):**
+      - Readability and budget tests reviewed, not changed in value. `faces-readability.test.ts` `EXPECTED_TOTALS` still pins High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023 (printed as `F4 BUDGET`, all three pass). `tier-boost.test.ts` and `fc5-tiers.test.ts` already carry the 11.2 values (Medium Mummie outline mix 0.45 -> 1; `MEDIUM_BLOOM_HALO` 0 -> 0.4). One stale comment fixed: `tests/support/fc5-model.ts` header said the halo was 0, now 0.4. No stale assertion found.
+      - Card contrast (new `tests/game/ui/face-pop/face-pop-card.test.ts`, uses `contrastRatio` from `game/render/palette.ts`; a test also checks the colours against `game/styles.css`). The card has no text, so only the 3:1 non-text rule applies. Rim `#ff3df2` against night: `#1a0b2e` 6.37, asphalt `#1c1626` 6.04, street core `#0b0516` 6.87. Rim against the dark outline `#12061f` 6.72. Cyan `#00e5ff` and lime `#bef53c` glows are asserted at 3:1 or more against the same three. Outline against interior `#2b1450` is 1.23 (reported only: the rim is the edge that must read, the outline is a separator).
+      - Face scaling: the cell is 128 px and the card 190 px at 864 (1.484x; 238 px at 1080, 1.86x), so no integer scale. Chosen: `imageSmoothingQuality = "high"` with smoothing on, and the card canvas backing store sized to the card in device pixels (`rect.width * devicePixelRatio`), so the browser does not resample a second time. Before: a fixed 128 px canvas stretched by CSS. Changed `game/ui/face-pop/face-pop-layer.ts` (`drawCell`, `show`); redraws when the size changes. Tests assert the 190 px backing store, the smoothing flags, the destination rect (0, 0, 190, 190) and the resize at 1920x1080.
+      - Face distinctness at card size (192 px tiles, same thresholds colour 0.26 or pattern 0.03): all ten pairs pass. Colour / pattern: Woody-Wolfy 0.4479/0.1386, Woody-Drac 0.4333/0.0790, Woody-Mummie 0.0645/0.0971, Woody-Franky 0.8094/0.1000, Wolfy-Drac 0.3904/0.0834, Wolfy-Mummie 0.4977/0.1658, Wolfy-Franky 0.7109/0.0433, Drac-Mummie 0.4569/0.1169, Drac-Franky 0.4057/0.0652, Mummie-Franky 0.8334/0.1410 (48 px values in `face-distinctness.test.ts` are within about 0.03).
+      - HUD clearance: `face-pop-wiring.ts` now passes score, high score, stage name, timers and lives (was score, high score, lives). Not passed: `badgeRect` (a separate helper, not returned by `hudRects`; not checked here, left for the browser look). A wiring test at 1536x864 and 1920x1080 checks every shown card against every `hudRects` rectangle.
+      - Verified: `npx tsc --noEmit` clean; full `npx vitest run`: 385 files, 2,807 tests passed, 161 s (22 new tests). Frame checks FC1 to FC5 and F4: pending browser check.
+
+  - [ ] 11.6 F3 gate (F3.6)
+    - Budgets per tier, `npm run build` and `npm run check:bundle`, `npx tsc --noEmit`, `npm test`, the scene build time measured alone, and a list of `_to_delete/`.
+    - Frame checks stay "pending browser check".
+    - **Browser gate F3: stop here; the orchestrator checks the face pop in play, FC5 at every tier and the scene build time before group H starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2, 34.14, 34.15_
+    - Notes (gate F3 run, 2026-11-18; task not marked done, browser gate F3 pending):
+      - Budgets (`faces-readability.test.ts`, 28 tests pass; cap 80 calls / 250,000 triangles): High 79 / 189,824; Medium 64 / 161,339; Low 36 / 93,023. All as expected.
+      - Build and bundle: `npm run build` ok (818 ms). `check:bundle`: entry 63.1 KB + render3d chunk 220.7 KB = **283.7 KB gzip total** (gate F2 was 281.4 KB, +2.3 KB for the face-pop layer). Face assets in `dist/`: `drac_neo` 284,322 B, `mummie_neo` 305,639 B, `wolfy_neo` 343,911 B (933,872 B in total).
+      - Scene build time alone (`scene-build-time.test.ts`, 3 runs, all pass, best-of-3 builds inside each run; the test prints only the whole-test time, not the best build): 1,921 ms, 1,803 ms, 1,370 ms for the whole test (3 builds, cold first). Per-build best is not printed; the 11.1 probe figure (best-of-3 about 610 to 858 ms) stands. Target about 1,300 ms; ceiling 1,500 ms.
+      - Frame checks FC1 to FC5 and F4: all still "pending browser check".
+      - `npx tsc --noEmit`: clean. `npx vitest run`: 385 files, 2,807 tests passed, 194 s, no failures.
+      - `_to_delete/` (nothing deleted): 49 top-level files (commit-msg-*.txt, perf-*/suite-*/full-run.json, probe-*.ts and probe-*.test.ts, vitest.*.config.ts, balance-probe.test.ts, golden-8-5.ts, portal-*.ts, slowest.mjs, package-lock.json, polish-c03 input note, kiro-usage-log.md.tmp) and 9 directories: `2026-11-13-2330`, `2026.11.15-spec-c-scratch`, `face-probe`, `gate-dm`, `git-locks`, `node_modules`, `polish-characters-lighting-cancelled`, `portal-stats`, `wt-gate-r`.
+      - Open points (not decided here):
+        - Proposals for Forest: `FACE_POP_NEAR_CELLS` 4 (exit at 5), cell = 12 m, minimum show time 0.8 s, frightened show 1.5 s, card height 190 px at 864.
+        - The 2D fallback renderer shows no face card.
+        - `badgeRect` is not in the card placement input.
+        - `catcherIndex` derives the catcher during `deathBeat` because the sim stores none.
+        - 11.2: Mummie's Medium outline mix is 1. The CPU halo of 0.4 is a fit and does not reproduce the browser's 2.69 dip; the browser is the authority.
+        - 11.1: this machine's build already sits well under 1,300 ms (test loop best-of-3 about 610-858 ms); the `slabOutline` fix saves about 50 ms; the 1,417 ms gate R figure was not reproduced.
+        - Carried over: occlusion/world prop Property 12 under load; `FACE_MASK_SCALE` is hard-coded; Forest's points: `WOODY_SPEED` 51 vs 50, the portal tolerances, the 10th-percentile chase distance down 62% with the portal, Req 29.6 wording, the head ratio of 1.15.
+
+- [ ] 2. Group H: Castle and leap arcs (starts after gate F3)
 
   - [ ] 2.1 Castle placement (H.1)
     - Create `game/render3d/castle/castle-placement.ts` (< 150 lines).

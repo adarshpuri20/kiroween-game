@@ -1,13 +1,12 @@
-// App wiring: composes the Stage registry, storage, keyboard, loop, renderer and HTML shell.
-// Every browser global is injected, so this runs under Node in tests. main.ts is the only
-// place that touches the real globals.
-
+// App wiring: composes the Stage registry, storage, keyboard, loop, renderer and HTML shell. Every browser
+// global is injected, so this runs under Node in tests; main.ts is the only place that touches the real ones.
 import type { LabelLookup } from "../planner";
 import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../planner/maze-index";
 import { buildStageLabels } from "./stage-labels";
 import { badgeView } from "./agents/badge-model";
 import { createCoordinator, type Coordinator } from "./agents/coordinator";
 import type { BubbleWiring } from "./agents/bubble-wiring";
+import type { FacePopWiring } from "./ui/face-pop/face-pop-wiring";
 import type { McpClient } from "./agents/mcp-client";
 import { bindReduceMotion, disposeOf, isThenable, loadCityThen, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
 import { DEFAULT_CONFIG } from "./config";
@@ -47,8 +46,8 @@ export type AppDeps = {
   mcpUrlSet?: boolean;
   /** Receives the Coordinator of each round (for the badge, task 8.2); null when a round ends. */
   onCoordinator?: (coordinator: Coordinator | null) => void;
-  /** Intent bubbles (built in main.ts over `#bubble-layer`); absent: no bubbles. */
-  bubbles?: BubbleWiring;
+  bubbles?: BubbleWiring; // intent bubbles over #bubble-layer (main.ts); absent: none
+  facePop?: FacePopWiring; // monster face cards over #face-pop-layer (main.ts); renderer and UI only
   audio?: SoundAdapter; // built in main.ts; absent: no sound; read-only on the sim
   /** Shared Reduce_Motion setting. Created from `getStorage` when absent. */
   reduceMotion?: ReduceMotion;
@@ -154,7 +153,7 @@ export function createApp(deps: AppDeps): App | null {
   function onDraw(prev: GameState, state: GameState, alpha: number): void {
     // Read the renderer every frame so a context-loss swap takes effect on the next frame.
     round?.renderer.draw(deps.ctx2d, prev, state, alpha);
-    if (round) deps.bubbles?.frame(round.renderer, prev, state, alpha);
+    if (round) { deps.bubbles?.frame(round.renderer, prev, state, alpha); deps.facePop?.frame(round.renderer, round.ctx.index, prev, state, alpha); }
     syncBadge();
     if (appState.screen === "running" && appState.sim?.screen !== state.screen) {
       appState = { ...appState, sim: state };
@@ -213,7 +212,7 @@ export function createApp(deps: AppDeps): App | null {
 
     round?.loop.stop();
     round?.coordinator?.dispose();
-    keyboard.drain(); deps.bubbles?.clear();
+    keyboard.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
     const initial = createRound(ctx, store.read(stageId));
     const coordinator = deps.agents ? createCoordinator({ ctx, labels, ...deps.agents }) : null;
     deps.onCoordinator?.(coordinator);
@@ -239,7 +238,7 @@ export function createApp(deps: AppDeps): App | null {
   function playAgain(): void {
     if (appState.screen !== "running" || !round) return;
     const next = createRound(round.ctx, store.read(round.stageId));
-    keyboard.drain(); deps.bubbles?.clear();
+    keyboard.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
     round.coordinator?.reset();
     round.loop.setState(next);
     appState = { ...appState, sim: next };
@@ -257,7 +256,7 @@ export function createApp(deps: AppDeps): App | null {
     const old = round.renderer;
     round = null;
     discard(old);
-    keyboard.drain(); deps.bubbles?.clear();
+    keyboard.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
     refresh();
   }
 
@@ -318,7 +317,7 @@ export function createApp(deps: AppDeps): App | null {
       syncIdle();
       deps.releasePreview?.();
       unsubscribeVisibility?.();
-      unsubscribeMotion();
+      unsubscribeMotion(); deps.facePop?.dispose();
       round?.loop.stop();
       round?.coordinator?.dispose();
       if (round) discard(round.renderer);

@@ -488,6 +488,30 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 5. THE theme prompts, documents and code comments SHALL describe the theme by its qualities and SHALL NOT name any studio or film; every design SHALL be original.
 6. THE Renderer SHALL keep FC1 to FC5 and the clarity rule of Requirement 26 satisfied with the theme applied, so that readability wins over decoration.
 
+### Requirement 34: Face close-up pop and gate F2 follow-ups (F3)
+
+**User Story:** As a player, I want a large painted face of a monster to pop in at the screen edge when it is close, caught me or turned frightened, so that I can read the faces that are only about 30 to 40 px tall at the play camera. This follows Forest's decision (2026-11-18 13:58, "face close-up pop") and the browser gate D-F2 result (PARTIAL: High and Low pass; Medium Mummie FC5 2.69 and 2.996 in 2 of 5 samples; scene build time 2,119 ms under load against the 1,500 ms ceiling). Source: `docs/spec-inputs/characters-feel-world_input_2026.11.16.1640.md`, last section.
+
+Terms used here: **Face_Card** is a large 2D picture of one monster's face, drawn from the Face_Atlas art (the Vector_Fallback_Face for Franky and Woody until their images exist), shown in the HUD layer and not as the 3D quad. **Near_Distance_N** is the number of cells within which a monster counts as near Woody; the proposal is `N = 4` cells (path or grid distance), a tunable constant. **Proposal, Forest to confirm:** N = 4, the exit distance N + 1, the 0.8 s minimum show time and the card size in the design.
+
+#### Acceptance Criteria
+
+1. WHEN the nearest monster outside the den is within Near_Distance_N cells of Woody, THE Face_Pop_Layer SHALL slide in a Face_Card of that monster at a screen edge, drawn from the Face_Atlas art (painterly-neon; the Vector_Fallback_Face for Franky and Woody until their images land) and shown large and clean.
+2. WHEN a monster with a visible Face_Card moves beyond Near_Distance_N + 1 cells from Woody (hysteresis, so the card does not flicker at the boundary), THE Face_Pop_Layer SHALL slide that Face_Card out.
+3. WHEN a monster catches Woody, THE Face_Pop_Layer SHALL show the Face_Card of the catching monster.
+4. WHEN a monster turns frightened, THE Face_Pop_Layer SHALL show the Face_Card of that monster with the frightened art.
+5. THE Renderer SHALL keep the play camera and the maze view unchanged by the Face_Pop_Layer.
+6. THE Face_Pop_Layer SHALL show at most two Face_Cards at the same time, and WHEN more than two monsters qualify, THE Face_Pop_Layer SHALL keep the cards of the two nearest monsters.
+7. WHEN two monsters qualify at equal distance, THE Face_Pop_Layer SHALL choose between them by the lower monster index, so that the choice is deterministic.
+8. THE Face_Pop_Layer SHALL place each Face_Card at a screen edge or corner so that the card does not cover Woody's on-screen position, the score or the lives.
+9. WHILE Reduce_Motion is on, THE Face_Pop_Layer SHALL fade each Face_Card in and out instead of sliding it.
+10. THE Face_Card SHALL be a 2D HUD-layer element over the 3D canvas and SHALL add no draw call and no triangle to the 3D scene, so that the Frame_Budget at every Rendering_Tier is unchanged.
+11. THE Face_Pop_Layer SHALL leave keyboard play unaffected and SHALL NOT take focus.
+12. WHERE a Face_Card shows text, THE Face_Pop_Layer SHALL render that text with a contrast ratio of at least 4.5:1.
+13. THE Face_Pop_Layer trigger logic SHALL be a pure, deterministic function that reads simulation state and events, runs in the Renderer only, and never changes gameplay.
+14. THE Renderer SHALL keep FC5 for Mummie at the Medium tier at or above 3.0 at every sample in the CPU model, with the orchestrator's browser frame check as the authority.
+15. THE real Gaslamp `buildScene` SHALL complete in under about 1,300 ms on the developer machine, run alone and quiet, and THE scene-build-time test ceiling of 1,500 ms SHALL stay unchanged.
+
 ## Open Questions
 
 None.

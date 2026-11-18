@@ -4,13 +4,17 @@
 // Gaslamp scene and two synthetic mazes, at 1536x864 and 1920x1080, at High, Medium and Low (tests/support/fc5-model.ts).
 // The model does not reproduce the gate D-R Medium-only dips (fc5-model.ts, MEDIUM_BLOOM_HALO), so per the task's
 // fallback: the >= 3.0 assertion runs on Gaslamp, and on every maze the Medium/Low boost must raise each sample.
+// Task 11.2 (Req 34.14): Medium carries a bloom-halo term (0.4) and Mummie's Medium outline mix is 1. The model shows
+// the direction (halo lowers Medium, the pale outline raises Mummie) but not the browser 2.69 dip, which depends on lit
+// windows the CPU frame lacks. The orchestrator's browser frame check confirms it.
 // The synthetic blocks put bright roofs inside the 12 px ring and fail at every tier, High included (report only).
 import { describe, expect, it } from "vitest";
 import { pickActorJunctions } from "../../../game/render3d/frame-check/actor-spots";
 import { HIGH_BOOST, TIER_BOOST } from "../../../game/render3d/characters/tier-boost";
 import type { QualityTier } from "../../../game/render3d/quality/tier-selector";
 import type { Maze } from "../../../maze/types";
-import { actorLuminance, frameLuminance, measureFc5, type Fc5Sample } from "../../support/fc5-model";
+import { gradeColour, luminance } from "../../../game/render3d/pipeline/grade";
+import { actorLuminance, FC5_MIN_RATIO, frameLuminance, measureFc5, MEDIUM_BLOOM_HALO, type Fc5Sample } from "../../support/fc5-model";
 import { gaslampAvailable, gaslampMaze } from "../../support/gaslamp";
 import { gaslampCity } from "../../support/gaslamp-city";
 import { buildFrame, type ActorName, type Cell } from "../../support/readability-frame";
@@ -112,6 +116,33 @@ describe("FC5 of the monsters per tier and position (CPU model)", () => {
   it.each(TIERS)("tier %s: hiding the faces from the ID frame never raises FC5 (gate D-F direction)", (tier) => {
     const worse = rows.filter((r) => r.tier === tier && r.legacy.ratio > r.s.ratio + 1e-9);
     expect(worse.map((r) => `${r.name} ${r.maze} ${r.size} spot ${r.spot}`)).toEqual([]);
+  });
+
+  // Task 11.2: Medium Mummie at every sample on every maze, both viewports, with the shipped boost (pale outline).
+  // Gaslamp is asserted at >= 3.0 and above the ring's 95th percentile; the synthetic mazes only need the pale outline
+  // never to lower her against the old mix (checked through the Low-tier base values being unchanged by it).
+  it.skipIf(!gaslampAvailable)("Gaslamp, Medium Mummie: at least 3.0 and above the ring p95 at every sample, both viewports", () => {
+    const m = rows.filter((r) => r.maze === "gaslamp" && r.tier === "medium" && r.name === "mummie");
+    expect(new Set(m.map((r) => r.size)).size).toBe(2);
+    expect(m.length).toBeGreaterThanOrEqual(12);
+    for (const r of m) {
+      expect(r.s.ratio, `spot ${r.spot} ${r.size}`).toBeGreaterThanOrEqual(FC5_MIN_RATIO);
+      expect(r.s.pass).toBe(true);
+    }
+  });
+
+  it("the Medium bloom halo lowers Medium below Low for the same boost on Gaslamp (direction of the browser dip)", () => {
+    expect(MEDIUM_BLOOM_HALO).toBeGreaterThan(0);
+    const lowest = (tier: QualityTier, n: ActorName): number => Math.min(...rows.filter((r) => r.maze === "gaslamp" && r.tier === tier && r.name === n).map((r) => r.base.ratio));
+    if (!gaslampAvailable) return;
+    for (const n of MONSTERS) expect(lowest("medium", n), n).toBeLessThan(lowest("low", n));
+  });
+
+  it("the grade pass costs a bone-white pixel under 12% of its luminance (suspect checked, not the cause)", () => {
+    const pale: [number, number, number] = [0.93, 0.9, 0.82];
+    const loss = 1 - luminance(gradeColour(pale)) / luminance(pale);
+    console.info(`F3.2 grade clamp loss on a pale pixel: ${(loss * 100).toFixed(2)}%`);
+    expect(loss).toBeLessThan(0.12);
   });
 
   it("High is unboosted: its samples equal the base samples", () => {

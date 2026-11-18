@@ -4,7 +4,9 @@
 import type { MazeIndex } from "../../planner/maze-index";
 import type { GameConfig } from "../config";
 import { interpolatedXY } from "../render/interpolate";
-import type { CanvasSize } from "../render/layout";
+import type { CanvasSize, Rect } from "../render/layout";
+import { WOODY_FOOTPRINT_M } from "./characters/woody";
+import { WOODY_HEIGHT } from "./actors";
 import type { GameState } from "../sim/state";
 import { projectToCanvas, type CameraPose } from "./camera";
 import { introProgress } from "./intro";
@@ -17,6 +19,33 @@ export type CanvasAnchor = { x: number; y: number };
 /** True when the point lies inside the canvas rectangle. */
 export function insideCanvas(p: CanvasAnchor, canvas: CanvasSize): boolean {
   return p.x >= 0 && p.x <= canvas.width && p.y >= 0 && p.y <= canvas.height;
+}
+
+/**
+ * Woody's projected screen rectangle in canvas CSS pixels (foot to head, as wide as it is tall), or null when it
+ * is behind the camera, off the canvas, or the opening camera move runs. Used to keep face cards clear of him.
+ */
+export function woodyRect3d(
+  index: MazeIndex,
+  pose: CameraPose,
+  canvas: CanvasSize,
+  config: GameConfig,
+  prev: GameState,
+  state: GameState,
+  alpha: number,
+  reduceMotion: boolean,
+): Rect | null {
+  const progress = state.resetEpoch > 0 ? 1 : introProgress(state.tick, config.tickRate, reduceMotion);
+  if (progress < 1) return null;
+  const xy = interpolatedXY(index, prev, state, "woody", alpha);
+  const at = toScene(xy.x, xy.y, 0);
+  const factor = actorScaleFactor(pose, canvas, at.x, at.z, WOODY_HEIGHT, WOODY_FOOTPRINT_M);
+  const foot = projectToCanvas(pose, canvas, { x: at.x, y: 0, z: at.z });
+  const head = projectToCanvas(pose, canvas, { x: at.x, y: WOODY_HEIGHT * factor, z: at.z });
+  if (foot === null || head === null) return null;
+  const height = Math.abs(foot.y - head.y);
+  const top = Math.min(foot.y, head.y);
+  return { x: foot.x - height / 2, y: top, width: height, height };
 }
 
 /**

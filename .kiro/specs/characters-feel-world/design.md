@@ -630,6 +630,70 @@ Browser gate D-F (2026-11-18 08:25 PT) did not pass. FC5 failed at every Medium 
 - FC5 is at least 3.0 at every browser sample at every tier.
 - The browser frame check is the authority. The CPU model is a guide and is recalibrated or extended to reproduce the gate result, or the reason it cannot is recorded.
 
+## Group F3: face close-up pop and gate F2 follow-ups
+
+Requirement 34. Browser gate D-F2 (2026-11-18 09:15 and 13:58 PT, commit `49b7dbc`) was PARTIAL. High and Low pass. Medium Mummie FC5 reads 2.69 to 5.29 and is below 3.0 in 2 of 5 samples (2.69 and 2.996). The faces are 1.8 x the torso in 3D but only about 30 to 40 px tall at the play camera, which is a camera-distance limit. `scene-build-time` measured 2,119 ms under load; it was 1,417 ms at gate R; the ceiling is 1,500 ms. Forest chose a face close-up pop over moving the camera. Order of work: build time, Mummie FC5, trigger model, layer, tests, gate.
+
+### Module layout
+
+| File | Purpose |
+|---|---|
+| `game/ui/face-pop/face-pop-model.ts` | Pure trigger logic. `selectFaceCards(state, prev, config)` returns up to two `{ monster, variant: "normal" \| "frightened", reason: "near" \| "catch" \| "frightened", edge }`. Hysteresis and tie-breaks live here. |
+| `game/ui/face-pop/face-pop-placement.ts` | Pure placement. Takes Woody's projected screen rect, the HUD rectangles (score, lives) and the viewport, and returns an `edge` (`left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) whose card rect overlaps none of them. |
+| `game/ui/face-pop/face-pop-layer.ts` | DOM edge code, under 300 lines. Two reusable card elements created once, updated in place (same convention as `game/agents/bubble-layer.ts`: outside the live region, `aria-hidden`, no per-frame creation). |
+| `game/ui/face-pop/face-pop.css` (or the existing HUD stylesheet) | Slide transition, and an opacity-only transition under Reduce_Motion. |
+
+**Trigger rules (`selectFaceCards`).**
+- Candidates are monsters outside the den. Distance is path distance in cells, falling back to grid distance when no path is known. `FACE_POP_NEAR_CELLS = 4` is a tunable constant (proposal, Forest to confirm). A monster enters at `<= N` and, once shown, stays until `> N + 1`.
+- Reasons, in priority order: `catch` (the catching monster, held through the death beat), `frightened` (variant `frightened`), `near`.
+- At most two cards: sort by priority, then distance, then monster index (the deterministic tie-break), and keep two.
+- `prev` carries the cards shown last beat, the show timestamps (in sim ticks) and the frightened flags, so the function is pure: same `state`, `prev` and `config` give the same result. No `Math.random()`, no wall-clock time.
+- It reads sim state and events only and never writes to them.
+
+**Face art.** The layer reuses the already-loaded face atlas. The simplest option that needs no second image load: draw the cell into a small 2D canvas element per card with `drawImage` from the atlas source (the canvas or image the 3D material already holds), redrawn only when the card's monster or variant changes. A CSS `background-position` over the atlas data URL needs a data-URL copy of the atlas and is not chosen. For Franky and Woody, the layer draws the Vector_Fallback_Face on the same 2D canvas until their images land. Any card text (the monster name) uses the HUD text colours with at least 4.5:1 contrast.
+
+**Wiring.** The game loop calls `selectFaceCards` once per sim tick beat, hands the result to `face-pop-layer.ts`, and keeps `prev` in the renderer module. Nothing is written back to the sim. Reduce_Motion comes from the existing setting that the bubble layer and the HUD use.
+
+### Timing
+
+- Minimum show time 0.8 s (a proposal) so a card never flickers; a card leaves only after the minimum and after its exit condition holds.
+- The catch card lasts through the death beat and slides out with the respawn.
+- The frightened card holds while the monster is frightened and within N + 1 cells, and otherwise shows for the minimum time only (about 1.5 s, a proposal).
+- Slide in and out take about 200 ms; under Reduce_Motion a fade of about 150 ms replaces the slide.
+
+### Size and style
+
+About 160 to 220 px tall at 1536 x 864, scaling with the viewport (proposal, Forest to confirm). Painterly-neon frame: a dark outline, a magenta and cyan rim, and a faint circuit-line edge. The theme is described by its qualities; no studio or film is named. Cards never exceed 25% of the viewport width.
+
+### Medium Mummie FC5
+
+**Diagnosis (to measure, not assume).** Mummie dips only at Medium. Suspects, in the order to check:
+1. A bone-white body against lit asphalt or lamp pools without GTAO, so the ring contrast is lowest where the street is bright.
+2. The Medium outline mix of 0.45 toward Mummie's pale signature colour, which lowers edge contrast against pale ground.
+3. The bloom halo at Medium widening the ring.
+
+**Fix.** A per-monster, per-tier adjustment inside the existing caps. First candidate: Mummie's outline mix 0 (a dark outline) at Medium only, with no change to High. The task records which suspect the numbers support before choosing.
+
+**CPU model.** Extend `tests/game/render3d/...` (the fc5-tiers model) so it samples Mummie at Medium over lit asphalt and lamp pools and reproduces a value below 3.0 with the current values, or record why it cannot. After the fix the model asserts FC5 at least 3.0 at every sample at every tier. The browser frame check is the authority.
+
+### Scene build time
+
+1. Measure `buildScene` alone on a quiet machine, with a per-stage breakdown from an existing timer or a test-only harness under `_to_delete/` (city, actors, faces, discs, portal markers, post-processing setup). Record the numbers.
+2. Compare with gate R (1,417 ms). Likely contributors since R: the face atlas decode and `faceMetrics` (cache the result per cell), the ID face material, the portal markers, and the tier boost.
+3. Bring it under about 1,300 ms by caching, lazy work, or moving work after the first frame. The output and determinism stay identical (same scene graph, same budgets). The 1,500 ms ceiling is not raised.
+4. Record the per-stage numbers before and after in the task notes.
+
+### Testing
+
+- Unit and property tests for `selectFaceCards`: near trigger at `N`, hysteresis at `N + 1`, catch, frightened variant, at most two cards, nearest wins, tie-break by monster index, same input gives the same output.
+- Placement tests at 1536 x 864 and 1920 x 1080: the card rect overlaps neither Woody's rect, the score nor the lives.
+- A DOM test of the layer: cards created once and updated in place, no focus taken, `aria-hidden`, slide class normally, fade class under Reduce_Motion.
+- A budget test: the exact totals stay High 79 calls / 189,824 triangles, Medium 64 / 161,339, Low 36 / 93,023.
+- FC5 tests for Mummie at Medium and at every tier; a live-path test of the per-tier values.
+- A build-time breakdown recorded in the task notes, plus the existing `scene-build-time` test unchanged at 1,500 ms.
+
+**Validates: Requirements 34.1 to 34.15**
+
 ### Open points for Forest (group F)
 
 1. **High-tier calls.** After F the bound is 79 and 80 after H, against Requirement 14.6 (78). The estimate (73 after F) satisfies 14.6 if the three glow-mesh calls really disappear. Decide after the measured numbers: keep 14.6, or amend it to 80.
@@ -1091,3 +1155,4 @@ The front/back Mask_IoU of Drac's active form at Gameplay_Zoom is at most 0.90, 
 
 **Validates: Requirements 32.3, 32.4, 32.5, 32.9, 32.16**
 | Task 10.2 (F2.2): FC5 Medium/Low cause, fix and pinned values | **Cause:** `id-render.ts` hid `actorFaces` in the ID frame, so painted face pixels were classed as whatever lay behind them while the colour frame shows them bright (unlit, up to 0.97). Face pixels that overhang the body therefore counted as bright ring pixels (ring mean up) and the head was missing from the clean-actor set. Medium and Low have no AO or bloom margin to absorb it, so they fail; High passes on its GTAO-darkened ring. **Fix:** new `frame-check/id-faces.ts` (`idFaceMaterial`): same vertex shader, shared atlas, push and `uEdge` uniforms, writes `ACTOR_CLASSES[gl_InstanceID]` wherever the real shader draws (painted texels and the edge-glow band). `idSilhouetteMaterial` moved to the same file (id-render.ts stays under 330 lines). The FC5 definition is unchanged. **Tier boost values unchanged** (Medium/Low lift 1.8, rim 0.75, outline mix 0.45, face edge 1; High unchanged), so `tier-boost.test.ts` pins are unchanged. **Suspects:** tinted outline: outline pixels are actor class, so a brighter outline raises the actor mean, not the ring (rejected). Rim/lift: act on body pixels only, raise the actor mean (rejected). `uEdge` glow: counted as ring only while faces were hidden in the ID frame (part of the cause, fixed by the same change). Grading/tone mapping: the face uses in-material tone mapping at Low and the grade pass at High/Medium; identical for the ID-independent part (not a cause). **CPU model (`fc5-model.ts`, `faceInId` flag; Gaslamp minimum ratio, High / Medium / Low, Wolfy, Mummie):** gate D-F ID behaviour 3.02 / 3.15 / 3.15 and 4.33 / 4.70 / 4.70; after fix 3.11 / 3.24 / 3.24 and 4.50 / 4.90 / 4.90. The model reproduces the direction (hiding faces lowers FC5 at every tier) but not the browser magnitude (Medium/Low 2.15 to 2.9), because the CPU frame has the vector fallback faces, no lit windows and no bloom. Browser frame check pending. |
+| Task 11.2 (F3.2): Medium Mummie FC5, diagnosis, fix and pinned values | **Gate D-F2:** Medium Mummie 2.69 to 5.29 (2 of 5 under 3.0); Low 4.11 to 6.13 and High 8.24 pass. **Suspects:** (1) Medium vs Low pipeline: Medium adds the selective bloom (half-scale, strength 0.45, threshold 0, Bloom_Set = lit windows, lamp glow, treat proxies, pumpkin faces; actors are not in it, so the halo only raises ring pixels near walls and lamps) and the grade pass; Low has neither and tone-maps in the material; GTAO is off at both. The bloom halo is the only Medium-specific term that raises the ring; it depends on where the lit windows are, which explains a dip at 2 of 5 positions. (2) Grade pass: luminance-preserving, loses luminance only where a channel clamps; a bone-white pixel (0.93, 0.90, 0.82) loses 0.00% (test), so not the cause. (3) Lamp pools: excluded from the ring by the metric. (4) Pale outline mix 0.45: outline pixels are actor class, so a paler outline raises the actor mean and a dark outline (mix 0) lowers it (about 4% in the model); the suggested mix 0 was rejected. (5) Face card cell and edge glow: same at Medium and Low, so not Medium-specific. **Fix:** `TIER_BOOST.medium.outlineMixBy = { 2: 1 }`: Mummie's Medium outline is her full signature colour (pale ring around the bandage column), via the existing per-monster `uColour` uniform; no new draw call, no new triangles; High and Low unchanged (`outlineMixFor(boost, k)` in `tier-boost.ts`). **Pinned values (outline mix, wolfy / drac / mummie / franky):** High 0 / 0 / 0 / 0; Medium was 0.45 / 0.45 / 0.45 / 0.45, now 0.45 / 0.45 / 1 / 0.45; Low 0.45 x 4 (unchanged). **CPU model:** new `MEDIUM_BLOOM_HALO` 0.4 (was 0), a fit (Wolfy 3.18, Drac 3.67, Franky 3.47 model Medium minima against browser 3.16, 3.60, 3.97). Gaslamp minimum ratio Wolfy / Drac / Mummie / Franky: High 3.16 / 3.69 / 4.47 / 3.58 (unchanged); Medium before (halo 0) 3.34 / 3.83 / 4.85 / 3.62, with halo and old mix 3.18 / 3.67 / 4.65 / 3.47, after the fix 3.18 / 3.67 / 4.86 / 3.47; Low 3.34 / 3.83 / 4.85 / 3.62 (unchanged). The model shows the direction (Medium below Low, Mummie up with the pale outline) but not the browser 2.69: the CPU frame has no lit windows, and a uniform halo large enough would push Wolfy under 3.1 first. The orchestrator's browser frame check confirms it. Budgets unchanged: High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023. FC1, FC2, FC4, F4: not touched (outline colour uniform only), pending browser check. |

@@ -18,6 +18,8 @@ export type ActorBoost = {
   rim: number;
   /** Mix of the monster outline colour toward its signature colour (0 keeps the dark outline). */
   outlineMix: number;
+  /** Per-monster override of `outlineMix`, keyed by the MONSTER_ORDER index (0 wolfy, 1 drac, 2 mummie, 3 franky). */
+  outlineMixBy?: Readonly<Partial<Record<number, number>>>;
   /** `uEdge` of the face shader: strength of the signature-colour edge glow around the painted face (0 = off). */
   faceEdge: number;
 };
@@ -32,7 +34,7 @@ export const HIGH_BOOST: ActorBoost = { lift: ACTOR_LIFT, rim: RIM_STRENGTH, out
 
 export const TIER_BOOST: Readonly<Record<QualityTier, ActorBoost>> = {
   high: HIGH_BOOST,
-  medium: { lift: 1.8, rim: 0.75, outlineMix: 0.45, faceEdge: 1 },
+  medium: { lift: 1.8, rim: 0.75, outlineMix: 0.45, outlineMixBy: { 2: 1 }, faceEdge: 1 },
   low: { lift: 1.8, rim: 0.75, outlineMix: 0.45, faceEdge: 1 },
 };
 
@@ -50,13 +52,18 @@ export function outlineColourFor(k: number, mix: number): Color {
   return new Color().copy(BASE).lerp(SIGNATURE[k] ?? BASE, mix);
 }
 
+/** Outline mix of monster `k` (MONSTER_ORDER) under boost `b`: its own override when it has one, else the tier's. */
+export function outlineMixFor(b: ActorBoost, k: number): number {
+  return b.outlineMixBy?.[k] ?? b.outlineMix;
+}
+
 /** Writes the tier's boost: the shared lift and rim, each monster's outline colour, and the face edge strength. */
 export function setActorTier(h: ActorTierTarget, tier: QualityTier): void {
   const b = TIER_BOOST[tier];
   RIM_UNIFORMS.uActorLift.value = b.lift;
   RIM_UNIFORMS.uRimStrength.value = b.rim;
   h.monsters.forEach((m, k) => {
-    (m.outlineMaterial.uniforms.uColour!.value as Color).copy(outlineColourFor(k, b.outlineMix));
+    (m.outlineMaterial.uniforms.uColour!.value as Color).copy(outlineColourFor(k, outlineMixFor(b, k)));
   });
   h.faces.material.uniforms.uEdge!.value = b.faceEdge;
 }

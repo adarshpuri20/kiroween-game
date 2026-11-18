@@ -61,16 +61,24 @@ function buildField(points: readonly Pt[], segs: readonly Seg[]): Field {
     const i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx) + reach - x0) / SLAB_GRID_M));
     const j0 = Math.max(0, Math.floor((Math.min(az, bz) - reach - z0) / SLAB_GRID_M));
     const j1 = Math.min(nz - 1, Math.ceil((Math.max(az, bz) + reach - z0) / SLAB_GRID_M));
-    const a: Pt = [ax, az];
-    const b: Pt = [bx, bz];
-    const node: [number, number] = [0, 0]; // one array reused for every node: the old per-node allocation was the cost
+    // Same arithmetic as `distanceToSegment`, inlined. `Math.hypot` is the cost, so a node whose squared distance is
+    // clearly above the stored one (relative margin 1e-9, far above rounding error) skips it: it could not win anyway.
+    const dx = bx - ax;
+    const dz = bz - az;
+    const len2 = dx * dx + dz * dz;
     for (let j = j0; j <= j1; j++) {
+      const nzPos = z0 + j * SLAB_GRID_M;
       for (let i = i0; i <= i1; i++) {
-        node[0] = x0 + i * SLAB_GRID_M;
-        node[1] = z0 + j * SLAB_GRID_M;
-        const d = distanceToSegment(node, a, b);
+        const nxPos = x0 + i * SLAB_GRID_M;
+        const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((nxPos - ax) * dx + (nzPos - az) * dz) / len2));
+        const ex = nxPos - (ax + t * dx);
+        const ez = nzPos - (az + t * dz);
         const k = j * nx + i;
-        if (d < (v[k] as number)) v[k] = d;
+        const cur = v[k] as number;
+        const lim = cur * 1.000000001;
+        if (ex * ex + ez * ez > lim * lim) continue;
+        const d = Math.hypot(ex, ez);
+        if (d < cur) v[k] = d;
       }
     }
   };

@@ -13,7 +13,7 @@ import type { GameState } from "../sim/state";
 import { bufferRatio, fitCameraToPoints, FOV_DEG, idleDrift, slabFitMargins, TILT_DEG, type CameraPose } from "./camera";
 import { validateCity } from "./city/loader";
 import type { BuildingsFile } from "../../maze/buildings-file";
-import { monsterAnchors3d } from "./anchors";
+import { monsterAnchors3d, woodyRect3d } from "./anchors";
 import { watchContext } from "./context-loss";
 import { setActorTier } from "./characters/tier-boost";
 import { setBlobTier } from "./contact-blobs";
@@ -33,6 +33,7 @@ import { pushTension } from "./proximity-wiring";
 import { loadFaceAtlas } from "./characters/faces/face-atlas";
 import { FACE_URLS } from "./characters/faces/face-assets";
 import { setFaceAtlas } from "./characters/faces/face-quads";
+import { createVectorFaceCanvas } from "./characters/faces/face-source";
 
 export type Renderer3DOptions = RendererOptions & {
   /** WebGL canvas created by the loader, inserted behind `#game`. */
@@ -102,6 +103,8 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   let forcedLow = false;
   let seenEpoch = -1;
   let seenTick = -1;
+  let atlasCanvas: unknown = null; // the packed face atlas canvas, shared with the 2D face cards
+  let vectorFaces: HTMLCanvasElement | null | undefined; // built on first use while the atlas is not packed
   let lastDraw: LastDraw | null = null; // dev only: read by the frame-check actorsOut probe
 
   function refit(): void {
@@ -191,7 +194,11 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   void loadFaceAtlas(FACE_URLS).then(
     (atlas) => {
       if (disposed) atlas.texture.dispose();
-      else setFaceAtlas(handle.faces, atlas);
+      else {
+        setFaceAtlas(handle.faces, atlas);
+        // The face cards reuse this packed canvas (no second load); a raster atlas has none, so cards draw vector faces.
+        if (atlas.mode === "canvas") atlasCanvas = (atlas.texture as { image?: unknown }).image ?? null;
+      }
     },
     () => {},
   );
@@ -229,6 +236,14 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       return monsterAnchors3d(
         handle.index, pose, size, config, prevState ?? lastPrev ?? state, state, alpha, reduceMotion(),
       );
+    },
+    woodyRect(state, alpha, prevState) {
+      return woodyRect3d(handle.index, pose, size, config, prevState ?? lastPrev ?? state, state, alpha, reduceMotion());
+    },
+    faceSource() {
+      if (atlasCanvas !== null) return atlasCanvas;
+      if (vectorFaces === undefined) vectorFaces = createVectorFaceCanvas();
+      return vectorFaces;
     },
     draw(ctx, prev, state, alpha) {
       if (disposed) return;

@@ -5,7 +5,7 @@ import type { Color, MeshToonMaterial } from "three";
 import { FACE_FRAGMENT, FACE_VERTEX } from "../../../../game/render3d/characters/faces/face-material";
 import { OUTLINE_COLOUR } from "../../../../game/render3d/characters/outline";
 import { RIM_STRENGTH } from "../../../../game/render3d/characters/rim";
-import { HIGH_BOOST, outlineColourFor, setActorTier, TIER_BOOST } from "../../../../game/render3d/characters/tier-boost";
+import { HIGH_BOOST, outlineColourFor, outlineMixFor, setActorTier, TIER_BOOST } from "../../../../game/render3d/characters/tier-boost";
 import { ACTOR_LIFT, RIM_UNIFORMS } from "../../../../game/render3d/characters/toon";
 import { buildScene, disposeScene } from "../../../../game/render3d/scene";
 import { buildSyntheticMaze } from "../../../support/synthetic-maze";
@@ -15,7 +15,8 @@ describe("tier boost table", () => {
   it("High keeps the task 3.7 values; Medium and Low are stronger on every term", () => {
     expect(HIGH_BOOST).toEqual({ lift: ACTOR_LIFT, rim: RIM_STRENGTH, outlineMix: 0, faceEdge: 0 });
     // Task 10.3: the 9.6 values are unchanged by 10.2 (the FC5 fix was the face in the ID frame, not the boost).
-    expect(TIER_BOOST.medium).toEqual({ lift: 1.8, rim: 0.75, outlineMix: 0.45, faceEdge: 1 });
+    // Task 11.2: Medium changed on purpose, Mummie's outline mix 0.45 -> 1 (outlineMixBy {2: 1}); Low and High unchanged.
+    expect(TIER_BOOST.medium).toEqual({ lift: 1.8, rim: 0.75, outlineMix: 0.45, outlineMixBy: { 2: 1 }, faceEdge: 1 });
     expect(TIER_BOOST.low).toEqual({ lift: 1.8, rim: 0.75, outlineMix: 0.45, faceEdge: 1 });
     expect(TIER_BOOST.high).toBe(HIGH_BOOST);
     for (const t of ["medium", "low"] as const) {
@@ -67,10 +68,30 @@ describe("setActorTier on a built scene", () => {
     }
     h.monsters.forEach((m, k) => {
       const c = m.outlineMaterial.uniforms.uColour!.value as Color;
-      expect(c.equals(outlineColourFor(k, b.outlineMix))).toBe(true);
+      expect(c.equals(outlineColourFor(k, outlineMixFor(b, k)))).toBe(true);
     });
     // Woody's outline stays dark at every tier.
     expect((h.woody.outlineMaterial.uniforms.uColour!.value as Color).getHexString()).toBe(OUTLINE_COLOUR.slice(1));
+  });
+
+  // Task 11.2, live path: the outline mix per tier and per monster (wolfy, drac, mummie, franky) in the scene graph.
+  it.each([
+    ["high", [0, 0, 0, 0]],
+    ["medium", [0.45, 0.45, 1, 0.45]],
+    ["low", [0.45, 0.45, 0.45, 0.45]],
+  ] as const)("tier %s: the outline mixes per monster are pinned (%j)", (tier, mixes) => {
+    setActorTier(h, tier);
+    h.monsters.forEach((m, k) => {
+      expect(outlineMixFor(TIER_BOOST[tier], k)).toBe(mixes[k]);
+      expect((m.outlineMaterial.uniforms.uColour!.value as Color).equals(outlineColourFor(k, mixes[k]!))).toBe(true);
+    });
+  });
+
+  it("Medium Mummie's outline is her signature colour; the other tiers and monsters keep their mixes", () => {
+    setActorTier(h, "medium");
+    const mummie = h.monsters[2]!.outlineMaterial.uniforms.uColour!.value as Color;
+    expect(mummie.equals(outlineColourFor(2, 1))).toBe(true);
+    expect(mummie.equals(outlineColourFor(2, 0.45))).toBe(false);
   });
 
   it("High after Medium restores the exact High values (no drift)", () => {

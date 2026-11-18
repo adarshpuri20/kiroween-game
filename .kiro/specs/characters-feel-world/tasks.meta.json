@@ -1862,6 +1862,95 @@
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795022457311
       }
+    ],
+    "11.1 Scene build time margin (F3.1)": [
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795039501609
+      },
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795040137334
+      }
+    ],
+    "11.2 Medium Mummie FC5 (F3.2)": [
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795040344403
+      },
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795041123826
+      }
+    ],
+    "11.3 Face-pop model: trigger and placement (F3.3)": [
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795041279345
+      },
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795041662699
+      }
+    ],
+    "11.4 Face-pop layer: 2D HUD card from the face atlas (F3.4)": [
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795041812687
+      },
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795042637041
+      }
+    ],
+    "11.5 F3 tests and readability update (F3.5)": [
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795042830842
+      },
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795043206295
+      }
+    ],
+    "11. Group F3: Face close-up pop and gate F2 follow-ups (starts after gate D-F2; Forest 2026-11-18 13:58)": [
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795043206505
+      },
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795043719841
+      }
+    ],
+    "11.6 F3 gate (F3.6)": [
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795043390698
+      },
+      {
+        "executionId": "dc83e3be-6674-4691-8dbd-3cba7cfd4cef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795043719464
+      },
+      {
+        "executionId": "14e98d80-30d7-4701-9653-66f2f1ef1c44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795044251220
+      }
     ]
   }
 }

@@ -220,6 +220,45 @@ button:hover {
   transition: none;
 }
 
+/* Face pop cards: a monster's face slides in from the screen edge when it is close. Decoration only: above the
+   canvases, below the panel, never takes the pointer or focus, no text. Magenta and cyan rim, dark outline. */
+#face-pop-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#face-pop-layer .face-card {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px solid #12061f;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, #2b1450 0%, #120a26 100%);
+  box-shadow: 0 0 0 2px #ff3df2, 0 0 16px 4px rgba(0, 229, 255, 0.55);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+#face-pop-layer .face-card canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#face-pop-layer .face-card[data-reason="catch"] {
+  box-shadow: 0 0 0 2px #ff3df2, 0 0 22px 6px rgba(190, 255, 60, 0.7);
+}
+
+/* Reduce_Motion: fade only (the layer also sets this inline); no movement. */
+.reduce-motion #face-pop-layer .face-card,
+#face-pop-layer.reduce-motion .face-card {
+  transform: none;
+}
+
 /* Reduce_Motion: no panel transitions or animations. */
 .reduce-motion button,
 .reduce-motion .panel {

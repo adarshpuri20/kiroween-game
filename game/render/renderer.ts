@@ -7,7 +7,7 @@ import type { GameState } from "../sim/state";
 import { RENDER_MARGIN, mazeExtent } from "./extent";
 import { drawHudLayer } from "./hud-layer";
 import { interpolatedXY } from "./interpolate";
-import { type CanvasSize, type FitTransform, fitTransform, toScreen } from "./layout";
+import { type CanvasSize, type FitTransform, type Rect, fitTransform, toScreen } from "./layout";
 import { palette } from "./palette";
 import { createPortalFlash, drawPortalFlash, flashScale, updatePortalFlash } from "./portal-flash";
 import { actorRadius, streetCoreWidth } from "./sizes";
@@ -41,6 +41,10 @@ export type Renderer = {
    * behind the camera or off screen. `prev` defaults to the `prev` of the last `draw`, else `state`.
    */
   monsterAnchors(state: GameState, alpha: number, prev?: GameState): (MonsterAnchor | null)[];
+  /** Woody's screen rectangle in canvas CSS pixels (face cards keep clear of it); null when unknown. */
+  woodyRect?(state: GameState, alpha: number, prev?: GameState): Rect | null;
+  /** The packed face atlas canvas for the face cards, or null when there is none (cards use the vector face). */
+  faceSource?(): unknown;
   readonly size: CanvasSize;
   readonly dpr: number;
 };
@@ -153,6 +157,14 @@ export function createRenderer(options: RendererOptions): Renderer {
         const a = { x: p.x, y: p.y - r };
         return a.x >= 0 && a.x <= size.width && a.y >= 0 && a.y <= size.height ? a : null;
       });
+    },
+    woodyRect(state, alpha, prevState) {
+      const p = mover(prevState ?? lastPrev ?? state, state, "woody", alpha);
+      const r = actorRadius(fit.scale);
+      return { x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r };
+    },
+    faceSource() {
+      return null;
     },
     draw(ctx, prev, state, alpha) {
       lastPrev = prev;
