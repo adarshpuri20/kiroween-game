@@ -579,8 +579,64 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
         - Intermittent failure: `tests/game/render3d/city/occlusion.prop.test.ts` Property 12 failed once in an earlier full run and passed on rerun; cause unknown.
         - Earlier points for Forest: `WOODY_SPEED` gives 51 against the constant 50; the portal tolerances; the 10th-percentile chase distance drops 62% with the portal; the wording of Req 29.6; the head ratio of 1.15 is a proposal.
       - Stopped at Browser gate F. Group 9 is not marked done. Group H not started. Nothing committed.
+      - Browser gate D-F (2026-11-18 08:25 PT) NOT PASSED: FC5 Medium/Low fail at every sample; faces small and washed out in play. WIP commit 49dfe90. Follow-up in group 10 (F2).
 
-- [ ] 2. Group H: Castle and leap arcs (starts after gate F)
+- [x] 10. Group F2: Faces read in play (starts after gate D-F; orchestrator gate D-F 2026-11-18 08:25)
+
+  Gate D-F did not pass. FC5 at Medium and Low failed at every sample (Medium Mummie 2.63 / 2.59 / 2.15, Wolfy 2.75 once; Low Wolfy 2.73, Mummie 2.88 / 2.37; Low regressed from gate R). High passed. In play the face quads are small and washed out and the heads are not visibly bigger than the bodies. The browser frame check is the authority; the CPU model is a guide. See "Gate D-F follow-up (F2)" in design.md.
+
+  Every task: same definition of done as group F (`npx tsc --noEmit` clean, full `npm test` green, live-path `buildScene` test for visual changes, scratch only under `_to_delete/`, no new dependencies, no `&&`).
+
+  - [x] 10.1 Big readable face quads (F2.1)
+    - **Rule (gate D-F decision: relax for wide bodies).** Narrow bodies (active Wolfy, Drac, Mummie): quad at least 1.8 x torso width. Wide bodies (Franky active and frightened, Woody, frightened Wolfy, frightened Mummie): the quad is as large as the 28 m quad cap allows at that actor's scale, and at least 2.5 x the head-sphere width where that fits within 28 m; where it does not fit, the largest size (28 m) is used and the measured ratio is recorded. Every actor and Form: quad at least half of the character's on-screen height at the gameplay camera, at 1536x864 and 1920x1080. Never above 28 m. Body footprints do not grow. Implemented in `game/render3d/characters/faces/face-size.ts`; checked by `tests/game/render3d/characters/face-size-live.test.ts`.
+    - (Original wording:) The head quad is at least about 1.8 x the body (torso) width and at least half of the character's on-screen height, at the gameplay camera, for every actor, in the active and frightened forms.
+    - The face material is unlit: not darkened by scene lighting or fog, and not blown out by bloom (stays off the bloom layer and below the bloom threshold).
+    - The face draws above the body (no z-fighting or clipping with the 3D head sphere, for example a depth offset or render order).
+    - Within the caps: at most 80 calls and 250,000 triangles at every tier; report per-tier totals.
+    - Footprints stay within `ACTOR_FOOTPRINT_CAP_M` (28 m) unless that is impossible; if so, stop and report.
+    - Live-path `buildScene` test for the size ratio, the unlit material, the render order and no bloom layer.
+    - Produce in-game style crops at 40 px and 80 px per actor per tier (CPU or headless render as available; otherwise mark "pending browser check").
+    - _Requirements: 32.3, 32.4, 32.5, 32.7_
+
+  - [x] 10.2 Fix the Medium/Low FC5 regression (F2.2)
+    - Find why the Medium/Low boost from 9.6 (lift 1.8, rim 0.75, outline mix 0.45, uEdge 1.0) made browser FC5 worse (Mummie down to 2.15; Low regressed from gate R). Suspects to check and record: the outline mix toward the signature colour lowering contrast against asphalt; rim or lift raising the ring or halo; the face edge glow; grading or tone mapping at Medium and Low.
+    - Fix it so FC5 is at least 3.0 at every sample at every tier (Wolfy floor 3.1 where it applies). The browser frame check is the authority.
+    - Recalibrate or extend the CPU model so it reproduces the gate D-F direction, or record why it cannot.
+    - FC1, FC2, FC4 and F4 not broken. Within the caps.
+    - Live-path test of the per-tier values.
+    - _Requirements: 32.12, 32.13, 32.14_
+
+  - [x] 10.3 Update the readability, budget and big-head tests on purpose (F2.3)
+    - Update big-heads (the new 1.8 x quad ratio and half-height rule), faces-readability, fc5-tiers, tier-boost, face-distinctness, shape-language (body-only rule stays; with-face numbers report-only), and the budget tests.
+    - Record old and new values.
+    - _Requirements: 32.5, 32.7, 32.12, 32.13_
+    - **Notes (10.3, done; frame checks "pending browser check"):**
+      - `big-heads`: the old "quad (footprint x scale) wider than torso" check is replaced by the real `faceQuadSize` (cap 28 m, wide >= min(28, 2.5 x head), narrow >= 1.8 x torso, >= half-height quad). Head >= 1.15 x torso kept, no conflict. Rig scale is 1 there, so wide bodies are uncapped (Woody 19.0 m). The on-screen half-height share stays in `face-size-live`.
+      - `support/silhouette-face.ts`: disc radius now from `faceQuadSize` at the Gaslamp-fit actor scale (Woody 2.5, monsters 2.88, back-computed from `face-size-live` at 1536x864), not the footprint.
+      - With-face worst IoU per view, old (footprint) -> new: east Wolfy-Franky 0.6552 -> Mummie-Franky 0.6444; west Wolfy-Franky 0.6524 -> Mummie-Franky 0.6459; north Wolfy-Franky 0.8647 -> Wolfy-Franky 0.8352; south Mummie-Franky 0.6859 -> Woody-Franky 0.7183. Report only; body-only limits unchanged (parts-only worst 0.5825 / 0.5784 / 0.7595 / 0.6610).
+      - `faces-readability` FC5 CPU, old -> new: Woody 7.73 -> 6.79, Wolfy 3.64 -> 3.73, Drac 4.09 -> 4.11, Mummie 5.95 -> 5.89, Franky 4.44 -> 4.38 (all >= 3.0, every tier). Budget totals now asserted exactly: High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023.
+      - `tier-boost`: asserts the Medium and Low values (lift 1.8, rim 0.75, outline mix 0.45, face edge 1) are unchanged. `fc5-tiers` already matches 10.2 (faces in ID class, `legacy` = gate D-F direction); no stale assertion.
+      - `face-distinctness`: added a displayed-colour check (inverseAces then ACES, capped at FACE_PEAK). Displayed equals atlas colour for all ten pairs (e.g. Woody-Mummie 0.0596, Wolfy-Franky pattern 0.0441); the compensation does not change distinctness.
+
+  - [x] 10.4 F2 gate (F2.4)
+    - Budgets per tier, `npm run build` and `npm run check:bundle` (gzip total), `npx tsc --noEmit`, `npm test`, list `_to_delete/`.
+    - Frame checks "pending browser check".
+    - **Browser gate F2: stop here; the orchestrator runs the browser check (including 40/80 px face crops at every tier) before group H starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2, 32.7, 32.14_
+    - **Notes (10.4, gate run 2026-11-18; stopped at browser gate F2):**
+      - **Budgets** (`faces-readability.test.ts`, 28 tests pass, exact totals asserted in `EXPECTED_TOTALS`): High 79 calls / 189,824 triangles; Medium 64 / 161,339; Low 36 / 93,023. All within 80 calls and 250,000 triangles.
+      - **Build:** `npm run build` ok. `npm run check:bundle`: total 281.4 KB gzip (entry `index-CQrzbAuP.js` 61.1 KB, chunk `render3d-uYSeUkvF.js` 220.3 KB). Gate F was 280.5 KB, so +0.9 KB. Face assets in `dist/assets`: `drac_neo-fioDEdZb.png` 284,322 B, `mummie_neo-CmhQDs0d.png` 305,639 B, `wolfy_neo-Ghujfqzr.png` 343,911 B.
+      - **Frame checks:** FC1 to FC5 and F4 for F2 are all "pending browser check" (10.1 crops, 10.2 FC5, 10.3 notes). Not measured here.
+      - **`npx tsc --noEmit`:** clean. **`npx vitest run`:** 381 files, 2,745 tests, all passed (282 s). No flake appeared.
+      - **`_to_delete/` added by group F2:** `probe-f2.test.ts`, `vitest.probe.config.ts`, `probe-f2b.test.ts`, `vitest.probe-f2b.config.ts`. Also present from the gate D-F wip: `commit-msg-spec-d-gate-f-wip.txt`. Nothing deleted.
+      - **Open points (not decided):**
+        - 10.1 size rule: wide-body quads sit at the 28 m cap, at 1.0 to 1.9 x head, so the 2.5 x head target is not met. Drac has the lowest on-screen height share, 94%. Check in the browser whether 28 m faces on Franky and the frightened Forms crowd the streets or pickups.
+        - 10.1 washed-out cause: ACES on the unlit face, now compensated with inverse ACES. Diagnosed from code. GTAO may still darken face pixels at High; not measured.
+        - 10.2 FC5 cause: `actorFaces` was hidden in the ID frame, so bright face pixels counted as ring. Faces are now in the actor class through `frame-check/id-faces.ts`. The tier boost is unchanged. The CPU model reproduces the direction, not the size, of the browser drop.
+        - 10.3: `FACE_MASK_SCALE` in `tests/support/silhouette-face.ts` hard-codes the Gaslamp-fit scales (Woody 2.5, monsters 2.88).
+        - Carried over: `occlusion.prop` Property 12 failed intermittently once. For Forest: `WOODY_SPEED` 51 vs 50; the portal tolerances; the 10th-percentile chase distance drops 62% with the portal; the wording of Req 29.6; the head ratio of 1.15.
+
+- [ ] 2. Group H: Castle and leap arcs (starts after gate F2)
 
   - [ ] 2.1 Castle placement (H.1)
     - Create `game/render3d/castle/castle-placement.ts` (< 150 lines).

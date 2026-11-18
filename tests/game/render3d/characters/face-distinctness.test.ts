@@ -11,7 +11,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CELL_SIZE } from "../../../../game/render3d/characters/faces/face-layout";
 import { rasteriseVectorFace } from "../../../../game/render3d/characters/faces/vector-face";
-import { cellFromImage, colourDistance, patternDistance, tileOf } from "../../../support/face-distinct";
+import { FACE_PEAK } from "../../../../game/render3d/characters/faces/face-material";
+import { inverseAces } from "../../../../game/render3d/characters/faces/face-tonemap";
+import { acesFilmic } from "../../../../game/render3d/pipeline/shading-model";
+import { cellFromImage, colourDistance, meanColour, patternDistance, tileOf } from "../../../support/face-distinct";
 import { decodePng, type Rgba } from "../../../support/png-decode";
 
 const NAMES = ["Woody", "Wolfy", "Drac", "Mummie", "Franky"] as const;
@@ -51,6 +54,25 @@ describe("face distinctness (normal variant, 48 px tiles)", () => {
   });
   it.each(rows)("$a vs $b differs clearly (colour or pattern)", ({ colour, pattern }) => {
     expect(colour >= COLOUR_MIN || pattern >= PATTERN_MIN).toBe(true);
+  });
+  // Task 10.3: the shader now draws inverseAces(painted) so the display curve returns the painted colour. The atlas cells
+  // did not change; this checks the colour the player sees (mean linear colour through inverseAces then ACES, capped at
+  // FACE_PEAK) is the atlas colour within 0.04 per channel and that every pair still clears the same thresholds.
+  describe("displayed colours (after the tone-map compensation)", () => {
+    const shown = tiles.map((t) => {
+      const m = meanColour(t).map((v) => Math.min(FACE_PEAK, v)) as [number, number, number];
+      return { m, d: acesFilmic(inverseAces(m)) };
+    });
+    it("the displayed mean colour equals the atlas mean colour within 0.04 per channel", () => {
+      shown.forEach((s, k) => s.m.forEach((v, c) => expect(Math.abs(s.d[c]! - v), `${NAMES[k]} channel ${c}`).toBeLessThan(0.04)));
+    });
+    it.each(pairs)("$a vs $b: displayed colour distance, or the pattern distance, clears the thresholds", ({ a, b, i, j }) => {
+      const p = shown[i]!.d, q = shown[j]!.d;
+      const dist = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      const pattern = patternDistance(tiles[i]!, tiles[j]!);
+      console.info(`FACE PAIR displayed ${a}-${b} colour ${dist.toFixed(4)} (atlas ${colourDistance(tiles[i]!, tiles[j]!).toFixed(4)}) pattern ${pattern.toFixed(4)}`);
+      expect(dist >= COLOUR_MIN || pattern >= PATTERN_MIN).toBe(true);
+    });
   });
   it("Woody vs Wolfy differs clearly (Wolfy must not look like Woody)", () => {
     const r = rows.find((x) => x.a === "Woody" && x.b === "Wolfy")!;

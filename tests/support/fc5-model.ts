@@ -28,7 +28,7 @@ import type { Vec3 } from "../../game/render3d/visibility";
 import { projectToCanvas } from "../../game/render3d/camera";
 import { ID, createRaster, unproject, type Raster } from "./cpu-raster";
 import { ACTOR_IDS, drawActors, frameLuminance, type ActorName, type Frame } from "./readability-frame";
-import { FACINGS, MASK_SIZE, maskArea } from "./silhouette";
+import { FACINGS, MASK_SIZE, PX_PER_M, maskArea, silhouetteMask } from "./silhouette";
 import { faceDisc, silhouetteMaskWithFace } from "./silhouette-face";
 
 export const FC5_RING_PX = 12;
@@ -75,6 +75,20 @@ function faceShare(k: number): number {
   return discPx / maskArea(silhouetteMaskWithFace(set, facing, frontYaw));
 }
 
+/** Face disc pixels (mask pixels) that lie outside the body mask: the part of the head quad that overhangs the body. */
+function faceOverhangMaskPx(k: number): number {
+  const set = SETS[k]!;
+  const frontYaw = k === 0 ? 0 : MONSTER_FRONT_YAW[k - 1]!;
+  const facing = nextFacing(0, FACINGS.east);
+  const d = faceDisc(set, facing, frontYaw);
+  const body = silhouetteMask(set, facing, frontYaw);
+  let n = 0;
+  for (let y = 0; y < MASK_SIZE; y++) for (let x = 0; x < MASK_SIZE; x++) {
+    if ((x + 0.5 - d.x) ** 2 + (y + 0.5 - d.y) ** 2 <= d.r * d.r && !body.data[y * MASK_SIZE + x]) n++;
+  }
+  return n;
+}
+
 const discOffsets = (r: number): [number, number][] => {
   const out: [number, number][] = [];
   const n = Math.ceil(r);
@@ -110,6 +124,11 @@ export function actorLuminance(frame: Frame, boost: { lift: number; rim: number 
 /** FC5 of one monster (`k` in 1..4 of woody, wolfy, drac, mummie, franky) at `tier`. Null when it is not visible. */
 export function measureFc5(
   frame: Frame, tier: QualityTier, name: ActorName, boost: TierBoost, groundLum: Float32Array, bodyLum: Float32Array,
+  /**
+   * true (task 10.2 fix): the ID frame classes face pixels as the actor. false (gate D-F, `actorFaces` hidden in the ID
+   * frame): the face pixels that overhang the body are ring pixels at face luminance.
+   */
+  faceInId = true,
 ): Fc5Sample | null {
   const { width: w, height: h, id } = frame.raster;
   const actorId = ACTOR_IDS[name];
@@ -193,6 +212,12 @@ export function measureFc5(
       values.push(v);
       total += v;
     }
+  }
+  if (!faceInId) {
+    const scale = (pxPerMetre(frame) / PX_PER_M) ** 2;
+    const extra = Math.round(faceOverhangMaskPx(k) * scale);
+    for (let i = 0; i < extra; i++) values.push(faceLum);
+    total += extra * faceLum;
   }
   if (values.length === 0) return null;
   const ringMean = total / values.length;

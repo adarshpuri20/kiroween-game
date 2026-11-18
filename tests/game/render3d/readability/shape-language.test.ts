@@ -59,6 +59,10 @@ function faceMaskOf(a: Actor, f: FacingName): Mask {
 // Task 9.4 worst pair per view, measured with the head quads on the heads (9.2 big heads, 9.3 quads):
 //   parts only (before the quad):  east Mummie-Franky 0.5825 | west Wolfy-Franky 0.5784 | north Wolfy-Franky 0.7595 | south Mummie-Franky 0.6610
 // The with-face values are printed by the report-only test below ("SHAPE WORST (with face quads)").
+// Task 10.3: the disc now uses the real faceQuadSize (support/silhouette-face.ts), not the footprint. Worst pair per view:
+//   old (footprint quad): east Wolfy-Franky 0.6552 | west Wolfy-Franky 0.6524 | north Wolfy-Franky 0.8647 | south Mummie-Franky 0.6859
+//   new (10.1 quad):      east Mummie-Franky 0.6444 | west Mummie-Franky 0.6459 | north Wolfy-Franky 0.8352 | south Woody-Franky 0.7183
+// Report only, no limit; the body-only rule above is unchanged.
 
 // silhouette limits measured on body parts only; faces are told apart by art and colour (orchestrator decision, 9.4);
 // see the face-distinctness test.

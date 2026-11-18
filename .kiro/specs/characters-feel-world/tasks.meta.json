@@ -1802,6 +1802,66 @@
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795018061741
       }
+    ],
+    "10.1 Big readable face quads (F2.1)": [
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795019163388
+      },
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795020380204
+      }
+    ],
+    "10.2 Fix the Medium/Low FC5 regression (F2.2)": [
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795020561694
+      },
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795021240134
+      }
+    ],
+    "10.3 Update the readability, budget and big-head tests on purpose (F2.3)": [
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795021414210
+      },
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795021807890
+      }
+    ],
+    "10. Group F2: Faces read in play (starts after gate D-F; orchestrator gate D-F 2026-11-18 08:25)": [
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795021808039
+      },
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795022457632
+      }
+    ],
+    "10.4 F2 gate (F2.4)": [
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795022050723
+      },
+      {
+        "executionId": "cdc1c433-845b-41ae-add6-6218e3d72762",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795022457311
+      }
     ]
   }
 }

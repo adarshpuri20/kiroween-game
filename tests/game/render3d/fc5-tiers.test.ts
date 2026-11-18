@@ -25,7 +25,7 @@ const SPOTS = 6;
 const WOLFY_FLOOR = 3.1;
 
 /** `s` with the tier's boost, `base` the same frame and ring with the High (unboosted) actor values. */
-type Row = { maze: string; size: string; tier: QualityTier; name: ActorName; spot: number; s: Fc5Sample; base: Fc5Sample };
+type Row = { maze: string; size: string; tier: QualityTier; name: ActorName; spot: number; s: Fc5Sample; base: Fc5Sample; legacy: Fc5Sample };
 
 function cellOf(maze: Maze, id: number): Cell {
   const j = maze.junctions.find((q) => q.id === id)!;
@@ -53,7 +53,8 @@ function collect(): Row[] {
           for (const name of MONSTERS) {
             const s = measureFc5(frame, tier, name, boost, ground, body);
             const base = measureFc5(frame, tier, name, HIGH_BOOST, ground, plain);
-            if (s && base) rows.push({ maze: label, size: `${size.width}x${size.height}`, tier, name, spot: r, s, base });
+            const legacy = measureFc5(frame, tier, name, boost, ground, body, false);
+            if (s && base && legacy) rows.push({ maze: label, size: `${size.width}x${size.height}`, tier, name, spot: r, s, base, legacy });
           }
         }
       }
@@ -76,12 +77,12 @@ describe("FC5 of the monsters per tier and position (CPU model)", () => {
 
   it("reports the minimum ratio per monster and tier", () => {
     for (const maze of [...new Set(rows.map((r) => r.maze))]) {
-      for (const pick of ["base", "s"] as const) {
+      for (const pick of ["base", "legacy", "s"] as const) {
         const line = TIERS.map((t) => `${t}: ${MONSTERS.map((n) => {
           const v = rows.filter((r) => r.maze === maze && r.tier === t && r.name === n);
           return `${n} ${Math.min(...v.map((r) => r[pick].ratio)).toFixed(2)}`;
         }).join(" ")}`);
-        console.info(`F4 FC5 MODEL min ratio ${maze} ${pick === "s" ? "after" : "before"} | ${line.join(" | ")}`);
+        console.info(`F4 FC5 MODEL min ratio ${maze} ${pick === "s" ? "after (faces in ID frame)" : pick === "legacy" ? "gate D-F (faces hidden in ID frame)" : "before boost"} | ${line.join(" | ")}`);
       }
     }
     expect(rows.length).toBeGreaterThan(0);
@@ -105,6 +106,12 @@ describe("FC5 of the monsters per tier and position (CPU model)", () => {
       .filter((r) => r.tier === tier && !(r.s.ratio > r.base.ratio))
       .map((r) => `${r.name} ${r.maze} ${r.size} spot ${r.spot}: ${r.base.ratio.toFixed(3)} -> ${r.s.ratio.toFixed(3)}`);
     expect(worse).toEqual([]);
+  });
+
+  // Task 10.2: the gate D-F direction. Face pixels left out of the actor class in the ID frame can only raise the ring.
+  it.each(TIERS)("tier %s: hiding the faces from the ID frame never raises FC5 (gate D-F direction)", (tier) => {
+    const worse = rows.filter((r) => r.tier === tier && r.legacy.ratio > r.s.ratio + 1e-9);
+    expect(worse.map((r) => `${r.name} ${r.maze} ${r.size} spot ${r.spot}`)).toEqual([]);
   });
 
   it("High is unboosted: its samples equal the base samples", () => {

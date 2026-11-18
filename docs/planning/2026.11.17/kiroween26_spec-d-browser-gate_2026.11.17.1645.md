@@ -124,3 +124,21 @@ Follow-up before group H (task group F2, added at this gate):
 1. Faces read in play: head quad at least about 1.8x the body width and at least half of the character's on-screen height; face material unlit (not darkened by scene lighting, not blown out by bloom), drawn above the body; verify with in-game crops at 40/80 px at every tier.
 2. FC5 at Medium and Low: find why the boost made Medium/Low worse in the browser (Mummie down to 2.15) and fix it so FC5 >= 3.0 at every sample at every tier; the CPU model is not the authority, the browser frame check is.
 Checkpoint commit of the green test state is made as WIP so the work is saved; group F is not closed until the browser gate passes.
+
+## Gate D-F2 (2026-11-18 09:15 and 13:58 PT): PARTIAL, F3 added
+
+Browser frame checks after group F2 (10.1-10.4), Chrome at 1536x864, 4-5 samples per tier after the monsters left the den:
+
+| Tier | FC5 (Woody / Wolfy / Drac / Mummie / Franky) | Result |
+|---|---|---|
+| High | 7.26 / 4.23 / 6.35 / 8.24 / 8.06 | pass |
+| Medium | 4.52-4.87 / 3.16-3.69 / 3.60-4.81 / **2.69-5.29** / 3.97-4.99 | Mummie below 3.0 in 2 of 5 samples (2.69, 2.996) |
+| Low | 6.91 / 3.50-4.11 / 4.91 / 4.11-6.13 / 4.43-5.91 | pass (Low regression from gate F fixed) |
+
+Samples marked 0.00? (monster still in the den) were left out. Medium improved from 2.15-2.63 at gate F but is not clean.
+
+Faces: the face quads are 1.8x the torso or more in 3D, but at the unchanged play camera each face is about 30-40 px tall on screen and the painted art does not read (crops: gateDF2_ingame_faces_2026.11.18.0915.png, sent to Forest). This is a camera-distance limit, not a drawing problem.
+
+Tests: Kiro's suite green (381 files, 2,745 tests; scene-build-time failed once under a 483 s loaded run and passes alone). Independent device-VM check: npm ci and tsc clean; shard 1 had world.prop Property 12 run 63 s under load (passes alone in 23 s); scene-build-time measured 2,119 ms CPU against the 1,500 ms ceiling while Kiro's suite ran on the same laptop. The laptop then shut down; re-measure on a quiet machine before gate F3. Scene build margin was already thin at gate R (1,417 ms).
+
+Forest's decision (2026-11-18 13:58): **face close-up pop**. Camera and maze view stay the same. Group F3 is added before group H.

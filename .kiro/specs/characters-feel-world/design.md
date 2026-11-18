@@ -620,6 +620,16 @@ Vertex shader: billboard. Instance position is the world anchor; the corners are
 
 **Docs and licence (32.10, 32.11).** The task creates `docs/face-assets.md` with a table of source files, size, sha256 (written by the tool), and empty columns for model id, licence, prompts, date and generator, which come from Forest and Claude because Kiro did not generate the images. The README credit line is added by the task. No access token is typed or stored.
 
+### Gate D-F follow-up (F2)
+
+Browser gate D-F (2026-11-18 08:25 PT) did not pass. FC5 failed at every Medium and Low sample (Mummie down to 2.15; Low regressed from gate R), and in play the face quads were small and washed out. Targets for group F2 (tasks 10.1 to 10.4):
+
+- The head quad is at least about 1.8 times the body (torso) width and at least half of the character's on-screen height at the gameplay camera, in the active and frightened forms.
+- The face material is unlit (not darkened by lighting or fog, not blown out by bloom) and draws above the body.
+- Gate D-F decision "relax for wide bodies": the 1.8 x torso rule holds for the narrow bodies (active Wolfy, Drac, Mummie); Woody, Franky, frightened Wolfy and frightened Mummie get the largest quad the 28 m cap allows (at least 2.5 x the head sphere where that fits), and every actor and Form keeps the half-height rule.
+- FC5 is at least 3.0 at every browser sample at every tier.
+- The browser frame check is the authority. The CPU model is a guide and is recalibrated or extended to reproduce the gate result, or the reason it cannot is recorded.
+
 ### Open points for Forest (group F)
 
 1. **High-tier calls.** After F the bound is 79 and 80 after H, against Requirement 14.6 (78). The estimate (73 after F) satisfies 14.6 if the three glow-mesh calls really disappear. Decide after the measured numbers: keep 14.6, or amend it to 80.
@@ -1080,3 +1090,4 @@ The front/back Mask_IoU of Drac's active form at Gameplay_Zoom is at most 0.90, 
 *For any* tier, the built scene with the face mesh costs at most one more draw call and 10 more triangles than the same scene without it, every tier stays within 80 calls and 250,000 triangles, the `actorFaces` mesh has `layers.mask === MAIN` (no BLOOM, AO or SHADOW_ONLY bit), and no console call is made when the atlas loader fails.
 
 **Validates: Requirements 32.3, 32.4, 32.5, 32.9, 32.16**
+| Task 10.2 (F2.2): FC5 Medium/Low cause, fix and pinned values | **Cause:** `id-render.ts` hid `actorFaces` in the ID frame, so painted face pixels were classed as whatever lay behind them while the colour frame shows them bright (unlit, up to 0.97). Face pixels that overhang the body therefore counted as bright ring pixels (ring mean up) and the head was missing from the clean-actor set. Medium and Low have no AO or bloom margin to absorb it, so they fail; High passes on its GTAO-darkened ring. **Fix:** new `frame-check/id-faces.ts` (`idFaceMaterial`): same vertex shader, shared atlas, push and `uEdge` uniforms, writes `ACTOR_CLASSES[gl_InstanceID]` wherever the real shader draws (painted texels and the edge-glow band). `idSilhouetteMaterial` moved to the same file (id-render.ts stays under 330 lines). The FC5 definition is unchanged. **Tier boost values unchanged** (Medium/Low lift 1.8, rim 0.75, outline mix 0.45, face edge 1; High unchanged), so `tier-boost.test.ts` pins are unchanged. **Suspects:** tinted outline: outline pixels are actor class, so a brighter outline raises the actor mean, not the ring (rejected). Rim/lift: act on body pixels only, raise the actor mean (rejected). `uEdge` glow: counted as ring only while faces were hidden in the ID frame (part of the cause, fixed by the same change). Grading/tone mapping: the face uses in-material tone mapping at Low and the grade pass at High/Medium; identical for the ID-independent part (not a cause). **CPU model (`fc5-model.ts`, `faceInId` flag; Gaslamp minimum ratio, High / Medium / Low, Wolfy, Mummie):** gate D-F ID behaviour 3.02 / 3.15 / 3.15 and 4.33 / 4.70 / 4.70; after fix 3.11 / 3.24 / 3.24 and 4.50 / 4.90 / 4.90. The model reproduces the direction (hiding faces lowers FC5 at every tier) but not the browser magnitude (Medium/Low 2.15 to 2.9), because the CPU frame has the vector fallback faces, no lit windows and no bloom. Browser frame check pending. |

@@ -178,3 +178,13 @@ What this means:
 - Accepted faces (FLUX.1-schnell, seeds 1801-1803): Wolfy, Drac, Mummie in assets-src/faces/*_neo.png. Still to generate when the free Hugging Face GPU quota resets: Franky and Woody (prompts in docs/assets/face-prompts_2026.11.18.0140.md, seeds 1804-1805). The flat-vector set stays in assets-src/faces/flat-alternates/ as a fallback only.
 - The same theme drives the rest of the look: the map (asphalt, buildings, street light colours), the start screen, the moon and stars, the castle, and the surroundings. Image art from the same model may be used for 2D layers (start-screen key art, moon disc, castle card or backdrop, sky); 3D geometry keeps its budgets and takes its palette from this theme. Clarity over complexity still rules: bones, actors and lanes must stay readable (FC1-FC5, F4).
 - Order: R (in progress) -> F (faces, now with this style) -> H (castle, themed) -> W (world, themed) -> final.
+
+## Forest's decision (2026-11-18 13:58): face close-up pop
+
+At gate F2 the face quads were 1.8x the torso or more in 3D, but at the play camera each face is only about 30-40 px tall on screen, so the painted faces do not read. Forest chose a **face close-up pop** over moving the camera:
+
+- When a monster comes within a few cells of Woody, a large painted face card of that monster slides in at the screen edge, then slides out when it moves away. The card uses the same face atlas art (painterly-neon theme), shown big and clean, not the 3D quad.
+- The card also shows on a catch and when a monster turns frightened (frightened art).
+- The play camera and the maze view do not change.
+- Only one or two cards at a time; the nearest monster wins. The card must not cover Woody, the score or the lives.
+- It must respect reduced-motion (fade instead of slide) and add no draw calls to the 3D budget beyond what the HUD layer already uses.

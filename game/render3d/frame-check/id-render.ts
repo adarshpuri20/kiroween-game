@@ -24,6 +24,7 @@ import { MAIN } from "../pipeline/layers";
 import { CITY_WALL_FRAGMENT_SHADER, CITY_WALL_VERTEX_SHADER } from "../window-texture";
 import { ACTOR_CLASSES, CLASS_ID, SPOTLIGHT_CLASSES } from "./classes";
 import type { ClassName } from "./classes";
+import { idFaceMaterial, idSilhouetteMaterial } from "./id-faces";
 import type { FrameCheckTarget } from "./target";
 
 /** Meshes with one class for the whole mesh. Walls, the deck and street detail are handled apart. */
@@ -43,8 +44,8 @@ export const BY_NAME: Readonly<Record<string, ClassName>> = {
 };
 
 /** Atmosphere that counts as sky: left undrawn so the clear colour (class 0) shows. */
-// `actorFaces` (task 9.3) is left out of the ID frame until its class pass exists (design F3); the 3D head still shows.
-const HIDDEN_NAMES = ["sky", "bats", "actorFaces"] as const;
+// `actorFaces` is drawn in the ID frame with its own class material (id-faces.ts, task 10.2).
+const HIDDEN_NAMES = ["sky", "bats"] as const;
 
 const DETAIL_CLASS: Record<number, ClassName> = {
   [DetailClass.KERB_TOP]: "kerb",
@@ -84,42 +85,6 @@ export const ID_DROPPED_DEFINES: readonly string[] = ["WALL_SHADOW_RECEIVE", "US
 
 /** Class ids of the five Tracking_Spotlight pools, by Actor index. */
 const SPOTLIGHT_IDS = SPOTLIGHT_CLASSES.map((c) => CLASS_ID[c]);
-
-/**
- * The merged through-wall silhouette in the ID frame: same vertex placement as the real material (shared
- * `uModels` and `uBias` uniforms), flat class of the Actor by `aActor`, so hidden pixels count as that Actor.
- */
-function idSilhouetteMaterial(real: ShaderMaterial): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms: {
-      uModels: real.uniforms.uModels!,
-      uBias: real.uniforms.uBias!,
-      uIds: { value: ACTOR_CLASSES.map((c) => CLASS_ID[c] / 255) },
-    },
-    vertexShader: `
-attribute float aActor;
-uniform mat4 uModels[5];
-uniform float uIds[5];
-uniform float uBias;
-varying float vId;
-void main() {
-  int k = int(aActor + 0.5);
-  vec4 p = viewMatrix * uModels[k] * vec4(position, 1.0);
-  vec3 v = normalize(-p.xyz);
-  vId = uIds[k];
-  p.xyz += v * uBias;
-  gl_Position = projectionMatrix * p;
-}`,
-    fragmentShader: `
-varying float vId;
-void main() { gl_FragColor = vec4(vId, 0.0, 0.0, 1.0); }`,
-    depthFunc: real.depthFunc,
-    depthTest: real.depthTest,
-    depthWrite: real.depthWrite,
-    blending: NoBlending,
-    transparent: real.transparent,
-  });
-}
 
 /** Ground discs: pool shader kept so a pool is clear inside its disc edge; alpha test drops those pixels. */
 function idDiscMaterial(orig: Material): MeshBasicMaterial {
@@ -272,6 +237,11 @@ export function renderIdFrame(
       if (o.name === "walls") { mesh.material = wallId; return; }
       if (o.name === "actorSilhouettes") {
         mesh.material = idSilhouetteMaterial(first as ShaderMaterial);
+        made.push(mesh.material);
+        return;
+      }
+      if (o.name === "actorFaces") {
+        mesh.material = idFaceMaterial(first as ShaderMaterial);
         made.push(mesh.material);
         return;
       }

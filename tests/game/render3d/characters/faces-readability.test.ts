@@ -123,6 +123,8 @@ describe.each(TIERS)("head quads and budget, tier %s (synthetic city)", (tier) =
   });
 });
 
+const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 189_824], medium: [64, 161_339], low: [36, 93_023] };
+
 describe("budget per tier on the Gaslamp scene with the faces", () => {
   const scene = gaslampAvailable && gaslampMaze ? buildScene(gaslampMaze, gaslampCity(gaslampMaze)) : null;
   afterAll(() => { if (scene) disposeScene(scene); });
@@ -132,6 +134,8 @@ describe("budget per tier on the Gaslamp scene with the faces", () => {
     console.info(`F4 BUDGET ${describeCost(c)}`);
     expect(c.drawCalls, describeCost(c)).toBeLessThanOrEqual(80);
     expect(c.triangles, describeCost(c)).toBeLessThanOrEqual(250_000);
+    // Task 10.3: the totals after 10.1 and 10.2 (the quad size change adds no geometry; unchanged from task 9.6).
+    expect([c.drawCalls, c.triangles], describeCost(c)).toEqual(EXPECTED_TOTALS[tier]);
     expect(countScene(scene.faces.mesh).drawCalls).toBe(1);
     expect(countScene(scene.faces.mesh).triangles).toBe(10);
   });
@@ -196,6 +200,8 @@ function actorMean(k: number): number {
 describe("FC5 on the CPU with the faces in place (actor against the rendered asphalt maximum)", () => {
   const ratio = (lum: number): number => (lum + FC5_OFFSET) / (ASPHALT_RENDERED_MAX_LUM + FC5_OFFSET);
   const results = SETS.map((_, k) => actorMean(k));
+  // Task 10.3: the face share uses the real quad (support/silhouette-face.ts). Ratios, old (footprint quad) -> new (10.1 quad):
+  // Woody 7.73 -> 6.79 | Wolfy 3.64 -> 3.73 | Drac 4.09 -> 4.11 | Mummie 5.95 -> 5.89 | Franky 4.44 -> 4.38. All >= 3.0 at every tier.
   it("reports the values", () => {
     console.info(`F4 FC5 CPU (tier independent: no tier input exists before task 9.6) ${NAMES.map((n, k) => `${n} ${ratio(results[k]!).toFixed(2)}`).join(" | ")}`);
     expect(results).toHaveLength(5);

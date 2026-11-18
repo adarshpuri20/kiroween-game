@@ -1,4 +1,4 @@
-// Head quads (task 9.3, Requirements 32.4, 32.6, 32.7, 32.8). One InstancedMesh `actorFaces` with five instances
+// Head quads (task 9.3, Requirements 32.4, 32.6, 32.7, 32.8). Task 10.1: the size follows face-size.ts, not the footprint. One InstancedMesh `actorFaces` with five instances
 // (Woody, then the four monsters), drawn in the main pass only: not in the Bloom_Set, not in AO, not a shadow caster.
 // Renderer only: it reads the rigs and writes instance buffers, never the simulation.
 import {
@@ -12,12 +12,17 @@ import type { FaceAtlas } from "./face-atlas";
 import { createFaceMaterial, createFaceQuadGeometry } from "./face-material";
 import { CELL_COUNT, faceUv, FACE_ACTORS } from "./face-layout";
 import { createPlaceholderFaceTexture } from "./face-atlas";
+import { FACE_QUAD_CAP_M, faceMetrics, faceQuadSize, type FaceMetrics } from "./face-size";
 
 export const FACE_COUNT = FACE_ACTORS.length;
 /** Frightened wobble of the face, radians (6 degrees). */
 export const FACE_WOBBLE_RAD = (6 * Math.PI) / 180;
 
 type Anchor = { pos: Vector3; size: number };
+/** Anchor plus the measured torso and head widths the quad size rule needs (face-size.ts). */
+type FormAnchor = Anchor & { metrics: FaceMetrics | null };
+/** Draw after the body meshes (same render order band), so the depth-biased quad is the last word on the head. */
+export const FACE_RENDER_ORDER = ACTOR_RENDER_ORDER + 0.5;
 
 export type FaceQuads = {
   mesh: InstancedMesh;
@@ -25,7 +30,7 @@ export type FaceQuads = {
   /** Per-cell brightness gain (index = cell). 1 until the atlas is packed. */
   gains: Float32Array;
   /** Head anchor of each actor and Form, in the inner group's frame (front yaw applied). */
-  anchors: Record<FormKey, Anchor | null>[];
+  anchors: Record<FormKey, FormAnchor | null>[];
   cell: InstancedBufferAttribute;
   gain: InstancedBufferAttribute;
   roll: InstancedBufferAttribute;
@@ -51,7 +56,7 @@ export function createFaceQuads(sets: readonly CharSet[], rigs: readonly ActorRi
   mesh.frustumCulled = false;
   mesh.castShadow = false;
   mesh.receiveShadow = false;
-  mesh.renderOrder = ACTOR_RENDER_ORDER;
+  mesh.renderOrder = FACE_RENDER_ORDER;
   mesh.layers.mask = MAIN;
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
   const cell = new InstancedBufferAttribute(new Float32Array(FACE_COUNT * 4), 4).setUsage(DynamicDrawUsage);
@@ -69,9 +74,13 @@ export function createFaceQuads(sets: readonly CharSet[], rigs: readonly ActorRi
     edge.set([c.r, c.g, c.b], k * 3);
   });
   mesh.geometry.setAttribute("aEdge", new InstancedBufferAttribute(edge, 3));
-  const anchors = sets.map((set, k) => {
+  const anchors = sets.map((set, k): Record<FormKey, FormAnchor | null> => {
     const yaw = rigs[k]?.forms.active.rotation.y ?? 0;
-    return { active: headAnchor(set, "active", yaw), frightened: headAnchor(set, "frightened", yaw), den: null };
+    const form = (key: FormKey): FormAnchor | null => {
+      const a = headAnchor(set, key, yaw);
+      return a ? { ...a, metrics: faceMetrics(set, k, key) } : null;
+    };
+    return { active: form("active"), frightened: form("frightened"), den: null };
   });
   const faces: FaceQuads = { mesh, material, gains: new Float32Array(CELL_COUNT).fill(1), anchors, cell, gain, roll, tint };
   for (let k = 0; k < FACE_COUNT; k++) writeCell(faces, k, 0);
@@ -114,7 +123,7 @@ export function updateFaceQuads(f: FaceQuads, rigs: readonly ActorRig[], tick: n
     }
     rig.inner.updateWorldMatrix(true, false);
     SCRATCH_POS.copy(anchor.pos).applyMatrix4(rig.inner.matrixWorld);
-    const d = anchor.size * rig.inner.scale.y;
+    const d = anchor.metrics ? faceQuadSize(anchor.metrics, rig.inner.scale.y) : Math.min(FACE_QUAD_CAP_M, anchor.size * rig.inner.scale.y);
     SCRATCH_SCALE.set(d, d, d);
     f.mesh.setMatrixAt(k, SCRATCH_MATRIX.compose(SCRATCH_POS, IDENTITY_Q, SCRATCH_SCALE));
     const variant = frightened ? 1 : 0;

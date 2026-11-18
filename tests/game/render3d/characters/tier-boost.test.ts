@@ -14,6 +14,9 @@ import { syntheticCity } from "../../../support/synthetic-city";
 describe("tier boost table", () => {
   it("High keeps the task 3.7 values; Medium and Low are stronger on every term", () => {
     expect(HIGH_BOOST).toEqual({ lift: ACTOR_LIFT, rim: RIM_STRENGTH, outlineMix: 0, faceEdge: 0 });
+    // Task 10.3: the 9.6 values are unchanged by 10.2 (the FC5 fix was the face in the ID frame, not the boost).
+    expect(TIER_BOOST.medium).toEqual({ lift: 1.8, rim: 0.75, outlineMix: 0.45, faceEdge: 1 });
+    expect(TIER_BOOST.low).toEqual({ lift: 1.8, rim: 0.75, outlineMix: 0.45, faceEdge: 1 });
     expect(TIER_BOOST.high).toBe(HIGH_BOOST);
     for (const t of ["medium", "low"] as const) {
       const b = TIER_BOOST[t];
