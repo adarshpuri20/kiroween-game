@@ -7,7 +7,8 @@ import type { PowerUp } from './types';
 /**
  * Choose up to `powerUpCount` Power-Ups on Junctions.
  *
- * Candidates are all Junctions except `puppyStart` and `den`. At each step the candidate
+ * Candidates are all Junctions except `puppyStart`, `den` and the optional `extraExclude`
+ * (portal ends; Requirement 29). Distances are still measured as before. At each step the candidate
  * maximising the minimum Path_Length (integer mm) to the Puppy_Start, the Den and the
  * already-chosen Power-Ups is picked; ties go to the smallest Junction_ID. Shortest paths
  * are computed once per source. A source that cannot reach a candidate contributes no
@@ -22,10 +23,11 @@ export function placePowerUps(
   puppyStart: number,
   den: number,
   powerUpCount: number,
+  extraExclude?: ReadonlySet<number>,
 ): PowerUp[] {
   const remaining: number[] = [];
   for (const id of graph.junctions.keys()) {
-    if (id !== puppyStart && id !== den) remaining.push(id);
+    if (id !== puppyStart && id !== den && !(extraExclude?.has(id) ?? false)) remaining.push(id);
   }
   remaining.sort((p, q) => p - q);
 

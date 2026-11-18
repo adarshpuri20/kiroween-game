@@ -2,7 +2,7 @@
 
 ## Overview
 
-Groups of work in the order set by Forest (2026-11-17): **C (done), M, S, P, R, H, W**, then the final checkpoint. Each group ends with a budget gate task and a browser gate before the next group starts. Groups build on each other: motion and death (M) come first, then sound and tension (S), pickups and street clarity (P), edge wrap portals (R), the castle (H) and the world (W).
+Groups of work in the order set by Forest (2026-11-17): **C (done), M (done), S (done), P (done), R, F, H, W**, then the final checkpoint (group F, Faces, was inserted between R and H by Forest on 2026-11-18 01:23). Each group ends with a budget gate task and a browser gate before the next group starts. Groups build on each other: motion and death (M) come first, then sound and tension (S), pickups and street clarity (P), edge wrap portals (R), the castle (H) and the world (W).
 
 Task IDs are stable. The IDs of the first draft are kept (C = 1.x, H = 2.x, M = 3.x, S = 4.x, W = 5.x, final = 6). Tasks added by the final requirements and design use the next free numbers: new M tasks are 3.9 to 3.22, group P is task 7, group R is task 8. The file lists the groups in execution order; the Task Dependency Graph at the end is the authority for the order of tasks.
 
@@ -377,16 +377,16 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - **Browser gate P: stop here; Claude runs the frame checks (including F4 and the ID-frame bone/paint adjacency check) before the next group starts.**
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2_
 
-- [ ] 8. Group R: Edge wrap portals (order: maze-core, planner, sim, MCP, render, tests, gate)
+- [x] 8. Group R: Edge wrap portals (order: maze-core, planner, sim, MCP, render, tests, gate)
 
-  - [ ] 8.1 Boundary stub retention in dead-end removal (R1)
+  - [x] 8.1 Boundary stub retention in dead-end removal (R1)
     - Modify `maze/dead-ends.ts`: `removeDeadEnds(graph, thresholdMetres, keepStart?)` gains an optional predicate on the starting degree-1 junction; a walk whose start satisfies it is kept whole (including degree-2 chain junctions) whatever its length. With no predicate the function behaves exactly as before. A stub shorter than the merge distance (8 m) still disappears through `mergeJunctions`.
     - Add `isBoundary` support in `maze/portals.ts` (new file, detection part): `BOUNDARY_TOLERANCE_M = 25`; edge distance from the half extents `(halfW, halfH) = makeProjection(bbox).project(bbox.north, bbox.east)` as `min(halfW - |x|, halfH - |y|)`; nearest side north, east, south, west with ties in that order; position along the edge `u` in [0, 1].
     - Wire `generate.ts` to pass `isBoundary` to `removeDeadEnds`.
     - Add `tests/maze/dead-ends.boundary.test.ts`: a boundary stub of 39.999 m is kept with the predicate and removed without it; an interior stub of the same length is removed either way; a stub shorter than the merge distance still merges away. Update on purpose the existing tests that assert the old Gaslamp dead-end result; list them.
     - _Requirements: 27.1, 28.1, 29.3, 29.4_
 
-  - [ ] 8.2 Portal pairing and test fixtures (R1)
+  - [x] 8.2 Portal pairing and test fixtures (R1)
     - In `maze/portals.ts` add `PORTAL_MAX_OFFSET = 0.25`, `PORTAL_MIN_SEPARATION_M = 60` and `findPortals(graph, bbox, exclude)`: candidates are boundary degree-1 junctions not in `exclude` (Puppy_Start and Den); axes west–east and south–north; every pair with `|u(a) - u(b)| <= 0.25` and straight distance at least 60 m has cost `round(|u(a) - u(b)| * 1e6)`; sort all pairs by `(cost, lower junction id, higher junction id)` and accept greedily when neither junction is used; a `Portal` is `{ from, to, fromSide, toSide }` with `from < to`; links sorted by `from`; no valid pair gives an empty list.
     - Wire `generate.ts`: call `findPortals` after `chooseStartAndDen`; set `portals` only when the list is non-empty.
     - Create `tests/support/portal-mazes.ts`: a grid maze with a west and an east stub (one pair) and a cross-shaped maze with both axes (two pairs and one unpaired candidate).
@@ -394,19 +394,19 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Record the tolerances (25 m band, 0.25 offset) as proposals in `docs/` for Forest.
     - _Requirements: 27.1, 28.1, 28.2, 28.3, 28.4_
 
-  - [ ] 8.3 Write property test for portal detection and pairing (R1)
+  - [x] 8.3 Write property test for portal detection and pairing (R1)
     - **Property 27: Portal detection and pairing are valid, deterministic and order independent: every candidate is a degree-1 junction within 25 m of its nearest edge and not the Puppy_Start or the Den; every Portal joins two distinct candidates on opposite sides with position difference ≤ 0.25 and straight distance ≥ 60 m; no junction in two links; links sorted by `from`; same result for any ordering and repeated calls; no valid pair gives an empty list and an absent `portals` key**
     - **Validates: Requirements 27.1, 28.1, 28.2, 28.3**
     - Use `propConfig("Feature: characters-feel-world, Property 27: portal detection and pairing")`, ≥ 100 runs.
     - _Requirements: 27.1, 28.1, 28.2, 28.3, 28.4_
 
-  - [ ] 8.4 Write property test for boundary stubs surviving dead-end removal (R1)
+  - [x] 8.4 Write property test for boundary stubs surviving dead-end removal (R1)
     - **Property 28: Boundary stubs survive dead-end removal: every walk whose start satisfies `keepStart` is kept whole whatever its length, every other walk is treated as before, and `removeDeadEnds(graph, threshold)` with no predicate returns the same graph as the old function**
     - **Validates: Requirements 29.3**
     - Use `propConfig("Feature: characters-feel-world, Property 28: boundary stubs survive dead-end removal")`, ≥ 100 runs.
     - _Requirements: 29.3_
 
-  - [ ] 8.5 Maze type, parser, serialiser and generator version (R1)
+  - [x] 8.5 Maze type, parser, serialiser and generator version (R1)
     - `maze/types.ts`: `PortalSide`, `Portal`, and optional `portals?: Portal[]` on `Maze`. `maze/options.ts` / `generate.ts`: `GENERATOR_VERSION` `1.0.0` → `1.1.0` (parsing does not check it).
     - `maze/serialize.ts`: write `portals` after `den` only when non-empty, sorted by `from`, key order `from, to, fromSide, toSide`; a maze without portals serialises to exactly the old bytes (golden test on the Gaslamp maze with the portal rules off).
     - `maze/parse-maze.ts`: field optional; present values must be an array of objects with integer `from < to`, side strings from the four values, opposite sides (`west/east` or `north/south`), both junctions existing, no junction in two links; an empty array parses to absent. Errors are `ParseError` with a field path such as `portals[0].toSide`.
@@ -414,35 +414,35 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Task report: list every maze-core rule that changes with the reason (dead-end removal for boundary stubs, treat placement from task 7.2, `GENERATOR_VERSION`, Maze type and parser/serialiser) and "no rule changed" for each other rule. Existing maze-core, planner and MCP tests pass with additions only (edits only where listed).
     - _Requirements: 29.1, 29.2, 29.4, 29.6_
 
-  - [ ] 8.6 Write property test for the portals round trip (R3)
+  - [x] 8.6 Write property test for the portals round trip (R3)
     - **Property 29: Portals round trip and old mazes still parse: byte-identical round trip with and without `portals`; a maze without portals serialises to the pre-spec bytes; removing the `portals` field parses to the maze without portals; any invalid link gives a ParseError naming the field**
     - **Validates: Requirements 29.1, 29.2**
     - Use `propConfig("Feature: characters-feel-world, Property 29: portals round trip and old mazes still parse")`, ≥ 100 runs.
     - _Requirements: 29.1, 29.2_
 
-  - [ ] 8.7 Write property test for reachability with and without portals (R3)
+  - [x] 8.7 Write property test for reachability with and without portals (R3)
     - **Property 32: Reachability holds with and without portals: every treat's corridor and every power-up junction is reachable from `puppyStart` over the corridor graph alone, and still reachable when portal edges are added**
     - **Validates: Requirements 28.5**
     - Extend `tests/maze/reachability.test.ts`; cover the Gaslamp preset, the two fixtures and generated mazes. Use `propConfig("Feature: characters-feel-world, Property 32: reachability with and without portals")`, ≥ 100 runs.
     - _Requirements: 28.4, 28.5_
 
-  - [ ] 8.8 Planner index with portal links (R2)
+  - [x] 8.8 Planner index with portal links (R2)
     - `planner/types.ts`: `PORTAL_ID_PREFIX = "portal:"`, `PORTAL_LENGTH_MM = 1000`, `PortalLink`. `planner/maze-index.ts`: for each link add one `Incidence` at each end into `index.incident` (id `portal:<from>-<to>`, end `start` at `from`, end `end` at `to`, `other` the partner, `lengthMm` 1000, `heading` the outward unit vector of that side), record the link in a new `index.portals: ReadonlyMap<string, PortalLink>`, and re-sort incidence lists by `(corridorId, end)`. `index.corridors`, `treatsByCorridor`, `powerUpAt`, `positionToXY` and `canonical` are untouched. A maze without `portals` yields an index equal to today's.
     - Tests: `tests/planner/portal-index.test.ts`: two symmetric 1000 mm incidences per link; index equality for portal-free mazes; real corridor ids never start with `portal:`.
     - _Requirements: 27.4, 27.5_
 
-  - [ ] 8.9 Planner consumers through portals (R2)
+  - [x] 8.9 Planner consumers through portals (R2)
     - Verify, with tests and no code change unless a test fails (report any change): `distances.ts` treats a portal as a 1000 mm edge; `plan-route.ts` emits a `Traversal` with the portal id and `fromDistance`/`toDistance` 0 and 1; `plan-flee.ts` may flee through a portal and `isArrival` works; `path-length.ts`, Wolfy trail reach and Franky charge range see portals; Drac look-ahead follows Woody's corridor only; Mummie candidates include the partner of a portal junction.
     - Tests: `tests/planner/plan-route.portal.test.ts`, `plan-flee.portal.test.ts`: plan replay contiguous and ending at the target, plan length equals the Dijkstra distance, tie-breaks deterministic; `pathLength` with portals at most without.
     - _Requirements: 27.5_
 
-  - [ ] 8.10 Write property test for portal links as planner edges (R2)
+  - [x] 8.10 Write property test for portal links as planner edges (R2)
     - **Property 30: Portal links are edges for the planner: `pathLength` with links ≤ without; `planRoute` plans are contiguous, end at the target and equal the Dijkstra distance; two symmetric 1000 mm incidences per link; a maze without portals gives an index equal to the old one; `planFlee` returns a portal step only from a junction that has the portal incidence**
     - **Validates: Requirements 27.4, 27.5**
     - Use `propConfig("Feature: characters-feel-world, Property 30: portal links are edges for the planner")`, ≥ 100 runs.
     - _Requirements: 27.4, 27.5_
 
-  - [ ] 8.11 Sim movement and catches through a portal (R2)
+  - [x] 8.11 Sim movement and catches through a portal (R2)
     - `game/sim/woody.ts`: in the junction branch, when `chooseOutgoing` returns a portal incidence, set Woody to `junction(inc.other)` with `arrivedBy = { corridorId: portalId, end }`, `heading` the inward unit vector of the partner's side, and continue in the same pass without spending budget. At the partner `chooseOutgoing` excludes the arrival incidence unless a press qualifies (the buffer is cleared when used; `MAX_PASSES` stays the stop). Treat sweeping and the power-up take are unchanged.
     - `game/sim/monsters.ts` `moveSteps`: a step whose id starts with `portal:` is consumed whole at no cost; position becomes `junction(toJunction)`, the step is dropped from the plan, `last` is set to it; never a corridor Position.
     - `game/sim/apply-plans.ts`: accept a beat plan only when every step id is a known corridor or portal; otherwise the monster plans locally.
@@ -450,55 +450,55 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Tests in `tests/game/sim/portal-walk.test.ts` on the Gaslamp pair and both fixtures: Woody wraps in the same tick with no budget spent, never sits on a virtual corridor, leaves along the street, a press outward returns without a bounce loop; a monster plan through a portal; `applyBeatPlans` rejects an unknown id; no catch across the map. No timer, `release.ts` or `step.ts` change.
     - _Requirements: 27.2, 27.3, 27.4_
 
-  - [ ] 8.12 Write property test for atomic portal crossing (R2)
+  - [x] 8.12 Write property test for atomic portal crossing (R2)
     - **Property 31: Crossing a portal is atomic and lands on a valid Position: Woody at the paired junction in the same tick, budget unchanged by the wrap, position is a junction or a `maze.corridors` Position (never a portal id), outgoing incidence not the arrival one unless a qualifying press was buffered; a plan with a portal step is consumed whole by `moveSteps` (monster at `toJunction`, step dropped, `last` set); a beat plan with an unknown id is rejected by `applyBeatPlans`**
     - **Validates: Requirements 27.2, 27.3**
     - Use `propConfig("Feature: characters-feel-world, Property 31: crossing a portal is atomic")`, ≥ 100 runs.
     - _Requirements: 27.2, 27.3_
 
-  - [ ] 8.13 MCP schemas with portal links (R2, backward compatible)
+  - [x] 8.13 MCP schemas with portal links (R2, backward compatible)
     - `mcp-server/tools.ts`: `describe_maze` adds optional `portals` (count), `portalLinks` (`[{from, to}]`) and `generatorVersion`. `plan_move` input and output schemas keep their fields; returned steps and `last` may carry a portal id in the existing `corridorId` string. `list_monsters` unchanged. The server builds its maze and index from the same preset and generator as the game (`mcp-server/presets.ts`, `PRESET_SEED = 0`), so the index carries the portals.
     - Tests in `tests/mcp-server/describe-maze.portals.test.ts`: superset output for old-style inputs; `plan_move` equals a local `planMonster` call on the same snapshot near a portal; the offline planner (`game/agents`) gets the same plan.
     - _Requirements: 27.6, 29.5, 29.6_
 
-  - [ ] 8.14 Write property test for the MCP view (R2)
+  - [x] 8.14 Write property test for the MCP view (R2)
     - **Property 35: MCP view matches the local planner and is backward compatible: `plan_move` returns the same plan as a local `planMonster` on the index built from the same maze; any old-style `describe_maze` or `plan_move` input returns every old field with the same meaning plus only added optional fields**
     - **Validates: Requirements 27.6, 29.5**
     - Use `propConfig("Feature: characters-feel-world, Property 35: MCP view matches the local planner")`, ≥ 100 runs.
     - _Requirements: 27.6, 29.5_
 
-  - [ ] 8.15 Portal markers in the renderer (R4)
+  - [x] 8.15 Portal markers in the renderer (R4)
     - `DetailClass` gains `PORTAL` (`city/strip.ts`, `baked/bake-detail.ts`, `city/palette.ts` albedo violet-white `#c9b6ff`, baked, not bloomed); `frame-check/classes.ts` and `id-render.ts` gain the class `portal` so F4 counts are not disturbed. `street-detail.ts` replaces the square end cap at a portal end with a pad of three nested chevrons pointing outward (6 quads, flat on the street at `PORTAL_Y`, carriageway width 21.2 m).
     - `ground-discs.ts`: one idle glow instance per portal end (24-segment disc, radius 10 m, steady alpha 0.18, drawn at `DISC_RENDER_ORDER` 10, below pickups and actors); instance order becomes lamps, portal ends, actors, spotlights; `GroundDiscs.base` adds the portal count.
     - No new draw call; at most 72 triangles per link (24 pad + 48 discs), at most 576 for 8 links. Report per-tier totals with portals present.
     - Live-path `buildScene` test (`tests/game/render3d/portal-markers.test.ts`) on a maze with portals: PORTAL pad quads present, disc instance count equals lamps plus portal ends plus actors plus spotlights, no draw call added.
     - _Requirements: 30.2, 30.5, 30.6, 26.1_
 
-  - [ ] 8.16 Wrap effect and no smoothing across a wrap (R4)
+  - [x] 8.16 Wrap effect and no smoothing across a wrap (R4)
     - Create `game/render3d/portal-fx.ts` (pure): `WRAP_JUMP_M = 20`, `detectWraps(prevXY, curXY, sameEpoch)`, `portalGlow(ageSec, reduceMotion)` (1 at the event, linear fall to the idle level over 0.35 s; constant idle level under Reduce_Motion), `wrapScaleIn(ageSec, reduceMotion)` (0.6 to 1 over 0.15 s; always 1 under Reduce_Motion). The exit disc flashes, the entry disc flashes and the actor scales in at the entry; the camera is untouched; under Reduce_Motion the wrap is instant and only the static markers show.
     - `game/render/interpolate.ts` (used by both renderers): `interpolatedXY` returns the current position when the straight distance between previous and current tick positions exceeds 20 m. The `stepMotion` snap (`SNAP_JUMP_M`) and the gait `MAX_STEP_M` already cover a jump above 20 m. Wire the effect into `scene.ts` and the 2D renderer fallback.
     - Tests: `tests/game/render/interpolate.wrap.test.ts`, `tests/game/render3d/portal-fx.test.ts` (ranges, Reduce_Motion constants), and a live-path test that after a wrap no frame draws an actor between the two portals and the entry disc glow is above idle.
     - _Requirements: 30.1, 30.3, 30.4_
 
-  - [ ] 8.17 Write property test for wrap detection and effects (R4)
+  - [x] 8.17 Write property test for wrap detection and effects (R4)
     - **Property 33: Wrap detection and effect functions: a position jump over 20 m in the same epoch returns the exit at the previous position and the entry at the current one, otherwise none; `portalGlow` stays in `[idle, 1]` and is the idle constant under Reduce_Motion; `wrapScaleIn` stays in `[0.6, 1]` and is 1 under Reduce_Motion**
     - **Validates: Requirements 30.1, 30.3**
     - Use `propConfig("Feature: characters-feel-world, Property 33: wrap detection and effect functions")`, ≥ 100 runs.
     - _Requirements: 30.1, 30.3_
 
-  - [ ] 8.18 Write property test for no interpolation across a wrap (R4)
+  - [x] 8.18 Write property test for no interpolation across a wrap (R4)
     - **Property 34: No interpolation across a wrap: for any previous and current state of one reset epoch with actor positions more than 20 m apart and any alpha in [0, 1], `interpolatedXY` returns the current position; under 20 m it returns the linear interpolation as before; every Portal_Pair the generator returns is at least 60 m apart**
     - **Validates: Requirements 30.1, 30.4**
     - Use `propConfig("Feature: characters-feel-world, Property 34: no interpolation across a wrap")`, ≥ 100 runs.
     - _Requirements: 30.1, 30.4_
 
-  - [ ] 8.19 Gameplay balance measurement and portal coverage (R3)
+  - [x] 8.19 Gameplay balance measurement and portal coverage (R3)
     - Add a scripted Gaslamp run (deterministic seed, fixed Woody route) that reports the mean and 10th-percentile Woody-to-nearest-monster path length with and without portals, and the Den's path distance to the nearest portal junction. Report the numbers; do not tune. If the mean drops by more than 25%, report to Forest as an open point.
     - Confirm portal tests run on the Gaslamp preset plus at least two other mazes (the two fixtures) in every portal test file (Requirement 28.4).
     - Write `docs/portals-notes.md` with the measured results, the tolerance proposals and the open points (one wrap on Gaslamp, layout change versus saved high scores, portal colour, shadowed carriageway).
     - _Requirements: 27.5, 28.4_
 
-  - [ ] 8.20 R group budget gate and browser gate (R)
+  - [x] 8.20 R group budget gate and browser gate (R)
     - Run the budget tests. Report exact per-tier totals with portal markers present (High at most 78 calls, cap 80 calls and 250,000 triangles).
     - Run `npm run build`, then `npm run check:bundle`; record the exact total gzip size.
     - Fill the R rows of the Measured results table in `design.md` (Gaslamp boundary stubs kept and portals found, Puppy_Start/Den/power-ups before and after, path-length means, portal triangles). List every file placed in `_to_delete/`.
@@ -506,7 +506,54 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - **Browser gate R: stop here; Claude wraps Woody on the Gaslamp pair in both directions at 1920x1080, checks the flash at both ends, no streak, visible markers, Reduce_Motion static, and runs FC1 to FC5 and F4 before the next group starts.**
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2_
 
-- [ ] 2. Group H: Castle and leap arcs (starts after gate R)
+- [ ] 9. Group F: Faces (starts after gate R; Forest 2026-11-18 01:23)
+
+  Forest, verbatim: "The face of these mosnter is the striking feature, make sure faces as bigger than then body itself and clean drawn likely drawn using Ai tools similar to a world modal tool not just code, captured the faces and loaded directly, what do you think?" Follow-up (01:30): the art comes through the Hugging Face MCP server with a free open-licence model. Source: `docs/spec-inputs/characters-feel-world_input_2026.11.16.1640.md`, section "Forest's direction (2026-11-18 01:23): big, clean monster faces from image art".
+
+  The face images are generated outside this task list by Claude and Forest (Hugging Face, open-licence model, preferred FLUX.1-schnell, Apache-2.0). Until the images land, the vector fallback face is used. Kiro never types, reads or stores any access token. Requirements 32.x are placeholders until the Faces section exists in requirements.md and design.md.
+
+  - [ ] 9.1 Asset provenance doc and face-atlas loader with vector fallback (F.1)
+    - Create `docs/face-assets.md`: model id, licence, prompts, generation date, who generated, and the README credit line (add the credit line to the README). Record provenance for every image that exists now (the painterly-neon faces `assets-src/faces/wolfy_neo.png`, `drac_neo.png`, `mummie_neo.png`, seeds 1801-1803) and add rows for Franky and Woody as pending until their images land (seeds 1804-1805). Original designs only (ip-rules); describe the style by its qualities, never name a studio or a film. Do not edit `docs/kiro-usage-log.md`.
+    - Build the face atlas from the accepted painterly-neon images in `assets-src/faces/*_neo.png` (Wolfy, Drac and Mummie are available now; Franky and Woody follow when the image quota resets). Add a build step or loader (for example a script under `scripts/` run by an npm script, or a loader that packs at load time) that packs the available PNGs into the one atlas texture with a deterministic cell layout (fixed cell order and size, same inputs give the same atlas). Any cell whose image is missing uses the vector fallback face. The flat-vector set in `assets-src/faces/flat-alternates/` is a fallback source only.
+    - Create a face-atlas loader (for example `game/render3d/faces/face-atlas.ts`, under 300 lines): one texture with a fixed cell layout for Woody, Wolfy, Drac, Mummie and Franky and the frightened variant of each; deterministic UVs per cell (pure function). The atlas loads from a repo path as one of the game's own assets; no other network fetch at runtime.
+    - Create a plain vector fallback face drawn in code (canvas-drawn into the same cell layout) used per cell when that face image is missing, and for the whole atlas when the atlas file fails to load. No console errors on any path.
+    - Tests: atlas load success path; failure path (fallback used, no errors logged); partial path (Wolfy, Drac and Mummie present, Franky and Woody missing: those cells use the fallback, no errors); packing is deterministic (same inputs give identical atlas bytes); UV layout (all cells inside [0, 1], no overlap, deterministic); `docs/face-assets.md` exists and names the model id and licence.
+    - Definition of done as in the header: `npx tsc --noEmit` clean, full `npm test` green, scratch only under `_to_delete/` (listed), frame checks "pending browser check".
+    - _Requirements: 32.1, 32.2, 32.6_
+
+  - [ ] 9.2 Big-head proportions (F.2)
+    - Modify the part lists in `game/render3d/characters/` so each monster's head and Woody's head are larger than the body (the face is the main read at gameplay zoom). Bodies stay lean and keep the shape-language heights and builds from task 3.23; each signature feature survives.
+    - Footprints stay within `ACTOR_FOOTPRINT_CAP_M`; no footprint grows beyond its task 3.11 value. Update the pinned geometry hashes and the footprint and height table on purpose; record old and new values in the task report.
+    - Each actor stays at or below 4,000 triangles. Report per-tier totals (High, Medium, Low) of calls and triangles; cap 80 calls and 250,000 triangles at every tier.
+    - Add a live-path `buildScene` test: for every character the head part is larger than the body part in the built rig.
+    - Definition of done as in the header; frame checks "pending browser check".
+    - _Requirements: 32.3, 32.5_
+
+  - [ ] 9.3 Camera-facing head quads with the face atlas (F.3)
+    - Add one face quad per actor on the head, camera-facing, sampling the single face atlas built from the painterly-neon face images (cells with no image sample the vector fallback face). All face quads share one material and one draw call (about +1 call). High at most 80 calls and 250,000 triangles at every tier; report per-tier totals. If a cap would be exceeded, stop and report; never raise the cap.
+    - Faces turn greyscale in the death beat through the existing grade (no separate path). Frightened state switches to the frightened cells. Reduce_Motion is respected (no animated face effects).
+    - Faces add nothing to the Bloom_Set beyond the FC4 budget (at most 2% by CPU estimate); record the estimate.
+    - Add a live-path `buildScene` test: the face quads and the atlas (or fallback) material are in the scene graph; the frightened cell is used when a monster is frightened; the death-beat grade applies to the faces.
+    - Definition of done as in the header; frame checks "pending browser check".
+    - _Requirements: 32.4, 32.5, 32.6, 32.7_
+
+  - [ ] 9.4 Readability and budget tests for faces (F.4)
+    - Atlas load and fallback tests run against the final wiring.
+    - Budget tests per tier: at most 80 calls and 250,000 triangles at High, Medium and Low.
+    - CPU contrast tests: FC5 at least 3.0 for every actor at every tier, with the faces in place.
+    - Update `tests/game/render3d/readability/shape-language.test.ts` (all-pairs silhouette Mask_IoU) on purpose for the new heads; keep the limits (side views at most 0.35, north/south at most 0.8) unless a measured result forces a change, and record old and new worst-pair values per view. If a limit cannot hold, stop and report to Forest.
+    - Add a live-path `buildScene` test that the head quads and the atlas (or fallback) material are in the scene graph at every tier.
+    - Definition of done as in the header; frame checks "pending browser check".
+    - _Requirements: 32.5, 32.6, 32.7, 32.8_
+
+  - [ ] 9.5 F group budget gate and browser gate (F.5)
+    - Run the budget tests. Report exact per-tier totals (High, Medium, Low) of calls and triangles (cap 80 calls and 250,000 triangles).
+    - Run `npm run build`, then `npm run check:bundle`; record the exact total gzip size and the face atlas asset size.
+    - Confirm all frame checks are marked "pending browser check". Run `npx tsc --noEmit` and `npm test`. List every file placed in `_to_delete/`.
+    - **Browser gate F: stop here; Claude runs the frame checks before group H starts.**
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 16.1, 17.2, 32.7_
+
+- [ ] 2. Group H: Castle and leap arcs (starts after gate F)
 
   - [ ] 2.1 Castle placement (H.1)
     - Create `game/render3d/castle/castle-placement.ts` (< 150 lines).
@@ -591,6 +638,13 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Report exact per-tier totals after the merge.
     - Run `npx tsc --noEmit` and `npm test`.
     - _Requirements: 18.5, 18.6, 11.2, 14.6_
+
+  - [ ] 2.10 Painterly-neon castle (H.8)
+    - The castle prefab follows the painterly-neon theme (steering "Painterly-neon theme"): deep night blues and violets, magenta and cyan rim light, faint glowing circuit lines on the keep and towers, clean dark outlines, bold shapes. Palette changes live in `castle-mesh.ts` and the castle material; geometry stays within the 4,000-triangle castle budget.
+    - A 2D image layer is allowed for the castle card (key art in the same style, supplied by Claude in `assets-src/`). Add a loader for it with a fallback: when the image is missing or fails to load, the code-built castle is shown alone. No console errors when the image is missing. Record provenance in `docs/` and report the asset size.
+    - Add a live-path `buildScene` test: the themed castle colours are in the scene graph; the image-missing path builds the code-built castle with no errors logged.
+    - Definition of done: `npx tsc --noEmit` clean, full `npm test` green, per-tier totals reported and within 80 calls (High at most 80) and 250,000 triangles, FC1-FC5 and F4 not broken (marked "pending browser check"), scratch only under `_to_delete/` (listed).
+    - _Requirements: 33.1, 33.2, 33.5, 33.6, 18.1_
 
   - [ ] 2.9 H group budget gate and browser gate (H.7)
     - Run budget tests. Report exact per-tier totals (High, Medium, Low); state whether High is 78 or 79 and the reason (see 2.8).
@@ -709,6 +763,20 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     - Use `propConfig("Feature: characters-feel-world, Property 10: buildStarField determinism")`, ≥ 100 runs.
     - _Requirements: 13.1, 13.4_
 
+  - [ ] 5.8 Painterly-neon map palette and start screen (W.5)
+    - Move the map palette (streets, kerbs, buildings, lamps) in `game/render3d/city/palette.ts` and related tables to the painterly-neon theme: soft hand-painted warmth, magenta and cyan rim light, faint glowing circuit lines, deep night blues and violets. Keep all measured limits: FC1 >= 2.0, FC2 >= 1.3, FC4 <= 2% (CPU estimate), FC5 >= 3.0, and F4 (lane and crosswalk clean pixels, bones at least 2.5:1 over street markings). Pickups still read cleaner than the street.
+    - The start screen gets key art as a 2D image layer (image in the same style, supplied by Claude in `assets-src/`). Add a loader with a fallback: when the image is missing or fails to load, the current start screen shows unchanged. No console errors when the image is missing. Text contrast stays at least 4.5:1 over the art. Record provenance in `docs/` and report the asset size.
+    - Update pinned palette tests on purpose; record old and new values in the task report. Add a live-path `buildScene` test that the new palette values are in the scene graph, and a test for the start-screen fallback.
+    - Definition of done: `npx tsc --noEmit` clean, full `npm test` green, per-tier totals reported and within 80 calls (High at most 80) and 250,000 triangles, FC1-FC5 and F4 not broken (marked "pending browser check"), scratch only under `_to_delete/` (listed).
+    - _Requirements: 33.1, 33.3, 33.5, 33.6, 26.1_
+
+  - [ ] 5.9 Painterly-neon moon and sky (W.6)
+    - The moon may be a 2D disc image and the sky a 2D image layer (images in the painterly-neon style, supplied by Claude in `assets-src/`), together with the refined star field from task 5.5. Add loaders with fallbacks: a missing or failed image falls back to the code-built moon (task 5.3) and star field (task 5.5). No console errors when an image is missing. Record provenance in `docs/` and report asset sizes.
+    - Image layers add no draw call beyond the existing moon and sky slots where possible; per-tier totals stay within 80 calls (High at most 80) and 250,000 triangles. The atmosphere never hides the maze or the characters; Reduce_Motion keeps the sky static.
+    - Add a live-path `buildScene` test: the image path puts the moon and sky layers in the scene graph; the missing-image path builds the code-built moon and stars with no errors logged.
+    - Definition of done: `npx tsc --noEmit` clean, full `npm test` green, per-tier totals reported, FC1-FC5 and F4 not broken (marked "pending browser check"), scratch only under `_to_delete/` (listed).
+    - _Requirements: 33.1, 33.4, 33.5, 33.6, 12.1, 13.1_
+
   - [ ] 5.7 W group budget gate, final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)
     - Run full budget tests at all tiers. Report exact per-tier totals of calls and triangles after each group C through W (High target at most 78 calls; High 79 only if the castle saving of task 2.8 was not found and Forest accepted it).
     - Fill in the Measured Results table in `design.md` (every row still marked pending: Drac footprint before/after, IoU values, FC5 ratios, triangle and call totals, bundle sizes).
@@ -726,7 +794,9 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
 ## Notes
 
 - Forest 2026-11-17 20:31: sounds and effects (group S) move up; order M, S, P, R, H, W, final.
-- Group order: C (done), M, S, P, R, H, W, then the final checkpoint. IDs are stable from the first draft: H = 2.x, M = 3.x (3.9 to 3.22 are new), S = 4.x, W = 5.x, final = 6, new groups P = 7.x and R = 8.x. The Task Dependency Graph sets the execution order.
+- Forest 2026-11-18 01:23: group F (Faces) inserted between R and H; face images are generated outside the task list; Kiro never handles access tokens.
+- Requirements.md and design.md need a Faces section (Requirement 32) before task 9.1 starts. The 32.x references in group F are placeholders until then.
+- Group order: C (done), M (done), S (done), P (done), R, F, H, W, then the final checkpoint. IDs are stable from the first draft: H = 2.x, M = 3.x (3.9 to 3.22 are new), S = 4.x, W = 5.x, final = 6, new groups P = 7.x and R = 8.x. The Task Dependency Graph sets the execution order.
 - Group C (task 1) is completed and gated. Only the text of 1.3 (Drac IoU limit 0.90) and 1.5 (Wolfy lightness ≤ 0.45, side IoU ≤ 0.35, north/south ≤ 0.8) was corrected to the final requirements; their [x] status is unchanged.
 - Property tests are written as normal sub-tasks (not marked optional) because every gameplay rule has a test and a task is not done until its tests pass (quality rules).
 - Forest's approved colours are hard constraints: Woody warm white/tan, Wolfy red-amber (HSL hue 5°–30°, lightness ≤ 0.45), Drac violet, Mummie sand gold, Franky electric-blue. Never shift them except as task 3.10 specifies.
@@ -737,6 +807,9 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
 - After every geometry task: report exact per-tier totals. If any cap would be exceeded, stop and report before continuing.
 - Open points for Forest (design): High-tier call count after the castle (79 against Requirement 14.6), one wrap on Gaslamp, layout change versus saved high scores, portal colour, shadowed second carriageway, U-turn bound of 260 ms.
 - Task 3.23 (shape-language pass, Forest 19:20) runs after the M3 death tasks and before the M gate; the turning work 3.1 to 3.4 stays first.
+- Forest 2026-11-18 01:41 and 01:44: the painterly-neon theme (soft hand-painted illustration crossed with cyberpunk neon, emo dark) drives the faces (group F), the castle (task 2.10) and the map palette, start screen, moon and sky (tasks 5.8 and 5.9). Requirements.md and design.md need a Theme section (Requirement 33) before tasks 2.10, 5.8 and 5.9 start; the 33.x references are placeholders until then. Images are supplied by Claude in `assets-src/`; every image path has a code-built fallback.
+- Known test-suite timing issue (recorded during 8.1, for the gate): after task 8.1 (Gaslamp maze 38 -> 41 junctions, 60 -> 63 corridors from kept boundary stubs) the full `npm test` went from about 105 s to 157 s, 186 s and 369 s. Under that load single heavy property tests time out (world.prop Property 12 once, readability-occlusion.prop "synthetic and diagonal mazes" once) while each passes alone in about 8 s. Slowest files: greyscale.test.ts 162 s, then slab-rendered-discs 64 s, readability-occlusion.prop 41 s, pass-cost 30 s. world.prop moved to the serial project with disposeScene. Root cause not yet found; the orchestrator handles it at the gate.
+- Scene build-time test (tests/game/render3d/scene-build-time.test.ts, 1,500 ms ceiling, serial project): after task 8.16 it failed once in a full run (135.6 s total, 1 failed of 2566) and passed alone at 1,417 ms (it measured 1,386 ms at task 1.1). The margin to the ceiling is now about 80 ms, so it fails under load; recorded for the orchestrator at the gate, not changed.
 - No `Math.random()` in any new logic; use `hash32` from `prng.ts`. No file over ~300 lines. Shell is Windows PowerShell; run commands separately (no `&&`).
 
 ## Task Dependency Graph
@@ -800,13 +873,22 @@ Run `npm run build` and `npm run check:bundle`; record the exact total gzip size
     { "id": 53, "tasks": ["8.18"] },
     { "id": 54, "tasks": ["8.19"] },
     { "id": 55, "tasks": ["8.20"] },
-    { "id": 56, "tasks": ["2.1", "2.3"] },
-    { "id": 57, "tasks": ["2.2", "2.4", "2.5"] },
-    { "id": 58, "tasks": ["2.6", "2.7", "2.8"] },
-    { "id": 59, "tasks": ["2.9"] },
-    { "id": 60, "tasks": ["5.1", "5.3", "5.5"] },
-    { "id": 61, "tasks": ["5.2", "5.4", "5.6"] },
-    { "id": 62, "tasks": ["5.7"] }
+    { "id": 56, "tasks": ["9.1"] },
+    { "id": 57, "tasks": ["9.2"] },
+    { "id": 58, "tasks": ["9.3"] },
+    { "id": 59, "tasks": ["9.4"] },
+    { "id": 60, "tasks": ["9.5"] },
+    { "id": 61, "tasks": ["2.1", "2.3"] },
+    { "id": 62, "tasks": ["2.2", "2.4", "2.5"] },
+    { "id": 63, "tasks": ["2.6", "2.7", "2.8"] },
+    { "id": 64, "tasks": ["2.10"] },
+    { "id": 65, "tasks": ["2.9"] },
+    { "id": 66, "tasks": ["5.1", "5.3", "5.5"] },
+    { "id": 67, "tasks": ["5.2", "5.4", "5.6"] },
+    { "id": 68, "tasks": ["5.8"] },
+    { "id": 69, "tasks": ["5.9"] },
+    { "id": 70, "tasks": ["5.7"] }
   ]
 }
 ```
+- Timing fix (03:09 to 03:16, after the line above): cause is CPU contention, not algorithmic growth. readability-occlusion.prop alone: 7.6 s for 5/5 (slowest test: "synthetic and diagonal mazes" 3.7 s, Gaslamp 3.2 s). Its targets are street points at y = 0 (`streetTargets`), so the 3.23 actor heights (HEIGHTS_M [18, 30, 25, 20]) and ACTOR_REFERENCE_HEIGHT_M do not enter `firstHidden`; the 3.23 hypothesis is refuted by reading the code, so no scratch probe was needed. Full suite before the change (JSON report `_to_delete/suite-before.json`): 98 s, 351 files, 2464 tests green; top files under that load: greyscale 41 s, readability-occlusion.prop 23 s (3x its solo time), stage-clear.prop 17 s, pass-cost 17 s, frightened-timer.prop 14 s, gl-renderer-quality 12 s, then 8 s files. The 672 s run was not reproduced; with no stray vitest process present the suite is at about 100 s, so the earlier stall most likely came from other heavy processes (parallel agent or editor runs) sharing the CPU. Change: `vitest.config.ts` moves `readability-occlusion.prop.test.ts` and `readability/greyscale.test.ts` into the serial project (heaviest CPU files, run alone after the parallel projects). No production code, assertions, run counts or timeouts changed. After: full `npm test` 114.8 s and 113.0 s, both green (351 files, 2464 tests); `npx tsc --noEmit` clean. Reports: `_to_delete/suite-before.json`, `suite-after1.json`, `suite-after2.json`. Serial placement trades a little total time (about 15 s) for immunity to contention on those two files.

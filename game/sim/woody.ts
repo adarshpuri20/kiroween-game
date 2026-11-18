@@ -1,6 +1,7 @@
 // Woody's movement for one Tick: carry-over across Junctions, Power_Up take,
 // Treat sweep and Dead_End stop. Pure; never mutates its inputs.
 import { headingAt } from "../../planner/geometry";
+import { isPortalIncidence } from "../../planner/maze-index";
 import type { Incidence } from "../../planner/maze-index";
 import type { Position } from "../../planner/types";
 import type { Dir } from "./events";
@@ -110,6 +111,22 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
       if (choice === null || (stoppedAtStart && !choice.usedPressed)) break; // stopped; leftover discarded
       const inc: Incidence = choice.incidence;
       if (choice.usedPressed) input = null;
+      if (isPortalIncidence(inc)) {
+        // Wrap: land on the partner junction in the same pass, no budget spent, never on a virtual corridor.
+        const partnerEnd = inc.end === "start" ? "end" : "start";
+        const partner = (index.incident.get(inc.other) ?? []).find(
+          (p) => p.corridorId === inc.corridorId && p.end === partnerEnd,
+        );
+        if (partner === undefined) break;
+        woody = {
+          pos: { kind: "junction", junctionId: inc.other },
+          dir: woody.dir,
+          heading: { x: -partner.heading.x, y: -partner.heading.y }, // inward from the partner's side
+          arrivedBy: { corridorId: inc.corridorId, end: partnerEnd },
+          trail: woody.trail,
+        };
+        continue;
+      }
       const entersAtStart = inc.end === "start";
       woody = {
         pos: corridorPos(inc.corridorId, entersAtStart ? 0 : inc.length),

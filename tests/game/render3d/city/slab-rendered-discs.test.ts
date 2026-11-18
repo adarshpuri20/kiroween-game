@@ -100,6 +100,7 @@ function check(withCity: boolean): { worst: number; discs: number; pickups: numb
   let pickups = 0;
   let den = Infinity;
   let which = "";
+  const clearance = new Map<string, number>();
   for (const size of VIEWPORTS) {
     applyView(h, fitCameraToPoints(h.data.framePoints, size, slabFitMargins(size), TILT_DEG), size);
     // Round start: Woody at the puppy start, all four monsters in the den.
@@ -116,7 +117,10 @@ function check(withCity: boolean): { worst: number; discs: number; pickups: numb
       discs += drawnDiscs(h).length;
       pickups += circles.length - drawnDiscs(h).length;
       circles.forEach(([x, z, r], k) => {
-        const c = circleClearance(x, z, r, ring);
+        // Pure in (x, z, r) for one ring; the pickups repeat unchanged in every state and viewport, so memoise.
+        const key = `${x},${z},${r}`;
+        let c = clearance.get(key);
+        if (c === undefined) clearance.set(key, (c = circleClearance(x, z, r, ring)));
         if (c < worst) { worst = c; which = `${k < drawnDiscs(h).length ? "disc" : "pickup"} r=${r.toFixed(2)} at ${x.toFixed(1)},${z.toFixed(1)} ${size.width}x${size.height}`; }
       });
       if (s === base) {

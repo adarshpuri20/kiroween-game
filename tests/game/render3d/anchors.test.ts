@@ -44,9 +44,13 @@ describe("monsterAnchors3d", () => {
   });
 
   it("follows the interpolated position (alpha 0 differs from alpha 1)", () => {
-    const cur = moved(lastJ);
-    const a0 = monsterAnchors3d(index, pose, canvas, DEFAULT_CONFIG, base, cur, 0, false)[1]!;
-    const a1 = monsterAnchors3d(index, pose, canvas, DEFAULT_CONFIG, base, cur, 1, false)[1]!;
+    // A 5 m step along one corridor (a jump between junctions is a wrap and shows the current position, task 8.16).
+    const c = maze.corridors[0]!;
+    const at = (distance: number): GameState => ({
+      ...base, monsters: base.monsters.map((m, i) => (i === 1 ? { ...m, pos: { kind: "corridor", corridorId: c.id, distance } } : m)),
+    });
+    const a0 = monsterAnchors3d(index, pose, canvas, DEFAULT_CONFIG, at(0), at(5), 0, false)[1]!;
+    const a1 = monsterAnchors3d(index, pose, canvas, DEFAULT_CONFIG, at(0), at(5), 1, false)[1]!;
     expect(a0.x === a1.x && a0.y === a1.y).toBe(false);
   });
 

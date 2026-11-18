@@ -23,7 +23,8 @@ function isActive(m: GameState["monsters"][number]): boolean {
 /**
  * Path distance in metres from Woody to the nearest active monster: one Dijkstra from Woody (planner/distances.ts),
  * then each monster's corridor seeds plus the same-corridor shortcut. Null when no monster is active or reachable.
- * TODO(group R, portals): add the portal links to the distance once the planner index counts them.
+ * Portals: distancesFrom counts wrap links (task 8.9), and the game's index includes them since task 8.11
+ * (PORTALS_IN_GAME_PLANS in planner/maze-index.ts is true), so this distance includes portals.
  */
 export function nearestActiveDistM(index: MazeIndex, state: GameState): number | null {
   const active = state.monsters.filter(isActive);

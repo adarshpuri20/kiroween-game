@@ -20,6 +20,11 @@ export const TREE_CROWN = "#5f7d4f";
 export const TREE_TRUNK = "#5a4636";
 export const MARKING = "#9a9680";
 export const LAMP_POST = "#5e5648";
+/**
+ * Portal pad paint (characters-feel-world task 8.15): violet-white, the painterly-neon accent. It is not part of
+ * GASLAMP_PALETTE: the ground hue rule (no violet cast) covers the city, and the pad is a deliberate marker.
+ */
+export const PORTAL_PAD = "#c9b6ff";
 
 /** The three wall colours; a building picks one with `hash32(seed, id) % 3`. */
 export const BUILDING_COLOURS = [BRICK, STUCCO, WOOD_TRIM] as const;

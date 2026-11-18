@@ -70,3 +70,37 @@ Independent device-VM check (fresh copy, npm ci): `npx tsc --noEmit` clean; `npx
 Kiro's measured results (design.md): High 78 calls / 188,770 triangles; Medium 63 / 160,510; Low 35 / 92,326 (caps hold). Bundle 272.9 KB gzip. CPU-estimated clean lane pixels after aligned dashes: 458 at 1536x864 (need 256 under the 2x rule; was 1,176) and 1,584 at 1920x1080 (need 400) — still above the rule but much lower; recheck in the browser.
 
 Browser frame checks: NOT RUN (Chrome unresponsive since 22:50, display asleep). Forest's next playtest is the real confirmation of the bones fix.
+
+## Browser checks for gates D-M, D-S and D-P (run together), 2026-11-18 01:25 PT
+
+Display awake (Forest, 01:20). Chrome, localhost:5173, viewport 1080x1729 (DPR scaled), state after gate P (commit 178d2ba) plus the start of group R (8.1 in progress, maze-core only).
+
+| Tier | FC1 wall/asphalt | FC2 kerb | FC3 ring | FC4 bloom | FC5 Woody / Wolfy / Drac / Mummie / Franky | F4 | Overall |
+|---|---|---|---|---|---|---|---|
+| High | 2.42 | 1.93 | pass | 0.11% | 7.59 / 5.68 / 6.75 / 6.08 / 4.83 | pass | PASS |
+| Medium | 2.41 | 2.00 | pass | 0.11% | 5.10 / 4.82 / 7.28 / **2.89** / **2.74** | pass | FAIL on one frame |
+| Low | 2.09 | 2.01 | pass | 0.06% | 7.37 / 7.11 / 3.14 / 3.64 / 5.72 | pass | PASS |
+
+- Medium FC5 is position-dependent: four more Medium samples gave Mummie 3.55-3.58 and Franky 4.56-6.29 (all >= 3.0), but one frame had Mummie 2.89 and Franky 2.74 below the 3:1 rule. Low has Drac at 3.14 (thin margin). Follow-up: give the monsters a slightly stronger rim or glow at Medium and Low (they lose the High AO and bloom), so FC5 holds at every position. Owner: Kiro, before the final checkpoint.
+- Live play, High: 240 frames while steering through three turns: mean 16.66 ms, p95 16.8 ms, max 16.9 ms, no frame over 25 ms. No hitches during turns.
+- Death beat seen live: "Woody has fallen." banner, greyscale world, "Respawning in 3" countdown band; colour returns on respawn.
+- Monsters walk with name callouts ("cutting you off at 5th Ave & Market St", etc.).
+- Not done: a listen test (Sound was off in the menu; no audio judged). Bones vs paint: at this zoom the bones and the lane dashes are both small white marks; a close look by Forest in play is still needed.
+
+## Gate D-R (edge wrap portals), 2026-11-18 06:15 PT
+
+Scope: tasks 8.1-8.20. Boundary stubs kept through dead-end removal; portal pairing (BOUNDARY_TOLERANCE 25 m, MAX_OFFSET 0.25, MIN_SEPARATION 60 m; docs/portal-proposals.md); power-ups placed after portals (Claude's 02:41 answer, so Woody never wraps onto a power-up); planner, sim and MCP through portals; atomic crossing; portal markers; wrap effect without smoothing across the wrap. Gaslamp gets one pair: west 10040852408 <-> east 10717988842 (about 608 m apart). The slow readability-occlusion test was fixed on the way (full runs 672 s -> about 110 s).
+
+Independent device-VM check (fresh copy, npm ci): `npx tsc --noEmit` clean; `npx vitest run` in 6 shards: 372 files, 2,603 tests, all green.
+
+Kiro's measured results (design.md): High 78 calls / 189,814 triangles; Medium 63 / 161,329; Low 35 / 93,013 (caps hold). Bundle 275.2 KB gzip. Scene build time 1,417 ms against a 1,500 ms ceiling (thin 83 ms margin, watch in F/H/W). Balance (task 8.19, Gaslamp seed 0): mean Woody-to-nearest-monster path 246.9 m -> 204.0 m with portals (-17%), 10th percentile 97.6 m -> 37.0 m (-62%): the wrap makes close chases much more frequent.
+
+Browser (display awake, Chrome 1080x1729, 06:10 PT):
+| Tier | FC1 | FC2 | FC3 | FC4 | FC5 (all monsters out) | F4 |
+|---|---|---|---|---|---|---|
+| High | 2.40 | 1.96 | pass | 0.11% | Woody 7.59, Wolfy 4.97, Drac 6.46, Mummie 9.04, Franky 8.91: PASS | pass |
+| Medium | 2.40-2.45 | 1.95-2.00 | pass | 0.11% | 1 of 3 full frames passes; dips: Wolfy 2.66, Mummie 2.90, Franky 2.77 | pass |
+| Low | 2.06-2.10 | 2.01-2.03 | pass | 0.06% | all 3 full frames PASS (lowest Mummie 3.42, Franky 3.39) | pass |
+- Live frame time at High: mean 16.7 ms, max 17.1 ms over 120 frames.
+- Portal marker at the east end reads as neon chevrons on the road; the west end shows a soft glow at the map edge. A wrap was not caught live in this short check.
+- Open item (carried into group F, which reworks the heads): monster FC5 at Medium dips below 3:1 at some positions. Fix with a stronger monster rim or emissive outline at Medium/Low so FC5 holds at every sampled position.

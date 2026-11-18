@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { DEFAULT_OPTIONS, generateMaze } from "../../maze";
 import type { GeneratorOptions, Maze, Preset } from "../../maze";
+import { halfExtents, isBoundary } from "../../maze/portals";
 import { GASLAMP_PRESET } from "./support/gaslamp";
 import { degrees, deadEnds, mm } from "./support/maze-checks";
 import { PROP_CONFIG } from "./support/prop-config";
@@ -23,7 +24,11 @@ function violations(maze: Maze, opts: GeneratorOptions): string[] {
     if (mm(c.length) + POSITION_SLACK_MM < mergeMm) bad.push(`corridor ${c.id} shorter than mergeDistance: ${c.length}`);
     if (c.polyline.length < 2) bad.push(`corridor ${c.id} polyline has ${c.polyline.length} points`);
   }
+  // Changed on purpose (Requirement 29.3, 29.4): a boundary stub is kept whatever its length.
+  const { halfW, halfH } = halfExtents(maze.bbox);
+  const byId = new Map(maze.junctions.map((j) => [j.id, j]));
   for (const d of deadEnds(maze)) {
+    if (isBoundary(halfW, halfH, byId.get(d.junctionId)!)) continue;
     if (d.lengthMm < thresholdMm) bad.push(`dead end at ${d.junctionId} is ${d.lengthMm} mm < ${thresholdMm} mm`);
   }
   for (const j of maze.junctions) {

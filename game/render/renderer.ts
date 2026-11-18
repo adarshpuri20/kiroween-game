@@ -9,6 +9,7 @@ import { drawHudLayer } from "./hud-layer";
 import { interpolatedXY } from "./interpolate";
 import { type CanvasSize, type FitTransform, fitTransform, toScreen } from "./layout";
 import { palette } from "./palette";
+import { createPortalFlash, drawPortalFlash, flashScale, updatePortalFlash } from "./portal-flash";
 import { actorRadius, streetCoreWidth } from "./sizes";
 import { drawMonsterSprite } from "./monster-sprites";
 import { drawBone, drawPumpkin, drawWoody } from "./sprites";
@@ -75,6 +76,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   let fit: FitTransform = fitTransform(extent, size, RENDER_MARGIN);
   let layer: StaticLayer | null = null;
   let lastPrev: GameState | null = null;
+  const flash = createPortalFlash(index);
 
   function rebuild(): void {
     fit = fitTransform(extent, size, RENDER_MARGIN);
@@ -106,14 +108,17 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   function drawActors(ctx: CanvasRenderingContext2D, prev: GameState, state: GameState, alpha: number): void {
-    const r = actorRadius(fit.scale);
+    const r0 = actorRadius(fit.scale);
+    const tSec = (state.tick + alpha) / config.tickRate;
+    const held = state.screen === "deathBeat" || state.screen === "gameOver";
+    const scaleOf = (slot: number): number => (held ? 1 : flashScale(flash, slot, tSec, reduceMotion()));
     const w = mover(prev, state, "woody", alpha);
-    drawWoody(ctx, w.x, w.y, r, state.woody.heading.x < 0 ? -1 : 1);
+    drawWoody(ctx, w.x, w.y, r0 * scaleOf(0), state.woody.heading.x < 0 ? -1 : 1);
     const still = reduceMotion();
     for (let i = 0; i < state.monsters.length; i++) {
       const f = mover(prev, state, i, alpha);
       const waiting = (state.monsters[i]?.denWait ?? 0) > 0;
-      drawMonsterSprite(ctx, i, f.x, f.y, r, {
+      drawMonsterSprite(ctx, i, f.x, f.y, r0 * scaleOf(i + 1), {
         mode: waiting ? "waiting" : state.timers.frightened > 0 ? "frightened" : "normal",
         tick: state.tick,
         remainingTicks: state.timers.frightened,
@@ -156,6 +161,8 @@ export function createRenderer(options: RendererOptions): Renderer {
       ctx.fillRect(0, 0, size.width, size.height);
       if (layer) drawStaticLayer(ctx, layer);
       drawPickups(ctx, state);
+      updatePortalFlash(flash, index, prev, state, config.tickRate, reduceMotion());
+      drawPortalFlash(ctx, flash, (p) => screenOf(p), (state.tick + alpha) / config.tickRate, reduceMotion(), actorRadius(fit.scale));
       drawActors(ctx, prev, state, alpha);
       drawHudLayer(ctx, state, stageName, size, config);
     },

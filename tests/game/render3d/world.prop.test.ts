@@ -6,7 +6,7 @@ import { Color, type Mesh, MeshLambertMaterial } from "three";
 import { fitCamera, RENDER3D_MARGIN, TILT_DEG } from "../../../game/render3d/camera";
 import { NIGHT_BACKGROUND_COLOUR } from "../../../game/render3d/materials";
 import { hash32, mulberry32 } from "../../../game/render3d/prng";
-import { buildScene } from "../../../game/render3d/scene";
+import { buildScene, disposeScene } from "../../../game/render3d/scene";
 import { SKY_RADIUS } from "../../../game/render3d/scene-world";
 import { buildSyntheticMaze, syntheticParamsArb } from "../../support/synthetic-maze";
 import { toLocal, toScene } from "../../../game/render3d/world";
@@ -45,6 +45,7 @@ describe("sky and ground", () => {
     fc.assert(
       fc.property(syntheticParamsArb, (params) => {
         const handle = buildScene(buildSyntheticMaze(params));
+        try {
         const sky = handle.scene.getObjectByName("sky")!;
         const dome = sky.getObjectByName("skyDome") as Mesh;
         const pos = dome.geometry.getAttribute("position");
@@ -85,6 +86,9 @@ describe("sky and ground", () => {
               expect(dir.y).toBeLessThan(0);
             }
           }
+        }
+        } finally {
+          disposeScene(handle);
         }
       }),
       propConfig("sky no underside"),

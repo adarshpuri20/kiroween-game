@@ -4,9 +4,14 @@ import { defineConfig } from "vitest/config";
 // readability-frame's 5 s wall check: ~1.1 s alone (wall = CPU), but 5.0 to 6.1 s under full parallel load, where a
 // probe measured wall 5012 ms against CPU 3469 ms for the same section (roof build 50 to 125 ms of it). The cost is
 // machine contention, not the code, so the file runs serially; its 5 s ceiling is unchanged.
+// readability-occlusion.prop and greyscale are the heaviest CPU files (occlusion: 7.6 s alone, 23 s under full load;
+// greyscale: 41 s under load). Run alone they stay fast, so they run serially after the parallel projects.
 const SERIAL_FILES = [
+  "tests/game/render3d/readability-occlusion.prop.test.ts",
+  "tests/game/render3d/readability/greyscale.test.ts",
   "tests/game/render3d/scene-build-time.test.ts",
   "tests/game/render3d/shadow/shadow-flags.prop.test.ts",
+  "tests/game/render3d/world.prop.test.ts", // Property 12 builds 100 full scenes (~8 s alone); fails under full load
   "tests/support/readability-frame.test.ts",
 ];
 export default defineConfig({

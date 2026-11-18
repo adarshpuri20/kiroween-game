@@ -110,11 +110,14 @@ describe("live scene path", () => {
     const lampCount = h.data.lamps.length;
     expect(lampCount).toBeGreaterThan(0);
     expect(h.scene.getObjectByName("lampPools")).toBeUndefined();
-    expect(h.discs.base).toBe(lampCount);
-    expect(discs.count).toBe(lampCount + 10);
+    // Portal glows (task 8.15) sit between the lamp pools and the actor discs.
+    const base = lampCount + h.data.portalEnds.length;
+    expect(h.discs.lamps).toBe(lampCount);
+    expect(h.discs.base).toBe(base);
+    expect(discs.count).toBe(base + 10);
     const aPool = discs.geometry.getAttribute("aPool");
     expect(aPool).toBeDefined();
-    expect(aPool.count).toBe(lampCount + 10);
+    expect(aPool.count).toBe(base + 10);
     const mat = new Matrix4();
     const at = new Vector3();
     for (let i = 0; i < lampCount; i++) {
@@ -129,8 +132,8 @@ describe("live scene path", () => {
     const round = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
     updateScene(h, round, round, 0, false, 0);
     for (let k = 0; k < 5; k++) {
-      expect(aPool.getX(lampCount + 5 + k)).toBeGreaterThan(0);
-      expect(aPool.getY(lampCount + 5 + k)).toBeGreaterThan(0);
+      expect(aPool.getX(base + 5 + k)).toBeGreaterThan(0);
+      expect(aPool.getY(base + 5 + k)).toBeGreaterThan(0);
     }
     expect((discs.material as { onBeforeCompile: unknown }).onBeforeCompile).toBeTypeOf("function");
     disposeScene(h);

@@ -75,8 +75,13 @@ describe("renderer", () => {
       treatsEaten: s.treatsEaten.map(() => true),
       powerUpsTaken: s.powerUpsTaken.map(() => true),
     };
-    const prev: GameState = allEaten;
-    const cur: GameState = { ...allEaten, woody: { ...allEaten.woody, pos: { kind: "junction", junctionId: other.id } } };
+    // A 5 m step along one corridor: a jump between junctions (40 m) is a wrap and is shown at once (task 8.16).
+    const c = maze.corridors[0]!;
+    const at = (distance: number): GameState => ({
+      ...allEaten, woody: { ...allEaten.woody, pos: { kind: "corridor", corridorId: c.id, distance } },
+    });
+    const prev: GameState = at(0);
+    const cur: GameState = at(5);
     // With every pickup gone, the first arc is Woody's head.
     const headX = (p: GameState, c: GameState, a: number): number => {
       ctx.clear();

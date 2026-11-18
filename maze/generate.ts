@@ -9,6 +9,7 @@ import { buildGraph } from './graph-build';
 import type { Pt } from './graph-types';
 import { neighbourhoodId } from './neighbourhood-id';
 import { ATTRIBUTION, GENERATOR_VERSION, resolveOptions, validateSeed } from './options';
+import { boundaryPredicate, findPortals } from './portals';
 import { placePowerUps } from './power-ups';
 import { makeProjection, round2 } from './projection';
 import { selectWays } from './select-ways';
@@ -70,7 +71,7 @@ export function generateMazeDetailed(
     }
   }
 
-  const graph = largestComponent(simplify(buildGraph(segments, pos), opts));
+  const graph = largestComponent(simplify(buildGraph(segments, pos), opts, boundaryPredicate(bbox)));
 
   const junctionCount = graph.junctions.size;
   if (junctionCount < opts.minJunctions || junctionCount < opts.powerUpCount + 2) {
@@ -81,7 +82,19 @@ export function generateMazeDetailed(
   if (startDen === null) return { result: tooSmall(junctionCount, opts), report };
 
   const corridors = assignCorridorIds(graph.corridors);
-  const powerUps = placePowerUps(graph, startDen.puppyStart, startDen.den, opts.powerUpCount);
+  // Portals are chosen first (Forest, 2026-11-18): ends exclude only Puppy_Start and Den, and
+  // power-ups then avoid portal ends.
+  const portals = findPortals(graph, bbox, new Set([startDen.puppyStart, startDen.den]));
+  const portalEnds = new Set<number>(portals.flatMap((p) => [p.from, p.to]));
+  const powerUps = placePowerUps(
+    graph,
+    startDen.puppyStart,
+    startDen.den,
+    opts.powerUpCount,
+    portalEnds,
+  );
+  // Portal ends are not candidates (Requirement 29); too few left means Maze_Too_Small.
+  if (powerUps.length < opts.powerUpCount) return { result: tooSmall(junctionCount, opts), report };
   const treats = placeTreats(corridors, opts.treatSpacing, shadowedCorridors(corridors));
 
   const junctions: Junction[] = [...graph.junctions.values()]
@@ -102,6 +115,8 @@ export function generateMazeDetailed(
     puppyStart: startDen.puppyStart,
     den: startDen.den,
   };
+  // The key is only set when non-empty; serialiser and parser carry it (task 8.5).
+  if (portals.length > 0) maze.portals = portals;
   return { result: { ok: true, value: maze }, report };
 }
 

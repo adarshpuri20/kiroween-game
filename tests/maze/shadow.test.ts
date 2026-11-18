@@ -57,8 +57,8 @@ describe("shadow rule", () => {
     expect(ids.has(SHORT)).toBe(false);
   });
 
-  it(gaslampName("Gaslamp: 469 bones, 6 fewer than before the rule"), () => {
+  it(gaslampName("Gaslamp: 471 bones (469 before the east boundary stubs were kept, task 8.1)"), () => {
     if (gaslampMaze === null) return;
-    expect(gaslampMaze.treats.length).toBe(469);
+    expect(gaslampMaze.treats.length).toBe(471);
   });
 });

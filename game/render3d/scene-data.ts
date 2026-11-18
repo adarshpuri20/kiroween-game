@@ -33,6 +33,8 @@ export type SceneData = {
   /** Trees kept at DETAIL.treeScale. */
   trees: Tree[];
   lamps: Vec3[];
+  /** Street-end points of the wrap portals (from, to of each link), Scene_Space; one glow disc each. */
+  portalEnds: Vec3[];
   stars: Float32Array;
   treats: Vec3[];
   powerUps: Vec3[];
@@ -49,11 +51,12 @@ export function buildSceneData(maze: Maze, city: CityInput | null = null): Scene
   const built = buildCity(maze, city, DETAIL);
   const outline = built.outline.map((p): [number, number] => [p[0], p[1]]);
   const data = built.city;
+  const portalJunctions = (maze.portals ?? []).flatMap((p) => [p.from, p.to]);
   return {
     streets: buildStreets(maze.corridors, maze.treats, maze.powerUps.map((p): [number, number] => {
       const xy = positionToXY(index, { kind: "junction", junctionId: p.junctionId });
       return [xy.x, xy.y];
-    })),
+    }), portalJunctions),
     city: data,
     slab: {
       outline,
@@ -65,6 +68,10 @@ export function buildSceneData(maze: Maze, city: CityInput | null = null): Scene
       DETAIL.treeScale,
     ),
     lamps: lampPositions(maze),
+    portalEnds: portalJunctions.map((id) => {
+      const xy = positionToXY(index, { kind: "junction", junctionId: id });
+      return toScene(xy.x, xy.y, 0);
+    }),
     stars: starPoints(maze.seed, STAR_COUNT),
     treats: maze.treats.map((t) => {
       const p = positionToXY(index, { kind: "corridor", corridorId: t.corridorId, distance: t.distance });

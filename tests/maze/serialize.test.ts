@@ -25,6 +25,7 @@ describe("serializeMaze", () => {
     expect(Object.keys(JSON.parse(text))).toEqual([
       "generatorVersion", "attribution", "neighbourhoodId", "seed", "bbox", "origin",
       "junctions", "corridors", "treats", "powerUps", "puppyStart", "den",
+      "portals", // Gaslamp has one portal since task 8.2; old value had no "portals" key (task 8.5)
     ]);
   });
 

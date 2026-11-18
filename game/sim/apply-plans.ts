@@ -28,6 +28,11 @@ function samePosition(a: Position, b: Position): boolean {
   return b.kind === "corridor" && a.corridorId === b.corridorId && Math.abs(a.distance - b.distance) <= EPS;
 }
 
+/** True when every step id is a known corridor or a known portal link of this Maze. */
+function knownSteps(mp: MonsterPlan, ctx: SimContext): boolean {
+  return mp.plan.steps.every((s) => ctx.index.corridors.has(s.corridorId) || ctx.index.portals.has(s.corridorId));
+}
+
 /** True when the plan's first step begins at the monster's Position and its mode matches. */
 function fitsMonster(monster: MonsterState, mp: MonsterPlan): boolean {
   if (mp.mode !== monster.mode) return false;
@@ -80,7 +85,7 @@ export function applyBeatPlans(state: GameState, ctx: SimContext, beatPlans: Bea
     if (!current) return planOffBeat(m, world, ctx);
     const mp = beatPlans.plans[MONSTER_ORDER.indexOf(m.name)] ?? null;
     if (mp === null) return m;
-    return fitsMonster(m, mp) ? installPlan(m, mp) : planOffBeat(m, world, ctx);
+    return fitsMonster(m, mp) && knownSteps(mp, ctx) ? installPlan(m, mp) : planOffBeat(m, world, ctx);
   });
   return { ...state, monsters };
 }

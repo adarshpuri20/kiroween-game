@@ -5,7 +5,8 @@ import { createPresetSource, staticPresetSource } from "../../mcp-server/presets
 import type { PresetSource } from "../../mcp-server/presets";
 import { describeMaze, planMove } from "../../mcp-server/tools";
 import { planMonster } from "../../planner/plan-monster";
-import { buildMazeIndex } from "../../planner/maze-index";
+import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../../planner/maze-index";
+import type { Position } from "../../planner/types";
 import { gaslampMaze } from "../support/gaslamp";
 import { propConfig } from "../support/prop-config";
 import { snapshotCaseArb } from "../support/snapshot-arb";
@@ -16,9 +17,31 @@ function input(c: SnapshotCase): Record<string, unknown> {
   return JSON.parse(JSON.stringify({ monster: c.name, snapshot: c.world, self: c.self }));
 }
 
+/** Moves Woody and the planned monster onto portal-end junctions some of the time (task 8.14). */
+function withPortalEnds(c: SnapshotCase, ends: number[], pickEnd: [number, number], mode: number): SnapshotCase {
+  const at = (i: number): Position => ({ kind: "junction", junctionId: ends[pickEnd[i]! % ends.length]! });
+  const moveWoody = mode === 1 || mode === 3;
+  const moveSelf = mode === 2 || mode === 3;
+  const monsters = c.world.monsters.map((m) => (moveSelf && m.name === c.name ? { ...m, pos: at(1), last: null } : m));
+  const self = monsters.find((m) => m.name === c.name)!;
+  const world = {
+    ...c.world,
+    woody: moveWoody ? { ...c.world.woody, pos: at(0) } : c.world.woody,
+    monsters,
+  };
+  return { ...c, self, world };
+}
+
 const gaslampCases = (): fc.Arbitrary<SnapshotCase> => {
   if (gaslampMaze === null) throw new Error("gaslamp preset missing");
-  return snapshotCaseArb(gaslampMaze);
+  const ends = (gaslampMaze.portals ?? []).flatMap((p) => [p.from, p.to]);
+  return fc
+    .tuple(
+      snapshotCaseArb(gaslampMaze),
+      fc.tuple(fc.nat(), fc.nat()),
+      fc.integer({ min: 0, max: 3 }),
+    )
+    .map(([c, pickEnd, mode]) => (ends.length === 0 ? c : withPortalEnds(c, ends, pickEnd, mode)));
 };
 
 /** A Gaslamp case, or a synthetic Maze case with its own source. */
@@ -38,7 +61,14 @@ describe("Property 12: plan_move equals local planMonster", () => {
         const r1 = planMove(input(c), deps);
         const r2 = planMove(input(c), deps);
         expect(r2).toEqual(r1);
-        const local = planMonster(c.personality, buildMazeIndex(c.maze), c.self, c.world);
+        // Same index setting as the server (portal links off until task 8.11 flips PORTALS_IN_GAME_PLANS).
+        const local = planMonster(
+          c.personality,
+          buildMazeIndex(c.maze, { portals: PORTALS_IN_GAME_PLANS }),
+          c.self,
+          c.world,
+          presets.get(c.world.neighbourhoodId)?.labels, // same labels as the server preset
+        );
         if (r1.isError) {
           // Labels never change planning errors: the local call must fail too.
           expect(local.ok).toBe(false);

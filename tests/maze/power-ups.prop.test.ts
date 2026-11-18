@@ -11,9 +11,11 @@ import { distanceMm, floydWarshallMm } from "./support/maze-checks";
 function replay(maze: Maze, count: number): number[] {
   const table = floydWarshallMm(maze);
   const anchors = [maze.puppyStart, maze.den];
+  // Portal ends are excluded candidates (Requirement 29, Forest 2026-11-18); distances unchanged.
+  const portalEnds = new Set((maze.portals ?? []).flatMap((p) => [p.from, p.to]));
   const candidates = maze.junctions
     .map((j) => j.id)
-    .filter((id) => id !== maze.puppyStart && id !== maze.den)
+    .filter((id) => id !== maze.puppyStart && id !== maze.den && !portalEnds.has(id))
     .sort((a, b) => a - b);
   const chosen: number[] = [];
   while (chosen.length < count) {
@@ -38,6 +40,7 @@ function replay(maze: Maze, count: number): number[] {
 function violations(maze: Maze, count: number): string[] {
   const out: string[] = [];
   const ids = maze.powerUps.map((p) => p.junctionId);
+  const portalEnds = new Set((maze.portals ?? []).flatMap((p) => [p.from, p.to]));
   const junctionIds = new Set(maze.junctions.map((j) => j.id));
   if (ids.length !== count) out.push(`expected ${count} power-ups, got ${ids.length}`);
   if (new Set(ids).size !== ids.length) out.push("power-up junctions are not distinct");
@@ -45,6 +48,7 @@ function violations(maze: Maze, count: number): string[] {
     if (!junctionIds.has(id)) out.push(`power-up ${id} is not a junction`);
     if (id === maze.puppyStart) out.push(`power-up ${id} is puppyStart`);
     if (id === maze.den) out.push(`power-up ${id} is den`);
+    if (portalEnds.has(id)) out.push(`power-up ${id} is a portal end`);
   }
   const expected = replay(maze, count);
   const actual = [...ids].sort((a, b) => a - b);

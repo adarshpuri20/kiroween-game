@@ -33,6 +33,10 @@ export type Corridor = {
 export type Treat = { corridorId: string; distance: number };
 export type PowerUp = { junctionId: number };
 
+export type PortalSide = "north" | "east" | "south" | "west";
+/** A wrap link between two boundary junctions on opposite sides; `from < to`. */
+export type Portal = { from: number; to: number; fromSide: PortalSide; toSide: PortalSide };
+
 export type Maze = {
   generatorVersion: string;
   attribution: string;
@@ -46,6 +50,8 @@ export type Maze = {
   powerUps: PowerUp[];
   puppyStart: number; // Junction_ID
   den: number; // Junction_ID
+  /** Wrap links; absent means none. Never an empty array. */
+  portals?: Portal[];
 };
 
 export type GenerationReport = { waysKept: number; waysExcluded: number };

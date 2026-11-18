@@ -4,7 +4,7 @@
 import type { MonsterName, WorldSnapshot } from "../../planner/monster-types";
 import { PERSONALITY_OF } from "../../planner/monster-types";
 import { planMonster } from "../../planner/plan-monster";
-import type { Position, Traversal } from "../../planner/types";
+import { PORTAL_ID_PREFIX, type Position, type Traversal } from "../../planner/types";
 import { frightenedSpeed, stepMetres, wolfySpeed, type GameConfig } from "../config";
 import type { MonsterState } from "./monster-state";
 import { monsterView } from "./snapshot";
@@ -44,6 +44,12 @@ function moveSteps(monster: MonsterState, metres: number): { state: MonsterState
   for (let pass = 0; pass < MAX_PASSES && left > 0; pass++) {
     const step = state.plan[0];
     if (step === undefined) break;
+    if (step.corridorId.startsWith(PORTAL_ID_PREFIX)) {
+      // Wrap: consumed whole at no cost; the monster lands on the partner junction, never on a corridor Position.
+      if (step.toJunction === null) break;
+      state = { ...state, pos: { kind: "junction", junctionId: step.toJunction }, plan: state.plan.slice(1), last: step };
+      continue;
+    }
     const from = distanceOn(state.pos, step);
     const remaining = Math.abs(step.toDistance - from);
     if (left < remaining) {

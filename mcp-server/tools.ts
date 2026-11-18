@@ -108,6 +108,9 @@ export function describeMaze(input: unknown, deps: ToolDeps): ToolResult {
       junctions: preset.maze.junctions.length,
       corridors: preset.maze.corridors.length,
       streetNames: [...preset.streetNames],
+      portals: (preset.maze.portals ?? []).length,
+      portalLinks: (preset.maze.portals ?? []).map((p) => ({ from: p.from, to: p.to })),
+      generatorVersion: preset.maze.generatorVersion,
     });
   });
 }

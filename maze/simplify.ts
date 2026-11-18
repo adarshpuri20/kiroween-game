@@ -3,7 +3,7 @@
 
 import { dissolve } from './dissolve';
 import { removeDeadEnds } from './dead-ends';
-import type { Graph } from './graph-types';
+import type { GJunction, Graph } from './graph-types';
 import { mergeJunctions } from './merge';
 import type { GeneratorOptions } from './types';
 
@@ -16,11 +16,15 @@ import type { GeneratorOptions } from './types';
  * dissolving removes a Junction). The loop is therefore bounded by that initial sum plus one
  * round; the explicit bound below is only a safety net and is never reached.
  */
-export function simplify(graph: Graph, opts: GeneratorOptions): Graph {
+export function simplify(
+  graph: Graph,
+  opts: GeneratorOptions,
+  keepStart?: (start: GJunction) => boolean,
+): Graph {
   let g = graph;
   const maxRounds = graph.junctions.size + graph.corridors.length + 1;
   for (let round = 0; round < maxRounds; round++) {
-    const r1 = removeDeadEnds(g, opts.deadEndThreshold);
+    const r1 = removeDeadEnds(g, opts.deadEndThreshold, keepStart);
     const r2 = mergeJunctions(r1.graph, opts.mergeDistance);
     const r3 = dissolve(r2.graph);
     g = r3.graph;

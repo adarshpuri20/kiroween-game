@@ -35,9 +35,10 @@ describe("monster lights on the live path (buildScene + updateScene)", () => {
   });
 
   it("lamp-pool instances (index < base) are unchanged by the gain", () => {
-    expect(discs.base).toBe(handle.data.lamps.length);
-    expect(discs.base).toBeGreaterThan(0);
-    for (let i = 0; i < discs.base; i++) {
+    expect(discs.lamps).toBe(handle.data.lamps.length);
+    expect(discs.base).toBe(discs.lamps + handle.data.portalEnds.length);
+    expect(discs.lamps).toBeGreaterThan(0);
+    for (let i = 0; i < discs.lamps; i++) {
       expect(discs.pool.getX(i)).toBe(0);
       expect(discs.pool.getY(i)).toBeCloseTo(poolIntensity(TICK, i, handle.seed, true) * POOL_ALPHA_SCALE, 6);
     }

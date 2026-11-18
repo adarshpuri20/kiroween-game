@@ -23,8 +23,11 @@ import {
   createMonsterRigs, MONSTER_HEIGHTS, monsterFootprint, monsterForm, type MonsterRig,
 } from "./monster-rigs";
 import type { CameraPose } from "./camera";
-import { BLOB_COUNT, createContactBlobs, disposeContactBlobs, hideBlob, writeBlob, type ContactBlobs } from "./contact-blobs";
-import { createLampPools, updateLampPools } from "./lamp-pools";
+import { createContactBlobs, disposeContactBlobs, type ContactBlobs } from "./contact-blobs";
+import { updateBlobs } from "./scene-blobs";
+import { createLampPools, updateLampPools } from "./lamp-pools"; import { createPortalGlows } from "./portal-markers";
+import { headingDelta, type PortalFx } from "../render/wrap-model";
+import { createSceneFx, updatePortalFx } from "./portal-fx-scene";
 import { BLOOM, MAIN } from "./pipeline/layers";
 import { createGroundDiscs, disposeGroundDiscs, writeDisc, type GroundDiscs } from "./ground-discs";
 import {
@@ -107,6 +110,8 @@ export type SceneHandle = {
   /** Death beat look (grey amount, vignette alpha, camera nudge) for this frame; the renderer pushes it to the shaders. */
   fx: DeathFx;
   tension: TensionState;
+  /** Wrap effect state (task 8.16): portal ends and the latest wrap of each actor. */
+  portalFx: PortalFx;
   /** Scratch pose written each frame. */
   pose: ActorPose;
   /** Distance travelled per actor (Woody, then the monsters); the leg phase follows it. */
@@ -137,9 +142,9 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
   const shared = { gradientMap: createGradientMap(), viewportCss: new Vector2(1280, 720) };
   const woody = createWoody(shared);
   const monsters = createMonsterRigs(shared);
-  const discs = createGroundDiscs(1 + monsters.length, data.lamps.length);
+  const discs = createGroundDiscs(1 + monsters.length, data.lamps.length, data.portalEnds.length);
   discs.mesh.layers.mask = MAIN; // not in the Bloom_Set (decision C2)
-  createLampPools(discs, data.lamps); // lamp pools are the first instances of the merged mesh (task 3.9)
+  createLampPools(discs, data.lamps); createPortalGlows(discs, data.portalEnds); // instances: lamps, portal ends (8.15)
   const blobs = createContactBlobs("medium"); // visible until the renderer sets the tier (task 6.2)
   scene.add(blobs.mesh, discs.mesh, woody.root);
   for (const rig of monsters) scene.add(rig.root);
@@ -165,7 +170,7 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
     discs, slabDistance: makeSlabDistance(data.slab.outline, slabBoxOf(data)), pickupScales: { treat: 1, powerUp: 1 },
     rigs: [woody.rig, ...monsters.map((m) => m.rig)],
     gradientMap: shared.gradientMap, viewportCss: shared.viewportCss,
-    fx: createDeathFx(), tension: createTension(),
+    fx: createDeathFx(), tension: createTension(), portalFx: createSceneFx(buildMazeIndex(maze)),
     pose: { swing: 0, bob: 0, tail: 0, ear: 0, lean: 0 },
     travel: createTravel(1 + monsters.length),
     blobs,
@@ -260,7 +265,7 @@ export function updateScene(
     const f = interpolatedXY(h.index, prev, state, i, alpha);
     const before = positionToXY(h.index, (prev.monsters[i] ?? mon).pos);
     const after = positionToXY(h.index, mon.pos);
-    const face = nextFacing(h.facing.monsters[i]!, { x: after.x - before.x, y: after.y - before.y });
+    const face = nextFacing(h.facing.monsters[i]!, headingDelta(before, after)); // zero across a wrap: no spin
     h.facing.monsters[i] = face;
     if (i === 0) h.facing.wolfy = face;
     const fp = smoothedActor(h, i + 1, toScene(f.x, f.y, 0), face, tSec, state.resetEpoch, reduceMotion, hold);
@@ -288,30 +293,9 @@ export function updateScene(
     h.pickupScales.treat, h.pickupScales.powerUp,
   );
   updateBats(h.props, h.seed, tick, h.data.extent, reduceMotion, h.view, h.actors);
+  updatePortalFx(h, prev, state, tSec, reduceMotion); // glow on both ends, scale-in at the entry (8.16)
   updateBlobs(h, state);
   updateSilhouettes(h.silhouettes, [h.woody, ...h.monsters]);
-}
-
-const BLOB_ACTOR_SCALE = 1.3;
-const BLOB_PUMPKIN_DIAMETER_M = 3;
-const PUMPKIN_BLOB_SLOT = 5;
-
-/** Moves the nine contact blobs: five actors, then up to four pumpkins that are still on the map. */
-function updateBlobs(h: SceneHandle, state: GameState): void {
-  const w = h.woody.root.position;
-  writeBlob(h.blobs, 0, w.x, w.z, WOODY_FOOTPRINT_M * h.woody.inner.scale.x * BLOB_ACTOR_SCALE);
-  for (let i = 0; i < h.monsters.length; i++) {
-    const rig = h.monsters[i]!;
-    if (!rig.root.visible) { hideBlob(h.blobs, i + 1); continue; }
-    const p = rig.root.position;
-    writeBlob(h.blobs, i + 1, p.x, p.z, monsterFootprint(i, "active") * rig.inner.scale.z * BLOB_ACTOR_SCALE);
-  }
-  const base = h.props.powerUps.base;
-  for (let k = 0; k < BLOB_COUNT - PUMPKIN_BLOB_SLOT; k++) {
-    const b = base[k];
-    if (!b || state.powerUpsTaken[k]) hideBlob(h.blobs, PUMPKIN_BLOB_SLOT + k);
-    else writeBlob(h.blobs, PUMPKIN_BLOB_SLOT + k, b.x, b.z, BLOB_PUMPKIN_DIAMETER_M * h.pickupScales.powerUp);
-  }
 }
 
 /** Releases geometries and materials. */

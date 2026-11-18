@@ -3,7 +3,7 @@
 // Kerbs sit in Environment_Value_Band_B (kerb and sidewalk 0.04 to 0.08 rendered). Markings and
 // crosswalk stripes are brighter on purpose; the mesh is on the MAIN layer only, so they never bloom.
 import { BufferAttribute, BufferGeometry } from "three";
-import { KERB_STONE, MARKING } from "../city/palette";
+import { KERB_STONE, MARKING, PORTAL_PAD } from "../city/palette";
 import { DetailClass } from "../city/strip";
 import { hexToLinear } from "../pipeline/shading-model";
 import { aoFactorGround, bakeVertexColour } from "./bake-lighting";
@@ -23,6 +23,7 @@ export const DETAIL_ALBEDO: Readonly<Record<number, string>> = {
   [DetailClass.KERB_FACE]: KERB_ALBEDO,
   [DetailClass.MARKING]: MARKING_ALBEDO,
   [DetailClass.CROSSWALK]: MARKING_ALBEDO,
+  [DetailClass.PORTAL]: PORTAL_PAD,
 };
 
 /** Geometry with `position` (world metres) and one class id per vertex; writes the `color` attribute. */

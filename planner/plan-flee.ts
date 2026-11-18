@@ -1,6 +1,6 @@
 // Flee rule: one step towards the option that is farthest from the threat.
 import { distancesFrom, seedsOf } from "./distances";
-import { canonical } from "./maze-index";
+import { canonical, isPortalIncidence } from "./maze-index";
 import type { Incidence, MazeIndex } from "./maze-index";
 import type { Plan, PlannerError, Position, Result, Traversal } from "./types";
 
@@ -13,6 +13,8 @@ function emptyPlan(): Result<Plan, PlannerError> {
 /** True when `last` is the step by which Wolfy arrived at Junction `junctionId` through `inc`. */
 function isArrival(inc: Incidence, junctionId: number, last: Traversal | null): boolean {
   if (!last || last.corridorId !== inc.corridorId || last.toJunction !== junctionId) return false;
+  // A portal step always runs 0 -> 1, so the arriving Incidence is the one at the arrival Junction.
+  if (isPortalIncidence(inc)) return true;
   const arrivedAtStart = last.toDistance === 0;
   return inc.end === (arrivedAtStart ? "start" : "end");
 }
@@ -48,10 +50,11 @@ export function planFlee(
       if (!best || score(inc.other) > score(best.other)) best = inc;
     }
     if (!best) return emptyPlan();
+    const portal = isPortalIncidence(best);
     const step: Traversal = {
       corridorId: best.corridorId,
-      fromDistance: best.end === "start" ? 0 : best.length,
-      toDistance: best.end === "start" ? best.length : 0,
+      fromDistance: best.end === "start" || portal ? 0 : best.length,
+      toDistance: best.end === "start" || portal ? best.length : 0,
       fromJunction: pos.junctionId,
       toJunction: best.other,
     };

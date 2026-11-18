@@ -28,8 +28,12 @@ export type GroundDiscs = {
   colours: (string | null)[];
   /** Number of actor disc instances; disc `i` is instance `base + i`, spotlight pool `k` is `base + capacity + k`. */
   capacity: number;
-  /** Number of lamp-pool instances at the start of the mesh (instances 0 to `base - 1`). */
+  /** Instances before the actor discs: lamp pools, then portal glows (`lamps + portals`). Actor disc `i` is `base + i`. */
   base: number;
+  /** Lamp-pool instances at indices 0 to `lamps - 1`. */
+  lamps: number;
+  /** Portal-glow instances at indices `lamps` to `base - 1` (characters-feel-world task 8.15). */
+  portals: number;
   /** Per-instance (inner fraction, intensity); inner fraction -1 marks a disc. */
   pool: InstancedBufferAttribute;
 };
@@ -44,7 +48,9 @@ export function patchPoolShader(shader: { vertexShader: string; fragmentShader: 
     .replace(
       "#include <color_fragment>",
       `#include <color_fragment>
-if (vPool.x >= 0.0) {
+if (vPool.x <= -1.5) {
+  diffuseColor.a = vPool.y;
+} else if (vPool.x >= 0.0) {
   float poolR = length(vPoolLocal);
   float poolT = clamp((poolR - vPool.x) / max(1.0 - vPool.x, 1e-4), 0.0, 1.0);
   float poolFade = (1.0 - poolT) * (1.0 - poolT);
@@ -53,9 +59,14 @@ if (vPool.x >= 0.0) {
     );
 }
 
-/** `lampCount` lamp-pool instances are reserved at the lowest indices (filled by `createLampPools`). */
-export function createGroundDiscs(capacity: number, lampCount = 0): GroundDiscs {
-  const base = Math.max(lampCount, 0);
+/**
+ * `lampCount` lamp-pool instances are reserved at the lowest indices (filled by `createLampPools`), then
+ * `portalCount` portal glows (filled by `createPortalGlows`), then the actor discs, then the spotlight pools.
+ */
+export function createGroundDiscs(capacity: number, lampCount = 0, portalCount = 0): GroundDiscs {
+  const lamps = Math.max(lampCount, 0);
+  const portals = Math.max(portalCount, 0);
+  const base = lamps + portals;
   const cap = Math.max(capacity, 1);
   const total = base + cap * 2;
   const geometry = new CircleGeometry(1, DISC_SEGMENTS);
@@ -81,13 +92,19 @@ export function createGroundDiscs(capacity: number, lampCount = 0): GroundDiscs 
     M.makeScale(0, 0, 0);
     mesh.setMatrixAt(i, M);
     mesh.setColorAt(i, C.set("#ffffff"));
-    pool.setXY(i, i >= base && i < base + cap ? -1 : 0, 0);
+    pool.setXY(i, i >= base && i < base + cap ? -1 : i >= lamps && i < base ? -2 : 0, 0);
   }
-  return { mesh, colours, capacity: cap, base, pool };
+  return { mesh, colours, capacity: cap, base, lamps, portals, pool };
 }
 
 function place(discs: GroundDiscs, slot: number, x: number, z: number, diameter: number, colour: string): void {
-  const index = discs.base + slot;
+  placeInstance(discs, discs.base + slot, x, z, diameter, colour);
+}
+
+/** Places raw instance `index` (any range) flat at (x, z). */
+export function placeInstance(
+  discs: GroundDiscs, index: number, x: number, z: number, diameter: number, colour: string,
+): void {
   const r = diameter / 2;
   P.set(x, DISC_Y, z);
   S.set(r, r, 1);

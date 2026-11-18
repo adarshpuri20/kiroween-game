@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import type { Maze } from "../maze/types";
 import { buildMazeFromFile, readPresetText } from "../maze/node";
-import { buildMazeIndex } from "../planner/maze-index";
+import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../planner/maze-index";
 import type { MazeIndex } from "../planner/maze-index";
 import { buildJunctionLabels } from "../planner/labels-build";
 import type { NamedWay } from "../planner/labels-build";
@@ -37,7 +37,7 @@ export function makeLoadedPreset(maze: Maze, ways: readonly NamedWay[]): LoadedP
   return {
     id: maze.neighbourhoodId,
     maze,
-    index: buildMazeIndex(maze),
+    index: buildMazeIndex(maze, { portals: PORTALS_IN_GAME_PLANS }), // 8.11 flips the flag
     labels: buildJunctionLabels(maze, ways),
     streetNames: [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
   };

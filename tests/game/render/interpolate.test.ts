@@ -57,7 +57,9 @@ describe("Property 6: shared interpolated position (2D half)", () => {
           const cur = { ...moved(id, which), resetEpoch: reset ? 1 : 0 };
           const a = positionToXY(index, posOf(prev, which));
           const b = positionToXY(index, posOf(cur, which));
-          const t = reset ? 1 : Math.min(1, Math.max(0, alpha));
+          // A reset or a per-tick jump over 20 m (a wrap, task 8.16) shows the current position at once.
+          const snap = reset || Math.hypot(b.x - a.x, b.y - a.y) > 20;
+          const t = snap ? 1 : Math.min(1, Math.max(0, alpha));
           const p = interpolatedXY(index, prev, cur, which, alpha);
           expect(p.x).toBeCloseTo(a.x + (b.x - a.x) * t, 9);
           expect(p.y).toBeCloseTo(a.y + (b.y - a.y) * t, 9);

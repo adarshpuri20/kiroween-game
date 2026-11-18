@@ -10,6 +10,7 @@ export const CLASS_NAMES = [
   "asphalt",
   "laneMarking",
   "crosswalk",
+  "portal",
   "kerb",
   "sidewalk",
   "wall",

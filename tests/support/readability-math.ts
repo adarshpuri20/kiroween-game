@@ -86,9 +86,15 @@ export function meanLuminanceOf(lum: Float32Array, pixels: ArrayLike<number>): n
  */
 export function radianceToLuminance(r: Raster): Float32Array {
   const out = new Float32Array(r.width * r.height);
+  // Runs of identical colours (sky, flat roofs, clear pixels) are common, so the last result is reused; exact.
+  let lr = NaN, lg = NaN, lb = NaN, last = 0;
   for (let p = 0; p < out.length; p++) {
-    const mapped = acesFilmic([r.colour[p * 3]!, r.colour[p * 3 + 1]!, r.colour[p * 3 + 2]!]);
-    out[p] = relativeLuminance(mapped);
+    const cr = r.colour[p * 3]!, cg = r.colour[p * 3 + 1]!, cb = r.colour[p * 3 + 2]!;
+    if (cr !== lr || cg !== lg || cb !== lb) {
+      last = relativeLuminance(acesFilmic([cr, cg, cb]));
+      lr = cr; lg = cg; lb = cb;
+    }
+    out[p] = last;
   }
   return out;
 }

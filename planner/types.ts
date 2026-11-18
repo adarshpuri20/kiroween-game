@@ -2,6 +2,18 @@
 
 export type Vec = { x: number; y: number };
 
+/** Incidence ids of wrap links start with this; real Corridor ids never do. */
+export const PORTAL_ID_PREFIX = "portal:";
+/** Path_Length of a wrap link in integer millimetres. */
+export const PORTAL_LENGTH_MM = 1000;
+/** A wrap link between two boundary Junctions (same shape as the Maze `Portal`). */
+export type PortalLink = {
+  from: number;
+  to: number;
+  fromSide: "north" | "east" | "south" | "west";
+  toSide: "north" | "east" | "south" | "west";
+};
+
 export type Position =
   | { kind: "junction"; junctionId: number }
   | { kind: "corridor"; corridorId: string; distance: number }; // 0 < distance < length

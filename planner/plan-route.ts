@@ -1,6 +1,6 @@
 // Shortest route between two Positions, with deterministic tie-breaking.
 import { distancesFrom, seedsOf } from "./distances";
-import { canonical } from "./maze-index";
+import { canonical, isPortalIncidence } from "./maze-index";
 import type { IndexedCorridor, MazeIndex } from "./maze-index";
 import type { Plan, PlannerError, Position, Result, Traversal } from "./types";
 
@@ -83,6 +83,7 @@ export function planRoute(
       if (t.kind === "junction" && j === t.junctionId) return { steps, mm };
       let moved = false;
       for (const inc of index.incident.get(j) ?? []) {
+        const portal = isPortalIncidence(inc);
         const fin = finishCost(inc.corridorId, inc.end);
         if (fin !== undefined && fin === here && t.kind === "corridor") {
           steps.push({
@@ -98,8 +99,8 @@ export function planRoute(
         if (o !== undefined && inc.lengthMm + o === here) {
           steps.push({
             corridorId: inc.corridorId,
-            fromDistance: inc.end === "start" ? 0 : inc.length,
-            toDistance: inc.end === "start" ? inc.length : 0,
+            fromDistance: inc.end === "start" || portal ? 0 : inc.length,
+            toDistance: inc.end === "start" || portal ? inc.length : 0,
             fromJunction: j,
             toJunction: inc.other,
           });

@@ -1,7 +1,7 @@
 import type { ParseError, Result } from "./errors";
 import { ATTRIBUTION, validateSeed } from "./options";
 import { isValidShortName } from "./preset";
-import type { Bbox, Corridor, Junction, Maze, PowerUp, Treat } from "./types";
+import type { Bbox, Corridor, Junction, Maze, Portal, PowerUp, Treat } from "./types";
 
 type Obj = Record<string, unknown>;
 type Fail = ParseError;
@@ -105,11 +105,41 @@ function checkReferences(m: Maze): Fail | null {
   return null;
 }
 
+const SIDES = ["north", "east", "south", "west"];
+const OPPOSITE: Record<string, string> = { north: "south", south: "north", east: "west", west: "east" };
+
+/** Validates the optional `portals` field (Requirement 29). Returns the first failure. */
+function checkPortals(v: unknown, junctionIds: Set<number>): Fail | null {
+  if (v === undefined) return null;
+  if (!Array.isArray(v)) return fail("portals", "must be an array");
+  const used = new Set<number>();
+  for (const [i, p] of v.entries()) {
+    const path = `portals[${i}]`;
+    const shape = checkObj(p, path, [
+      ["from", isInt, "an integer"],
+      ["to", isInt, "an integer"],
+      ["fromSide", (s) => SIDES.includes(s as string), "one of north, east, south, west"],
+      ["toSide", (s) => SIDES.includes(s as string), "one of north, east, south, west"],
+    ]);
+    if (shape) return shape;
+    const q = p as { from: number; to: number; fromSide: string; toSide: string };
+    if (q.from >= q.to) return fail(`${path}.to`, "must be greater than from");
+    if (OPPOSITE[q.fromSide] !== q.toSide) return fail(`${path}.toSide`, `must be opposite of fromSide "${q.fromSide}"`);
+    if (!junctionIds.has(q.from)) return fail(`${path}.from`, `references nonexistent junction ${q.from}`);
+    if (!junctionIds.has(q.to)) return fail(`${path}.to`, `references nonexistent junction ${q.to}`);
+    if (used.has(q.from)) return fail(`${path}.from`, `junction ${q.from} is already in another portal`);
+    if (used.has(q.to)) return fail(`${path}.to`, `junction ${q.to} is already in another portal`);
+    used.add(q.from);
+    used.add(q.to);
+  }
+  return null;
+}
+
 /** Rebuilds the Maze with the canonical key order, copying every nested value. */
 function build(o: Obj): Maze {
   const b = o.bbox as Bbox;
   const org = o.origin as Maze["origin"];
-  return {
+  const maze: Maze = {
     generatorVersion: o.generatorVersion as string,
     attribution: o.attribution as string,
     neighbourhoodId: o.neighbourhoodId as string,
@@ -129,6 +159,15 @@ function build(o: Obj): Maze {
     puppyStart: o.puppyStart as number,
     den: o.den as number,
   };
+  return maze;
+}
+
+/** Copies already-validated portals onto the maze (absent when empty). */
+function withPortals(maze: Maze, portals: Portal[]): Maze {
+  if (portals.length > 0) {
+    maze.portals = portals.map((p) => ({ from: p.from, to: p.to, fromSide: p.fromSide, toSide: p.toSide }));
+  }
+  return maze;
 }
 
 /** Parses Maze JSON text. Never throws; validation order follows Requirement 12. */
@@ -156,5 +195,7 @@ export function parseMaze(text: string): Result<Maze, ParseError> {
   const maze = build(o);
   const refErr = checkReferences(maze);
   if (refErr) return { ok: false, error: refErr };
-  return { ok: true, value: maze };
+  const portalErr = checkPortals(o.portals, new Set(maze.junctions.map((j) => j.id)));
+  if (portalErr) return { ok: false, error: portalErr };
+  return { ok: true, value: withPortals(maze, (o.portals ?? []) as Portal[]) };
 }

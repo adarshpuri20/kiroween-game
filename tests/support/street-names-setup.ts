@@ -9,7 +9,7 @@ import { createPresetSource } from "../../mcp-server/presets";
 import type { LoadedPreset } from "../../mcp-server/presets";
 import { planMove } from "../../mcp-server/tools";
 import type { Maze } from "../../maze/types";
-import { buildMazeIndex } from "../../planner/maze-index";
+import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../../planner/maze-index";
 import type { MazeIndex } from "../../planner/maze-index";
 import { MONSTER_ORDER, PERSONALITY_OF } from "../../planner/monster-types";
 import type { LabelLookup, MonsterName, MonsterPlan, WorldSnapshot } from "../../planner/monster-types";
@@ -46,7 +46,7 @@ function build(): Setup | null {
     entry,
     stageId: resolved.value.stageId,
     maze,
-    index: buildMazeIndex(maze),
+    index: buildMazeIndex(maze, { portals: PORTALS_IN_GAME_PLANS }), // same setting as game/app.ts
     gameLabels: buildStageLabels(maze, entry.loadNamesText?.() ?? ""),
     server,
     junctionIds: maze.junctions.map((j) => j.id).sort((a, b) => a - b),

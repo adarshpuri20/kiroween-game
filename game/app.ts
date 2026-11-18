@@ -3,7 +3,7 @@
 // place that touches the real globals.
 
 import type { LabelLookup } from "../planner";
-import { buildMazeIndex } from "../planner/maze-index";
+import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../planner/maze-index";
 import { buildStageLabels } from "./stage-labels";
 import { badgeView } from "./agents/badge-model";
 import { createCoordinator, type Coordinator } from "./agents/coordinator";
@@ -175,7 +175,7 @@ export function createApp(deps: AppDeps): App | null {
 
     const maze = built.value;
     const labels = buildStageLabels(maze, safeNamesText(entry));
-    const index = buildMazeIndex(maze);
+    const index = buildMazeIndex(maze, { portals: PORTALS_IN_GAME_PLANS }); // 8.11 flips the flag
     const ctx: SimContext = { maze, index, config: DEFAULT_CONFIG };
     const stageId = resolved.value.stageId;
     const options: RendererOptions = { maze, index, config: DEFAULT_CONFIG, stageName: entry.displayName, reduceMotion: reduceMotion.get };

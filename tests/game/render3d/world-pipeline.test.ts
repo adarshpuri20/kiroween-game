@@ -127,7 +127,8 @@ describe("lights", () => {
 describe("pools and blobs", () => {
   it("the scene holds the lamp pools and nine contact blobs", () => {
     expect(h.scene.getObjectByName("lampPools")).toBeUndefined();
-    expect(h.discs.base).toBe(h.data.lamps.length);
+    expect(h.discs.lamps).toBe(h.data.lamps.length);
+    expect(h.discs.base).toBe(h.data.lamps.length + h.data.portalEnds.length);
     expect(h.scene.getObjectByName("contactBlobs")).toBe(h.blobs.mesh);
     expect(h.blobs.mesh.count).toBe(9);
   });

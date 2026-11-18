@@ -24,7 +24,8 @@ export function createServer(deps: ToolDeps = { presets: createPresetSource() })
   server.registerTool(
     "plan_move",
     {
-      description: "Plan one monster's route from a world snapshot. Same planner as the game.",
+      description:
+        "Plan one monster's route from a world snapshot. Same planner as the game. A step may use a map-edge wrap link; its corridorId then starts with 'portal:'.",
       inputSchema: planMoveInput,
     },
     (args) => planMove(args, deps),
@@ -32,7 +33,8 @@ export function createServer(deps: ToolDeps = { presets: createPresetSource() })
   server.registerTool(
     "describe_maze",
     {
-      description: "Junction count, corridor count and street names of a cached neighbourhood.",
+      description:
+        "Junction count, corridor count and street names of a cached neighbourhood, plus its map-edge wrap links (portals, portalLinks) and generatorVersion.",
       inputSchema: describeMazeInput,
     },
     (args) => describeMaze(args, deps),

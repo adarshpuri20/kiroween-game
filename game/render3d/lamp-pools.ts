@@ -37,7 +37,7 @@ const POOL_Y = 0.12;
 
 /** Writes one pool per lamp into instances 0 to `lamps.length - 1` of the merged mesh (`discs.base` must match). */
 export function createLampPools(discs: GroundDiscs, lamps: readonly Vec3[]): void {
-  const n = Math.min(lamps.length, discs.base);
+  const n = Math.min(lamps.length, discs.lamps);
   for (let i = 0; i < n; i++) {
     const lamp = lamps[i]!;
     P.set(lamp.x, POOL_Y, lamp.z);
@@ -53,7 +53,7 @@ export function createLampPools(discs: GroundDiscs, lamps: readonly Vec3[]): voi
 
 /** Writes this tick's intensity into aPool.y of the lamp instances. No allocation. */
 export function updateLampPools(discs: GroundDiscs, tick: number, seed: number, reduceMotion: boolean): void {
-  for (let i = 0; i < discs.base; i++) {
+  for (let i = 0; i < discs.lamps; i++) {
     discs.pool.setXY(i, 0, poolIntensity(tick, i, seed, reduceMotion) * POOL_ALPHA_SCALE);
   }
   discs.pool.needsUpdate = true;

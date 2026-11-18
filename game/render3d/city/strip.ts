@@ -13,7 +13,7 @@ export type Pt = { x: number; z: number };
 export type V3 = readonly [number, number, number];
 
 /** Class of a street detail vertex; `bake-detail.ts` maps it to an albedo. */
-export const DetailClass = { KERB_TOP: 0, KERB_FACE: 1, MARKING: 2, CROSSWALK: 3 } as const;
+export const DetailClass = { KERB_TOP: 0, KERB_FACE: 1, MARKING: 2, CROSSWALK: 3, PORTAL: 4 } as const;
 export type DetailClassId = (typeof DetailClass)[keyof typeof DetailClass];
 
 /** Growing buffers: positions, triangle indices and one class id per vertex. */

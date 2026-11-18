@@ -56,6 +56,19 @@
     "7.7 Write property test for crosswalks clear of bones (P1)": {
       "status": "passed",
       "lastRunTimestamp": 1794990892477
+    },
+    "8.3 Write property test for portal detection and pairing (R1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795001083288
+    },
+    "8.4 Write property test for boundary stubs surviving dead-end removal (R1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795001423042
+    },
+    "8.6 Write property test for the portals round trip (R3)": {
+      "status": "failed",
+      "failingExample": "Mutation kind \"nonArray\" with portals = \"x\" (a string), on a generated synthetic maze (seed 0). parseMaze throws TypeError \"portals.map is not a function\" instead of returning ParseError field \"portals\". fast-check seed 509413820, path 15:0:0:...",
+      "lastRunTimestamp": 1795002223469
     }
   },
   "executionHistory": {
@@ -1254,6 +1267,41 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483558
+      },
+      {
+        "executionId": "c1eb897d-2da7-40e6-95c3-dc55c68359ef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794993166164
+      },
+      {
+        "executionId": "c1eb897d-2da7-40e6-95c3-dc55c68359ef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794993827014
+      },
+      {
+        "executionId": "c1eb897d-2da7-40e6-95c3-dc55c68359ef",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794994071736
+      },
+      {
+        "executionId": "2ec10463-9a7a-4c60-9ff5-3ec0fd506ca3",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794994299950
+      },
+      {
+        "executionId": "2ec10463-9a7a-4c60-9ff5-3ec0fd506ca3",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794995037569
+      },
+      {
+        "executionId": "ab617f4b-d6db-42fe-b9a6-6fe80d3ca5e1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794995640295
+      },
+      {
+        "executionId": "572920a0-988a-441d-adfa-112b37c11b29",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794997056230
       }
     ],
     "8.2 Portal pairing and test fixtures (R1)": [
@@ -1261,6 +1309,31 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483670
+      },
+      {
+        "executionId": "572920a0-988a-441d-adfa-112b37c11b29",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794997286666
+      },
+      {
+        "executionId": "572920a0-988a-441d-adfa-112b37c11b29",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794997625504
+      },
+      {
+        "executionId": "572920a0-988a-441d-adfa-112b37c11b29",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1794998494905
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795000154331
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795000773885
       }
     ],
     "8.3 Write property test for portal detection and pairing (R1)": [
@@ -1268,6 +1341,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483794
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795001024840
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795001211472
       }
     ],
     "8.4 Write property test for boundary stubs surviving dead-end removal (R1)": [
@@ -1275,6 +1358,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964483961
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795001334544
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795001580902
       }
     ],
     "8.5 Maze type, parser, serialiser and generator version (R1)": [
@@ -1282,6 +1375,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484060
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795001705674
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795001993772
       }
     ],
     "8.6 Write property test for the portals round trip (R3)": [
@@ -1289,6 +1392,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484164
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795002119682
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795002496042
       }
     ],
     "8.7 Write property test for reachability with and without portals (R3)": [
@@ -1296,6 +1409,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484276
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795002634021
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795002834557
       }
     ],
     "8.8 Planner index with portal links (R2)": [
@@ -1303,6 +1426,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484390
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795002999531
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795003231183
       }
     ],
     "8.9 Planner consumers through portals (R2)": [
@@ -1310,6 +1443,31 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484496
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795003378241
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795004009948
+      },
+      {
+        "executionId": "d9fc6128-6956-468d-9c8d-17f5815bd113",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795004154275
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795004414496
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795004742294
       }
     ],
     "8.10 Write property test for portal links as planner edges (R2)": [
@@ -1317,6 +1475,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484614
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795004870342
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795005127030
       }
     ],
     "8.11 Sim movement and catches through a portal (R2)": [
@@ -1324,6 +1492,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484814
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795005252808
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795005528080
       }
     ],
     "8.12 Write property test for atomic portal crossing (R2)": [
@@ -1331,6 +1509,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964484925
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795005661980
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795005972325
       }
     ],
     "8.13 MCP schemas with portal links (R2, backward compatible)": [
@@ -1338,6 +1526,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485023
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795006097374
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795006333725
       }
     ],
     "8.14 Write property test for the MCP view (R2)": [
@@ -1345,6 +1543,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485122
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795006477920
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795006701177
       }
     ],
     "8.15 Portal markers in the renderer (R4)": [
@@ -1352,6 +1560,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485229
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795006862126
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795007529894
       }
     ],
     "8.16 Wrap effect and no smoothing across a wrap (R4)": [
@@ -1359,6 +1577,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485332
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795007672630
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795008357941
       }
     ],
     "8.17 Write property test for wrap detection and effects (R4)": [
@@ -1366,6 +1594,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485449
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795008567887
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795008801582
       }
     ],
     "8.18 Write property test for no interpolation across a wrap (R4)": [
@@ -1373,6 +1611,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485557
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795008938636
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795009114861
       }
     ],
     "8.19 Gameplay balance measurement and portal coverage (R3)": [
@@ -1380,6 +1628,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485665
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795009271622
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795009901410
       }
     ],
     "8.20 R group budget gate and browser gate (R)": [
@@ -1387,6 +1645,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485790
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795010052362
+      },
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795010314809
       }
     ],
     "5.7 W group budget gate, final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)": [
@@ -1442,6 +1710,13 @@
         "executionId": "3ed21505-e681-468e-ae9b-8a17f7b08af4",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794992167118
+      }
+    ],
+    "8. Group R: Edge wrap portals (order: maze-core, planner, sim, MCP, render, tests, gate)": [
+      {
+        "executionId": "42287783-62f2-48e5-b001-97e044817b44",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795010314983
       }
     ]
   }

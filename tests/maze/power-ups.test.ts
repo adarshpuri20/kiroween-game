@@ -32,6 +32,12 @@ describe('placePowerUps', () => {
     expect(placePowerUps(line, 1, 7, 2)).toEqual([{ junctionId: 2 }, { junctionId: 4 }]);
   });
 
+  it('skips extraExclude junctions (portal ends) and behaves as before without it', () => {
+    expect(placePowerUps(line, 1, 7, 1, new Set([4]))).toEqual([{ junctionId: 3 }]);
+    expect(placePowerUps(line, 1, 7, 1, new Set())).toEqual(placePowerUps(line, 1, 7, 1));
+    expect(placePowerUps(line, 1, 7, 10, new Set([2, 3])).map((p) => p.junctionId)).toEqual([4, 5, 6]);
+  });
+
   it('never picks Puppy_Start or Den, and stops when candidates run out', () => {
     const r = placePowerUps(line, 1, 7, 10);
     expect(r.map((p) => p.junctionId)).toEqual([2, 3, 4, 5, 6]);

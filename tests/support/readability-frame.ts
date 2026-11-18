@@ -22,7 +22,7 @@ import { KEY_DIR } from "../../game/render3d/lighting";
 import { POOL_PEAK_ALPHA } from "../../game/render3d/ground-discs";
 import { hexToLinear, lambertRadiance, NORMAL_SOUTH, WALL_SHADE_SOUTH } from "../../game/render3d/pipeline/shading-model";
 import type { QualityTier } from "../../game/render3d/quality/tier-selector";
-import { applyView, buildScene, updateScene, type SceneHandle } from "../../game/render3d/scene";
+import { applyView, buildScene, disposeScene, updateScene, type SceneHandle } from "../../game/render3d/scene";
 import { buildMazeIndex } from "../../planner/maze-index";
 import { MONSTER_ORDER } from "../../planner/monster-types";
 import type { Maze } from "../../maze/types";
@@ -52,6 +52,10 @@ export type Frame = {
   handle: SceneHandle;
   cells: Record<ActorName, Cell>;
   base: Float32Array | null;
+  /** Contact blob placements of this frame, copied from the (shared) scene at build time. */
+  sources: Source[];
+  /** Ground rings per Actor id, filled by measureActor. */
+  rings?: Map<PixelId, ReturnType<typeof groundRing>>;
 };
 
 const mat = new Matrix4();
@@ -79,14 +83,24 @@ function perVertexLit(attr: ArrayLike<number>, emissive?: Vec3t, wall = false): 
   return out;
 }
 
+const meshColours = new WeakMap<Mesh, Map<string, ArrayLike<number>>>();
+
 function drawLitMesh(raster: Raster, cam: Camera, mesh: Mesh, id: PixelId, unlit = false, bias = 0, wall = false): void {
   const geo = mesh.geometry;
-  const { attr, flat } = colourOf(geo, mesh);
-  const e = (mesh.material as MeshLambertMaterial).emissive;
-  const emissive: Vec3t = e ? [e.r, e.g, e.b] : [0, 0, 0];
-  const colours = attr
-    ? (unlit ? attr : perVertexLit(attr, emissive, wall))
-    : unlit ? [flat.r, flat.g, flat.b] : lit([flat.r, flat.g, flat.b], emissive, wall);
+  // Vertex colours, material colour and emissive never change between frames of one scene: light them once per mesh.
+  const cacheKey = `${unlit}|${wall}`;
+  let perMesh = meshColours.get(mesh);
+  if (!perMesh) meshColours.set(mesh, (perMesh = new Map()));
+  let colours = perMesh.get(cacheKey);
+  if (!colours) {
+    const { attr, flat } = colourOf(geo, mesh);
+    const e = (mesh.material as MeshLambertMaterial).emissive;
+    const emissive: Vec3t = e ? [e.r, e.g, e.b] : [0, 0, 0];
+    colours = attr
+      ? (unlit ? attr : perVertexLit(attr, emissive, wall))
+      : unlit ? [flat.r, flat.g, flat.b] : lit([flat.r, flat.g, flat.b], emissive, wall);
+    perMesh.set(cacheKey, colours);
+  }
   const pos = geo.getAttribute("position").array;
   const idx = geo.getIndex()?.array ?? null;
   const instanced = (mesh as InstancedMesh).isInstancedMesh === true;
@@ -174,10 +188,40 @@ function stateFor(maze: Maze, cells: Record<ActorName, Cell>): GameState {
   };
 }
 
+// buildScene costs ~0.75 s for the Gaslamp Stage and everything in it except the Actors is the same for every
+// frame of one (maze, city), so the handle is built once and only `updateScene` moves the Actors per frame.
+// A frame reads the handle only inside buildFrame (the contact sources are copied into the Frame), so sharing is safe.
+const SYNTHETIC = {};
+const sceneCache = new WeakMap<Maze, WeakMap<object, SceneHandle>>();
+
+/** Disposes and forgets every cached scene (for tests that need a cold build). */
+export function resetFrameScenes(maze: Maze): void {
+  const byCity = sceneCache.get(maze);
+  if (!byCity) return;
+  sceneCache.delete(maze);
+  // WeakMaps cannot be iterated; the keys are the ones sceneFor stored, tracked in `cachedHandles`.
+  for (const h of cachedHandles.get(maze) ?? []) disposeScene(h);
+  cachedHandles.delete(maze);
+}
+const cachedHandles = new WeakMap<Maze, SceneHandle[]>();
+
+function sceneFor(maze: Maze, city: CityInput | undefined): SceneHandle {
+  let byCity = sceneCache.get(maze);
+  if (!byCity) sceneCache.set(maze, (byCity = new WeakMap()));
+  const key: object = city ?? SYNTHETIC;
+  let handle = byCity.get(key);
+  if (!handle) {
+    // Synthetic blocks unless the caller passes a city (the real-footprint Greyscale_Test, task 17.3).
+    handle = buildScene(maze, city ?? syntheticCity(maze));
+    byCity.set(key, handle);
+    cachedHandles.set(maze, [...(cachedHandles.get(maze) ?? []), handle]);
+  }
+  return handle;
+}
+
 /** Builds and rasterises the Gaslamp (or any) Maze at `size` with the Actors on `cells`. */
 export function buildFrame(maze: Maze, size: CanvasSize, cells: Record<ActorName, Cell>, city?: CityInput): Frame {
-  // Synthetic blocks unless the caller passes a city (the real-footprint Greyscale_Test, task 17.3).
-  const handle = buildScene(maze, city ?? syntheticCity(maze));
+  const handle = sceneFor(maze, city);
   const pose = fitCameraToPoints(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG);
   applyView(handle, pose, size);
   const state = stateFor(maze, cells);
@@ -194,7 +238,7 @@ export function buildFrame(maze: Maze, size: CanvasSize, cells: Record<ActorName
   drawLitMesh(raster, camera, handle.props.treats.mesh, ID.PICKUP);
   drawLitMesh(raster, camera, handle.props.powerUps.mesh, ID.PICKUP);
   drawPools(raster, camera, handle);
-  return { raster, camera, pose, size, handle, cells, base: null };
+  return { raster, camera, pose, size, handle, cells, base: null, sources: contactSources(handle) };
 }
 
 type Source = { x: number; z: number; radius: number };
@@ -219,7 +263,7 @@ export function frameLuminance(frame: Frame, tier: QualityTier): Float32Array {
   frame.base ??= radianceToLuminance(frame.raster);
   const lum = Float32Array.from(frame.base);
   const { raster, camera, size, pose } = frame;
-  for (const s of contactSources(frame.handle)) {
+  for (const s of frame.sources) {
     const a = projectToCanvas(pose, size, { x: s.x, y: 0, z: s.z });
     const b = projectToCanvas(pose, size, { x: s.x + 1, y: 0, z: s.z });
     const c = projectToCanvas(pose, size, { x: s.x, y: 0, z: s.z + 1 });
@@ -248,7 +292,10 @@ export type ActorMeasure = { actorMean: number; ringMean: number; ratio: number;
 /** Mean Actor luminance, mean Ground_Ring luminance and their Luminance_Ratio for one Actor at one tier. */
 export function measureActor(frame: Frame, tier: QualityTier, name: ActorName, lum = frameLuminance(frame, tier)): ActorMeasure {
   const id = ACTOR_IDS[name];
-  const ring = groundRing(frame.raster, id);
+  // The ring depends on the id buffer only, not on the tier: compute it once per frame and Actor.
+  const rings = (frame.rings ??= new Map());
+  let ring = rings.get(id);
+  if (!ring) rings.set(id, (ring = groundRing(frame.raster, id)));
   const actorMean = meanLuminanceOfId(lum, frame.raster, id);
   const ringMean = meanLuminanceOf(lum, ring.pixels);
   return { actorMean, ringMean, ratio: luminanceRatio(actorMean, ringMean), ringPixels: ring.pixels.length, actorPixels: ring.actorPixels };

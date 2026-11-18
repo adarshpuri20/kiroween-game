@@ -48,3 +48,6 @@ inclusion: always
 
 ## Shape language (Forest, 2026-11-17 19:20)
 Readability comes from lean, clearly different silhouettes, not from size or width (League of Legends style). Each character has its own height and build (Forest, 2026-11-17 21:54). Every character must be recognisable as a solid black outline at gameplay zoom: Woody round, Wolfy a hunched triangle wedge with ears and claws, Drac a tall thin spike flaring at the cape hem, Mummie a stiff lean column with trailing wraps, Franky a square blocky brute. Each keeps one signature feature that survives at small size. Never widen a character just to make it bigger on screen.
+
+## Painterly-neon theme (Forest, 2026-11-18 01:44)
+The game's look is soft hand-painted anime illustration crossed with cyberpunk neon, emo dark: watercolour-soft shading and warm painterly textures, magenta and cyan rim light and faint glowing circuit lines, deep night blues and violets, clean dark outlines and bold shapes. Apply it to the faces, the map palette, the start screen, the moon and stars, the castle and the surroundings. Describe the qualities in prompts and docs; never name a studio or a film, and keep every design original. Readability rules (FC1-FC5, F4) still win over decoration.

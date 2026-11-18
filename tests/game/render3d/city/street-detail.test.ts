@@ -28,7 +28,8 @@ function tJunction(westLength: number): CorridorLike[] {
 describe("street detail", () => {
   it("builds every class on a junction: kerb tops, kerb faces, dashes and crosswalks", () => {
     const g = buildStreets(tJunction(100));
-    for (const id of Object.values(DetailClass)) expect(count(g.detail.classes, id), `class ${id}`).toBeGreaterThan(0);
+    // PORTAL needs a portal end (tests/game/render3d/portal-markers.test.ts).
+    for (const id of Object.values(DetailClass).filter((c) => c !== DetailClass.PORTAL)) expect(count(g.detail.classes, id), `class ${id}`).toBeGreaterThan(0);
     expect(g.detail.classes.length).toBe(g.detail.positions.length / 3);
     for (const i of g.detail.indices) expect(i).toBeLessThan(g.detail.classes.length);
   });

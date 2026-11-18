@@ -157,3 +157,24 @@ Context: the 3.23 first pass left monster-vs-monster side IoU at 0.46-0.65 becau
 - Monster heights are unfrozen (each character gets its own height).
 - Build (body type) may differ too: footprints may change per character, including a modest widening where the build calls for it (Franky's brute shoulders), as long as every form stays under ACTOR_FOOTPRINT_CAP_M (28 m), the 1.4x factor and camera stay, and the draw-call and triangle caps hold. The "do not widen" note from 19:20 is about not making everyone big and wide for screen area; it does not forbid a broad build for one character.
 - Targets for the 3.23 second pass: monster-vs-monster side IoU <= 0.50, Woody pairs <= 0.35, north/south <= 0.8, FC5 >= 3.0.
+
+## Forest's direction (2026-11-18 01:23): big, clean monster faces from image art
+Verbatim: "The face of these mosnter is the striking feature, make sure faces as bigger than then body itself and clean drawn likely drawn using Ai tools similar to a world modal tool not just code, captured the faces and loaded directly, what do you think?"
+Follow-up answers (01:30): art source: "can we ask kiro to connect through MCP to HuggingFace, which one can use for free ? otherwise you can generate those using mcp hugging face and weload them for kiro to wire". Timing: right after the edge-wrap group R, before H (castle) and W (world).
+
+What this means (group F, "Faces", inserted between R and H):
+- Big-head proportions: each monster's head (and Woody's) is larger than its body, and the face is the main read at gameplay zoom. Bodies stay lean and keep the shape-language heights and builds.
+- Face art is a set of 2D images generated with an open-licence model through the Hugging Face MCP server (preferred: FLUX.1-schnell, Apache-2.0, outputs usable in the project), front-facing, one consistent style, clean bold shapes and high contrast so they read at 40-80 px, transparent background. Original designs only: no existing characters, studios or franchises. Prompts, model id and licence are recorded in docs/ (asset provenance) and credited in the README.
+- Wiring: one face atlas texture on camera-facing head quads (about +1 draw call; High must stay <= 80 calls and 250,000 triangles). Faces turn grey in the death beat like everything else. A plain vector fallback face exists if the atlas fails to load.
+- Readability: FC5 >= 3.0 at every tier, all-pairs silhouette test updated on purpose.
+- Credentials: the Hugging Face token is entered by Forest himself; Claude and Kiro never type or store it.
+
+## Forest's art-direction decision (2026-11-18 01:41 and 01:44): painterly anime x cyberpunk, emo dark
+Verbatim 01:41: "could you also generate some ghibli mixed with cuber punk art style"
+Verbatim 01:44: "yes this later art work accepted ghibli crossed with cyber punk style emo dark, you can also use this theme to generate the map style and the start, moons and castle and other aesthetic for cleaner looks, once limit gets back get the rest of it and then continue this work"
+
+What this means:
+- The accepted style for faces and key art is "painterly + neon": soft hand-painted anime-film illustration (gentle watercolour shading, warm painterly texture) crossed with cyberpunk neon (magenta and cyan rim light, faint glowing circuit lines), on an emo-dark night palette, with clean dark outlines and bold readable shapes. Prompts and docs describe these qualities and never name a studio or a film; every design is original.
+- Accepted faces (FLUX.1-schnell, seeds 1801-1803): Wolfy, Drac, Mummie in assets-src/faces/*_neo.png. Still to generate when the free Hugging Face GPU quota resets: Franky and Woody (prompts in docs/assets/face-prompts_2026.11.18.0140.md, seeds 1804-1805). The flat-vector set stays in assets-src/faces/flat-alternates/ as a fallback only.
+- The same theme drives the rest of the look: the map (asphalt, buildings, street light colours), the start screen, the moon and stars, the castle, and the surroundings. Image art from the same model may be used for 2D layers (start-screen key art, moon disc, castle card or backdrop, sky); 3D geometry keeps its budgets and takes its palette from this theme. Clarity over complexity still rules: bones, actors and lanes must stay readable (FC1-FC5, F4).
+- Order: R (in progress) -> F (faces, now with this style) -> H (castle, themed) -> W (world, themed) -> final.

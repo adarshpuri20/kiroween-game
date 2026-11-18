@@ -23,6 +23,7 @@ function shuffled(m: Maze): Maze {
     corridors: [...m.corridors].reverse().map((c) => rev({ ...c })),
     treats: [...m.treats].reverse().map(rev),
     powerUps: [...m.powerUps].reverse().map(rev),
+    ...(m.portals ? { portals: [...m.portals].reverse().map(rev) } : {}),
   });
 }
 

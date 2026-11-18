@@ -1,7 +1,7 @@
 // Dead-end removal, one pass on a snapshot (Requirements 6.1, 6.2, 4.3).
 // Pure: never mutates its input, no randomness, iteration in ascending Junction_ID.
 
-import { junctionDegrees, type Graph } from './graph-types';
+import { junctionDegrees, type GJunction, type Graph } from './graph-types';
 
 export type DeadEndResult = { graph: Graph; changed: boolean };
 
@@ -12,8 +12,14 @@ export type DeadEndResult = { graph: Graph; changed: boolean };
  * Degree-1 and Degree-2 Junctions. The Junction of Degree 3 or more stays.
  * A walk that ends at another Degree-1 Junction (isolated path) is left alone.
  * All decisions use the input snapshot, so processing order does not matter.
+ * Optional `keepStart`: a walk whose Degree-1 start satisfies it is never removed (boundary
+ * stubs that become wrap portals). Without it the function is exactly the old one.
  */
-export function removeDeadEnds(graph: Graph, deadEndThresholdMetres: number): DeadEndResult {
+export function removeDeadEnds(
+  graph: Graph,
+  deadEndThresholdMetres: number,
+  keepStart?: (start: GJunction) => boolean,
+): DeadEndResult {
   const thresholdMm = Math.round(deadEndThresholdMetres * 1000);
   const degrees = junctionDegrees(graph);
 
@@ -35,6 +41,8 @@ export function removeDeadEnds(graph: Graph, deadEndThresholdMetres: number): De
     .sort((p, q) => p - q);
 
   for (const start of startIds) {
+    // A walk whose start satisfies keepStart is kept whole, whatever its length.
+    if (keepStart !== undefined && keepStart(graph.junctions.get(start)!)) continue;
     const walkCorridors: number[] = [];
     const walkJunctions: number[] = [start];
     const seen = new Set<number>();

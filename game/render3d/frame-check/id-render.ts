@@ -50,6 +50,7 @@ const DETAIL_CLASS: Record<number, ClassName> = {
   [DetailClass.KERB_FACE]: "kerb",
   [DetailClass.MARKING]: "laneMarking",
   [DetailClass.CROSSWALK]: "crosswalk",
+  [DetailClass.PORTAL]: "portal",
 };
 
 function idColumn(count: number, classOfVertex: (i: number) => ClassName): BufferAttribute {
@@ -134,9 +135,9 @@ function writeDiscClasses(discs: GroundDiscs): Float32Array | null {
   const ic = discs.mesh.instanceColor;
   if (!ic) return null;
   const saved = Float32Array.from(ic.array as Float32Array);
-  const { base, capacity } = discs;
+  const { base, capacity, lamps } = discs;
   for (let i = 0; i < discs.mesh.count; i++) {
-    const id = i < base ? CLASS_ID.lampPool : i < base + capacity ? CLASS_ID.actorDisc : SPOTLIGHT_IDS[(i - base - capacity) % SPOTLIGHT_IDS.length]!;
+    const id = i < lamps ? CLASS_ID.lampPool : i < base ? CLASS_ID.portal : i < base + capacity ? CLASS_ID.actorDisc : SPOTLIGHT_IDS[(i - base - capacity) % SPOTLIGHT_IDS.length]!;
     ic.setXYZ(i, id / 255, 0, 0);
   }
   ic.needsUpdate = true;
@@ -145,7 +146,7 @@ function writeDiscClasses(discs: GroundDiscs): Float32Array | null {
 
 /** `pools` ablation: zero the lamp-pool intensities so the alpha test drops them; returns the saved values. */
 function hideLampInstances(discs: GroundDiscs): Float32Array {
-  const saved = new Float32Array(discs.base).map((_, i) => discs.pool.getY(i));
+  const saved = new Float32Array(discs.lamps).map((_, i) => discs.pool.getY(i));
   saved.forEach((_, i) => discs.pool.setY(i, 0));
   discs.pool.needsUpdate = true;
   return saved;
