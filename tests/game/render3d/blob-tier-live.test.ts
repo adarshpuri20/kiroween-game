@@ -34,8 +34,9 @@ const drawnAt = (tier: QualityTier): number[] => {
 };
 
 describe("contact blob scale per tier on the live path (task 12.3)", () => {
-  it("pins the per-tier values: High 1.3, Medium 0.78 (was 1.3), Low 1.3", () => {
-    expect(BLOB_ACTOR_SCALE_BY_TIER).toEqual({ high: 1.3, medium: 0.78, low: 1.3 });
+  // Task 13.4: Medium 0.78 (12.3) -> 1.3 (own-disc mask of 13.1 makes the tighter blob unnecessary; scan passes at 1.3).
+  it("pins the per-tier values: High 1.3, Medium 1.3 (was 0.78 from 12.3 to 13.3), Low 1.3", () => {
+    expect(BLOB_ACTOR_SCALE_BY_TIER).toEqual({ high: 1.3, medium: 1.3, low: 1.3 });
     expect([blobsVisible("high"), blobsVisible("medium"), blobsVisible("low")]).toEqual([false, true, true]);
   });
 
@@ -50,17 +51,17 @@ describe("contact blob scale per tier on the live path (task 12.3)", () => {
     }
   });
 
-  it("Medium actor blobs are 0.6 x the Low ones; High and Low are identical; pumpkin blobs never change", () => {
+  it("Medium actor blobs equal the Low ones (1.3, was 0.6 x Low); High and Low are identical; pumpkin blobs never change", () => {
     const low = drawnAt("low"), high = drawnAt("high"), medium = drawnAt("medium");
     expect(high).toEqual(low);
     const woody = WOODY_FOOTPRINT_M * handle.woody.inner.scale.x;
     expect(low[0]).toBeCloseTo(woody * 1.3, 6);
-    expect(medium[0]).toBeCloseTo(woody * 0.78, 6);
+    expect(medium[0]).toBeCloseTo(woody * 1.3, 6);
     for (let k = 1; k <= 4; k++) {
       const rig = handle.monsters[k - 1]!;
       expect(rig.root.visible).toBe(true);
       expect(low[k]).toBeCloseTo(monsterFootprint(k - 1, "active") * rig.inner.scale.z * 1.3, 6);
-      expect(medium[k]! / low[k]!).toBeCloseTo(0.6, 6);
+      expect(medium[k]! / low[k]!).toBeCloseTo(1, 6);
     }
     for (let i = 5; i < low.length; i++) expect(medium[i]).toBe(low[i]);
   });

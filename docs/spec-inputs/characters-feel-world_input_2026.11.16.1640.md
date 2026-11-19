@@ -188,3 +188,14 @@ At gate F2 the face quads were 1.8x the torso or more in 3D, but at the play cam
 - The play camera and the maze view do not change.
 - Only one or two cards at a time; the nearest monster wins. The card must not cover Woody, the score or the lives.
 - It must respect reduced-motion (fade instead of slide) and add no draw calls to the 3D budget beyond what the HUD layer already uses.
+
+## Forest's direction (2026-11-18 20:48): characters really walk, not slide
+
+Verbatim: "one key note the character hould literally walk not slide or just move the physics of walking is missing"
+
+What this means:
+- Every character visibly walks or runs: legs alternate with the feet planted on the ground while in contact (no foot sliding), knees bend, the step rate follows the ground speed, and the body carries weight (a bob on each step, a small side-to-side shift, hips and shoulders counter-swinging). Starting and stopping ease in and out; a turn shows in the body.
+- Each character keeps its own build and gait (Woody's puppy trot, Wolfy's long loping run, Drac, Mummie and Franky each with a recognisable walk), in line with the shape-language and height/build directions.
+- Reduce motion must not make characters slide: it keeps a calmer walk (smaller swing and bob, no camera or screen motion) instead of none.
+- Found at 20:50: `woody.reduceMotion` had been saved as on in Chrome (not an OS preference), which switched the current walk cycle off entirely. Under the current code, Reduce motion sets all pose fields to 0.
+- Order: after F5 and its follow-up F6, group G (walking) comes before H (castle), because it is how the characters feel in every second of play.

@@ -824,6 +824,63 @@ Re-checks after the fix: the Calibrated_Model at every sample and viewport (Mumm
 
 Per-tier budgets, `npm run build`, `npm run check:bundle`, `npx tsc --noEmit`, `npm test`, `npm run test:perf` alone, and a list of `_to_delete/`. Frame checks stay "pending browser check". Browser gate F4: the orchestrator runs the Medium frame checks on the Portrait_Viewport before group H starts.
 
+## Group F5: gate F4 follow-ups
+
+Requirement 36. Browser gate D-F4 (orchestrator, portrait 1080x1729, GPU Chrome, commit `0ffdb44`): High passed. Medium Mummie improved (1 of 9 samples below 3.0, against 3 of 4), but near-threshold dips follow placements for any monster: Medium Mummie 2.98 (ringP95 0.60), Franky 2.74, Wolfy 2.97 (each 1 of 9); Low Franky 2.90 (1 of 3). Two measurement faults from task 12.3 sit under these numbers, so the order is: fix the measurement, build the scan, decide the blob scale, then gate.
+
+### F5.1 Own-disc exclusion
+
+**Fault.** `contactBlobs` is not in `id-render.ts` `BY_NAME`, so it is drawn as class `other` over its whole circle after the discs. Under the blob, the actor's Own_Disc is no longer `actorDisc`, so `classes.ts` `ringExcluded` does not drop it and it counts in the ring. The FC5 definition says the ring excludes the actor's own disc and pool.
+
+**Options.**
+1. Give the blob an ID class that lets the disc beneath show (a blob shader that discards, or a class value the ring treats as transparent). Cost: a new special case in `id-render.ts`, and the blob then also hides nothing, which is right for the disc but changes how other overlays are read.
+2. Draw the discs into the ID frame after the blobs. Cost: depends on draw order, so another overlay added later breaks it again.
+3. Geometric mask: build an Own_Disc and Own_Pool mask per actor from the disc position and radius (scene to screen, same projection as the ring), and drop ring pixels inside the mask for that actor only. Independent of draw order, and covers a blob or any other overlay on top of the disc.
+
+**Choice: option 3.** It makes the metric match its definition for every overlay and does not hide any real rendered pixel from another actor's ring: the mask is per actor, so Wolfy's disc under Wolfy's mask is dropped for Wolfy and still counts as ring for Mummie. The mask is a pure function (`ownDiscMask(actor)`: centre, radius, pool radius, a point-in-disc test) in the frame-check module, unit tested. The blob class in `id-render.ts` stays `other`, so a blob pixel outside the Own_Disc keeps counting. Threshold 3.0 and the 12 px Chebyshev ring do not change (Requirement 36.2).
+
+### F5.2 `actorsOut` placement
+
+**Fault.** `placeActorsOut` calls the frame update with the same tick, so `stepMotion` keeps the smoothed positions and the monsters stay where play left them. Browser "actorsOut" samples are therefore in-play positions.
+
+**Fix.** After setting the chosen out-of-den spots, reset the motion state of each monster to the spot (snap: set the smoothed position and heading to the target through the existing reset path of `stepMotion`, or advance by a large `dt`), then update the scene once before sampling. Test: on a live `buildScene`, call `run({ actorsOut: true })` and assert that each monster's `root.position` equals the chosen spot within 1 mm. Dev-only code; the sim and gameplay motion are unchanged.
+
+### F5.3 Junction-scan harness
+
+- **Location:** promote `_to_delete/cdp-*.mjs` into `scripts/scan-fc5/` (tidied, each file under 300 lines): `chrome.mjs` (locate and launch Chrome), `cdp.mjs` (a small DevTools Protocol client), `server.mjs` (start and stop the server), `scan.mjs` (placements, report) and `report.mjs` (table and JSON).
+- **Transport:** Node's built-in `WebSocket` and `fetch` against Chrome's remote-debugging port. No new dependency. Node is pinned at a version that has both (the version in `.nvmrc`).
+- **Server:** a locally started Vite preview of `dist/` (the real production bundle; `npm run build` is a precondition and the script says so if `dist/` is missing). The script starts the server on a free port and stops it on exit, including on failure. Documented in the script header and `docs/frame-checks.md`.
+- **Chrome:** read `CHROME_PATH` from the environment (listed in `.env.example`, default empty), then try common install paths for Windows, macOS and Linux. IF none is found, print "skipped: Chrome not found" and exit 0 (Requirement 36.12). Use a throwaway user-data directory under the OS temp folder, removed on exit.
+- **Run:** viewport 1080x1729, DPR 1 (device metrics override), headless. For each tier (High, Medium, Low), for each junction of the Gaslamp maze, for each monster, place the monster at the junction through `__frameCheck.run` and read FC5. Placement is deterministic (junction order by ID).
+- **Output:** a console table of the minimum FC5 per monster per tier with the junction ID of each minimum, and a JSON report written to `scan-output/` (added to `.gitignore`). Exit code 1 when any minimum is below 3.0 (Wolfy below 3.1), 0 otherwise or when skipped.
+- **Script:** `"scan:fc5": "node scripts/scan-fc5/scan.mjs"` in `package.json`. It is not in any Vitest project, so `npm test` is unchanged. Paths use `node:path`; no shell syntax.
+- **Tests:** unit tests for the pure parts (the pass rule, the minimum reduction, Chrome path selection with an injected `exists`, the "skipped" result) under `tests/scripts/`. The browser run itself is not a unit test.
+
+### F5.4 Blob decision procedure
+
+1. After F5.1 and F5.2, run the scan with the Medium Blob_Scale at 1.3.
+2. Run the scan with 0.78.
+3. Report both minimum tables in the task report.
+4. Keep 1.3 if it passes (Requirement 36.15), and set `BLOB_ACTOR_SCALE_BY_TIER.medium` back to 1.3.
+5. If 1.3 does not pass and 0.78 does, keep 0.78 and say so.
+6. If neither passes, find what is bright at the failing placements (the ring class table from the ID frame at each failing junction) and fix it within the caps: darken or tighten the surroundings (a lamp glow radius, a window bloom term, a street glow), never brighten the actor. The 3.0 threshold is never lowered.
+7. High and Low must not get worse than `0ffdb44`; budgets stay at 80 calls and 250,000 triangles at every tier. If the CPU model (`fc5-model.ts`, `fc5-blob.ts`) disagrees with the scan, the scan wins and the model gets a fails-before test.
+
+**Decision (task 13.4): Medium stays at 1.3.** `BLOB_ACTOR_SCALE_BY_TIER` is now High 1.3, Medium 1.3 (was 0.78), Low 1.3. Scan: `npm run scan:fc5 -- --gpu --tier=medium`, GPU Chrome headless, 1080x1729, DPR 1, all 40 junctions per monster. Each cell is min FC5 · junction · actorMean / ringMean / ringP95.
+
+| Monster | Floor | Scale 1.3 (58 s) | Scale 0.78 (60 s) |
+|---|---|---|---|
+| Wolfy | 3.1 | 5.60 · 1041765553 · 0.589 / 0.064 / 0.160 | same as 1.3 |
+| Drac | 3.0 | 5.75 · 49080849 · 0.526 / 0.050 / 0.105 | same as 1.3 |
+| Mummie | 3.0 | 5.25 · 49746189 · 0.632 / 0.080 / 0.596 | same as 1.3 |
+| Franky | 3.0 | 6.26 · 49112936 · 0.631 / 0.059 / 0.163 | 6.25 |
+
+Override check (Mummie, `--limit=5`): scale 3 gave 5.80, scale 0.3 gave 5.76, so the override applies and, with the 13.1 own-disc mask, the blob scale barely moves FC5. The 12.3 gain came from the own disc showing through the blob; the mask now removes it in the measurement. Both scales pass, so step 4 applies. Reports: `scan-output/fc5-scan-blob-medium-1.3.json` and `-0.78.json`. Budgets unchanged (no geometry).
+
+### F5.5 Gate
+
+Per-tier budgets, `npm run build`, `npm run check:bundle`, `npx tsc --noEmit`, `npm test`, `npm run test:perf` alone, `npm run scan:fc5` (report the minimum table) and a list of `_to_delete/`. Frame checks stay "pending browser check". Browser gate F5: the orchestrator reruns the scan and the Medium frame checks on the Portrait_Viewport before group H starts.
+
 ## Group H: castle (carried over, shortened)
 
 All render-only. The sim treats a monster as being at `maze.den` in den form for the whole leap and return; `maze.den` is used directly as the Den_Entry. The Maze type, generator and serialiser are not touched.
@@ -990,6 +1047,7 @@ Groups H, S and W files are the ones named in their sections above.
 | Group S: engine voice cap | 12 |
 | Group S frame checks FC1 to FC5 at every tier | pending browser check |
 | F4 task 12.3: Medium actor blob scale (old then new), High and Low | Medium 1.3 then 0.78 (`BLOB_ACTOR_SCALE_BY_TIER`); High 1.3 (no blobs drawn) and Low 1.3 unchanged |
+| F5 task 13.4: Medium actor blob scale (old then new) | Medium 0.78 then 1.3 (all tiers 1.3). GPU scan, Medium, portrait, 40 junctions, min FC5 at 1.3: Wolfy 5.60, Drac 5.75, Mummie 5.25, Franky 6.26; at 0.78 the same except Franky 6.25. Budgets unchanged: High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023 |
 | F4 task 12.3: FC5 headless Chrome (SwiftShader), actorsOut with the actors placed, Woody / Wolfy / Drac / Mummie / Franky | Medium before: portrait 4.29 / 3.52 / 4.22 / **2.96** / 4.32; 1536x864 4.88 / 3.29 / 4.22 / 3.02 / 4.15; 1920x1080 3.91 (fails ring p95 0.698 > 0.673) / 3.40 / 4.03 / 3.11 / 3.96. Medium after: portrait 4.75 to 5.21 / 4.06 to 4.23 / 5.14 / **3.99 to 4.17** / 5.55 to 5.63; 1536x864 4.97 / 3.75 / 4.74 / 3.74 / 5.11; 1920x1080 4.59 (p95 0.624 < 0.682) / 3.80 / 4.67 / 4.14 / 5.33. Low (unchanged code): portrait 5.56 to 5.73 / 3.54 to 3.57 / 4.35 to 4.40 / 3.59 to 3.60 / 4.32 to 4.38; 1536x864 5.71 / 3.65 / 4.67 / 3.90 / 4.58; 1920x1080 5.28 / 3.52 / 4.37 / 3.87 / 3.93. High (unchanged): portrait 6.42 / 5.42 / 6.85 / 7.32 / 7.02; 1536x864 6.68 / 4.78 / 5.91 / 6.81 / 6.34; 1920x1080 5.63 / 5.33 / 5.60 / 6.91 / 7.12 |
 | F4 task 12.3: Medium Mummie over 34 junctions (headless Chrome, portrait, others at actorsOut) | before: 2.51 to 4.24, 19 of 34 below 3.0; after: lowest 3.63, none below 3.3 |
 | F4 task 12.3: calibrated CPU model, minimum per tier over the three viewports at actorsOut (Woody / Wolfy / Drac / Mummie / Franky) | High 6.90 / 6.17 / 5.29 / 6.41 / 8.01 (unchanged by the fix); Medium before 3.64 / 3.20 / 3.52 / 3.32 / 3.81, after 3.94 / 4.20 / 4.21 / 5.26 / 5.45; Low 4.94 / 3.23 / 3.90 / 3.46 / 3.80 (unchanged). Medium Mummie at the five browser-failing in-play junctions (portrait): before 2.67 to 2.77, after at least 3.3 (asserted). Six rotated Gaslamp spots (`fc5-tiers.test.ts`): at least 3.3 (asserted) |

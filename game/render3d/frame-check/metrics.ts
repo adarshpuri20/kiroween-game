@@ -4,6 +4,7 @@
 
 import { ACTOR_CLASSES, CLASS_ID, ringExcluded } from "./classes";
 import type { ActorClass, ClassName } from "./classes";
+import type { OwnDiscMask } from "./own-disc-mask";
 import {
   BLOOM_CHANNEL_MIN,
   F4_MIN_DETAIL_PIXELS_1080,
@@ -137,6 +138,8 @@ export function measureFrame(
    * a pool disc covers every marking inside 14 m of a lamp (task 10.3, H1).
    */
   detailIds?: ArrayLike<number>,
+  /** Own disc and pool mask per actor (ACTOR_CLASSES order): ring pixels inside an actor's own mask are dropped (task 13.1). */
+  ownMasks?: readonly (OwnDiscMask | null)[],
 ): FrameReport {
   const n = width * height;
   const lum = new Float64Array(n);
@@ -205,7 +208,7 @@ export function measureFrame(
   const share = n > 0 ? lit / n : 0;
   const fc4 = { share, threshold: FC4_MAX_BLOOM_SHARE, litPixels: lit, inconclusive: n === 0, pass: n > 0 && share <= FC4_MAX_BLOOM_SHARE };
 
-  const fc5Actors = ACTOR_CLASSES.map((name) => actorCheck(name, lum, ids, width, height, meanOf(name), countOf(name), raw[CLASS_ID[name]]!));
+  const fc5Actors = ACTOR_CLASSES.map((name, a) => actorCheck(name, lum, ids, width, height, meanOf(name), countOf(name), raw[CLASS_ID[name]]!, ownMasks?.[a] ?? null));
   const fc5 = {
     actors: fc5Actors,
     inconclusive: fc5Actors.some((a) => a.inconclusive),
@@ -254,6 +257,7 @@ function actorCheck(
   actorMean: number,
   actorCount: number,
   visiblePixels: number,
+  mask: OwnDiscMask | null = null,
 ): ActorCheck {
   const empty: ActorCheck = {
     actor: name, pixels: actorCount, visiblePixels, ringPixels: 0, actorMean, ringMean: 0, ringP95: 0, ratio: 0, inconclusive: true, pass: false,
@@ -299,6 +303,7 @@ function actorCheck(
       const i = (y + y0) * w + x + x0;
       const c = ids[i]!;
       if (c < excluded.length && excluded[c]) continue;
+      if (mask?.contains(x + x0 + 0.5, y + y0 + 0.5)) continue;
       values.push(lum[i]!);
       total += lum[i]!;
     }

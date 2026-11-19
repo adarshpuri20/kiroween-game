@@ -537,6 +537,36 @@ Terms used here: **Calibrated_Model** is the CPU FC5 model (`tests/support/fc5-m
 13. THE definition of done for every task of group F4 from task 12.1 on SHALL include `npm run test:perf` run alone, in addition to `npm test`.
 14. THE orchestrator's browser frame check SHALL be the authority for criterion 1, and a CPU model result alone SHALL NOT close the requirement.
 
+### Requirement 36: Gate F4 follow-ups: frame-check correctness and a junction-scan FC5 gate (F5)
+
+**User Story:** As the product owner, I want the FC5 measurement to match its definition and a repeatable scan of every junction, so that a near-threshold dip is found by a script before I play, not by chance in a sample.
+
+Source: browser gate D-F4 (orchestrator, portrait 1080x1729, GPU Chrome, F4 checkpoint commit `0ffdb44`). High passed. Medium Mummie improved (1 of 9 samples below 3.0, against 3 of 4 before). Near-threshold dips remain and follow placements, for any monster: Medium Mummie 2.98 (ringP95 still 0.60), Medium Franky 2.74, Medium Wolfy 2.97 (each 1 of 9 samples), Low Franky 2.90 (1 of 3; F4 did not change Low). Task 12.3 found that each actor's ground disc under its contact blob is classed `other` in the ID render (`contactBlobs` is not in `id-render.ts` `BY_NAME`), so the own disc counts in the ring, and that `run({ actorsOut: true })` does not move the actors (`placeActorsOut` passes the same tick, so `stepMotion` keeps the smoothed positions). Task 12.3 also changed the Medium contact-blob actor scale from 1.3 to 0.78 (`contact-blobs.ts` `BLOB_ACTOR_SCALE_BY_TIER`) and built a headless Chrome harness in `_to_delete/cdp-*.mjs`.
+
+Terms used here: **Own_Disc** is an actor's ground disc, and **Own_Pool** is its spotlight pool (both are in `ringExcluded` in `classes.ts`). **Junction_Scan** is the dev script `npm run scan:fc5`. **Portrait_Viewport** is 1080x1729 at DPR 1 (Requirement 35). **Blob_Scale** is `BLOB_ACTOR_SCALE_BY_TIER`. Values marked "proposal" are for Forest to confirm.
+
+#### Acceptance Criteria
+
+1. THE frame check SHALL exclude each actor's Own_Disc and Own_Pool from that actor's FC5 ring, including the pixels where the actor's contact blob or any other overlay covers the Own_Disc.
+2. THE frame check SHALL keep the FC5 threshold of 3.0 and the ring of 12 px Chebyshev distance unchanged.
+3. THE frame check SHALL count the ground disc and pool of another actor as ring pixels for this actor, as the FC5 definition states.
+4. WHEN `run({ actorsOut: true })` is called, THE frame check SHALL place every monster at its chosen out-of-den spot before sampling.
+5. THE test suite SHALL include a test that shows the sampled monster positions after `run({ actorsOut: true })` equal the chosen out-of-den spots.
+6. THE project SHALL provide a Junction_Scan as a dev script outside the default test suite, run with `npm run scan:fc5`, kept in the repository and not in `_to_delete/`.
+7. THE Junction_Scan SHALL render the real game in headless Chrome at the Portrait_Viewport.
+8. THE Junction_Scan SHALL place every monster at every junction of the Gaslamp maze at the High, Medium and Low tiers.
+9. THE Junction_Scan SHALL report the minimum FC5 per monster per tier together with the placement of each minimum.
+10. THE Junction_Scan SHALL pass when every reported minimum is at least 3.0, and at least 3.1 for Wolfy where that floor applies.
+11. THE Junction_Scan SHALL run on Windows, macOS and Linux and SHALL add no new dependency.
+12. IF Chrome is not installed, THEN THE Junction_Scan SHALL report "skipped" and exit without failing.
+13. THE Junction_Scan SHALL write a JSON report under a gitignored folder and print a console table of the minimums.
+14. THE Medium Blob_Scale SHALL be decided on looks: after the measurement fix, THE Junction_Scan minimums SHALL be reported with a Blob_Scale of 1.3 and with 0.78.
+15. THE Renderer SHALL keep the Medium Blob_Scale at 1.3 unless 0.78 is needed to pass the Junction_Scan.
+16. IF neither Blob_Scale value passes the Junction_Scan, THEN THE Renderer SHALL be changed at the failing placements by darkening or tightening the bright surroundings and SHALL NOT brighten any actor, and the FC5 threshold SHALL stay at 3.0.
+17. WHEN the F5 changes are applied, THE Renderer SHALL keep the High and Low results no worse than at commit `0ffdb44`.
+18. THE Renderer SHALL keep draw calls at or below 80 and triangles at or below 250,000 at every Rendering_Tier.
+19. THE orchestrator's browser frame check SHALL be the authority, and THE Junction_Scan SHALL be the gate tool the orchestrator can rerun.
+
 ## Open Questions
 
 None.

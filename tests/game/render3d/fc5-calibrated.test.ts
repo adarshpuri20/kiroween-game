@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { pickActorJunctions } from "../../../game/render3d/frame-check/actor-spots";
 import { TIER_BOOST, type ActorBoost } from "../../../game/render3d/characters/tier-boost";
 import type { QualityTier } from "../../../game/render3d/quality/tier-selector";
-import { actorLuminance, FC5_MIN_RATIO, frameLuminance, FULL_TERMS, measureFc5, type Fc5Sample } from "../../support/fc5-model";
+import { actorLuminance, FC5_MIN_RATIO, frameLuminance, FULL_TERMS, measureFc5, type Fc5Sample, type Fc5Terms } from "../../support/fc5-model";
 import { bloomAt, bloomField } from "../../support/fc5-bloom";
 import { inWindowCell } from "../../support/fc5-terms";
 import { gaslampAvailable, gaslampMaze } from "../../support/gaslamp";
@@ -39,7 +39,7 @@ const cellOf = (id: number): Cell => {
 };
 
 /** FC5 of `names` with the actors on `ids` (junction ids, woody..franky), at `tiers` and `sizes`. */
-function collect(boostFor: (t: QualityTier) => ActorBoost, ids: readonly number[], sizes = SIZES, tiers = TIERS, names = NAMES): Row[] {
+function collect(boostFor: (t: QualityTier) => ActorBoost, ids: readonly number[], sizes = SIZES, tiers = TIERS, names = NAMES, terms: Fc5Terms = FULL_TERMS): Row[] {
   const maze = gaslampMaze!;
   const city = gaslampCity(maze);
   const cells = Object.fromEntries(NAMES.map((n, a) => [n, cellOf(ids[a]!)])) as Record<ActorName, Cell>;
@@ -50,13 +50,15 @@ function collect(boostFor: (t: QualityTier) => ActorBoost, ids: readonly number[
       const boost = boostFor(tier);
       const ground = frameLuminance(frame, tier), body = actorLuminance(frame, boost);
       for (const name of names) {
-        const s = measureFc5(frame, tier, name, boost, ground, body, true, "calibrated", FULL_TERMS);
+        const s = measureFc5(frame, tier, name, boost, ground, body, true, "calibrated", terms);
         if (s) rows.push({ size: `${size.width}x${size.height}`, tier, name, s });
       }
     }
   }
   return rows;
 }
+/** The measurement of tasks 12.2 and 12.3, before the geometric own-disc mask of task 13.1 (the own disc under a blob counted in the ring). */
+const UNMASKED: Fc5Terms = { ...FULL_TERMS, ownDiscMask: false };
 const preFix = <T>(fn: () => T): T => withBlobScale("medium", PRE_FIX_MEDIUM_BLOB, fn);
 const preBoost = (t: QualityTier): ActorBoost => (t === "medium" ? PRE_FIX_MEDIUM : TIER_BOOST[t]);
 
@@ -69,11 +71,12 @@ const BROWSER_FAILING_MUMMIE = [2808094570, 2808094569, 49112937, 49623171, 4929
 
 describe.skipIf(!gaslampAvailable)("FC5, calibrated CPU model at the browser actorsOut placement", () => {
   const out = pickActorJunctions(gaslampMaze!, 5);
-  const pre = preFix(() => collect(preBoost, out));
+  // `pre` is the frozen record of the browser readings before 12.3, taken with the 12.3 (unmasked) measurement.
+  const pre = preFix(() => collect(preBoost, out, SIZES, TIERS, NAMES, UNMASKED));
   const post = collect((t) => TIER_BOOST[t], out);
   const line = (r: Row): string => `${r.name} ${r.tier} ${r.size}: ${r.s.ratio.toFixed(2)} (actor ${r.s.actorMean.toFixed(3)}, ring ${r.s.ringMean.toFixed(3)}, p95 ${r.s.ringP95.toFixed(3)})`;
-  const failingSpots = (boost: (t: QualityTier) => ActorBoost): Row[] =>
-    BROWSER_FAILING_MUMMIE.flatMap((j) => collect(boost, out.map((id, a) => (a === 3 ? j : id)), [PORTRAIT], ["medium"], ["mummie"]));
+  const failingSpots = (boost: (t: QualityTier) => ActorBoost, terms: Fc5Terms = FULL_TERMS): Row[] =>
+    BROWSER_FAILING_MUMMIE.flatMap((j) => collect(boost, out.map((id, a) => (a === 3 ? j : id)), [PORTRAIT], ["medium"], ["mummie"], terms));
 
   it("samples every actor at every tier at the three viewports, the Portrait_Viewport included", () => {
     console.info(`F4 FC5 CALIBRATED pre-fix | ${pre.map(line).join(" | ")}`);
@@ -86,7 +89,7 @@ describe.skipIf(!gaslampAvailable)("FC5, calibrated CPU model at the browser act
   // Fails before (task 12.3 update): the pre-fix configuration (Medium blob 1.3, boost of e0a170e) must fail where the
   // browser failed. At the in-play placements headless Chrome read 2.51 to 2.88; at actorsOut it read 2.96 to 3.11.
   it("pre-fix configuration: Medium Mummie is below 3.0 at the browser's failing placements and below 3.4 at actorsOut portrait", () => {
-    const spots = preFix(() => failingSpots(preBoost));
+    const spots = preFix(() => failingSpots(preBoost, UNMASKED));
     expect(spots.length).toBe(BROWSER_FAILING_MUMMIE.length);
     for (const r of spots) expect(r.s.ratio, line(r)).toBeLessThan(FC5_MIN_RATIO);
     for (const r of spots) expect(r.s.ringP95, line(r)).toBeGreaterThan(0.5); // the bright patch: the gold disc under the blob
@@ -96,11 +99,30 @@ describe.skipIf(!gaslampAvailable)("FC5, calibrated CPU model at the browser act
     expect(portrait.s.ringP95, line(portrait)).toBeGreaterThan(0.5);
   });
 
-  it("shipped configuration: Medium Mummie at least 3.3 at every viewport and at the browser's failing placements", () => {
+  // Task 13.4: the shipped configuration is Medium blob 1.3 (BLOB_ACTOR_SCALE_BY_TIER, was 0.78 in 12.3) plus the 13.1
+  // own-disc mask. `post` is built with the shipped scale, so it is that configuration. GPU scan at 1.3 passes (Mummie 5.25).
+  it("shipped configuration (Medium blob 1.3 + own-disc mask): Medium Mummie at least 3.3 at every viewport and at the browser's failing placements", () => {
     const m = post.filter((r) => r.tier === "medium" && r.name === "mummie");
     expect(m.length).toBe(3);
     for (const r of m) expect(r.s.ratio, line(r)).toBeGreaterThanOrEqual(3.3);
     for (const r of failingSpots((t) => TIER_BOOST[t])) expect(r.s.ratio, line(r)).toBeGreaterThanOrEqual(3.3);
+  });
+
+  // Task 13.1: the geometric own-disc mask. Shipped Medium blob (1.3 since 13.4; 0.78 when 13.1 was written), shipped boost; unmasked = the 12.3 measurement.
+  it("13.1: the own-disc mask never lowers a ratio, leaves High alone, and the Medium/Low minimums are recorded", () => {
+    const unmasked = collect((t) => TIER_BOOST[t], out, SIZES, TIERS, NAMES, UNMASKED);
+    const min = (rows: Row[], tier: QualityTier, name: ActorName): number =>
+      Math.min(...rows.filter((r) => r.tier === tier && r.name === name).map((r) => r.s.ratio));
+    const table = (["medium", "low"] as const).flatMap((tier) => (["mummie", "franky", "wolfy"] as const)
+      .map((n) => `${n} ${tier}: ${min(unmasked, tier, n).toFixed(3)} -> ${min(post, tier, n).toFixed(3)}`));
+    console.info(`13.1 FC5 MIN old (unmasked) -> new (masked) | ${table.join(" | ")}`);
+    expect(unmasked.length).toBe(post.length);
+    post.forEach((r, i) => {
+      const old = unmasked[i]!;
+      expect(r.name + r.tier + r.size).toBe(old.name + old.tier + old.size);
+      if (r.tier === "high") expect(r.s.ratio).toBe(old.s.ratio); // no blobs at High: the class rule already drops the own disc
+      expect(r.s.ratio, line(r)).toBeGreaterThanOrEqual(old.s.ratio - 1e-9);
+    });
   });
 
   /**
@@ -117,9 +139,11 @@ describe.skipIf(!gaslampAvailable)("FC5, calibrated CPU model at the browser act
     expect(bad).toEqual([]);
   });
 
-  it("High and Low are unchanged by the fix: same CPU values as the pre-fix configuration", () => {
+  it("High and Low are unchanged by the 12.3 fix: same CPU values as the pre-fix configuration (Low measured unmasked, as in 12.3; the 13.1 mask moves Low on purpose)", () => {
     const pick = (rows: Row[]) => rows.filter((r) => r.tier !== "medium").map((r) => r.s.ratio);
-    expect(pick(post)).toEqual(pick(pre));
+    const postUnmasked = collect((t) => TIER_BOOST[t], out, SIZES, TIERS, NAMES, UNMASKED);
+    expect(pick(postUnmasked)).toEqual(pick(pre));
+    expect(post.filter((r) => r.tier === "high").map((r) => r.s.ratio)).toEqual(pre.filter((r) => r.tier === "high").map((r) => r.s.ratio));
   });
 
   it("is deterministic: the same placement gives the same values", () => {

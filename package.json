@@ -20,6 +20,7 @@
     "dev": "vite --config game/vite.config.ts",
     "build": "vite build --config game/vite.config.ts",
     "check:bundle": "tsx scripts/check-bundle.ts",
+    "scan:fc5": "tsx scripts/scan-fc5/scan.ts",
     "mcp": "tsx mcp-server/stdio.ts",
     "mcp:http": "tsx mcp-server/http.ts"
   },

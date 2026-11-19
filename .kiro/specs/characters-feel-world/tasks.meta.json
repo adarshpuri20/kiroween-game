@@ -2011,6 +2011,73 @@
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795058238567
       }
+    ],
+    "13.1 Frame check: exclude each actor's own disc and pool from its ring even under its contact blob (F5.1)": [
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795058624317
+      },
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795059190354
+      }
+    ],
+    "13.2 Frame check: actorsOut really places the actors before sampling (F5.2)": [
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795059361978
+      },
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795059636937
+      }
+    ],
+    "13.3 Junction-scan FC5 gate: `npm run scan:fc5` (F5.3)": [
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795059814779
+      },
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795061508939
+      }
+    ],
+    "13.4 Decide the Medium contact-blob scale on looks (1.3 vs 0.78) with the fixed measurement; fix remaining dips if any (F5.4)": [
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795061680398
+      },
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795062501441
+      }
+    ],
+    "13.5 F5 gate (F5.5)": [
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795062671143
+      },
+      {
+        "executionId": "d808e4d1-f556-43d2-a350-d3750145987e",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795063860150
+      }
+    ],
+    "13. Group F5: Gate F4 follow-ups (starts after gate D-F4)": [
+      {
+        "executionId": "d808e4d1-f556-43d2-a350-d3750145987e",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795063860561
+      }
     ]
   }
 }

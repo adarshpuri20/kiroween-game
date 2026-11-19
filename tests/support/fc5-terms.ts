@@ -17,6 +17,7 @@ import { gradeColour } from "../../game/render3d/pipeline/grade";
 import { acesFilmic, hexToLinear, lambertRadiance, linearToSrgb, srgbToLinear } from "../../game/render3d/pipeline/shading-model";
 import type { QualityTier } from "../../game/render3d/quality/tier-selector";
 import { DISC_Y, POOL_PEAK_ALPHA } from "../../game/render3d/ground-discs";
+import { POOL_ALPHA_CUT as OWN_POOL_ALPHA_CUT } from "../../game/render3d/frame-check/own-disc-mask";
 import { VIGNETTE_COLOUR, VIGNETTE_MAX_ALPHA, VIGNETTE_START } from "../../game/render3d/vignette";
 import { WINDOW_LIT_RGB } from "../../game/render3d/window-texture";
 import { relativeLuminance, type Vec3 } from "../../game/render3d/visibility";
@@ -36,7 +37,7 @@ export const TIER_TERMS: Readonly<Record<QualityTier, TierTerms>> = {
 const WINDOW_DARK: Vec3 = hexToLinear("#1a1030");
 const LIT: Vec3 = [WINDOW_LIT_RGB[0], WINDOW_LIT_RGB[1], WINDOW_LIT_RGB[2]];
 /** Pool alpha below this is dropped by the ID frame's alpha test (id-render.ts `idDiscMaterial`). */
-const POOL_ALPHA_CUT = 0.01;
+const POOL_ALPHA_CUT = OWN_POOL_ALPHA_CUT;
 
 export type WallLayer = {
   /** 0 not a wall pixel, 1 plain wall, 2 window. */

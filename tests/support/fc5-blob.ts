@@ -26,10 +26,15 @@ export const blobAlphaAt = (d: number): number => BLOB_MAX_ALPHA * (1 - d) * (1 
  * Colour of the topmost actor disc under pixel (x, y) and the share of it that survives the actor blob(s), or null
  * where no actor blob covers a disc pixel, or the tier draws no blobs (High). Pumpkin blobs are left out.
  */
-export function discUnderBlob(frame: Frame, tier: QualityTier, x: number, y: number): DiscHit | null {
+export function discUnderBlob(frame: Frame, tier: QualityTier, x: number, y: number, own = -1): DiscHit | null {
   if (!blobsVisible(tier)) return null;
   const g = groundPoint(frame, x, y, DISC_Y);
   if (!g) return null;
+  // Task 13.1 (design.md F5.1): the actor's own disc is masked out of its ring, whatever the blob made of those pixels.
+  if (own >= 0) {
+    const mine = frame.discs.discs[own];
+    if (mine && mine.r > 0 && Math.hypot(g[0] - mine.x, g[1] - mine.z) <= mine.r) return null;
+  }
   let disc = -1;
   frame.discs.discs.forEach((d, k) => { if (d.r > 0 && Math.hypot(g[0] - d.x, g[1] - d.z) <= d.r) disc = k; });
   if (disc < 0) return null;

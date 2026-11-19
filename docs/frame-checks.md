@@ -96,3 +96,14 @@ Source: `docs/planning/2026.11.14/kiroween26_spec-b-browser-gate_2026.11.14.1905
 - **F2, den off the slab.** The monster den disc at the west end of the bottom east-west street hung over the void. Pass: the slab holds every Actor_Disc, den and pickup plus the margin. Look at the den; the `actorDisc` pixels should sit on `slabTop`.
 - **F3, stray green quad.** A dark green quad floated in the void below and left of the den. Pass: no `green`, `plaza` or `tree` pixels outside the slab. Check that `pixelCounts.green` pixels sit inside the slab and that FC3 passes.
 - **F4, streets read only as dark asphalt.** Kerbs faint, no lane markings or crosswalks. Pass: the `f4` block of the report: `kerbRatio` ≥ 1.3, `laneMarkingPixels` and `crosswalkPixels` each ≥ `minDetailPixels`, and `f4.pass` true, then confirm by eye at 1920×1080.
+
+## Junction scan: `npm run scan:fc5` (characters-feel-world task 13.3)
+
+A dev-only gate, not part of `npm test`. Run it alone; a full scan takes about 15 minutes with software rendering.
+
+- **What it does.** Starts a project-local Vite dev server on a free port (never 5173; the hook exists only in the dev build, so `dist/` is not used) and headless Chrome at 1080x1729, DPR 1. For High, Medium and Low it loads the Gaslamp round, places each of Wolfy, Drac, Mummie and Franky on every junction except the den through `__frameCheck.run({ actorsOut: true, junctions })`, and keeps that monster's FC5. Woody and the other monsters stand on the farthest junctions.
+- **Output.** A console table of the minimum FC5 per tier and monster with the junction id, `actorMean`, `ringMean` and `ringP95` at the minimum, and `scan-output/fc5-scan.json` (gitignored) with every sample.
+- **Gate.** Exit 1 when a minimum is below 3.0 (Wolfy 3.1), else 0.
+- **Chrome.** `CHROME_PATH`, else the usual Windows, macOS and Linux install paths. If none exists it prints "skipped: Chrome not found" and exits 0. The profile is a temporary folder that the script removes.
+- **Options.** `--tier=medium`, `--monster=wolfy,drac`, `--stride=N`, `--limit=N`, `--out=DIR`, `--gpu` (use the machine GPU instead of SwiftShader), `--blob-scale-medium=1.3` (runtime override of the contact-blob actor scale; the shipped value is unchanged).
+- **Authority.** The browser frame check by the orchestrator stays the authority; software-rendered numbers have been more optimistic than GPU Chrome.

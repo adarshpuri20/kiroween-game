@@ -9,6 +9,8 @@ _to_delete/
 .env
 .env.*
 !.env.example
+# Junction-scan FC5 reports (npm run scan:fc5)
+scan-output/
 
 # OS / editor noise
 .DS_Store

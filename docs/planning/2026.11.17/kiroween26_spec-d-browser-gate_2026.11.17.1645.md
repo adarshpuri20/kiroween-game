@@ -164,3 +164,41 @@ Tests: the device VM still fails to start after the shutdown, so the independent
 Also found: `git add -A` picked up a personal PDF in the repo root. Kiro removed it from the commit before pushing (it is in no commit), kept it on disk and added it to .gitignore.
 
 Follow-ups (group F4, before H): (1) Medium Mummie FC5 >= 3.0 in every browser sample; the CPU model must be calibrated to the browser numbers above. (2) Move the scene-build CPU check out of the default `vitest run` into its own command that runs alone, without raising the 1,500 ms ceiling, so the default suite is deterministic.
+
+(Note 2026-11-18 19:27: the Gate D-F3 section above went missing from disk at 15:53 because Claude's file-copy tool wrote a stale earlier upload of this file; restored. Not a Kiro issue.)
+
+## Gate D-F4 (2026-11-18 19:13-19:18 PT): PARTIAL, follow-ups F5
+
+State: working tree after F4 (12.1-12.3; not committed; last commit e0a170e). F4 changes: `npm run test:perf` holds the scene-build CPU check (default suite 386 files / 2,822 tests green; test:perf alone 1,081 ms); calibrated CPU FC5 model (the unexplained 0.47 Mummie factor is gone); Medium actor contact-blob scale 0.78 instead of 1.3 (High and Low keep 1.3).
+
+Cause found by Kiro (headless scan over 34 junctions): Mummie's own gold ground disc shows through her contact blob, and the frame check's ID render classes blob pixels as "other", so the part of the disc under the blob is counted in her ring instead of being excluded as her disc. Gold is the palest disc, so Mummie failed most. Kiro also found that `run({ actorsOut: true })` does not move the actors (placeActorsOut runs on the same tick), so all browser "actorsOut" readings are in-play positions.
+
+Browser (Chrome, portrait monitor 1080x1729, DPR 1, RTX 2060):
+
+| Tier | Samples | FC1 | FC2-FC4, F4 | FC5 below 3.0 | Result |
+|---|---|---|---|---|---|
+| Medium | 9 | 2.39-2.47 | pass | Mummie 2.98 (1 of 9; ringMean 0.179, ringP95 0.60), Franky 2.74 (1 of 9), Wolfy 2.97 (1 of 9) | FAIL (near-threshold dips) |
+| High | 3 | 2.39-2.44 | pass | none (lowest Franky 3.48) | PASS |
+| Low | 3 | 2.07-2.10 | pass | Franky 2.90 (1 of 3) | FAIL (near-threshold dip) |
+
+Mummie at Medium improved from 2.61-2.80 (3 of 4 failing at gate F3) to 2.98-4.06 (1 of 9), with her ringMean down from 0.16-0.21 to 0.11-0.18. But her failing sample still has ringP95 0.60, and Low was not changed by F4 yet Franky dipped there: the dips follow placements, for any monster, at Medium and Low.
+
+Decision for F5: the disc-under-blob classification contradicts the FC5 definition (own disc and pool excluded), so fix it in the frame check rather than tuning blobs per tier; fix actorsOut so samples are placed deterministically; then gate on a junction scan of every monster at every tier (headless harness, plus my GPU samples). The 3.0 threshold and the 12 px ring stay. Restoring the Medium blob scale to 1.3 is to be decided on how it looks once the measurement is right.
+
+## Gate D-F5 (2026-11-18 20:45-20:50 PT): PASS at High and Medium, Low in-play dips open (follow-up F6)
+
+State: working tree after F5 (13.1-13.5; not yet committed; F4 committed 19:21). F5: the frame check keeps each actor's own disc and pool out of its ring even under its contact blob (13.1); `run({ actorsOut: true })` really places the actors (13.2); `npm run scan:fc5` junction scan (13.3); Medium contact-blob scale back to 1.3 (13.4: 1.3 and 0.78 give the same minima once the measurement is right). Kiro's 13.5: budgets unchanged (High 79 / Medium 64 / Low 36 calls), bundle 283.8 KB gzip, tsc clean, default suite 389 files / 2,851 tests, `npm run test:perf` alone 1,126 ms. `npm run scan:fc5 -- --gpu` (40 junctions per monster per tier, 1080x1729): PASS, minimum FC5 High 6.19 (Wolfy), Medium 5.25 (Mummie), Low 5.52 (Wolfy).
+
+Browser (GPU Chrome, portrait monitor 1080x1729, DPR 1; the window was asleep or covered at first, Forest made it visible at 20:44):
+
+| Tier | actorsOut (placed) | In play | Result |
+|---|---|---|---|
+| High | 1 sample: lowest Wolfy 5.88 | 3 samples: lowest Drac 4.18 | PASS |
+| Medium | 3 samples (identical, deterministic now): lowest Wolfy 5.45 | 6 samples: lowest Mummie 3.53, Drac 3.94 | PASS |
+| Low | 1 sample: lowest Wolfy 5.43 | 15 samples: Franky below 3.0 in 3 (2.93; 2.37 with ringMean 0.194 / ringP95 0.55 / ringPx 1238; 2.58 with ringMean 0.174 / ringP95 0.55) | FAIL in play |
+
+FC1 2.05-2.47, FC2/FC3/FC4/F4 pass at every tier. Samples marked 0.00? (monster in the den) are left out.
+
+Reading: with the own-disc fix, placed samples and the junction scan pass with a wide margin at every tier. The remaining dips are in play only, at Low, for Franky, with a bright ring (ringMean 0.17-0.19 against about 0.05 in the scan). Woody was idle, so these samples include repeated catches and the game-over screen; the frame check does not report the game phase, so a catch or death effect next to the catcher, or another monster's disc inside Franky's ring (counted as ring by the FC5 definition), are the likely causes. To be diagnosed in F6 (Bug Fix): report the game phase and the other actors inside each ring in the frame check, reproduce the Low Franky dip, then fix the cause (not the threshold).
+
+Also found: Reduce motion was saved as on (`woody.reduceMotion` = "true" in this Chrome; the OS does not ask for reduced motion), which turns the walk cycle and bob off completely, so characters slide. Set back to false at 20:51. Forest's direction (20:48): characters must really walk, not slide (see the spec-input doc, group G).

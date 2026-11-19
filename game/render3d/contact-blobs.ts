@@ -46,13 +46,12 @@ const S = new Vector3();
 const FLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
 
 /**
- * Actor blob diameter as a multiple of the actor footprint, per tier (task 12.3). High draws no blobs. At Medium and
- * Low the blob is a circle that the frame check's ID frame classes `other` over the actor's ground disc (the blob is
- * drawn in the transparent pass, after the disc), so the disc colour under it counts in the FC5 ring. Medium's
- * Mummie has the lightest disc (signature gold), so Medium draws a tighter blob: 0.78 = 0.6 x the old 1.3. The
- * soft falloff is mostly under the actor, so the visible contact shadow changes little. High and Low keep 1.3.
+ * Actor blob diameter as a multiple of the actor footprint, per tier. High draws no blobs. Task 12.3 tightened Medium
+ * to 0.78 (0.6 x 1.3) because the own disc showing through the blob counted in the FC5 ring. Task 13.4 restored 1.3:
+ * the 12.3 gain came from that own disc, which the 13.1 own-disc mask now handles in the measurement, and the GPU
+ * scan at 1.3 passes (min FC5 5.25 to 6.26). The per-tier table stays so a tier can differ again.
  */
-export const BLOB_ACTOR_SCALE_BY_TIER: Readonly<Record<QualityTier, number>> = { high: 1.3, medium: 0.78, low: 1.3 };
+export const BLOB_ACTOR_SCALE_BY_TIER: Readonly<Record<QualityTier, number>> = { high: 1.3, medium: 1.3, low: 1.3 };
 
 export type ContactBlobs = { mesh: InstancedMesh; /** Actor blob diameter / footprint, set by `setBlobTier`. */ actorScale: number };
 

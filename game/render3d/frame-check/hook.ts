@@ -9,6 +9,7 @@ import { CLASS_NAMES } from "./classes";
 import { ABLATIONS, renderIdFrame, type Ablation } from "./id-render";
 import { detailCounts, measureFrame, type FrameReport } from "./metrics";
 import { getFrameCheckTarget } from "./target";
+import { liveOwnDiscMasks } from "./own-disc-live";
 import { placeActorsOut, restoreActors } from "./actors-out";
 import { FADE_MAX_STEP_S, updateFade } from "../scene-fade";
 import type { SceneHandle } from "../scene";
@@ -41,6 +42,8 @@ export type RunOptions = {
   ablate?: readonly Ablation[];
   /** Measure with Woody and the four monsters on separated junctions, out of the den (see actors-out.ts). */
   actorsOut?: boolean;
+  /** With `actorsOut`: junction ids for [Woody, Wolfy, Drac, Mummie, Franky], instead of the picked ones (the junction scan). */
+  junctions?: readonly number[];
 };
 
 /** One run per requested ablation, then one with all of them together when more than one is asked for. */
@@ -72,7 +75,7 @@ function run(options: RunOptions = {}): FrameCheckReport {
   })();
   let placed: number[] | null = null;
   try {
-    if (options.actorsOut) placed = placeActorsOut(t);
+    if (options.actorsOut) placed = placeActorsOut(t, options.junctions);
     for (const e of hud) e.style.visibility = "hidden";
     // Intro progress forced to 1: final camera pose, full building height.
     t.place();
@@ -95,7 +98,7 @@ function run(options: RunOptions = {}): FrameCheckReport {
     const emitters = new Uint8Array(w * h * 4);
     gl.readRenderTargetPixels(emitTarget, 0, 0, w, h, emitters);
     // F4 marking counts come from an ID frame without the lamp pools (task 10.3, H1).
-    const report = measureFrame(rgba, ids, emitters, w, h, renderIdFrame(t, w, h, ["pools"]));
+    const report = measureFrame(rgba, ids, emitters, w, h, renderIdFrame(t, w, h, ["pools"]), liveOwnDiscMasks(handle.discs, camera, w, h));
     const sets = ablationSets(options.ablate ?? []);
     if (sets.length > 0) {
       report.f4.ablations = sets.map((set) => ({
