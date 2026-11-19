@@ -53,7 +53,11 @@ export const SPOTLIGHT_CLASSES = [
   "spotlightWoody", "spotlightWolfy", "spotlightDrac", "spotlightMummie", "spotlightFranky",
 ] as const;
 
-/** Classes the FC5 ring leaves out for `actor`: the base list plus that Actor's own pool class only. */
-export function ringExcluded(actor: ActorClass): readonly ClassName[] {
-  return [...RING_EXCLUDED_CLASSES, SPOTLIGHT_CLASSES[ACTOR_CLASSES.indexOf(actor)]!];
+/**
+ * Classes the FC5 ring leaves out for `actor`: the base list plus the pool class of every Actor, the actor's own and the
+ * other four (task 14.4, Requirement 37.18, design F6.6). Actor markers are ground markers, not scenery. The geometric
+ * masks (own-disc-mask.ts) catch the same discs and pools under a blob, where the ID class is `other`.
+ */
+export function ringExcluded(_actor: ActorClass): readonly ClassName[] {
+  return [...RING_EXCLUDED_CLASSES, ...SPOTLIGHT_CLASSES];
 }

@@ -2,9 +2,10 @@
 // `measureFrame(rgba, ids, emitters, width, height)` returns the FC1 to FC5 report plus F4
 // (street detail at play zoom). Development-only: imported by the frame-check hook and tests only.
 
-import { ACTOR_CLASSES, CLASS_ID, ringExcluded } from "./classes";
-import type { ActorClass, ClassName } from "./classes";
+import { ACTOR_CLASSES, CLASS_ID } from "./classes";
+import type { ClassName } from "./classes";
 import type { OwnDiscMask } from "./own-disc-mask";
+import { ringPixels } from "./ring-sources";
 import {
   BLOOM_CHANNEL_MIN,
   F4_MIN_DETAIL_PIXELS_1080,
@@ -16,7 +17,6 @@ import {
   FC5_LUMINANCE_OFFSET,
   FC5_MIN_ACTOR_RATIO,
   FC5_PERCENTILE,
-  FC5_RING_PX,
   MIN_CLASS_PIXELS,
   RING_FRACTION,
 } from "./thresholds";
@@ -90,6 +90,13 @@ export function luminance8(r: number, g: number, b: number): number {
   return 0.2126 * LINEAR[r]! + 0.7152 * LINEAR[g]! + 0.0722 * LINEAR[b]!;
 }
 
+/** Relative luminance of every pixel of an RGBA8 frame of `n` pixels. */
+export function luminanceFrame(rgba: ArrayLike<number>, n: number): Float64Array {
+  const lum = new Float64Array(n);
+  for (let i = 0; i < n; i++) lum[i] = luminance8(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!);
+  return lum;
+}
+
 /**
  * Purity family of a class id. `wall` and `window` are one building-side family: a facade is a dense grid of
  * windows, so requiring a single class in the 3x3 neighbourhood leaves almost no clean wall pixel. Every
@@ -138,12 +145,11 @@ export function measureFrame(
    * a pool disc covers every marking inside 14 m of a lamp (task 10.3, H1).
    */
   detailIds?: ArrayLike<number>,
-  /** Own disc and pool mask per actor (ACTOR_CLASSES order): ring pixels inside an actor's own mask are dropped (task 13.1). */
+  /** Disc and pool mask per actor (ACTOR_CLASSES order): ring pixels inside any actor's mask are dropped (own: task 13.1, others: task 14.4). */
   ownMasks?: readonly (OwnDiscMask | null)[],
 ): FrameReport {
   const n = width * height;
-  const lum = new Float64Array(n);
-  for (let i = 0; i < n; i++) lum[i] = luminance8(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!);
+  const lum = luminanceFrame(rgba, n);
 
   // Clean-pixel statistics per class (edge pixels never count).
   const count = new Float64Array(CLASS_ID.other + 1);
@@ -208,7 +214,7 @@ export function measureFrame(
   const share = n > 0 ? lit / n : 0;
   const fc4 = { share, threshold: FC4_MAX_BLOOM_SHARE, litPixels: lit, inconclusive: n === 0, pass: n > 0 && share <= FC4_MAX_BLOOM_SHARE };
 
-  const fc5Actors = ACTOR_CLASSES.map((name, a) => actorCheck(name, lum, ids, width, height, meanOf(name), countOf(name), raw[CLASS_ID[name]]!, ownMasks?.[a] ?? null));
+  const fc5Actors = ACTOR_CLASSES.map((name, a) => actorCheck(name, lum, ids, width, height, meanOf(name), countOf(name), raw[CLASS_ID[name]]!, ownMasks ?? []));
   const fc5 = {
     actors: fc5Actors,
     inconclusive: fc5Actors.some((a) => a.inconclusive),
@@ -257,56 +263,18 @@ function actorCheck(
   actorMean: number,
   actorCount: number,
   visiblePixels: number,
-  mask: OwnDiscMask | null = null,
+  masks: readonly (OwnDiscMask | null | undefined)[] = [],
 ): ActorCheck {
   const empty: ActorCheck = {
     actor: name, pixels: actorCount, visiblePixels, ringPixels: 0, actorMean, ringMean: 0, ringP95: 0, ratio: 0, inconclusive: true, pass: false,
   };
   if (actorCount < MIN_CLASS_PIXELS) return empty;
-  const id = CLASS_ID[name];
-  let minX = w, maxX = -1, minY = h, maxY = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (ids[y * w + x] !== id) continue;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-  }
-  const r = FC5_RING_PX;
-  const x0 = Math.max(0, minX - r), x1 = Math.min(w - 1, maxX + r);
-  const y0 = Math.max(0, minY - r), y1 = Math.min(h - 1, maxY + r);
-  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-  // Square (Chebyshev) dilation by r, as two separable passes over the box.
-  const rowHit = new Uint8Array(bw * bh);
-  for (let y = 0; y < bh; y++) {
-    for (let x = 0; x < bw; x++) {
-      if (ids[(y + y0) * w + x + x0] !== id) continue;
-      for (let xx = Math.max(0, x - r); xx <= Math.min(bw - 1, x + r); xx++) rowHit[y * bw + xx] = 1;
-    }
-  }
-  const near = new Uint8Array(bw * bh);
-  for (let y = 0; y < bh; y++) {
-    for (let x = 0; x < bw; x++) {
-      if (!rowHit[y * bw + x]) continue;
-      for (let yy = Math.max(0, y - r); yy <= Math.min(bh - 1, y + r); yy++) near[yy * bw + x] = 1;
-    }
-  }
-  const excluded = new Uint8Array(CLASS_ID.other + 1);
-  for (const e of ringExcluded(name as ActorClass)) excluded[CLASS_ID[e]] = 1;
-  const values: number[] = [];
+  const ring = ringPixels(name, ids, w, h, masks);
+  const values = new Float64Array(ring.length);
   let total = 0;
-  for (let y = 0; y < bh; y++) {
-    for (let x = 0; x < bw; x++) {
-      if (!near[y * bw + x]) continue;
-      const i = (y + y0) * w + x + x0;
-      const c = ids[i]!;
-      if (c < excluded.length && excluded[c]) continue;
-      if (mask?.contains(x + x0 + 0.5, y + y0 + 0.5)) continue;
-      values.push(lum[i]!);
-      total += lum[i]!;
-    }
+  for (let k = 0; k < ring.length; k++) {
+    values[k] = lum[ring[k]!]!;
+    total += values[k]!;
   }
   const ringMean = values.length > 0 ? total / values.length : 0;
   const sorted = Float64Array.from(values).sort();

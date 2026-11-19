@@ -40,6 +40,27 @@ describe("minimum reduction", () => {
   });
 });
 
+describe("phase scope (task 14.2)", () => {
+  const ex = (ratio: number, label: string, tick: number): Sample => ({ ...sample("low", "franky", 1, ratio), phase: "gameOver", label, tick, counted: false });
+
+  it("an excluded sample never sets the minimum or the result, and is listed with its label and tick", () => {
+    const rows = reduceMinima([sample("low", "franky", 2, 4), ex(1.5, "game over", 3100), ex(2.0, "catch", 40)], ["low"], ["franky"]);
+    const m = rows[0]!;
+    expect(m.ratio).toBe(4);
+    expect(m.pass).toBe(true);
+    expect(m.excluded).toBe(2);
+    expect(m.excludedLowest).toMatchObject({ ratio: 1.5, label: "game over", tick: 3100 });
+    const line = formatTable(rows).split("\n")[2]!;
+    expect(line).toContain("2, lowest 1.50 game over @3100");
+  });
+
+  it("a counted playing dip still fails, and a pair with only excluded samples does not pass", () => {
+    const dip = reduceMinima([{ ...sample("low", "franky", 2, 2.4), phase: "playing", label: "playing", tick: 80, counted: true }, ex(5, "catch", 1)], ["low"], ["franky"])[0]!;
+    expect(dip.pass).toBe(false);
+    expect(reduceMinima([ex(5, "catch", 1)], ["low"], ["franky"])[0]!.pass).toBe(false);
+  });
+});
+
 describe("pass rule", () => {
   it("passes at exactly 3.0 and fails below it", () => {
     const at = (r: number) => evaluate(reduceMinima([...allPass().filter((s) => !(s.tier === "high" && s.monster === "drac")), sample("high", "drac", 1, r)]));

@@ -2078,6 +2078,73 @@
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795063860561
       }
+    ],
+    "14.1 Frame-check sample report: Game_Phase, tick, Ring_Sources and neighbouring actors (F6.3)": [
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795078172517
+      },
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795078811906
+      }
+    ],
+    "14.2 Phase scope: the FC5 pass test counts only `playing` (F6.6 policy B)": [
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795079069907
+      },
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795079479754
+      }
+    ],
+    "14.3 In-play scan mode in `scan:fc5`: `--mode` and `--scenario` (F6.4, F6.7)": [
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795079727136
+      },
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795080526419
+      }
+    ],
+    "14.4 Fix the confirmed cause, after the orchestrator's reproduction (F6.5, F6.6)": [
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795081031019
+      },
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795083656147
+      }
+    ],
+    "14.5 F6 gate (F6.7)": [
+      {
+        "executionId": "4b65d8e9-e833-4841-a37a-592527c1dda8",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795083909226
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795086743823
+      }
+    ],
+    "14. Group F6: Low in-play Franky FC5 dips (bug fix) (starts after gate D-F5)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795086744237
+      }
     ]
   }
 }

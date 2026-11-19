@@ -202,3 +202,19 @@ FC1 2.05-2.47, FC2/FC3/FC4/F4 pass at every tier. Samples marked 0.00? (monster 
 Reading: with the own-disc fix, placed samples and the junction scan pass with a wide margin at every tier. The remaining dips are in play only, at Low, for Franky, with a bright ring (ringMean 0.17-0.19 against about 0.05 in the scan). Woody was idle, so these samples include repeated catches and the game-over screen; the frame check does not report the game phase, so a catch or death effect next to the catcher, or another monster's disc inside Franky's ring (counted as ring by the FC5 definition), are the likely causes. To be diagnosed in F6 (Bug Fix): report the game phase and the other actors inside each ring in the frame check, reproduce the Low Franky dip, then fix the cause (not the threshold).
 
 Also found: Reduce motion was saved as on (`woody.reduceMotion` = "true" in this Chrome; the OS does not ask for reduced motion), which turns the walk cycle and bob off completely, so characters slide. Set back to false at 20:51. Forest's direction (20:48): characters must really walk, not slide (see the spec-input doc, group G).
+
+## Gate D-F6 (2026-11-19 02:28-02:33 PT): PASS
+
+State: working tree after F6 14.1-14.4 (14.5 running; not yet committed; F5 = 3b0d35d). F6: the frame check reports the game phase, tick, ring sources and neighbouring actors per sample (14.1); the FC5 pass test counts only the `playing` phase, other phases are labelled and reported (14.2, Req 3.1); `npm run scan:fc5 -- --mode=in-play` with scripted `play` and `corners` scenarios (14.3); the FC5 ring drops any actor's disc or visible pool by position, as it already did for the actor's own (14.4). Threshold 3.0 and ring 12 px unchanged; no colour, rim, draw call or triangle change.
+
+Cause (orchestrator reproduction 01:10, docs/planning/2026.11.17/franky-low-repro_2026.11.19.0110.md; Kiro's in-play scan agreed): Mummie standing next to Franky; her spotlight pool (596 px, 38% of the ring) and her disc under her contact blob were counted as Franky's street background. Kiro's in-play scan at Low: Franky minimum 2.96 before, 5.69 after the fix.
+
+Browser (GPU Chrome, portrait monitor 1080x1729, DPR 1, Reduce motion off):
+
+| Tier | Samples | Lowest FC5 in `playing` | Other checks | Result |
+|---|---|---|---|---|
+| Low (in play) | 22, 17 counted | Drac 4.00 (with Wolfy in ring), Wolfy 4.11 (Woody in ring), Mummie 4.29, Franky 6.21 (Mummie in ring), Woody 7.17 | FC1 2.08-2.11, FC2-FC4 and F4 pass | PASS |
+| Medium | 5 (tick 540) | Wolfy 4.89 | FC1 2.45, all pass | PASS |
+| High | 5 (tick 566) | Wolfy 4.78 | FC1 2.43-2.45, all pass | PASS |
+
+The catch sample at tick 1051 (all monsters 2.74-3.37, FC1 1.59) and countdown samples are outside the FC5 scope and only reported. Franky at Low in play went from 2.37-2.93 (gate D-F5) to at least 6.21. The Medium and High samples sat on one tick (the sim was not advancing during sampling while Kiro's test suite ran), so they are spot checks.

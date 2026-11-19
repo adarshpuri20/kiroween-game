@@ -63,6 +63,15 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 - **Vector_Fallback_Face**: A code-drawn face used when an Actor's face image is missing or fails to load.
 - **Painterly_Neon_Theme**: The look defined in the steering section "Painterly-neon theme": soft hand-painted illustration crossed with cyberpunk neon.
 - **Boundary_Node**: The junction in the maze whose position is closest to the slab boundary on the side that maximises clearance from the Puppy_Start. This is the attachment point for the Gate_Road and the Castle. It corresponds to `maze.den` as computed by the maze generator (the junction with the greatest path distance from the Puppy_Start), since that junction is typically near the map edge.
+- **Frame_Check_Sample**: One run of the browser frame check (`run(...)`) that renders a frame and reports FC1 to FC5, F4 and the extra fields of Requirement 37.
+- **Game_Phase**: The sim screen state at the time of a Frame_Check_Sample: `playing`, `catch` (the Death_Beat), `countdown`, `game over`, and any other screen state the Sim defines.
+- **Ring_Source**: Any actor disc, spotlight pool, catch or death effect, particle, banner, Face_Card or frightened effect whose pixels fall inside an actor's FC5 ring.
+- **Foot_Contact**: The part of a leg cycle in which a foot is on the ground.
+- **Foot_Skate**: The world-space distance a foot moves while in Foot_Contact.
+- **Stride_Length**: The ground distance an actor covers during one full left-plus-right step cycle.
+- **Cadence**: The number of full step cycles per second.
+- **Walk_Pose**: The renderer-only set of pose values (leg angles, knee bend, bob, side shift, hip and shoulder counter-swing, lean) computed each frame from sim state and the Gait_Phase.
+- **Gait_Profile**: The per-actor constants (Stride_Length, bob, shift and swing amplitudes, lean) that give that actor its own walk.
 
 ## Requirements
 
@@ -117,7 +126,7 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 1. THE Renderer SHALL play an idle animation for each Actor when the Actor is stationary.
 2. THE Renderer SHALL play a run-cycle animation for each Actor when the Actor is moving.
 3. WHEN a monster is in its Active_Form and moving, THE Renderer SHALL play a chase-lean animation layered over or replacing the run cycle.
-4. WHILE Reduce_Motion is enabled, THE Renderer SHALL display each Actor in a fixed pose with no animated frames.
+4. WHILE Reduce_Motion is enabled, THE Renderer SHALL keep a calmer walk at 0.4 times the normal leg and body amplitudes, with the tail and ears still (orchestrator decision, 2026-11-18, applying Forest's direction; see Requirement 38 criterion 11).
 
 ### Requirement 5: Red-test fixes (C7)
 
@@ -567,6 +576,72 @@ Terms used here: **Own_Disc** is an actor's ground disc, and **Own_Pool** is its
 18. THE Renderer SHALL keep draw calls at or below 80 and triangles at or below 250,000 at every Rendering_Tier.
 19. THE orchestrator's browser frame check SHALL be the authority, and THE Junction_Scan SHALL be the gate tool the orchestrator can rerun.
 
+### Requirement 37: Low in-play Franky FC5 dips (F6, bug fix)
+
+**User Story:** As the product owner, I want Franky to stay readable at the Low tier during real play, including after catches, so that the FC5 gate holds in play and not only in placed samples and the junction scan.
+
+Source: browser gate D-F5 (orchestrator, GPU Chrome, portrait 1080x1729, DPR 1, F5 commit `3b0d35d`). High and Medium pass, both placed (`actorsOut`) and in play. Low passes placed (lowest Wolfy 5.43) and in the Junction_Scan (`npm run scan:fc5 -- --gpu`, minimum 5.52). In play at Low, Franky fell below 3.0 in 3 of 15 samples: 2.93; 2.37 (ringMean 0.194, ringP95 0.55, ringPx 1238); and 2.58 (ringMean 0.174, ringP95 0.55). The ring mean is about 0.05 in the scan. Woody was idle, so those samples include repeated catches and the game-over screen. The frame check did not report the Game_Phase. Likely causes, not yet shown: a catch or death effect next to the catcher, or another actor's disc inside Franky's ring (counted as ring by the FC5 definition). Values marked "proposal" are for Forest to confirm.
+
+Bug condition: at the Low tier, in play, Franky's FC5 is below 3.0 in some Frame_Check_Samples.
+
+#### Acceptance Criteria
+
+1. WHEN a Frame_Check_Sample is taken, THE frame check SHALL report the Game_Phase and the sim tick of that sample.
+2. WHEN a Frame_Check_Sample is taken, THE frame check SHALL report, for each actor's FC5 ring, every Ring_Source inside the ring (the pixels counted as ring by the FC5 definition, grouped by source such as catch effect, death effect, another actor's disc or pool, or street) with its pixel count and its mean luminance on a 0 to 1 scale.
+3. WHEN a Frame_Check_Sample is taken, THE frame check SHALL list, for each actor's ring, the names of the other actors whose discs or pools have at least 1 pixel inside that ring, or SHALL report an empty list when there are none.
+4. THE project SHALL provide a deterministic reproduction of the dip at the Low tier, either as a recorded seed, tick and Game_Phase or as a scripted catch sequence, run through the frame check or the Junction_Scan harness as a dev script outside the default suite (`npm test`). Running it twice with the same input SHALL give the same FC5 values for Franky to 2 decimal places.
+5. BEFORE the fix, WHEN the reproduction is run at the Low tier, THE reproduction SHALL show Franky's FC5 below 3.0, and THE task report SHALL record the FC5 value, the Game_Phase, the sim tick and the Ring_Sources of that sample.
+6. WHEN the cause is found, THE Renderer SHALL fix that cause, and THE FC5 threshold of 3.0, the ring of 12 px Chebyshev distance and the FC5 definition SHALL stay unchanged.
+7. THE Renderer SHALL keep every actor's own colours and rim unchanged for this fix, unless the design shows, with the measured Ring_Sources from criterion 2, that brightening the actor is the real cause. IF the design proposes changing an actor's colours or rim, THEN the design SHALL list the change as a proposal for Forest to confirm.
+8. WHEN a sample is taken in a Game_Phase that Requirement 3 criterion 1 does not cover (that criterion covers the playing state with all monsters out of the den), THE frame check SHALL label the sample with that Game_Phase, report it, and exclude it from the FC5 pass test, and THE task report SHALL cite Requirement 3 criterion 1 as the reason (orchestrator decision, 2026-11-18; see criterion 17).
+9. IF a dip occurs in a Game_Phase that Requirement 3 criterion 1 does cover (the playing phase), THEN THE Renderer SHALL fix the dip, and THE frame check SHALL NOT exclude the sample.
+10. WHEN `npm run scan:fc5` runs, THE Junction_Scan, or a new in-play scan run by the same command, SHALL cover a scripted catch sequence at every Rendering_Tier, so that the gate finds this dip without a manual sample.
+11. WHEN the in-play scan finishes, THE in-play scan SHALL report the minimum FC5 per monster per Rendering_Tier together with the Game_Phase and sim tick of each minimum.
+12. WHEN the fix is applied, THE Renderer SHALL keep every High and Medium FC5 minimum at or above its value at commit `3b0d35d`, measured with the same viewport (portrait 1080x1729, DPR 1) and the same reproduction input.
+13. WHEN the fix is applied, THE Junction_Scan minimum FC5 SHALL stay at or above 3.0 at every Rendering_Tier, and at or above 3.1 for Wolfy where that floor applies.
+14. WHEN the fix is applied, THE Renderer SHALL keep draw calls at or below 80 and triangles at or below 250,000 at every Rendering_Tier.
+15. WHEN the fix is applied, THE Renderer SHALL keep the FC1, FC2, FC4 and F4 results at or above their values at commit `3b0d35d` (FC1 2.05 to 2.47 in the gate), measured with the same viewport and reproduction input.
+16. THE orchestrator's browser frame check on a GPU Chrome SHALL be the authority for closing this requirement, and a CPU model result alone SHALL NOT close it.
+17. THE FC5 pass test SHALL cover the playing phase with all monsters out of the den; catch, death and game-over samples SHALL be labelled and reported but excluded from the pass test, citing Requirement 3 criterion 1, and any dip in the playing phase SHALL be fixed per criterion 9 (orchestrator decision, 2026-11-18).
+18. IF another actor's spotlight pool inside an actor's ring is confirmed as the cause of a dip, THEN THE ring rule SHALL treat other actors' pools the same way it treats other actors' discs, consistent with the FC5 definition; the alternative is a rendering fix. Either way, THE FC5 threshold of 3.0 and the 12 px ring SHALL stay unchanged, and THE design SHALL record the reasoning (orchestrator decision, 2026-11-18).
+
+### Requirement 38: Characters really walk (G, walking)
+
+**User Story:** As a player, I want every character to walk or run with planted feet and visible weight, so that the characters feel alive in every second of play instead of sliding over the street.
+
+Forest's direction (2026-11-18 20:48), verbatim: "one key note the character hould literally walk not slide or just move the physics of walking is missing". Source: `docs/spec-inputs/characters-feel-world_input_2026.11.16.1640.md`, last section, and gate D-F5, which found `woody.reduceMotion` saved as true in Chrome (the OS did not ask for reduced motion). Under the current code, Reduce_Motion sets all pose fields to 0, so characters slide. This group comes after F5 and F6 and before the Castle group (H). All numbers marked "proposal" are for Forest to confirm.
+
+#### Acceptance Criteria
+
+1. WHILE a foot is in Foot_Contact, THE Renderer SHALL keep that foot's world position within a Foot_Skate tolerance of 0.05 × Stride_Length (proposal) of its position at the start of that contact, measured in world units on the street plane.
+2. THE Renderer SHALL alternate the legs of every actor that has visible legs, so that at most one leg of a two-legged actor is in the swing phase at a time, and SHALL peak the knee bend of each leg while that foot is off the ground (between lift-off and next Foot_Contact).
+3. THE Renderer SHALL advance each actor's Gait_Phase by the ground distance travelled since the previous frame divided by that actor's Stride_Length, and SHALL NOT advance it by elapsed time. IF the ground distance travelled is 0 in a frame, THEN THE Renderer SHALL leave Gait_Phase unchanged for that frame.
+4. WHILE an actor moves, THE Renderer SHALL produce a Stride_Length multiplied by Cadence that equals the actor's ground speed within 5% (proposal), at every ground speed the Sim can produce for that actor (normal, Frightened_Form, and power-up chase).
+5. WHEN an actor completes a step (one Gait_Phase half-cycle), THE Renderer SHALL have applied a vertical bob, a side-to-side body shift, and a counter-swing of the hips against the shoulders during that step, each with its own non-zero peak amplitude taken from the actor's Gait_Profile.
+6. WHEN an actor starts moving or stops, THE Renderer SHALL ease the Walk_Pose amplitudes in or out over 0.15 s to 0.25 s (proposal), with no step change in any pose value between consecutive frames larger than the easing curve allows (proposal: no per-frame change above 1/(0.15 s × 60) of the full amplitude).
+7. WHEN an actor turns at a junction, THE Renderer SHALL show the turn in the body as a lean or twist, and SHALL NOT change the rendered heading by more than a per-frame limit (15° per frame at 60 fps, the existing group M limit; orchestrator decision, 2026-11-18) between consecutive frames.
+8. THE Renderer SHALL give Woody a puppy trot and Wolfy a long loping run, and SHALL give Drac, Mummie and Franky each a recognisable walk, each defined by its own Gait_Profile, such that no two actors share the same Stride_Length, Cadence and bob amplitude triple.
+9. THE Renderer SHALL keep each actor's silhouette, height and build as the shape-language rules define, and the silhouette IoU tests, the Footprint_Table test and the FC5 tests SHALL pass with the Walk_Pose applied at its peak amplitude.
+10. WHERE an actor has a hem or trailing wraps (Drac's cape hem, Mummie's wraps), THE Renderer SHALL move the hem or wraps in addition to the feet, using the same distance-based Gait_Phase. WHERE an actor's design has no feet, THE Renderer SHALL show the walk through the hem or wraps and the body motion and SHALL keep each hem or wrap contact point within the criterion 1 Foot_Skate tolerance during its contact; with criterion 27 no actor lacks feet.
+11. WHILE Reduce_Motion is on, THE Renderer SHALL keep a calmer Walk_Pose with leg and body amplitudes scaled to 0.4 times the normal amplitudes and with tail and ears still (orchestrator decision, 2026-11-18, applying Forest's direction), and SHALL keep Foot_Skate within the criterion 1 tolerance. This is the same behaviour as Requirement 4 criterion 4.
+12. WHILE Reduce_Motion is on, THE Renderer SHALL apply no camera or screen motion, no shake, no flashing and no particles.
+13. THE Walk_Pose SHALL be computed in the Renderer only, as a deterministic function of sim state, render position and Gait_Phase, so that equal input gives a bit-identical pose.
+14. THE Walk_Pose SHALL leave the Sim unchanged: no sim state, sim event, speed or collision distance SHALL depend on it, and a run of the same seed and inputs SHALL produce the same sim state with the Walk_Pose enabled and disabled.
+15. THE Renderer SHALL keep draw calls at or below 80 and triangles at or below 250,000 at every Rendering_Tier with the Walk_Pose applied.
+16. THE Renderer SHALL allocate no new objects per frame in the Walk_Pose hot path, and SHALL keep a 60 fps target (frame time at or below 16.7 ms at the 95th percentile on a mid-range laptop).
+17. WHILE an actor is idle or in the den, THE Renderer SHALL show a breathing pose with a body motion of at most 0.01 of the actor's height (proposal) and no leg movement.
+18. WHILE a monster is in Frightened_Form, THE Renderer SHALL show a scurrying gait with a Cadence 1.3 times (proposal) the normal Cadence for the same ground speed, and SHALL keep criterion 1 satisfied with the Stride_Length scaled so that Stride_Length × Cadence still equals ground speed within 5%.
+19. WHILE the Death_Beat plays, THE Renderer SHALL ease the Walk_Pose to a stop pose over 0.15 s to 0.25 s (proposal) and SHALL NOT slide the actors: each actor's rendered position change per frame SHALL match the Sim position change.
+20. THE test suite SHALL include a CPU test that measures Foot_Skate per contact phase for every actor at no fewer than 3 speeds (slow, normal, fast) and checks criterion 1.
+21. THE test suite SHALL include CPU tests for Stride_Length times Cadence against ground speed (criterion 4), bob amplitude per actor (criterion 5), the Reduce_Motion amplitude ratio (criterion 11), easing continuity at start and stop (criterion 6), the per-frame heading change limit (criterion 7), and determinism of the pose for equal input (criterion 13).
+22. THE test suite SHALL include at least one live-path `buildScene` test asserting that every actor carries a Walk_Pose, and that its Gait_Phase and pose change as the actor's distance travelled increases.
+23. WHILE a four-legged actor (Woody the puppy, and Wolfy if his rig has four legs) walks, THE Renderer SHALL move Woody's trot with the diagonal leg pairs together, SHALL move Wolfy's lope in his rig's leg order, and SHALL keep at least one foot in Foot_Contact in every frame, so that all feet are never off the ground while walking. Criterion 2 applies to two-legged actors.
+24. THE walk SHALL read at the play camera (portrait 1080×1729, DPR 1, characters about 30–40 px tall): leg alternation and bob SHALL be visible in the orchestrator's browser capture, and THE Renderer SHALL scale amplitudes per Gait_Profile as needed without breaking silhouettes (criterion 9), FC5 or the budgets in criteria 15 and 16.
+25. THE test suite SHALL include a CPU estimate of foot displacement and bob displacement in screen pixels at the play camera for every actor, and SHALL check a foot travel of at least 2 px and a bob of at least 1 px (proposal).
+26. THE gait of each actor SHALL be signed off by browser look: the orchestrator captures each gait for Forest at the G gate, THE proposed Gait_Profile numbers SHALL be the defaults, and Forest MAY override them (orchestrator decision, 2026-11-18).
+27. THE Renderer SHALL show Drac's feet stepping visibly under the cape hem (short legs or feet rigged under the hem), with a body bob and the hem moving on each step, so that Drac does not glide (orchestrator decision, 2026-11-18). Mummie has legs plus lagging wraps. Woody, Wolfy and Franky have legs.
+
 ## Open Questions
 
-None.
+1. Foot_Skate tolerance and amplitudes: Forest to confirm or replace the proposed numbers in Requirement 38 (Foot_Skate 0.05 × Stride_Length, Stride_Length times Cadence within 5%, easing 0.15 s to 0.25 s, idle breathing 0.01 of height, frightened Cadence 1.3 times, minimum screen-pixel foot travel and bob), and the per-actor bob, shift and swing amplitudes in each Gait_Profile. Forest can override them at the G gate (Requirement 38 criterion 26).
+2. Should Reduce_Motion still default from the OS preference, given that `woody.reduceMotion` was found stored as true in one Chrome while the OS did not ask for it? Options include keeping the stored value, ignoring a stored value that was never set by the player, or showing the setting state more clearly in the UI.

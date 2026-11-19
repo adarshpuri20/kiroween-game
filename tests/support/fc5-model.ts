@@ -79,6 +79,8 @@ export type Fc5Terms = {
   faceMeasured: boolean;
   /** Task 13.1: the ring drops the actor's own disc and pool by position (own-disc-mask.ts), also under a blob. Off: the 12.3 measurement. */
   ownDiscMask: boolean;
+  /** Task 14.4 (F6.6): the ring also drops every other actor's disc and pool by position, also under a blob. Off: the 13.1 rule. */
+  otherDiscMask: boolean;
 };
 /**
  * Mist over the sky dome next to the slab edge (scene-world.ts `mist`: FOG_COLOUR at vertex alpha 0.6 fading to 0, over
@@ -93,7 +95,7 @@ export const HIGH_RING_FIT = 0.5;
 export const MEDIUM_RING_FIT = 0.9;
 export const FULL_TERMS: Fc5Terms = {
   discExclusion: true, windows: true, lampGlow: true, bloom: ALL_BLOOM, display: true, overlay: true,
-  highRing: HIGH_RING_FIT, mediumRing: MEDIUM_RING_FIT, blobOverDisc: true, offSlab: true, paintedFaces: true, faceShader: true, faceQuad: true, faceMeasured: true, ownDiscMask: true,
+  highRing: HIGH_RING_FIT, mediumRing: MEDIUM_RING_FIT, blobOverDisc: true, offSlab: true, paintedFaces: true, faceShader: true, faceQuad: true, faceMeasured: true, ownDiscMask: true, otherDiscMask: true,
 };
 
 export type Fc5Sample = {
@@ -270,7 +272,7 @@ export function measureFc5(
   const push = (cls: string, v: number): void => { values.push(v); total += v; (byClass[cls] ??= []).push(v); };
   // Disc pixels left out of the ring by the disc classes, except where an actor blob turns them into class `other`.
   const discBlobLum = (x: number, y: number): number | null => {
-    const hit = terms.blobOverDisc ? discUnderBlob(frame, tier, x, y, terms.ownDiscMask ? k : -1) : null;
+    const hit = terms.blobOverDisc ? discUnderBlob(frame, tier, x, y, terms.ownDiscMask ? k : -1, terms.otherDiscMask) : null;
     return hit ? blobbedDiscLum(tier, hit, bloomRadiance(frame, tier, x, y, terms.bloom), x, y, w, h) : null;
   };
   const layer = cal ? wallLayer(frame) : null;

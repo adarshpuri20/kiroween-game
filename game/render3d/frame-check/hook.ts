@@ -7,7 +7,12 @@ import type { ShaderMaterial } from "three";
 import { renderEmitters } from "../pipeline/selective-bloom";
 import { CLASS_NAMES } from "./classes";
 import { ABLATIONS, renderIdFrame, type Ablation } from "./id-render";
-import { detailCounts, measureFrame, type FrameReport } from "./metrics";
+import { detailCounts, luminanceFrame, measureFrame, type FrameReport } from "./metrics";
+import { fc5Scope, phaseInfo, unknownPhase, type Fc5Scope, type PhaseInfo } from "./phase";
+import { ringReports, type EffectOffFrame, type RingReport } from "./ring-report";
+import { RING_EFFECTS, type RingEffect } from "./ring-sources";
+import { effectIsOff, withEffectOff } from "./effect-off";
+import type { GameState } from "../../sim/state";
 import { getFrameCheckTarget } from "./target";
 import { liveOwnDiscMasks } from "./own-disc-live";
 import { placeActorsOut, restoreActors } from "./actors-out";
@@ -20,6 +25,12 @@ export type FrameCheckReport = FrameReport & {
   classNames: readonly string[];
   /** Junction ids used by `actorsOut` (Woody, Wolfy, Drac, Mummie, Franky). */
   actorsOutJunctions?: number[];
+  /** Game_Phase and sim tick of the sample, and whether the FC5 pass test counts it (Requirement 37.1). */
+  phase: PhaseInfo;
+  /** The FC5 pass test after the phase rule: `fc5.pass` stays as measured; this is what the scan and tables use (Requirement 37.8). */
+  fc5Scope: Fc5Scope;
+  /** One FC5 ring report per actor, in ACTOR_CLASSES order (Requirements 37.2, 37.3). */
+  rings: RingReport[];
 };
 
 /** Elements hidden while measuring (the GL canvas stays). */
@@ -44,6 +55,8 @@ export type RunOptions = {
   actorsOut?: boolean;
   /** With `actorsOut`: junction ids for [Woody, Wolfy, Drac, Mummie, Franky], instead of the picked ones (the junction scan). */
   junctions?: readonly number[];
+  /** The state a scenario drew (it draws through `updateScene`, so `lastDraw()` would be stale): its phase and tick are reported. */
+  state?: GameState;
 };
 
 /** One run per requested ablation, then one with all of them together when more than one is asked for. */
@@ -98,7 +111,23 @@ function run(options: RunOptions = {}): FrameCheckReport {
     const emitters = new Uint8Array(w * h * 4);
     gl.readRenderTargetPixels(emitTarget, 0, 0, w, h, emitters);
     // F4 marking counts come from an ID frame without the lamp pools (task 10.3, H1).
-    const report = measureFrame(rgba, ids, emitters, w, h, renderIdFrame(t, w, h, ["pools"]), liveOwnDiscMasks(handle.discs, camera, w, h));
+    const masks = liveOwnDiscMasks(handle.discs, camera, w, h);
+    const report = measureFrame(rgba, ids, emitters, w, h, renderIdFrame(t, w, h, ["pools"]), masks);
+    // Ring sources: post effects are attributed by re-rendering the colour frame with the effect off (design F6.3).
+    const without: Partial<Record<RingEffect, EffectOffFrame>> = {};
+    for (const e of RING_EFFECTS) {
+      if (effectIsOff(handle, e)) continue;
+      const off = withEffectOff(handle, e, () => {
+        t.render();
+        gl.setRenderTarget(null);
+        const px = new Uint8Array(w * h * 4);
+        gl.getContext().readPixels(0, 0, w, h, gl.getContext().RGBA, gl.getContext().UNSIGNED_BYTE, px);
+        return px;
+      });
+      without[e] = { lum: luminanceFrame(off, w * h), ratios: measureFrame(off, ids, emitters, w, h, undefined, masks).fc5.actors.map((a) => a.ratio) };
+    }
+    const state = options.state ?? t.lastDraw()?.state;
+    const rings = ringReports({ ids, lum: luminanceFrame(rgba, w * h), width: w, height: h, actors: report.fc5.actors, masks, without });
     const sets = ablationSets(options.ablate ?? []);
     if (sets.length > 0) {
       report.f4.ablations = sets.map((set) => ({
@@ -106,7 +135,8 @@ function run(options: RunOptions = {}): FrameCheckReport {
         ...detailCounts(renderIdFrame(t, w, h, set), w, h),
       }));
     }
-    return { ...report, url: window.location.href, classNames: CLASS_NAMES, ...(placed ? { actorsOutJunctions: placed } : {}) };
+    const phase = state ? phaseInfo(state) : unknownPhase();
+    return { ...report, phase, fc5Scope: fc5Scope(phase, report.fc5.actors), rings, url: window.location.href, classNames: CLASS_NAMES, ...(placed ? { actorsOutJunctions: placed } : {}) };
   } finally {
     if (placed) restoreActors(t);
     emitTarget.dispose();

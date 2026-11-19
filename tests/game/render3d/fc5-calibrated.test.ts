@@ -58,7 +58,7 @@ function collect(boostFor: (t: QualityTier) => ActorBoost, ids: readonly number[
   return rows;
 }
 /** The measurement of tasks 12.2 and 12.3, before the geometric own-disc mask of task 13.1 (the own disc under a blob counted in the ring). */
-const UNMASKED: Fc5Terms = { ...FULL_TERMS, ownDiscMask: false };
+const UNMASKED: Fc5Terms = { ...FULL_TERMS, ownDiscMask: false, otherDiscMask: false };
 const preFix = <T>(fn: () => T): T => withBlobScale("medium", PRE_FIX_MEDIUM_BLOB, fn);
 const preBoost = (t: QualityTier): ActorBoost => (t === "medium" ? PRE_FIX_MEDIUM : TIER_BOOST[t]);
 

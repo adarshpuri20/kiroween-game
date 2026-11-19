@@ -19,12 +19,9 @@ describe("spotlight classes", () => {
     expect(CLASS_NAMES[CLASS_NAMES.length - 1]).toBe("other");
   });
 
-  it("ringExcluded adds only the actor's own pool class", () => {
+  it("ringExcluded adds every actor's pool class (task 14.4, Requirement 37.18)", () => {
     fc.assert(fc.property(fc.constantFrom(...ACTOR_CLASSES), (actor) => {
-      const own = SPOTLIGHT_CLASSES[ACTOR_CLASSES.indexOf(actor)]!;
-      const ex = ringExcluded(actor);
-      expect(ex).toEqual([...RING_EXCLUDED_CLASSES, own]);
-      for (const other of SPOTLIGHT_CLASSES) if (other !== own) expect(ex).not.toContain(other);
+      expect(ringExcluded(actor)).toEqual([...RING_EXCLUDED_CLASSES, ...SPOTLIGHT_CLASSES]);
     }));
   });
 });

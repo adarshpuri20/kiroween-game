@@ -54,7 +54,7 @@ export function setupExpr(tier: string, blobScale: number | null): string {
       for (let m = 1; m <= 4; m++) if (m !== monster) junctions[m] = far[k++];
       const r = window.__frameCheck.run({ actorsOut: true, junctions });
       const a = r.fc5.actors[monster];
-      return { ratio: a.ratio, actorMean: a.actorMean, ringMean: a.ringMean, ringP95: a.ringP95, inconclusive: !!a.inconclusive, pixels: a.pixels };
+      return { ratio: a.ratio, actorMean: a.actorMean, ringMean: a.ringMean, ringP95: a.ringP95, inconclusive: !!a.inconclusive, pixels: a.pixels, phase: r.phase.phase, label: r.phase.label, tick: r.phase.tick };
     },
   };
   return { junctions: usable.map((j) => j.id) };
@@ -66,6 +66,29 @@ export function batchExpr(monsters: readonly number[], ids: readonly number[]): 
   return `(() => {
   const rows = [];
   for (const id of ${JSON.stringify(ids)}) for (const m of ${JSON.stringify(monsters)}) rows.push({ monster: m, junction: id, ...window.__scan.run(m, id) });
+  return rows;
+})()`;
+}
+
+/**
+ * Builds the in-play scenario `name` in the page (task 14.3) and returns its sample count. The `play` scenario records the
+ * idle-Woody round with the real sim here (no drawing), so this call can take a few seconds.
+ */
+export function scenarioInitExpr(name: string): string {
+  return `(async () => {
+  const S = await import("/render3d/frame-check/scenario.ts");
+  window.__scenarios = window.__scenarios || {};
+  window.__scenarios[${JSON.stringify(name)}] = S.createScenario(${JSON.stringify(name)});
+  return window.__scenarios[${JSON.stringify(name)}].count;
+})()`;
+}
+
+/** Runs samples [from, to) of a built scenario and returns one row per monster per sample, in sample order. */
+export function scenarioRunExpr(name: string, from: number, to: number): string {
+  return `(() => {
+  const sc = window.__scenarios[${JSON.stringify(name)}];
+  const rows = [];
+  for (let i = ${from}; i < Math.min(${to}, sc.count); i++) for (const r of sc.run(i)) rows.push(r);
   return rows;
 })()`;
 }

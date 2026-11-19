@@ -85,14 +85,14 @@ describe("FC5 ring with the own-disc mask (synthetic frame)", () => {
     expect(masked.ratio).toBeGreaterThan(none.ratio);
   });
 
-  it("another actor's mask does not change this actor's ring, so its disc still counts", () => {
+  it("another actor's mask also drops its disc under a blob (task 14.4, design F6.6)", () => {
     const none = mummieCheck();
     const withOther = mummieCheck([null, otherMask, null, null, null]);
-    expect(withOther.ringPixels).toBe(none.ringPixels);
-    expect(withOther.ringMean).toBe(none.ringMean);
-    // Both masks present: only the own one removes pixels.
+    expect(withOther.ringPixels).toBeLessThan(none.ringPixels);
+    expect(withOther.ringMean).toBeLessThan(none.ringMean);
+    // Both masks present: both blobs' disc pixels are gone, so more are removed than by the own mask alone.
     const both = mummieCheck([null, otherMask, null, ownMask, null]);
-    expect(both.ringPixels).toBe(mummieCheck([null, null, null, ownMask, null]).ringPixels);
+    expect(both.ringPixels).toBeLessThan(mummieCheck([null, null, null, ownMask, null]).ringPixels);
   });
 
   it("keeps the 12 px ring away from the masks: pixels outside every mask are unchanged", () => {

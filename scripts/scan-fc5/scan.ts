@@ -13,15 +13,18 @@
 // --out=DIR --blob-scale-<tier>=X (runtime override, e.g. --blob-scale-medium=1.3). Chrome: CHROME_PATH or common paths.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseArgs, reportName, selectJunctions, type ScanOptions } from "./args";
+import { parseArgs, reportName, runsInPlay, runsJunction, scanParts, selectJunctions, type ScanOptions } from "./args";
 import { findChrome, launchChrome } from "./chrome";
 import { connectCdp, sleep, type Cdp } from "./cdp";
-import { batchExpr, CLICK_PLAY_EXPR, READY_EXPR, setupExpr } from "./page-script";
-import { buildReport, exitCodeFor, formatTable, MONSTERS, type ReportMeta, type Sample, type Tier } from "./report";
+import { batchExpr, CLICK_PLAY_EXPR, READY_EXPR, scenarioInitExpr, scenarioRunExpr, setupExpr } from "./page-script";
+import {
+  buildInPlay, buildReport, exitCodeFor, formatInPlayTable, formatTable, MONSTERS, type InPlaySample, type ReportMeta, type Sample, type Tier,
+} from "./report";
 import { freePort, startGameServer } from "./server";
 
 const VIEWPORT = { width: 1080, height: 1729, dpr: 1 };
 const BATCH = 3; // junctions per page call, so progress shows and no call runs for minutes
+const IN_PLAY_BATCH = 10; // in-play samples per progress line (each sample is its own page call)
 
 async function waitFor(cdp: Cdp, expr: string, what: string, ms: number): Promise<void> {
   const until = Date.now() + ms;
@@ -32,22 +35,68 @@ async function waitFor(cdp: Cdp, expr: string, what: string, ms: number): Promis
   throw new Error(`timed out waiting for ${what}`);
 }
 
-type Row = { monster: number; junction: number; ratio: number; actorMean: number; ringMean: number; ringP95: number; inconclusive: boolean };
+type Row = { monster: number; junction: number; ratio: number; actorMean: number; ringMean: number; ringP95: number; inconclusive: boolean; phase: string; label: string; tick: number };
 
-async function scanTier(cdp: Cdp, base: string, tier: Tier, o: ScanOptions, samples: Sample[]): Promise<number> {
+type InPlayRow = {
+  scenario: string; monster: number; ratio: number; actorMean: number; ringMean: number; ringP95: number; inconclusive: boolean;
+  phase: string; label: string; tick: number; counted: boolean;
+  topClasses: InPlaySample["topClasses"]; otherActorsInRing: string[]; byEffect: InPlaySample["byEffect"]; ratioWithout: InPlaySample["ratioWithout"];
+};
+
+/** The in-play part (task 14.3): each scenario is built in the page, then sampled in small batches. Counted by the real phase. */
+async function scanInPlay(cdp: Cdp, tier: Tier, o: ScanOptions, out: InPlaySample[]): Promise<void> {
+  const keep = new Set(o.monsters.map((m) => MONSTERS.indexOf(m) + 1));
+  for (const name of o.scenarios) {
+    const count = await cdp.evaluate<number>(scenarioInitExpr(name));
+    const limit = o.limit > 0 ? Math.min(o.limit, count) : count;
+    const stride = o.stride;
+    const picks = Array.from({ length: limit }, (_, i) => i).filter((i) => i % stride === 0);
+    for (let i = 0; i < picks.length; i += IN_PLAY_BATCH) {
+      for (const idx of picks.slice(i, i + IN_PLAY_BATCH)) {
+        const rows = await cdp.evaluate<InPlayRow[]>(scenarioRunExpr(name, idx, idx + 1));
+        for (const r of rows) {
+          if (!keep.has(r.monster)) continue;
+          out.push({ tier, monster: MONSTERS[r.monster - 1]!, scenario: r.scenario, phase: r.phase, label: r.label, tick: r.tick, counted: r.counted,
+            ratio: r.ratio, actorMean: r.actorMean, ringMean: r.ringMean, ringP95: r.ringP95, inconclusive: r.inconclusive,
+            topClasses: r.topClasses, otherActorsInRing: r.otherActorsInRing, byEffect: r.byEffect, ratioWithout: r.ratioWithout });
+        }
+      }
+      console.log(`  ${tier} ${name}: ${Math.min(i + IN_PLAY_BATCH, picks.length)}/${picks.length} samples`);
+    }
+  }
+}
+
+/** Loads the page from scratch and runs the setup, so each part starts from the same clean state as a standalone run. */
+async function freshSetup(cdp: Cdp, base: string, tier: Tier, o: ScanOptions): Promise<{ junctions: number[] }> {
   await cdp.send("Page.navigate", { url: `${base}/?quality=${tier}` });
   await waitFor(cdp, CLICK_PLAY_EXPR, "the Play button", 120000);
   await waitFor(cdp, READY_EXPR, "the first 3D frame", 180000);
   await sleep(1500);
-  const setup = await cdp.evaluate<{ junctions: number[] }>(setupExpr(tier, o.blobScale[tier] ?? null));
-  const ids = selectJunctions(setup.junctions, o.stride, o.limit);
+  return cdp.evaluate<{ junctions: number[] }>(setupExpr(tier, o.blobScale[tier] ?? null));
+}
+
+async function scanTier(cdp: Cdp, base: string, tier: Tier, o: ScanOptions, samples: Sample[], inPlay: InPlaySample[]): Promise<number> {
+  let count = 0;
+  for (const part of scanParts(o)) {
+    const setup = await freshSetup(cdp, base, tier, o); // a reload before every part (task 14.5 ordering fix)
+    count = setup.junctions.length;
+    if (part === "in-play") await scanInPlay(cdp, tier, o, inPlay);
+    else await scanJunctions(cdp, tier, o, setup.junctions, samples);
+  }
+  return count;
+}
+
+async function scanJunctions(cdp: Cdp, tier: Tier, o: ScanOptions, junctions: number[], samples: Sample[]): Promise<void> {
+  const ids = selectJunctions(junctions, o.stride, o.limit);
   const monsters = o.monsters.map((m) => MONSTERS.indexOf(m) + 1);
   for (let i = 0; i < ids.length; i += BATCH) {
     const rows = await cdp.evaluate<Row[]>(batchExpr(monsters, ids.slice(i, i + BATCH)));
-    for (const r of rows) samples.push({ tier, monster: MONSTERS[r.monster - 1]!, junction: r.junction, ratio: r.ratio, actorMean: r.actorMean, ringMean: r.ringMean, ringP95: r.ringP95, inconclusive: r.inconclusive });
+    for (const r of rows) samples.push({ tier, monster: MONSTERS[r.monster - 1]!, junction: r.junction, ratio: r.ratio, actorMean: r.actorMean, ringMean: r.ringMean, ringP95: r.ringP95, inconclusive: r.inconclusive,
+      // A junction placement is a constructed frame (all monsters out, the Req 3.1 situation), so it always counts;
+      // the phase of the page is recorded for the report. The in-play mode (task 14.3) counts by the real phase.
+      phase: r.phase, label: r.label, tick: r.tick, counted: true });
     console.log(`  ${tier}: ${Math.min(i + BATCH, ids.length)}/${ids.length} junctions`);
   }
-  return setup.junctions.length;
 }
 
 async function main(): Promise<number> {
@@ -66,6 +115,7 @@ async function main(): Promise<number> {
   const cleanup = () => { while (cleanups.length > 0) cleanups.pop()!(); };
   process.once("SIGINT", () => { cleanup(); process.exit(130); });
   const samples: Sample[] = [];
+  const inPlay: InPlaySample[] = [];
   let junctionCount = 0;
   try {
     const server = await startGameServer();
@@ -81,16 +131,21 @@ async function main(): Promise<number> {
     console.log(`scan:fc5  ${server.url}  Chrome ${chromePath}  ${o.gpu ? "GPU" : "software rendering"}`);
     for (const tier of o.tiers) {
       console.log(`${tier}:`);
-      junctionCount = await scanTier(cdp, server.url, tier, o, samples);
+      junctionCount = await scanTier(cdp, server.url, tier, o, samples, inPlay);
     }
   } finally {
     cleanup();
   }
-  const report = buildReport(meta(junctionCount), samples, o.tiers, o.monsters);
+  const inPlayReport = runsInPlay(o) ? buildInPlay(inPlay, o.tiers, o.monsters) : undefined;
+  const report = buildReport(meta(junctionCount), samples, o.tiers, o.monsters, inPlayReport, runsJunction(o));
   mkdirSync(o.out, { recursive: true });
   const file = join(o.out, reportName(o));
   writeFileSync(file, JSON.stringify(report, null, 2) + "\n");
-  console.log("\n" + formatTable(report.minima));
+  if (runsJunction(o)) console.log("\nJunction scan:\n" + formatTable(report.minima));
+  if (inPlayReport) {
+    console.log(`\nIn-play scan (scenarios ${o.scenarios.join(", ")}; Woody idle, fixed seed, counted by real phase):\n` + formatInPlayTable(inPlayReport.minima));
+    console.log(`excluded samples: ${inPlayReport.excluded.length}` + inPlayReport.excluded.slice(0, 12).map((s) => `\n  ${s.tier} ${s.monster} ${s.ratio.toFixed(2)} ${s.label} @${s.tick} (${s.scenario})`).join(""));
+  }
   console.log(`\n${report.status.toUpperCase()}${report.failures.length ? ": " + report.failures.join(", ") : ""}  (${report.seconds} s, report ${file})`);
   return exitCodeFor(report.status === "pass");
 }
