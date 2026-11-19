@@ -89,16 +89,18 @@ describe("Drac: legs and boots under a lifted hem (38.10, 38.27)", () => {
     }
     const legs = legRigOf("drac", "active");
     expect(gaitProfile("drac", "active").contactLimbs).toBe(2);
-    expect(legs.thighLen[0]).toBeCloseTo(2, 9);
-    expect(legs.shinLen[0]).toBeCloseTo(2, 9);
+    // Task 15.9 (on purpose): HEM_Y 6, so thigh and shin are 3 m each (were 2).
+    expect(legs.thighLen[0]).toBeCloseTo(HEM_Y / 2, 9);
+    expect(legs.shinLen[0]).toBeCloseTo(HEM_Y / 2, 9);
     expect(active.filter((p) => p.name.startsWith("coat")).map((p) => p.rig?.limb?.slot)).toEqual([2, 3]);
   });
 
-  it("has the hem at 4 m with the total height kept at 30 m and the footprint kept", () => {
-    expect(HEM_Y).toBe(4);
+  // Task 15.9 (on purpose): hem 6 m (was 4 m), so the legs read in the gait viewer.
+  it("has the hem at 6 m with the total height kept at 30 m and the footprint kept", () => {
+    expect(HEM_Y).toBe(6);
     for (const n of ["coatLeft", "coatRight"]) {
       const b = partBounds(active.find((p) => p.name === n)!, 30);
-      expect(b.min[1], n).toBeCloseTo(4, 1);
+      expect(b.min[1], n).toBeCloseTo(6, 1);
     }
     const all = posedBox(DRAC_SET, "active", "drac", limbWith(0, 0));
     expect(Math.abs(all.hi[1]! - HEIGHTS_M[1]!) / HEIGHTS_M[1]!).toBeLessThan(0.02); // built bounds within 2% of the table
@@ -187,7 +189,9 @@ describe("hem and wrap movement (38.10)", () => {
     };
     const lag = (((best(2) - best(1)) % 1) + 1) % 1;
     expect(lag).toBeGreaterThan(0.04);
-    expect(lag).toBeLessThan(0.25);
+    // Task 15.9 (on purpose): 0.3 (was 0.25). The hem formula is unchanged; Drac's 6 m legs move the phase of the hip
+    // angle's peak (the reference this measures against), so the measured lag reads 0.28.
+    expect(lag).toBeLessThan(0.3);
   });
 
   it("Mummie's wraps lag the step at their 0.15 rad peak, and Woody, Wolfy and Franky have no hem limbs", () => {

@@ -68,7 +68,8 @@ const PINNED: Record<string, string> = {
   franky: "cf866062",
   // 15.4 (on purpose): Drac gets legs and boots under a hem lifted to 4 m, the coat panels become hem limbs, and the
   // frightened Form gets stub legs (hem 2.6 m). He was not pinned before; the value before 15.4 was "ca6be5f7".
-  drac: "d6659011",
+  // 15.9 (on purpose): hem 4 to 6 m, thigh and shin 3 m each (were 2), coat panels 2 m shorter. Was "d6659011".
+  drac: "c9cfda49",
 };
 
 describe("Actor geometry hashes (Drac change must not touch the other four)", () => {

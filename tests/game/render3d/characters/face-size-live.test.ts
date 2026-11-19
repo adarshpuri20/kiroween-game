@@ -110,7 +110,7 @@ describe("head quad size, unlit material and depth (live buildScene + updateScen
       expect(mat.vertexShader).toContain("gl_Position.z += projectionMatrix[2][2]");
       expect(handle!.faces.mesh.renderOrder).toBe(FACE_RENDER_ORDER);
       expect(FACE_RENDER_ORDER).toBeGreaterThan(ACTOR_RENDER_ORDER);
-      expect(FACE_RENDER_ORDER).toBeLessThan(ACTOR_RENDER_ORDER + 1); // the through-wall silhouettes stay after
+      expect(FACE_RENDER_ORDER).toBeLessThan(ACTOR_RENDER_ORDER + 1);
     });
   });
 

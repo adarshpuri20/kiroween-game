@@ -20,6 +20,10 @@ import {
   GreaterDepth,
   Mesh,
   MeshDepthMaterial,
+  AddEquation,
+  CustomBlending,
+  OneMinusSrcAlphaFactor,
+  SrcAlphaFactor,
   RGBADepthPacking,
   ShaderMaterial,
   type Object3D,
@@ -110,6 +114,8 @@ function createDepthMaterial(models: Matrix4[]): MeshDepthMaterial {
  * visible Actor. A wall hides the outline only if it is more than this in front of the Actor (Requirement 6.3).
  */
 export const SILHOUETTE_BIAS_M = 0.5;
+/** After the pickups (15) and the environment, before the actors (20): only the environment can hide an actor from it. */
+export const SILHOUETTE_RENDER_ORDER = ACTOR_RENDER_ORDER - 1;
 const ALPHA_BASE = 0.35;
 const ALPHA_RIM = 0.6;
 
@@ -157,7 +163,16 @@ function createThroughWallMaterial(models: Matrix4[], colours: Float32Array): Sh
     depthFunc: GreaterDepth,
     depthTest: true,
     depthWrite: false,
-    transparent: true,
+    // Task 15.9: NOT `transparent: true`. three draws the transparent list after the whole opaque list whatever the
+    // renderOrder, so the actors, their outlines and the face quads (pushed far toward the camera) were already in the
+    // depth buffer and the strict GreaterDepth test passed over them: a pale rest-pose ghost over every actor. The mesh
+    // stays in the opaque list, drawn before the actors (SILHOUETTE_RENDER_ORDER), with the same blend as a custom blend
+    // (three disables a normal blend on a non-transparent material).
+    transparent: false,
+    blending: CustomBlending,
+    blendEquation: AddEquation,
+    blendSrc: SrcAlphaFactor,
+    blendDst: OneMinusSrcAlphaFactor,
   });
 }
 
@@ -225,7 +240,7 @@ export function buildSilhouettes(rigs: readonly RigSource[]): SilhouetteSet {
   rigs.forEach((src, k) => colours.set(hexToRgb(outlineTint(src.colour)), k * 3));
   const mesh = new Mesh(merged, createThroughWallMaterial(models, colours));
   mesh.name = "actorSilhouettes";
-  mesh.renderOrder = ACTOR_RENDER_ORDER + 1;
+  mesh.renderOrder = SILHOUETTE_RENDER_ORDER;
   mesh.castShadow = true;
   mesh.receiveShadow = false;
   mesh.frustumCulled = false;

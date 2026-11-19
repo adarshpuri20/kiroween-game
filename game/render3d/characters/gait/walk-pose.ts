@@ -8,7 +8,9 @@ import {
   BK_ACTOR, BK_AMP, BK_BOB, BK_BREATH, BK_DEN, BK_PHASE, BK_REST, BK_RM, BK_TICK, BK_WRAP, BODY_SLOTS, bobInto, breathInto,
   chasePitch, easeToward, easedAmp, rollAngle, secondaryAngle, shiftOffset, smoothstep01, TURN_TAU_S, twistAngle,
 } from "./body-motion";
-import { MIN_CLEARANCE_FRAC, MOVING_MPS, REDUCE_MOTION_SCALE, GAIT_ACTORS, type GaitProfile } from "./gait-profile";
+import {
+  MIN_CLEARANCE_FRAC, MOVING_MPS, PITCH_RISE_FRAC, PITCH_SCALE, REDUCE_MOTION_SCALE, GAIT_ACTORS, type GaitProfile,
+} from "./gait-profile";
 import {
   createPlantState, FR_AMP, FR_BOB, FR_CLEAR, FR_DT, FR_FACTOR, FR_PHASE, FR_PITCH, FR_ROLL, FR_SHIFT, FR_X, FR_YAW,
   FR_TURN, FR_YAWRATE, FR_Z, plantFeet, type PlantState,
@@ -122,6 +124,8 @@ export const YAW_SNAP_RAD = 0.3;
 const TURN_PREDICT_S = 0.1;
 /** A change of the target facing above this (rad) in one frame means the turned frame is not settled. */
 const TURN_JUMP_RAD = 0.05;
+/** Smoothed turn rate (rad/s) at which the straight-path pitch scale and cap are fully lifted (task 15.9). */
+export const TURN_FULL_RATE = 2;
 
 /** Wraps `K[BK_WRAP]` to [-pi, pi] in place. Takes and returns no double (see the note above `bobFill`). */
 function wrapSlot(K: Float64Array): void {
@@ -180,13 +184,28 @@ export function stepWalkPose(s: WalkState, p: GaitProfile, i: WalkInput, out: Wa
   out.shiftZ = shiftOffset(p, phase, amp);
   out.twist = twistAngle(p, phase, amp);
   out.roll = rollAngle(p, s.turnRate, amp);
-  out.pitch = chasePitch(i.speedMps, amp);
+  // Task 15.9: per-actor pitch scale on straights; in a turn (smoothed turn rate, so it eases) the full 15.3 lean and
+  // body drop come back, which the turning steps (turn-step.ts, tuned in 15.5) need for reach at a corner.
+  const tw = s.turnRate > 0 ? s.turnRate / TURN_FULL_RATE : -s.turnRate / TURN_FULL_RATE;
+  const turnW = tw > 1 ? 1 : tw;
+  const ps0 = PITCH_SCALE[K[BK_ACTOR]!]!;
+  out.pitch = chasePitch(i.speedMps, amp) * (ps0 + (1 - ps0) * turnW);
   out.secondary = secondaryAngle(p, phase, amp);
   const floor = MIN_CLEARANCE_FRAC * p.legLenM;
   const lifted = (p.lift * p.legLenM - floor) * s.liftGate;
   out.clearance = floor + (rm ? REDUCE_MOTION_SCALE * lifted : lifted);
   writeContacts(p, phase, out.contact);
   if (legs) {
+    // Task 15.9: a long body pitched about its feet lifts its back hips by `-hipF sin(pitch)`, which the reach guard then
+    // pays for by dropping the whole body (Woody crouched to 73 degree knees). Cap the pitch so that rise stays small.
+    let sinLim = 1;
+    for (let k = 0; k < p.contactLimbs; k++) {
+      if (!legs.has[k] || !(legs.hipF[k]! < 0)) continue;
+      const lim = (PITCH_RISE_FRAC * p.legLenM) / -legs.hipF[k]!;
+      if (lim < sinLim) sinLim = lim;
+    }
+    sinLim = sinLim + (1 - sinLim) * turnW;
+    if (-out.pitch > 0 && Math.sin(-out.pitch) > sinLim) out.pitch = -Math.asin(sinLim);
     const ps = s.plant;
     const D = ps.dead;
     if (!teleport && i.stepM > 0) {

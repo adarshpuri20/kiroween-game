@@ -17,6 +17,18 @@ export const GAIT_ACTORS: readonly GaitActor[] = ["woody", "wolfy", "drac", "mum
 
 /** Vault reach factor: the hip never needs a leg longer than sigma x L (G.3). */
 export const SIGMA = 0.97;
+/**
+ * Chase pitch multiplier per actor on a straight, index = GAIT_ACTORS order (task 15.9, proposals for Forest). The
+ * chase lean was 15 degrees at speed for all five (CHASE_LEAN_MAX 0.26 rad); Wolfy is already a hunched wedge, Mummie a
+ * stiff column and Drac a tall spike, so they lean less. In a turn the full lean returns (walk-pose.ts TURN_FULL_RATE).
+ */
+export const PITCH_SCALE: Float64Array = Float64Array.from([1, 0.4, 0.5, 0.4, 0.6]);
+/**
+ * Largest hip rise (fraction of the leg length) the chase pitch may cause on a straight (task 15.9). The pitch turns the
+ * body about the ground-level origin, so Woody's back hips (3.6 m behind it) rose 0.7 m at 15 degrees and the reach
+ * guard dropped the whole body to 0.76 of its hip height (knees 73 degrees at mid-stance: the crouch in the capture).
+ */
+export const PITCH_RISE_FRAC = 0.01;
 /** Frightened stride is the normal stride over this, so the cadence is this times higher (38.18, proposal). */
 export const FRIGHTENED_STRIDE_DIVISOR = 1.3;
 /** Calmer walk under Reduce_Motion: eased channels times this (38.11). */
@@ -87,8 +99,8 @@ const WALK: Readonly<Record<GaitActor, Walk>> = {
     bounce: 0.04, dropSkew: 0, shift: 0.012, twistRad: 0.12, lift: 0.16, rollMax: 0.14, secondaryPeak: 0, secondaryOneSided: false, refSpeedMps: 45,
   },
   drac: {
-    actor: "drac", strideM: 8, beta: 0.5, legLenM: 4, heightM: 30, denHeightM: 5, contactLimbs: 2, offsets: BIPED,
-    bounce: 0.17, dropSkew: 0, shift: 0.008, twistRad: 0.05, lift: 0.25, rollMax: 0.06, secondaryPeak: 0.2, secondaryOneSided: false, refSpeedMps: 45,
+    actor: "drac", strideM: 8, beta: 0.5, legLenM: 6, heightM: 30, denHeightM: 5, contactLimbs: 2, offsets: BIPED,
+    bounce: 0.115, dropSkew: 0, shift: 0.008, twistRad: 0.05, lift: 0.25, rollMax: 0.06, secondaryPeak: 0.2, secondaryOneSided: false, refSpeedMps: 45,
   },
   mummie: {
     actor: "mummie", strideM: 7, beta: 0.5, legLenM: 8.5, heightM: 25, denHeightM: 4.7, contactLimbs: 2, offsets: BIPED,

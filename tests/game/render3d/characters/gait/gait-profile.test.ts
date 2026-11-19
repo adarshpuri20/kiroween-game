@@ -33,7 +33,8 @@ describe("Gait_Profile table", () => {
     };
     expect(row("woody")).toEqual([9, 0.55, 0.05]);
     expect(row("wolfy")).toEqual([14, 0.5, 0.04]);
-    expect(row("drac")).toEqual([8, 0.5, 0.17]);
+    // Task 15.9 (on purpose): Drac's legs 4 to 6 m, bounce 0.17 L to 0.115 L (same 0.69 model-unit bob).
+    expect(row("drac")).toEqual([8, 0.5, 0.115]);
     expect(row("mummie")).toEqual([7, 0.5, 0.095]);
     expect(row("franky")).toEqual([10, 0.58, 0.06]);
   });

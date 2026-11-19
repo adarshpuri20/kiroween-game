@@ -56,8 +56,9 @@ describe("actor silhouettes", () => {
     const m = s.mesh.material as ShaderMaterial;
     expect(m.depthFunc).toBe(GreaterDepth);
     expect(m.depthWrite).toBe(false);
-    expect(m.transparent).toBe(true);
-    expect(s.mesh.renderOrder).toBe(ACTOR_RENDER_ORDER + 1);
+    // Changed on purpose in task 15.9: the draw is in the opaque list, before the actors (was transparent, after them).
+    expect(m.transparent).toBe(false);
+    expect(s.mesh.renderOrder).toBe(ACTOR_RENDER_ORDER - 1);
     // the shadow camera sees the same mesh: no extra call from the shadow mask
     expect(countScene(h.scene, SHADOW_CAMERA_MASK).drawCalls).toBe(countScene(h.scene, MAIN).drawCalls);
   });

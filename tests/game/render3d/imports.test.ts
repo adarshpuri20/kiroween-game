@@ -84,11 +84,14 @@ describe("render3d import rules", () => {
       .filter((f) => !rel(f).startsWith("game/render3d/"))
       .filter((f) => RENDER3D_DYNAMIC.test(code(f)))
       .map(rel);
-    // main.ts also holds the development-only frame-check hook import (guarded by import.meta.env.DEV;
-    // checked in frame-check-metrics.test.ts).
+    // main.ts also holds two development-only imports, both guarded by import.meta.env.DEV: the frame-check hook
+    // (checked in frame-check-metrics.test.ts) and the Gait_Viewer (task 15.8.1; checked in gait-viewer/prod-exclusion.test.ts).
     const allowed = ["game/render3d-loader.ts", "game/main.ts"];
     expect(holders.filter((h) => !allowed.includes(h))).toEqual([]);
-    if (holders.includes("game/main.ts")) expect(code(resolve(ROOT, "game/main.ts")).match(/import\s*\(\s*["'][^"']*render3d\//g)).toHaveLength(1);
+    if (holders.includes("game/main.ts")) {
+      const targets = [...code(resolve(ROOT, "game/main.ts")).matchAll(/import\s*\(\s*["']([^"']*render3d\/[^"']*)["']/g)].map((m) => m[1]);
+      expect(targets).toEqual(["./render3d/gait-viewer/viewer", "./render3d/frame-check/hook"]);
+    }
   });
 
   it("imports only the allow-listed three/examples/jsm modules, by path (no SMAAPass, no barrels)", () => {

@@ -67,6 +67,7 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 - **Game_Phase**: The sim screen state at the time of a Frame_Check_Sample: `playing`, `catch` (the Death_Beat), `countdown`, `game over`, and any other screen state the Sim defines.
 - **Ring_Source**: Any actor disc, spotlight pool, catch or death effect, particle, banner, Face_Card or frightened effect whose pixels fall inside an actor's FC5 ring.
 - **Foot_Contact**: The part of a leg cycle in which a foot is on the ground.
+- **Gait_Viewer**: A dev-server-only page mode (`?debug=gait&actor=<name>`) that shows one actor walking a scripted loop on a plain ground plane with a close camera, for gait sign-off captures (Requirement 38 criteria 28 to 36).
 - **Foot_Skate**: The world-space distance a foot moves while in Foot_Contact.
 - **Stride_Length**: The ground distance an actor covers during one full left-plus-right step cycle.
 - **Cadence**: The number of full step cycles per second.
@@ -640,6 +641,15 @@ Forest's direction (2026-11-18 20:48), verbatim: "one key note the character hou
 25. THE test suite SHALL include a CPU estimate of foot displacement and bob displacement in screen pixels at the play camera for every actor, and SHALL check a foot travel of at least 2 px and a bob of at least 1 px (proposal).
 26. THE gait of each actor SHALL be signed off by browser look: the orchestrator captures each gait for Forest at the G gate, THE proposed Gait_Profile numbers SHALL be the defaults, and Forest MAY override them (orchestrator decision, 2026-11-18).
 27. THE Renderer SHALL show Drac's feet stepping visibly under the cape hem (short legs or feet rigged under the hem), with a body bob and the hem moving on each step, so that Drac does not glide (orchestrator decision, 2026-11-18). Mummie has legs plus lagging wraps. Woody, Wolfy and Franky have legs.
+28. WHERE the dev server is running, WHEN the page is opened with `?debug=gait&actor=<woody|wolfy|drac|mummie|franky>`, THE game SHALL show the Gait_Viewer for that actor instead of the round. THE Gait_Viewer SHALL be gated like the frame-check hook, which exists only in the dev build.
+29. THE Gait_Viewer code SHALL NOT be included in the production bundle. A test or bundle check SHALL prove this, for example by asserting that the `npm run build` output contains no Gait_Viewer marker string or module.
+30. THE Gait_Viewer SHALL frame one actor with a close camera, so that the actor is about 300 to 500 px tall at 1080×1729 and the legs are clearly readable.
+31. THE Gait_Viewer SHALL use the real rig, shaders and walk path (`stepWalkPose` and `applyWalk`), not a mock.
+32. THE actor in the Gait_Viewer SHALL walk a scripted loop on a plain ground plane: a straight, a 90° corner, a U-turn, a stop and a start, repeating.
+33. THE Gait_Viewer SHALL let keys or URL flags set: the speed (0.5×, 1× or 1.1× of the actor's reference speed); frightened on or off; Reduce_Motion on or off; and a slow-motion factor (for example 0.25×). THE slow-motion factor SHALL scale time for the walk and the loop only.
+34. WHERE `&side=1` is set, THE Gait_Viewer SHALL use a side camera.
+35. THE Gait_Viewer SHALL apply the same turn rules as play, including Woody's 7° per frame at sharp corners.
+36. THE Gait_Viewer SHALL NOT change the Sim, the planner or gameplay, and `npx tsc --noEmit` and the test suite SHALL stay green.
 
 ## Open Questions
 

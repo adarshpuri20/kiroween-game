@@ -35,7 +35,8 @@ const H = HEIGHTS_M[DRAC_SLOT]!;
 // Task 15.4 (design G.3, G.5, proposals for Forest at the G gate): Drac steps. The coat hem is lifted to HEM_Y and two
 // short two-bone legs with boots hang under it (thigh and shin of HEM_Y / 2 each). The coat panels keep their width
 // and flare profile, stay one-bone limbs (slots 2 and 3, not contacts) about the waist and swing with the step.
-export const HEM_Y = 4;
+// Task 15.9: 6 (was 4). Below a 4 m hem the legs were 8 m of a 60 m figure and read as tiny stubs in the gait viewer.
+export const HEM_Y = 6;
 const FRIGHT_HEM_Y = 2.6;
 const WAIST_Y = 12;
 const FRIGHT_WAIST_Y = 6;

@@ -25,6 +25,13 @@ function boot(): void {
   const ctx2d = canvas.getContext("2d");
   if (!ctx2d) return;
 
+  // Dev-only gait viewer (task 15.8.1): `/?debug=gait&actor=woody` shows one actor instead of the round.
+  // Gated like the dev hook below: the dead branch and its dynamic import are dropped from a production build.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "gait") {
+    void import("./render3d/gait-viewer/viewer").then((m) => m.startGaitViewer(window.location.search));
+    return;
+  }
+
   const reduceMotion = createReduceMotion({
     getStorage: () => window.localStorage,
     prefersReduced: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,

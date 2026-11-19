@@ -64,8 +64,9 @@ describe("leg rig from the part lists", () => {
     }
   });
 
-  it("reads Drac's two short two-bone legs (4 m active, 2.6 m frightened) and his hem panels as non-contact slots", () => {
-    for (const [form, len] of [["active", 4], ["frightened", 2.6]] as const) {
+  // Task 15.9 (on purpose): active legs 6 m (were 4 m).
+  it("reads Drac's two two-bone legs (6 m active, 2.6 m frightened) and his hem panels as non-contact slots", () => {
+    for (const [form, len] of [["active", 6], ["frightened", 2.6]] as const) {
       const r = legRigOf("drac", form);
       expect(Array.from(r.has), form).toEqual([1, 1, 1, 1]);
       expect(gaitProfile("drac", form).contactLimbs).toBe(2);

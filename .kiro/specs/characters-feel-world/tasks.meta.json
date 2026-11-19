@@ -2266,6 +2266,30 @@
         "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795109447875
+      },
+      {
+        "executionId": "9724738d-eca5-45e7-b88b-24cb5549e441",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795110540722
+      }
+    ],
+    "15.8.1 Dev-only gait viewer (G.11)": [
+      {
+        "executionId": "9724738d-eca5-45e7-b88b-24cb5549e441",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795110541127
+      },
+      {
+        "executionId": "429ca823-33f4-4299-91c8-b547cd0dad31",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795112296425
+      }
+    ],
+    "15.9 G gate visual fixes (bug fix, gait viewer capture 2026-11-19 10:20)": [
+      {
+        "executionId": "429ca823-33f4-4299-91c8-b547cd0dad31",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795112296769
       }
     ]
   }
