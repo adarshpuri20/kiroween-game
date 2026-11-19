@@ -1,8 +1,10 @@
 // The actor rig: root, inner and three Form groups, built once per actor (visual-pipeline-characters task 3.6).
 // Each Form holds a body mesh (toon), a glow mesh (bloom parts, monsters only) and one outline mesh. The Forms
 // that are not shown are hidden, never rebuilt. All meshes of one actor share one RigUniforms object, so the
-// swing, tail and ear angles reach the body and the outline from three numbers written each frame.
-import { Color, Group, Mesh, MeshBasicMaterial, type DataTexture, type MeshToonMaterial, type Vector2 } from "three";
+// limb, twist, tail and ear angles written each frame (gait/walk-apply.ts) reach the body and the outline.
+import { Color, Group, Mesh, type DataTexture, type MeshBasicMaterial, type MeshToonMaterial, type Vector2 } from "three";
+import { createGlowMaterial } from "./glow-material";
+import { jointConfig } from "./joints";
 import type { WolfyMaterial } from "../actors";
 import { AO, BLOOM, MAIN, setLayers } from "../pipeline/layers";
 import { ACTOR_RENDER_ORDER } from "../readability";
@@ -70,9 +72,9 @@ function createTints(shared: RigShared, rig: RigUniforms): Record<WolfyMaterial,
  * `frontYaw` turns the Form groups so a part list authored facing +z (Drac, Mummie, Franky) faces +x like the others.
  */
 export function createActorRig(name: string, set: CharSet, shared: RigShared, frontYaw = 0): ActorRig {
-  const rig = createRigUniforms();
+  const rig = createRigUniforms(jointConfig(name));
   const tintMaterials = createTints(shared, rig);
-  const glowMaterial = new MeshBasicMaterial({ vertexColors: true, fog: false });
+  const glowMaterial = createGlowMaterial(rig);
   const outlineMaterial = createOutlineMaterial(rig, shared.viewportCss);
   const root = new Group();
   root.name = name;

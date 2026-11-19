@@ -5,7 +5,7 @@
 // Front is +z, feet at y = 0. Model height 30 m (HEIGHTS_M[1]; was 24 m before the task 3.23 second pass).
 // No Three.js import. Pure part data.
 import { FOOTPRINT_M, HEIGHTS_M } from "../footprint-table";
-import { blob, darkEye, lathe, mk, CONE, LIMB, type Profile } from "./part-kit";
+import { blob, darkEye, lathe, mk, splitLeg, CONE, LIMB, LIMB4, type Profile } from "./part-kit";
 import type { CharPart, CharSet } from "./parts";
 
 // Colour palette
@@ -32,14 +32,56 @@ function dracEye(name: string, c: readonly [number, number, number], r: readonly
 export const DRAC_SLOT = 1;
 const H = HEIGHTS_M[DRAC_SLOT]!;
 
+// Task 15.4 (design G.3, G.5, proposals for Forest at the G gate): Drac steps. The coat hem is lifted to HEM_Y and two
+// short two-bone legs with boots hang under it (thigh and shin of HEM_Y / 2 each). The coat panels keep their width
+// and flare profile, stay one-bone limbs (slots 2 and 3, not contacts) about the waist and swing with the step.
+export const HEM_Y = 4;
+const FRIGHT_HEM_Y = 2.6;
+const WAIST_Y = 12;
+const FRIGHT_WAIST_Y = 6;
+const LEG_C = "#3a2470";
+const BOOT_C = "#1c1030";
+const HIP_Z = -0.3;
+
+/** A boot: a lathe lying along +z whose heel is behind the ankle and whose toe is ahead, with its sole on y = 0. */
+function boot(name: string, x: number, slot: 0 | 1, hipY: number, r: number, len: number): CharPart {
+  return lathe(name, BOOT_C, [x, r, HIP_Z - len * 0.36], [r, len, r], LIMB, {
+    rot: [Math.PI / 2, 0, 0], outline: true,
+    rig: { kind: 0, pivot: [HIP_Z, hipY], limb: { slot, segment: 2, knee: [HIP_Z, hipY / 2], ankle: [HIP_Z, 0], lat: x } },
+  });
+}
+
+/** Two legs (left, then right: limb slots 0 and 1): a thigh and a shin split at the knee, and a boot on each. */
+function legs(x: number, hipY: number, r: number, bootR: number, bootLen: number): CharPart[] {
+  const one = (side: -1 | 1, slot: 0 | 1): CharPart[] => [
+    ...splitLeg({
+      name: `leg${side === 1 ? "Right" : "Left"}`, colour: LEG_C, base: [side * x, 0, HIP_Z], size: [r, hipY, r], profile: LIMB4,
+      slot, fwdZ: true, sign: 0,
+    }),
+    boot(`boot${side === 1 ? "Right" : "Left"}`, side * x, slot, hipY, bootR, bootLen),
+  ];
+  return [...one(-1, 0), ...one(1, 1)];
+}
+
+/** A coat panel, a one-bone limb about the waist (slot 2 left, 3 right): it swings with the step, it is not a contact. */
+function panel(name: string, colour: string, x: number, z: number, baseY: number, size: readonly [number, number, number], profile: Profile, waistY: number): CharPart {
+  const slot = x < 0 ? 2 : 3;
+  return lathe(name, colour, [x, baseY, z], size, profile, {
+    radial: 16, outline: true,
+    rig: { kind: 0, pivot: [z, waistY], limb: { slot, segment: 0, knee: [z, waistY], ankle: [z, waistY], lat: x } },
+  });
+}
+
 // Active form: gaunt humanoid vampire
 // Task 3.23 second pass (Forest 2026-11-17 21:54): Drac is the tallest and thinnest monster, 30 m (was 24 m). The body
 // is stretched upward (coat 19 m, torso 13 m, collar tips at 30 m) while the head stays small and narrow on top, and
 // the coat hem keeps its 9.6 m flare.
 const ACTIVE: CharPart[] = [
   // Coat panels — left and right, with intentional gap between them (not a bell)
-  lathe("coatLeft", COAT, [-1.65, 0, -0.5], [3.1, 19, 2.6], COAT_ACTIVE, { radial: 16, outline: true }),
-  lathe("coatRight", COAT, [1.65, 0, -0.5], [3.1, 19, 2.6], COAT_ACTIVE, { radial: 16, outline: true }),
+  // Task 15.4: the hem is lifted to HEM_Y (panel height 19 - 4, same width and flare profile), legs and boots below.
+  panel("coatLeft", COAT, -1.65, -0.5, HEM_Y, [3.1, 19 - HEM_Y, 2.6], COAT_ACTIVE, WAIST_Y),
+  panel("coatRight", COAT, 1.65, -0.5, HEM_Y, [3.1, 19 - HEM_Y, 2.6], COAT_ACTIVE, WAIST_Y),
+  ...legs(1.65, HEM_Y, 0.8, 0.7, 2.2),
   // Torso: slim violet capsule, shallow front to back
   mk("body", "capsule", TORSO, [0, 15.5, 0], [3.6, 13, 2.6], { radial: 16, outline: true }),
   // Arms: slim limb lathe parts hanging from the shoulders
@@ -61,8 +103,10 @@ const ACTIVE: CharPart[] = [
 // Frightened form: collar folds in, coat panels narrow, pale face, dark eyes
 const RF = FOOTPRINT_M[DRAC_SLOT]!.frightened / 2;
 const FRIGHTENED = [
-  lathe("coatLeft", "#7a60d0", [-1.07, 0, -0.3], [RF * 0.6, 11, RF * 0.5], COAT_PANEL, { radial: 16, outline: true }),
-  lathe("coatRight", "#7a60d0", [1.07, 0, -0.3], [RF * 0.6, 11, RF * 0.5], COAT_PANEL, { radial: 16, outline: true }),
+  panel("coatLeft", "#7a60d0", -1.07, -0.3, FRIGHT_HEM_Y, [RF * 0.6, 11 - FRIGHT_HEM_Y, RF * 0.5], COAT_PANEL, FRIGHT_WAIST_Y),
+  panel("coatRight", "#7a60d0", 1.07, -0.3, FRIGHT_HEM_Y, [RF * 0.6, 11 - FRIGHT_HEM_Y, RF * 0.5], COAT_PANEL, FRIGHT_WAIST_Y),
+  // Stub legs under the lifted hem (the frightened gait row has L = 2.6).
+  ...legs(1.07, FRIGHT_HEM_Y, 0.6, 0.5, 1.6),
   mk("body", "capsule", "#d8cdee", [0, 11, 0], [3.2, 8, 3.2], { radial: 16, outline: true }),
   // Collar folded down — smaller, less upright
   lathe("collarLeft", "#3a1890", [-1.6, 16.5, -0.6], [0.9, 3.0, 0.9], CONE, { rot: [-0.1, 0.2, 0], outline: true, accent: true }),

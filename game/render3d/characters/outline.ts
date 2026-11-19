@@ -51,9 +51,7 @@ export function createOutlineMaterial(uniforms: RigUniforms, viewportCss: Vector
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     uniforms: {
-      uSwing: uniforms.uSwing,
-      uTail: uniforms.uTail,
-      uEar: uniforms.uEar,
+      ...uniforms,
       uViewportCss: { value: viewportCss },
       uPx: { value: OUTLINE_PX },
       uColour: { value: colour },

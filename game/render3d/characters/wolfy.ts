@@ -61,13 +61,17 @@ const LEG_Z = 1.8;
 /** A lathe limb from point a to point b in the x-y plane (rotation about z). */
 function limb(
   name: string, side: 1 | -1, a: readonly [number, number], b: readonly [number, number], radius: number,
-  lathe: CharPart["lathe"], outline: boolean,
+  lathe: CharPart["lathe"], outline: boolean, segment: 0 | 1 | 2,
 ): CharPart {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   return {
     name, shape: "lathe", colour: C.furDark, pos: [a[0], a[1], side * LEG_Z], size: [radius, Math.hypot(dx, dy), radius],
     rot: [0, 0, Math.atan2(-dx, dy)], radial: 16, outline, lathe,
-    rig: { kind: side === 1 ? 1 : -1, pivot: LEG_HIP },
+    // Limb slot 0 is the left leg, slot 1 the right (task 15.2): thigh about the hip, shin about the knee, foot about the hock.
+    rig: {
+      kind: side === 1 ? 1 : -1, pivot: LEG_HIP,
+      limb: { slot: side === 1 ? 0 : 1, segment, knee: LEG_JOINT, ankle: LEG_HOCK, lat: side * LEG_Z },
+    },
   };
 }
 
@@ -75,9 +79,9 @@ function legParts(side: 1 | -1): CharPart[] {
   const s = side === 1 ? "Left" : "Right";
   const toe: [number, number] = [LEG_HOCK[0] + FOOT_LEN * Math.cos(FOOT_DROP), LEG_HOCK[1] - FOOT_LEN * Math.sin(FOOT_DROP)];
   return [
-    limb(`thigh${s}`, side, LEG_HIP, LEG_JOINT, 1.3, THIGH, true),
-    limb(`shin${s}`, side, LEG_JOINT, LEG_HOCK, 0.85, SHIN, true),
-    limb(`foot${s}`, side, LEG_HOCK, toe, FOOT_RADIUS, FOOT_LATHE, false),
+    limb(`thigh${s}`, side, LEG_HIP, LEG_JOINT, 1.3, THIGH, true, 0),
+    limb(`shin${s}`, side, LEG_JOINT, LEG_HOCK, 0.85, SHIN, true, 1),
+    limb(`foot${s}`, side, LEG_HOCK, toe, FOOT_RADIUS, FOOT_LATHE, false, 2),
   ];
 }
 

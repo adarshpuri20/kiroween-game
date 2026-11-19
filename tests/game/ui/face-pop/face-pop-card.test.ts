@@ -102,13 +102,15 @@ describe("face cell scaling at card size", () => {
 
 // ---- Face distinctness at card size ---------------------------------------------------------------------------------
 const NAMES = ["Woody", "Wolfy", "Drac", "Mummie", "Franky"] as const;
-const NEO: Record<number, string> = { 1: "wolfy", 2: "drac", 3: "mummie" };
+const NEO: Record<number, string> = {
+  0: "neo/woody.png", 1: "wolfy_neo.png", 2: "drac_neo.png", 3: "mummie_neo.png", 4: "neo/franky.png",
+};
 const CARD_TILE = 192; // card height 190 rounded up to a multiple of 8 (the pattern grid is 8 x 8)
 function cellOf(actor: number): Rgba {
   const file = NEO[actor];
   if (file !== undefined) {
     // happy-dom changes import.meta.url, so resolve from the repo root (vitest runs there).
-    return cellFromImage(decodePng(new Uint8Array(readFileSync(join(process.cwd(), "assets-src", "faces", `${file}_neo.png`)))));
+    return cellFromImage(decodePng(new Uint8Array(readFileSync(join(process.cwd(), "assets-src", "faces", file)))));
   }
   return { width: CELL_SIZE, height: CELL_SIZE, data: rasteriseVectorFace(actor, 0) };
 }

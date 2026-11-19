@@ -70,13 +70,22 @@ describe("atlas load and fallback with the real FACE_URLS, applied to a live sce
   const handle = buildScene(maze, syntheticCity(maze));
   afterAll(() => disposeScene(handle));
 
-  it("success and partial: Wolfy, Drac and Mummie are painted, Franky and Woody use the fallback, no console output", async () => {
+  it("success: all five actors are painted (normal image, frightened derived), no console output", async () => {
     const s = spies();
     const atlas = await loadFaceAtlas(FACE_URLS, async (url) => ({ fill: fillOf(url) }), fakeAdapter());
     setFaceAtlas(handle.faces, atlas);
     const kinds = (a: number) => atlas.cells.filter((c) => c.actorIndex === a).map((c) => c.kind);
-    for (const a of [1, 2, 3]) expect(kinds(a)).toEqual(["image", "derived"]);
-    for (const a of [0, 4]) expect(kinds(a)).toEqual(["vector", "vector"]);
+    for (const a of [0, 1, 2, 3, 4]) expect(kinds(a)).toEqual(["image", "derived"]);
+
+    // Partial: only Franky and Woody fail, the other three stay painted and those two use the vector fallback.
+    const partial = await loadFaceAtlas(
+      FACE_URLS,
+      async (url) => (/franky|woody/.test(url) ? Promise.reject(new Error("404")) : { fill: fillOf(url) }),
+      fakeAdapter(),
+    );
+    const pk = (a: number) => partial.cells.filter((c) => c.actorIndex === a).map((c) => c.kind);
+    for (const a of [1, 2, 3]) expect(pk(a)).toEqual(["image", "derived"]);
+    for (const a of [0, 4]) expect(pk(a)).toEqual(["vector", "vector"]);
     for (const spy of s) expect(spy).not.toHaveBeenCalled();
     s.forEach((spy) => spy.mockRestore());
   });
@@ -123,7 +132,11 @@ describe.each(TIERS)("head quads and budget, tier %s (synthetic city)", (tier) =
   });
 });
 
-const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 189_824], medium: [64, 161_339], low: [36, 93_023] };
+const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 194_104], medium: [64, 164_563], low: [36, 95_691] };
+// Task 15.2 (leg split into thigh and shin, was High 189,824, Medium 161,339, Low 93,023): +1,464 / +1,112 / +908
+// triangles, calls unchanged. Committed bounds (design G.7): High 196,000, Medium 166,000, Low 98,000.
+// Task 15.4 (Drac's legs and boots, hem panels as limbs; was High 191,288, Medium 162,451, Low 93,931): +2,816 / +2,112 /
+// +1,760 triangles, calls unchanged. All three stay under the committed bounds.
 
 describe("budget per tier on the Gaslamp scene with the faces", () => {
   const scene = gaslampAvailable && gaslampMaze ? buildScene(gaslampMaze, gaslampCity(gaslampMaze)) : null;

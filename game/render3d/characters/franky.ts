@@ -3,7 +3,7 @@
 // chest spark. Blue skin only, no neck hardware, no flat-top head. Authored to footprint-table.ts (slot 3).
 // Front is +z, feet on y = 0. Frightened and den Forms are pale with no glowing parts.
 import { FOOTPRINT_M, HEIGHTS_M } from "../footprint-table";
-import { blob, darkEye, glowEye, lathe, mk, CONE, DOME3, LIMB4, SPINDLE } from "./part-kit";
+import { blob, darkEye, glowEye, lathe, mk, splitLeg, CONE, DOME3, LIMB4, SPINDLE } from "./part-kit";
 import type { CharPart, CharSet } from "./parts";
 
 const BLUE = "#3f7bff";
@@ -35,15 +35,24 @@ function lite(name: string, colour: string, c: readonly [number, number, number]
   return lathe(name, colour, [c[0], c[1] - r[1], c[2]], [r[0], 2 * r[1], r[2]], SPINDLE, o);
 }
 
+/** Two legs (left, then right: limb slots 0 and 1), each a thigh and a shin split at the knee (task 15.2). */
+function biped(colour: string, radius: number, len: number): CharPart[] {
+  const one = (side: 1 | -1, slot: 0 | 1) => splitLeg({
+    name: `leg${side === 1 ? "Right" : "Left"}`, colour, base: [side * 1.9, 0, 0], size: [radius, len, radius], profile: LIMB4,
+    slot, fwdZ: true, sign: 0,
+  });
+  return [...one(-1, 0), ...one(1, 1)];
+}
+
 // Task 3.23 second pass (Forest 2026-11-17 21:54): Franky is shorter (20 m, was 24 m) and top-heavy: lean legs, a broad
 // square block of torso and shoulders, heavy arms and a small head. The footprint stays 9.5 m.
 const ACTIVE: CharPart[] = [
-  lathe("legLeft", PANEL_A, [-1.9, 0, 0], [1.2, 7.2, 1.2], LIMB4),
-  lathe("legRight", PANEL_A, [1.9, 0, 0], [1.2, 7.2, 1.2], LIMB4),
+  ...biped(PANEL_A, 1.2, 7.2),
   // A deep square block (front to back as well as across), so the side view is a rectangle.
   // Task 9.2 (big heads): the torso narrows to 8.2 m across (was 9.4) and the whole upper body drops 1.4 m, so the
   // head (9.45 m across, ratio 1.15, proposal for Forest) fits under the 20 m height.
-  mk("body", "roundedBox", BLUE, [0, 9.6, -0.3], [8.2, 8.8, 6.4]),
+  // Task 15.2: 2 corner segments (was 3) pay for the 384 triangles of the leg split; Franky stays under the 4,000 cap.
+  mk("body", "roundedBox", BLUE, [0, 9.6, -0.3], [8.2, 8.8, 6.4], { bevelSegments: 2 }),
   panel("panelA", PANEL_A, -2.2, 10.4),
   panel("panelB", PANEL_B, 2.3, 11.8),
   panel("panelC", PANEL_C, 2.2, 7.6),
@@ -70,9 +79,8 @@ const ACTIVE: CharPart[] = [
 ];
 
 const FRIGHTENED: CharPart[] = [
-  lathe("legLeft", "#bccaee", [-1.9, 0, 0], [1.5, 3.6, 1.5], LIMB4),
-  lathe("legRight", "#bccaee", [1.9, 0, 0], [1.5, 3.6, 1.5], LIMB4),
-  mk("body", "roundedBox", "#cdd9f7", [0, 7.4, 0], [7.2, 8.4, 6.0]),
+  ...biped("#bccaee", 1.5, 3.6),
+  mk("body", "roundedBox", "#cdd9f7", [0, 7.4, 0], [7.2, 8.4, 6.0], { bevelSegments: 2 }),
   seam("seamLeft", -0.6, 6.4, 4.4),
   seam("seamRight", 0.8, 6.6, 4.0),
   lathe("armLeft", PALE, [-3.0, 9.6, 0.3], [1.3, 5.2, 1.3], LIMB4, { rot: [1.2, 0, 0], frontCue: true }),

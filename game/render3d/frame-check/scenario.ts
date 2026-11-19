@@ -9,6 +9,7 @@ import { createDeathFx } from "../death-beat";
 import { createTension } from "../proximity-wiring";
 import { createSceneFx } from "../portal-fx-scene";
 import { createTravel } from "../characters/anim-rig";
+import { resetActorWalk } from "../characters/gait/walk-apply";
 import { updateScene, type SceneHandle } from "../scene";
 import { toScene } from "../world";
 import { actorsOutState, snapActorMotion } from "./actors-out";
@@ -49,6 +50,7 @@ const reset = (h: SceneHandle): void => {
   h.fx = createDeathFx();
   h.tension = createTension();
   h.travel = createTravel(1 + h.monsters.length);
+  for (const w of h.walks) resetActorWalk(w);
   h.portalFx = createSceneFx(h.index);
 };
 

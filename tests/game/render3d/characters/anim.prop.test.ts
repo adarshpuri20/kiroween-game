@@ -1,58 +1,53 @@
 // Feature: characters-feel-world, Property 5: animation returns an empty delta under Reduce_Motion; chaseLean is monotone in speed
+// Updated on purpose in task 15.5: runPose, idlePose and chaseLean were removed with anim-rig.ts applyAnim. The chase
+// lean is now `chasePitch` (gait/body-motion.ts), the same curve times the eased amplitude, so the monotone property
+// is checked on it; `caughtPose` keeps the Reduce_Motion rule.
 // **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import {
-  caughtPose, chaseLean, CHASE_LEAN_MAX, idlePose, runPose, type PoseDelta,
-} from "../../../../game/render3d/characters/anim";
+import { caughtPose, CHASE_LEAN_MAX, type PoseDelta } from "../../../../game/render3d/characters/anim";
+import { chasePitch } from "../../../../game/render3d/characters/gait/body-motion";
 import { propConfig } from "../../../support/prop-config";
 
 const tickArb = fc.integer({ min: 0, max: 100000 });
-const slotArb = fc.integer({ min: 0, max: 4 });
-const phaseArb = fc.double({ min: 0, max: 1000, noNaN: true });
 const speedArb = fc.double({ min: 0, max: 200, noNaN: true });
+const ampArb = fc.double({ min: 0, max: 1, noNaN: true });
 
 function allFinite(p: PoseDelta): boolean {
   return Object.values(p.boneDeltas).every((d) => Object.values(d).every((v) => Number.isFinite(v)));
 }
 
 describe("Feature: characters-feel-world, Property 5: animation returns an empty delta under Reduce_Motion; chaseLean is monotone in speed", () => {
-  it("returns an empty delta for every function when reduceMotion is true", () => {
+  it("caughtPose returns an empty delta when reduceMotion is true", () => {
     fc.assert(
-      fc.property(tickArb, phaseArb, slotArb, speedArb, (tick, phase, slot, speed) => {
-        const empty = { boneDeltas: {} };
-        expect(idlePose(tick, slot, true)).toEqual(empty);
-        expect(runPose(phase, slot, speed, true)).toEqual(empty);
-        expect(chaseLean(speed, true)).toEqual(empty);
-        expect(caughtPose(tick, true)).toEqual(empty);
+      fc.property(tickArb, (tick) => {
+        expect(caughtPose(tick, true)).toEqual({ boneDeltas: {} });
       }),
       propConfig("empty under reduce motion"),
     );
   });
 
-  it("chaseLean magnitude is non-decreasing in speed and bounded by 0.26", () => {
+  it("the chase pitch magnitude is non-decreasing in speed and bounded by 0.26 times the amplitude", () => {
     fc.assert(
-      fc.property(speedArb, speedArb, (a, b) => {
+      fc.property(speedArb, speedArb, ampArb, (a, b, amp) => {
         const [lo, hi] = a <= b ? [a, b] : [b, a];
-        const mLo = Math.abs(chaseLean(lo, false).boneDeltas.body?.rz ?? 0);
-        const mHi = Math.abs(chaseLean(hi, false).boneDeltas.body?.rz ?? 0);
+        const mLo = Math.abs(chasePitch(lo, amp));
+        const mHi = Math.abs(chasePitch(hi, amp));
         expect(mHi).toBeGreaterThanOrEqual(mLo);
-        expect(mHi).toBeLessThanOrEqual(CHASE_LEAN_MAX);
+        expect(mHi).toBeLessThanOrEqual(CHASE_LEAN_MAX * amp + 1e-12);
         expect(CHASE_LEAN_MAX).toBeCloseTo(0.26, 10);
       }),
-      propConfig("chaseLean monotone"),
+      propConfig("chase pitch monotone"),
     );
   });
 
   it("all outputs are finite and deterministic", () => {
     fc.assert(
-      fc.property(tickArb, phaseArb, slotArb, speedArb, fc.boolean(), (tick, phase, slot, speed, rm) => {
-        const outs = (): PoseDelta[] => [
-          idlePose(tick, slot, rm), runPose(phase, slot, speed, rm), chaseLean(speed, rm), caughtPose(tick, rm),
-        ];
-        const first = outs();
-        for (const p of first) expect(allFinite(p)).toBe(true);
-        expect(outs()).toEqual(first);
+      fc.property(tickArb, speedArb, ampArb, fc.boolean(), (tick, speed, amp, rm) => {
+        const first = caughtPose(tick, rm);
+        expect(allFinite(first)).toBe(true);
+        expect(caughtPose(tick, rm)).toEqual(first);
+        expect(Object.is(chasePitch(speed, amp), chasePitch(speed, amp))).toBe(true);
       }),
       propConfig("finite and deterministic"),
     );

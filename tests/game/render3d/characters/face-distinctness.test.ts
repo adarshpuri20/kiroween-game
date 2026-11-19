@@ -3,8 +3,8 @@
 // downsampled to 48 px) is compared with two alpha-weighted measures (definitions in tests/support/face-distinct.ts):
 //   colour: Euclidean distance between mean linear-RGB colours (0..sqrt 3)
 //   pattern: mean absolute difference of the 8 x 8 linear-luminance grids, transparent = black (0..1)
-// A pair passes if EITHER measure clears its threshold. Sources: Wolfy, Drac, Mummie from assets-src/faces/*_neo.png,
-// Woody and Franky from the vector fallback (the faces the game draws until their images land).
+// A pair passes if EITHER measure clears its threshold. Sources: all five painted PNGs (Wolfy, Drac, Mummie from
+// assets-src/faces/*_neo.png; Woody and Franky from assets-src/faces/neo/, task 16.1).
 // **Validates: Requirements 32.5, 32.7**
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -18,18 +18,25 @@ import { cellFromImage, colourDistance, meanColour, patternDistance, tileOf } fr
 import { decodePng, type Rgba } from "../../../support/png-decode";
 
 const NAMES = ["Woody", "Wolfy", "Drac", "Mummie", "Franky"] as const;
-const NEO: Record<number, string> = { 1: "wolfy", 2: "drac", 3: "mummie" };
+// Painted source per actor index (task 16.1: Woody and Franky are painted too, under assets-src/faces/neo/).
+const NEO: Record<number, string> = {
+  0: "neo/woody.png", 1: "wolfy_neo.png", 2: "drac_neo.png", 3: "mummie_neo.png", 4: "neo/franky.png",
+};
 
 function cellOf(actor: number): Rgba {
   const file = NEO[actor];
   if (file !== undefined) {
-    const url = new URL(`../../../../assets-src/faces/${file}_neo.png`, import.meta.url);
+    const url = new URL(`../../../../assets-src/faces/${file}`, import.meta.url);
     return cellFromImage(decodePng(new Uint8Array(readFileSync(fileURLToPath(url)))));
   }
   return { width: CELL_SIZE, height: CELL_SIZE, data: rasteriseVectorFace(actor, 0) };
 }
 
-// Measured (colour / pattern): Woody-Wolfy 0.4527/0.1369, Woody-Drac 0.4236/0.0808, Woody-Mummie 0.0596/0.0965,
+// Task 16.1 (painted Woody and Franky), colour / pattern: Woody-Wolfy 0.8691/0.2472, Woody-Drac 0.6827/0.1900,
+// Woody-Mummie 0.4060/0.1313, Woody-Franky 0.9142/0.2520, Wolfy-Franky 0.2204/0.0303, Drac-Franky 0.2716/0.0989,
+// Mummie-Franky 0.5940/0.1557; the three pairs without Woody or Franky are unchanged. Wolfy-Franky now passes on
+// pattern only (0.0303 against 0.03, margin 1.01x; colour 0.2204 is under 0.26). Thresholds are NOT lowered.
+// Old values with the vector fallback faces (before 16.1): Woody-Wolfy 0.4527/0.1369, Woody-Drac 0.4236/0.0808, Woody-Mummie 0.0596/0.0965,
 // Woody-Franky 0.7807/0.0972, Wolfy-Drac 0.3720/0.0798, Wolfy-Mummie 0.4988/0.1631, Wolfy-Franky 0.6837/0.0441,
 // Drac-Mummie 0.4489/0.1172, Drac-Franky 0.3917/0.0615, Mummie-Franky 0.8058/0.1362.
 // Thresholds are 0.7 x the smallest value that every pair needs from that measure: colour 0.26 (0.7 x 0.372, the smallest

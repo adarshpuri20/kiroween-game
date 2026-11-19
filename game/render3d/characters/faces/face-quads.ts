@@ -6,6 +6,7 @@ import {
 } from "three";
 import { MAIN } from "../../pipeline/layers";
 import { ACTOR_RENDER_ORDER, MONSTER_DISC_COLOURS, WOODY_DISC_COLOUR } from "../../readability";
+import { twistInPlace } from "../joints";
 import type { CharSet, FormKey } from "../parts";
 import type { ActorRig } from "../rig";
 import type { FaceAtlas } from "./face-atlas";
@@ -122,7 +123,10 @@ export function updateFaceQuads(f: FaceQuads, rigs: readonly ActorRig[], tick: n
       continue;
     }
     rig.inner.updateWorldMatrix(true, false);
-    SCRATCH_POS.copy(anchor.pos).applyMatrix4(rig.inner.matrixWorld);
+    SCRATCH_POS.copy(anchor.pos);
+    // The head turns with the shoulder twist (task 15.2): the same rotation the shader gives the head vertices.
+    twistInPlace(SCRATCH_POS, rig.rig.uTwist.value, rig.rig.uTwistY.value.x, rig.rig.uTwistY.value.y);
+    SCRATCH_POS.applyMatrix4(rig.inner.matrixWorld);
     const d = anchor.metrics ? faceQuadSize(anchor.metrics, rig.inner.scale.y) : Math.min(FACE_QUAD_CAP_M, anchor.size * rig.inner.scale.y);
     SCRATCH_SCALE.set(d, d, d);
     f.mesh.setMatrixAt(k, SCRATCH_MATRIX.compose(SCRATCH_POS, IDENTITY_Q, SCRATCH_SCALE));

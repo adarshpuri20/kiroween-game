@@ -2145,6 +2145,128 @@
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795086744237
       }
+    ],
+    "16.1 Pack the painted Franky and Woody faces into the face atlas (F7.1)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795087086336
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795087636310
+      }
+    ],
+    "16.2 test:perf printout shows the best-of-3 build time it checks (F7.2)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795089475379
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795089857842
+      }
+    ],
+    "16. Group F7: painted Franky and Woody faces, perf printout (starts after gate D-F6; before group G)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795089858310
+      }
+    ],
+    "15.1 Pure Walk_Pose module and Gait_Profile table (G1)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795090148900
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795090840758
+      }
+    ],
+    "15.2 Shader and rig joints: knee, ankle, hip abduction, shoulder twist (G2)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795091125276
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795092704561
+      }
+    ],
+    "15.3 Foot planting and IK, with the two-legged and four-legged rules, and the Foot_Skate harness (G1, G.3, G.5a)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795092973877
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795096683812
+      }
+    ],
+    "15.4 Per-character gaits: Woody, Wolfy, Drac's legs under the hem, Mummie's lagging wraps, Franky's stomp (G.3, G.5)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795096967060
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795098367412
+      }
+    ],
+    "15.5 Body motion and turns: bob, shift, counter-swing, turn lean, idle, frightened and death-beat ease-out (G.4, G3 wiring)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795098650791
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795105108066
+      }
+    ],
+    "15.6 Reduce_Motion calmer walk and sim-purity tests (G.6)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795105395194
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795106043872
+      }
+    ],
+    "15.7 Readability at the play camera and live-path test (G.5b, G4)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795106385500
+      },
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795107612382
+      }
+    ],
+    "15.8 G gate (G.10)": [
+      {
+        "executionId": "32813b9a-d43c-42e4-a525-b423eed96bb4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795109447875
+      }
     ]
   }
 }

@@ -7,6 +7,8 @@ import { advanceTravel, createTravel, STRIDE_M } from "../../game/render3d/chara
 import { smoothedActor } from "../../game/render3d/scene-motion";
 import { createMotion, normaliseAngle, POS_TAU_S, type ActorMotion } from "../../game/render3d/smooth-motion";
 import { toScene } from "../../game/render3d/world";
+import { WOODY_SHARP_YAW_RATE, yawRateCap } from "../../game/render3d/turn-rate";
+import { gaitProfile } from "../../game/render3d/characters/gait/gait-profile";
 
 export type Junction = "left" | "right" | "uturn" | "T";
 export const JUNCTIONS: readonly Junction[] = ["left", "right", "uturn", "T"];
@@ -68,7 +70,9 @@ function legs(j: Junction): { a: V; e: V } {
 }
 
 /** Samples one actor through one junction at `speed` m/s, 60 fps, with the same alpha interpolation as the renderer. */
-export function sampleTurn(junction: Junction, speed: number, reduceMotion = false): TurnRun {
+export function sampleTurn(
+  junction: Junction, speed: number, reduceMotion = false, woody = false, strideM = STRIDE_M,
+): TurnRun {
   const rate = DEFAULT_CONFIG.tickRate;
   const { a, e } = legs(junction);
   const simPos = (n: number): V => {
@@ -95,8 +99,10 @@ export function sampleTurn(junction: Junction, speed: number, reduceMotion = fal
     const after = simPos(tick);
     const sim = { x: before.x + (after.x - before.x) * alpha, y: before.y + (after.y - before.y) * alpha };
     facing = nextFacing(facing, { x: after.x - before.x, y: after.y - before.y });
-    const p = smoothedActor(h, 0, toScene(sim.x, sim.y, 0), facing, t, 0, reduceMotion);
-    const phase = advanceTravel(travel, 0, p.x, p.z, 1, reduceMotion);
+    // Woody's sharp-corner cap, as scene.ts passes it (task 15.5, turn-rate.ts); the monsters keep the default.
+    const cap = woody ? yawRateCap(0, h.motion[0]!.yaw, facing) : undefined;
+    const p = smoothedActor(h, 0, toScene(sim.x, sim.y, 0), facing, t, 0, reduceMotion, false, cap);
+    const phase = advanceTravel(travel, 0, p.x, p.z, 1, reduceMotion, strideM);
     samples.push({ t, yaw: h.motion[0]!.yaw, x: p.x, z: p.z, phase });
     simAt.push({ x: sim.x, z: -sim.y });
   }
@@ -165,7 +171,33 @@ export function measureTurn(run: TurnRun, settleDeg = 5): TurnMetrics {
   };
 }
 
-/** Largest per-frame phase increase the stride allows for a render step of `maxStepM` (factor 1). */
-export function phaseBound(maxStepM: number): number {
-  return maxStepM / STRIDE_M;
+/**
+ * Settle bound (s) of Requirement 23.5: 150 ms, and 260 ms for a U-turn (gate M exception). Woody: orchestrator
+ * decision 2026-11-19 (task 15.5, Forest to see at the G gate): his drawn heading turns at most 7 degrees per frame at a
+ * sharp corner so his feet can step round it. The bound is derived from that rate: (ceil((turn - 5 deg) / 7 deg) + 2)
+ * frames, the 2 being the tick boundary and the alpha offset of the sample: 15 frames (250 ms) for 90 degrees and
+ * 27 frames (450 ms) for a U-turn (measured at normal speed: 206 ms; at half speed up to 223 ms). These Woody bounds
+ * go past Requirement 23.5 and 6.1 (150 ms) on purpose and are listed for Forest.
+ */
+export function settleBound(actor: ActorName, junction: Junction): number {
+  if (actor === "Woody") return junction === "uturn" ? WOODY_UTURN_SETTLE_S : WOODY_SETTLE_S;
+  return junction === "uturn" ? 0.26 : 0.15;
 }
+const woodyFrames = (turnDeg: number): number =>
+  Math.ceil((turnDeg - 5) / ((WOODY_SHARP_YAW_RATE * FRAME_S * 180) / Math.PI) - 1e-9) + 2;
+export const WOODY_SETTLE_S = woodyFrames(90) * FRAME_S;
+export const WOODY_UTURN_SETTLE_S = woodyFrames(180) * FRAME_S;
+
+/** Largest per-frame phase increase the stride allows for a render step of `maxStepM` (factor 1). */
+export function phaseBound(maxStepM: number, strideM = STRIDE_M): number {
+  return maxStepM / strideM;
+}
+
+/** Each actor's Gait_Profile stride (model units, factor 1), as the walk uses it (task 15.5). */
+export const ACTOR_STRIDES: Readonly<Record<ActorName, number>> = {
+  Woody: gaitProfile("woody", "active").strideM,
+  Wolfy: gaitProfile("wolfy", "active").strideM,
+  Drac: gaitProfile("drac", "active").strideM,
+  Mummie: gaitProfile("mummie", "active").strideM,
+  Franky: gaitProfile("franky", "active").strideM,
+};

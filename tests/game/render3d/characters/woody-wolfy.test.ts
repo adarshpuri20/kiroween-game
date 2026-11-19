@@ -82,7 +82,12 @@ describe("Woody", () => {
     const f = WOODY.active;
     expect(f.filter((p) => p.rig?.kind === 3 && p.shape === "lathe")).toHaveLength(2);
     expect(f.filter((p) => p.rig?.kind === 2)).toHaveLength(1);
-    expect(f.filter((p) => p.rig?.kind === 1 || p.rig?.kind === -1)).toHaveLength(4);
+    // task 15.2: each of the four legs is a thigh and a shin of one limb slot (0 to 3)
+    const legs = f.filter((p) => p.rig?.limb);
+    expect(legs).toHaveLength(8);
+    expect(legs.filter((p) => p.rig!.limb!.segment === 0).map((p) => p.rig!.limb!.slot).sort()).toEqual([0, 1, 2, 3]);
+    expect(legs.filter((p) => p.rig!.limb!.segment === 1).map((p) => p.rig!.limb!.slot).sort()).toEqual([0, 1, 2, 3]);
+    expect(legs.every((p) => p.rig!.kind === 1 || p.rig!.kind === -1)).toBe(true);
     expect(f.some((p) => p.bloom)).toBe(false);
     expect(f.find((p) => p.name === "collar")?.colour).toBe("#3fc1c9");
   });

@@ -43,6 +43,11 @@ describe("scene build time", () => {
     }
     // The fastest run is the measure; the first run is cold (JIT not warm).
     const best = Math.min(...times);
+    // Printed before the assertions so it shows on a failure too. `best` (CPU ms) is the number asserted below; the
+    // test duration vitest prints (for example 1,835 ms) is wall time of all three runs plus file reading, not this.
+    console.log(
+      `scene build best-of-3 ${best.toFixed(0)} ms (runs ${times.map((t) => t.toFixed(0)).join(" / ")} ms; ceiling ${HARD_CEILING_MS} ms)`,
+    );
     expect(best).toBeLessThan(HARD_CEILING_MS);
     expect(best).toBeLessThan(SCENE_BUILD_TARGET_MS + CI_ALLOWANCE_MS);
   });

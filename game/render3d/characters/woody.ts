@@ -2,6 +2,7 @@
 // Frame: y up, feet at y = 0, the model faces +x (the axis the leg, tail and ear rigs swing in), z is across the street.
 // Woody never turns frightened or sleeps, so his frightened and den Forms are the active Form.
 // Original design: tan capsule body, floppy ears, cyan collar. No studio dog design is copied.
+import { splitLeg, type Profile } from "./part-kit";
 import type { CharPart, CharSet } from "./parts";
 
 /** Woody is not in footprint-table.ts (that table holds the four monsters). These are the frozen values from task 1.1. */
@@ -30,11 +31,12 @@ const EAR_FLARE = 0.1;
 /** Ear base across the street (task 3.11: ears tucked in so the across-the-street width fits the bigger actor scale). */
 const EAR_Z = 2.4;
 
-function leg(name: string, sx: 1 | -1, sz: 1 | -1): CharPart {
-  return {
-    name, shape: "lathe", colour: C.belly, pos: [sx * LEG_X, 0, sz * LEG_Z], size: [1.3, LEG_H, 1.3],
-    radial: 16, outline: true, lathe: LEG, rig: { kind: sx === sz ? 1 : -1, pivot: [sx * LEG_X, LEG_H] },
-  };
+/** A leg as thigh and shin (task 15.2). Limb slots: front-left 0, front-right 1, back-left 2, back-right 3. */
+function leg(name: string, slot: 0 | 1 | 2 | 3, sx: 1 | -1, sz: 1 | -1): CharPart[] {
+  return splitLeg({
+    name, colour: C.belly, base: [sx * LEG_X, 0, sz * LEG_Z], size: [1.3, LEG_H, 1.3], profile: LEG as Profile, slot,
+    fwdZ: false, sign: sx === sz ? 1 : -1,
+  });
 }
 
 function ear(name: string, side: 1 | -1): CharPart {
@@ -55,10 +57,10 @@ function eye(name: string, side: 1 | -1): CharPart {
 
 export const WOODY_ACTIVE: readonly CharPart[] = [
   { name: "body", shape: "capsule", colour: C.body, pos: [0, 9, 0], size: [5.8, 12, 5.8], rot: [0, 0, Math.PI / 2], radial: 16, outline: true },
-  leg("legFrontLeft", 1, 1),
-  leg("legFrontRight", 1, -1),
-  leg("legBackLeft", -1, 1),
-  leg("legBackRight", -1, -1),
+  ...leg("legFrontLeft", 0, 1, 1),
+  ...leg("legFrontRight", 1, 1, -1),
+  ...leg("legBackLeft", 2, -1, 1),
+  ...leg("legBackRight", 3, -1, -1),
   { name: "head", shape: "sphere", colour: C.body, pos: [6.7, 15.8, 0], size: [8.4, 8.4, 7.6], radial: 16, outline: true },
   { name: "snout", shape: "sphere", colour: C.body, pos: [10.0, 14.9, 0], size: [4.2, 3.2, 3.6], radial: 16, outline: true, accent: true, frontCue: true },
   eye("eyeLeft", 1),

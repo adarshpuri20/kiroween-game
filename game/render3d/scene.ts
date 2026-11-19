@@ -14,8 +14,9 @@ import {
   flashOn, nextFacing, wobble, WOODY_HEIGHT, wolfyMaterial,
 } from "./actors";
 import { disposeActorRig, type ActorRig } from "./characters/rig";
-import type { ActorKind, ActorPose } from "./characters/pose";
-import { createTravel, writePose, type Travel } from "./characters/anim-rig";
+import type { ActorKind } from "./characters/pose";
+import { createTravel, type Travel } from "./characters/anim-rig"; import { applyWalk, createActorWalk, type ActorWalk } from "./characters/gait/walk-apply";
+import { yawRateCap } from "./turn-rate";
 import { createGradientMap, type RigUniforms } from "./characters/toon";
 import { WOODY_FOOTPRINT_M } from "./characters/woody";
 import type { WolfyForm } from "./actors";
@@ -113,8 +114,8 @@ export type SceneHandle = {
   tension: TensionState;
   /** Wrap effect state (task 8.16): portal ends and the latest wrap of each actor. */
   portalFx: PortalFx;
-  /** Scratch pose written each frame. */
-  pose: ActorPose;
+  /** Walk_Pose state of each actor (Woody, then the monsters), written into the rigs by `applyWalk` (task 15.5). */
+  walks: ActorWalk[];
   /** Distance travelled per actor (Woody, then the monsters); the leg phase follows it. */
   travel: Travel;
   /** Soft blobs under the five actors (slots 0 to 4) and four pumpkins (5 to 8); shown on Medium and Low. */
@@ -176,7 +177,7 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
     rigs: [woody.rig, ...monsters.map((m) => m.rig)],
     gradientMap: shared.gradientMap, viewportCss: shared.viewportCss,
     fx: createDeathFx(), tension: createTension(), portalFx: createSceneFx(buildMazeIndex(maze)),
-    pose: { swing: 0, bob: 0, tail: 0, ear: 0, lean: 0 },
+    walks: [createActorWalk("woody", WOODY), ...MONSTER_SETS.map((set, i) => createActorWalk(MONSTER_KINDS[i]!, set))],
     travel: createTravel(1 + monsters.length),
     blobs,
     occluders: world.roofsLow ? [world.roofsLow] : [],
@@ -242,7 +243,8 @@ export function updateScene(
   const w = interpolatedXY(h.index, prev, state, "woody", alpha);
   h.facing.woody = nextFacing(h.facing.woody, state.woody.heading);
   const hold = isHeldScreen(state.screen);
-  const wp = smoothedActor(h, 0, toScene(w.x, w.y, 0), h.facing.woody, tSec, state.resetEpoch, reduceMotion, hold);
+  const cap = yawRateCap(0, h.motion[0]!.yaw, h.facing.woody); // 7 deg per frame at a sharp corner (turn-rate.ts)
+  const wp = smoothedActor(h, 0, toScene(w.x, w.y, 0), h.facing.woody, tSec, state.resetEpoch, reduceMotion, hold, cap);
   h.woody.root.position.set(wp.x, wp.y, wp.z);
   h.woody.root.rotation.y = h.motion[0]!.yaw;
   const wBefore = positionToXY(h.index, prev.woody.pos);
@@ -250,7 +252,8 @@ export function updateScene(
   const woodyMoving = wBefore.x !== wAfter.x || wBefore.y !== wAfter.y;
   const woodyFoot = WOODY_FOOTPRINT_M;
   const woodyFactor = actorFactor(h, wp.x, wp.z, WOODY_HEIGHT, woodyFoot);
-  writePose(h.woody, h.pose, h.travel, "woody", 0, tick, { moving: woodyMoving, reduceMotion, form: "active", x: wp.x, z: wp.z, factor: woodyFactor, tSec });
+  applyWalk(h.walks[0]!, h.woody, h.travel, 0, { x: wp.x, z: wp.z, yaw: h.motion[0]!.yaw, turnYaw: h.facing.woody,
+    factor: woodyFactor, form: "active", held: hold, moving: woodyMoving, reduceMotion, tick, tSec });
   h.woody.inner.scale.setScalar(woodyFactor);
   updateDeathFx(h.fx, h.woody.inner, state, alpha, h.config, tSec, reduceMotion);
   updateTension(h.tension, h.index, state, tick, reduceMotion);
@@ -282,7 +285,8 @@ export function updateScene(
     const moving = before.x !== after.x || before.y !== after.y;
     const foot = monsterFootprint(i, form);
     const factor = actorFactor(h, fp.x, fp.z, ACTOR_REFERENCE_HEIGHT_M, foot);
-    writePose(rig, h.pose, h.travel, MONSTER_KINDS[i]!, i + 1, tick, { moving, reduceMotion, form, x: fp.x, z: fp.z, factor, tSec });
+    applyWalk(h.walks[i + 1]!, rig, h.travel, i + 1, { x: fp.x, z: fp.z, yaw: h.motion[i + 1]!.yaw, turnYaw: face,
+      factor, form, held: hold, moving, reduceMotion, tick, tSec });
     const wob = form === "frightened" || form === "frightenedFlash" ? wobble(tick, reduceMotion) : 0;
     const base = factor;
     rig.inner.scale.set(base * (1 + wob), base, base * (1 - wob));

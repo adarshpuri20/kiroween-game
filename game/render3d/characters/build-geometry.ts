@@ -16,6 +16,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { limbKind } from "./joints";
 import type { CharForm, CharPart } from "./parts";
 import { gradientColour } from "./value-gradient";
 
@@ -43,7 +44,7 @@ function primitive(p: CharPart): BufferGeometry {
     case "sphere":
       return new SphereGeometry(0.5, radial, 8).scale(sx, sy, sz);
     case "roundedBox":
-      return new RoundedBoxGeometry(sx, sy, sz, 3, ROUNDED_BOX_RADIUS * Math.min(sx, sy, sz));
+      return new RoundedBoxGeometry(sx, sy, sz, p.bevelSegments ?? 3, ROUNDED_BOX_RADIUS * Math.min(sx, sy, sz));
     case "lathe": {
       const pts = (p.lathe ?? []).map(([r, y]) => new Vector2(r, y));
       return new LatheGeometry(pts, radial).scale(sx, sy, sz);
@@ -77,15 +78,20 @@ function buildPart(p: CharPart): BufferGeometry {
   const count = g.getAttribute("position").count;
   const c = new Color(p.colour); // sRGB hex -> linear working colour
   const colour = new Float32Array(count * 3);
-  const rig = new Float32Array(count * 3);
-  const kind = p.rig?.kind ?? 0;
+  const rig = new Float32Array(count * 4);
+  const limbData = new Float32Array(count * 4);
+  const limb = p.rig?.limb;
+  const kind = limb ? limbKind(limb.slot, limb.segment) : (p.rig?.kind ?? 0);
   const [px, py] = p.rig?.pivot ?? [0, 0];
+  const lat = limb?.lat ?? 0;
   for (let i = 0; i < count; i++) {
     colour.set([c.r, c.g, c.b], i * 3);
-    rig.set([kind, px, py], i * 3);
+    rig.set([kind, px, py, lat], i * 4);
+    if (limb) limbData.set([limb.knee[0], limb.knee[1], limb.ankle[0], limb.ankle[1]], i * 4);
   }
   g.setAttribute("color", new BufferAttribute(colour, 3));
-  g.setAttribute("aRig", new BufferAttribute(rig, 3));
+  g.setAttribute("aRig", new BufferAttribute(rig, 4));
+  g.setAttribute("aLimb", new BufferAttribute(limbData, 4));
   return g;
 }
 

@@ -10,7 +10,7 @@
 //     (velocityChangeBound), so a real kink or teleport still fails.
 import { describe, expect, it } from "vitest";
 import {
-  ACTOR_SPEEDS, angleGap, JUNCTIONS, measureTurn, phaseBound, sampleTurn, velocityChangeBound, type ActorName,
+  ACTOR_SPEEDS, angleGap, JUNCTIONS, measureTurn, phaseBound, sampleTurn, settleBound, velocityChangeBound, type ActorName,
 } from "../../support/turn-sampler";
 
 const ACTORS = Object.keys(ACTOR_SPEEDS) as ActorName[];
@@ -20,7 +20,7 @@ describe("turn smoothness (60 fps Turn_Samples)", () => {
   for (const actor of ACTORS) {
     for (const junction of JUNCTIONS) {
       it(`${actor} at a ${junction} junction`, () => {
-        const run = sampleTurn(junction, ACTOR_SPEEDS[actor]);
+        const run = sampleTurn(junction, ACTOR_SPEEDS[actor], false, actor === "Woody");
         const m = measureTurn(run);
         rows.push(
           `${actor.padEnd(7)} ${junction.padEnd(6)} yaw ${m.maxYawStepDeg.toFixed(2)} deg  path ${m.maxPathTurnDeg.toFixed(2)} deg  dv ${m.maxVelChange.toFixed(2)}/${velocityChangeBound(ACTOR_SPEEDS[actor]).toFixed(2)} m/s  settle ${(m.settleS * 1000).toFixed(0)} ms`,
@@ -28,7 +28,7 @@ describe("turn smoothness (60 fps Turn_Samples)", () => {
         expect(m.maxYawStepDeg).toBeLessThanOrEqual(15);
         expect(m.maxPathTurnDeg).toBeLessThanOrEqual(25);
         expect(m.maxVelChange).toBeLessThanOrEqual(velocityChangeBound(ACTOR_SPEEDS[actor]));
-        expect(m.settleS).toBeLessThanOrEqual(junction === "uturn" ? 0.26 : 0.15);
+        expect(m.settleS).toBeLessThanOrEqual(settleBound(actor, junction));
         expect(m.phaseNonDecreasing).toBe(true);
         expect(m.maxPhaseStep).toBeLessThanOrEqual(phaseBound(m.maxStepM) + 1e-9);
       });

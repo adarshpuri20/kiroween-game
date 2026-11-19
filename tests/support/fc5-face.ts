@@ -61,7 +61,9 @@ export function faceRadiance(c: Vec3): Vec3 {
 }
 
 /** Actors with a painted face PNG (face-assets.ts globs `assets-src/faces/*_neo.png`), by actor index. */
-const PAINTED: Readonly<Partial<Record<number, string>>> = { 1: "wolfy", 2: "drac", 3: "mummie" };
+const PAINTED: Readonly<Partial<Record<number, string>>> = {
+  0: "neo/woody.png", 1: "wolfy_neo.png", 2: "drac_neo.png", 3: "mummie_neo.png", 4: "neo/franky.png",
+};
 const paintedCache = new Map<number, Uint8ClampedArray | null>();
 /**
  * Task 12.3: the atlas cell the browser draws for a painted face (the PNG scaled to the art size, as face-atlas does),
@@ -70,7 +72,7 @@ const paintedCache = new Map<number, Uint8ClampedArray | null>();
 function paintedCell(actor: number): Uint8ClampedArray | null {
   if (paintedCache.has(actor)) return paintedCache.get(actor)!;
   const file = PAINTED[actor];
-  const path = file ? `assets-src/faces/${file}_neo.png` : null;
+  const path = file ? `assets-src/faces/${file}` : null;
   const cell = path && existsSync(path) ? cellFromImage(readPng(path)).data : null;
   paintedCache.set(actor, cell);
   return cell;

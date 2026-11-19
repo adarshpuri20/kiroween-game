@@ -44,13 +44,16 @@ export function normaliseAngle(a: number): number {
  * The step is exponential, capped at MAX_YAW_RATE * dt. A bad `dtSec` returns `prev` unchanged;
  * Reduce_Motion returns the target.
  */
-export function smoothFacing(prev: number, target: number, dtSec: number, reduceMotion: boolean): number {
+export function smoothFacing(
+  prev: number, target: number, dtSec: number, reduceMotion: boolean, maxRate: number = MAX_YAW_RATE,
+): number {
   if (reduceMotion) return normaliseAngle(target);
   if (!Number.isFinite(dtSec) || dtSec <= 0) return prev;
   let d = (target - prev) % TAU;
   if (d < 0) d += TAU; // [0, 2pi)
   if (d > Math.PI) d -= TAU; // (-pi, pi]; +pi stays +pi (the counter-clockwise tie-break)
-  const limit = MAX_YAW_RATE * dtSec;
+  // A caller may only lower the cap (Woody's sharp-corner rate, turn-rate.ts); the 15 degree bound always holds.
+  const limit = Math.min(MAX_YAW_RATE, maxRate) * dtSec;
   const step = d * (1 - Math.exp(-dtSec / YAW_TAU_S));
   return normaliseAngle(prev + Math.max(-limit, Math.min(limit, step)));
 }
@@ -78,6 +81,7 @@ export function smoothPosition(q: Vec2, p: Vec2, dtSec: number, reduceMotion: bo
  */
 export function stepMotion(
   m: ActorMotion, p: Vec2, targetYaw: number, tSec: number, epoch: number, reduceMotion: boolean,
+  maxYawRate: number = MAX_YAW_RATE,
 ): ActorMotion {
   const dt = tSec - m.lastT;
   const snapped = (): ActorMotion => ({
@@ -88,7 +92,7 @@ export function stepMotion(
   if (dt > SNAP_DT_S || Math.hypot(p.x - m.lastPx, p.y - m.lastPz) > SNAP_JUMP_M) return snapped();
   const q = smoothPosition({ x: m.x, y: m.z }, p, dt, false);
   return {
-    yaw: smoothFacing(m.yaw, targetYaw, dt, false),
+    yaw: smoothFacing(m.yaw, targetYaw, dt, false, maxYawRate),
     x: q.x, z: q.y,
     lastT: tSec, lastPx: p.x, lastPz: p.y, epoch, ready: true,
   };

@@ -19,6 +19,8 @@ import { buildScene } from "../../../../game/render3d/scene";
 import { FACINGS, maskIoU, silhouetteMask } from "../../../support/silhouette";
 import { buildSyntheticMaze } from "../../../support/synthetic-maze";
 import { syntheticCity } from "../../../support/synthetic-city";
+import { JOINTS } from "../../../../game/render3d/characters/joints";
+import { riggedPoint } from "../../../support/rigged-cpu";
 import { builtForm, formBox } from "./form-checks";
 
 /** Requirement 2.1, side views. */
@@ -180,7 +182,9 @@ describe("Wolfy digitigrade legs (task 3.16)", () => {
       for (const n of ["thigh", "shin", "foot"]) {
         const p = WOLFY.active.find((q) => q.name === `${n}${side}`)!;
         expect(p, `${n}${side}`).toBeDefined();
-        expect(p.rig).toEqual({ kind, pivot: HIP });
+        expect(p.rig).toMatchObject({ kind, pivot: HIP });
+        // task 15.2: limb slot 0 left, 1 right; thigh, shin and foot are segments 0, 1, 2 of the same limb
+        expect(p.rig!.limb).toMatchObject({ slot: side === "Left" ? 0 : 1, segment: ["thigh", "shin", "foot"].indexOf(n) });
         expect(Math.abs(p.pos[2])).toBeCloseTo(1.8, 9);
         expect(p.radial).toBeGreaterThanOrEqual(16);
         expect(p.radial).toBeLessThanOrEqual(24);
@@ -218,25 +222,31 @@ describe("Wolfy digitigrade legs (task 3.16)", () => {
     const rig = body.geometry.getAttribute("aRig");
     const expected = buildForm(WOLFY.active.filter((p) => LEG_NAMES.includes(p.name)), H).body!;
     const legVerts: number[] = [];
-    for (let i = 0; i < rig.count; i++) if (Math.abs(rig.getX(i)) === 1) legVerts.push(i);
+    for (let i = 0; i < rig.count; i++) if (rig.getX(i) >= 10) legVerts.push(i);
     expect(legVerts.length).toBe(expected.getAttribute("position").count);
     for (const i of legVerts) expect([rig.getY(i), rig.getZ(i)]).toEqual(HIP.map((v) => Math.fround(v)));
-    // CPU copy of rigged() in toon.ts: rotate about the hip by uSwing * kind.
-    const swung = (i: number, uSwing: number): [number, number] => {
-      const a = uSwing * rig.getX(i), c = Math.cos(a), s = Math.sin(a);
-      const dx = pos.getX(i) - rig.getY(i), dy = pos.getY(i) - rig.getZ(i);
-      return [rig.getY(i) + c * dx - s * dy, rig.getZ(i) + s * dx + c * dy];
+    // CPU mirror of rigged() (tests/support/rigged-cpu.ts). Updated on purpose in task 15.5: the legacy uSwing and its
+    // sign table are gone, so the two legs get opposite hip angles in uLimb (slot 0 left +a, slot 1 right -a).
+    const swung = (i: number, a: number): [number, number] => {
+      const p = { x: pos.getX(i), y: pos.getY(i), z: pos.getZ(i) };
+      const lk = body.geometry.getAttribute("aLimb");
+      const limb = [a, 0, 0, 0, -a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      riggedPoint(p, [rig.getX(i), rig.getY(i), rig.getZ(i), rig.getW(i)], [lk.getX(i), lk.getY(i), lk.getZ(i), lk.getW(i)], {
+        limb, cfg: JOINTS.wolfy,
+      });
+      return [p.x, p.y];
     };
     // the toes (lowest vertices) swing the opposite way on the two sides and the hock-to-toe shape is kept
-    const lowest = (kind: number) => legVerts.filter((i) => rig.getX(i) === kind).sort((a, b) => pos.getY(a) - pos.getY(b))[0]!;
-    const [l, r] = [lowest(1), lowest(-1)];
+    const slotOf = (i: number): number => Math.floor((rig.getX(i) - 10) / 3);
+    const lowest = (slot: number) => legVerts.filter((i) => slotOf(i) === slot).sort((a, b) => pos.getY(a) - pos.getY(b))[0]!;
+    const [l, r] = [lowest(0), lowest(1)];
     const moved = (i: number): number => Math.hypot(swung(i, 0.4)[0] - pos.getX(i), swung(i, 0.4)[1] - pos.getY(i));
     expect(moved(l)).toBeGreaterThan(1);
     expect(moved(r)).toBeGreaterThan(1);
     expect(Math.sign(swung(l, 0.4)[0] - pos.getX(l))).toBe(-Math.sign(swung(r, 0.4)[0] - pos.getX(r)));
     expect(swung(l, 0)).toEqual([pos.getX(l), pos.getY(l)].map((v) => expect.closeTo(v, 5)));
     // the real uniform the rig exposes is the one the shader reads
-    expect(wolfy.rig.uSwing).toBe(wolfy.outlineMaterial.uniforms.uSwing);
+    expect(wolfy.rig.uLimb).toBe(wolfy.outlineMaterial.uniforms.uLimb);
   });
 
   it("prints the active triangle count and stays within 4,000", () => {

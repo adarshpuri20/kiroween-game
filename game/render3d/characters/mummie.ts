@@ -3,7 +3,7 @@
 // No film wrapping pattern. Authored to footprint-table.ts (slot 2).
 // Front is +z, feet on y = 0. Frightened and den Forms are pale with no glowing parts.
 import { FOOTPRINT_M, HEIGHTS_M } from "../footprint-table";
-import { blob, darkEye, lathe, mk, BAND, LIMB, type V3 } from "./part-kit";
+import { blob, darkEye, lathe, mk, splitLeg, BAND, LIMB, type V3 } from "./part-kit";
 import type { CharPart, CharSet } from "./parts";
 
 const SAND = "#c8a84b";
@@ -32,10 +32,23 @@ function bodyBand(name: string, t: number): CharPart {
   return lathe(name, BANDC, along(t, 0.9), [2.52, 0.9, 2.12], BAND, { rot: [TILT, 0, 0], outline: false });
 }
 
+/** Two legs (left, then right: limb slots 0 and 1), each a thigh and a shin split at the knee (task 15.2). */
+function biped(name: string, colour: string, x: number, z: number, radius: number, len: number): CharPart[] {
+  const one = (side: 1 | -1, slot: 0 | 1) => splitLeg({
+    name: `${name}${side === 1 ? "Right" : "Left"}`, colour, base: [side * x, 0, z], size: [radius, len, radius], profile: LIMB,
+    slot, fwdZ: true, sign: 0,
+  });
+  return [...one(-1, 0), ...one(1, 1)];
+}
+
+/** Rig of a wrap: a one-bone limb about its shoulder attachment (forward z, up y). */
+function wrapRig(slot: 2 | 3, lat: number, y: number): CharPart["rig"] {
+  return { kind: 0, pivot: [-1.4, y], limb: { slot, segment: 0, knee: [-1.4, y], ankle: [-1.4, y], lat } };
+}
+
 const ARM_ROT = 1.2;
 const ACTIVE: CharPart[] = [
-  lathe("legLeft", SAND, [-1.3, 0, -0.2], [1.3, 8.5, 1.3], LIMB),
-  lathe("legRight", SAND, [1.3, 0, -0.2], [1.3, 8.5, 1.3], LIMB),
+  ...biped("leg", SAND, 1.3, -0.2, 1.3, 8.5),
   mk("body", "capsule", SAND, BODY_C, [4.8, 16.5, 4.0], { rot: [TILT, 0, 0] }),
   bodyBand("bandBody1", -5),
   bodyBand("bandBody2", -2),
@@ -51,14 +64,14 @@ const ACTIVE: CharPart[] = [
   // so the upper third stays lighter than the lower third.
   // Task 3.23: two streamers of different length trail down and back from the shoulders, breaking the outline.
   // The built front-to-back depth counts toward the footprint, so the streamers trail only as far as the front allows.
-  lathe("wrapLeft", WRAP, [-3.5, 18.6, -1.4], [0.4, 9, 0.4], LIMB, { rot: [Math.PI + 0.26, 0.1, 0], outline: false, accent: true }),
-  lathe("wrapRight", WRAP, [3.2, 20, -1.4], [0.4, 10.5, 0.4], LIMB, { rot: [Math.PI + 0.18, -0.1, 0], outline: false, accent: true }),
+  // Task 15.4: each wrap hangs from its shoulder as a one-bone limb (slots 2 and 3, not contacts) that lags the step.
+  lathe("wrapLeft", WRAP, [-3.5, 18.6, -1.4], [0.4, 9, 0.4], LIMB, { rot: [Math.PI + 0.26, 0.1, 0], outline: false, accent: true, rig: wrapRig(2, -3.5, 18.6) }),
+  lathe("wrapRight", WRAP, [3.2, 20, -1.4], [0.4, 10.5, 0.4], LIMB, { rot: [Math.PI + 0.18, -0.1, 0], outline: false, accent: true, rig: wrapRig(3, 3.2, 20) }),
 ];
 
 const FRIGHT_ARM = Math.PI + 0.3;
 const FRIGHTENED: CharPart[] = [
-  lathe("legLeft", DEEP, [-2, 0, 0.3], [1.6, 2.6, 1.6], LIMB),
-  lathe("legRight", DEEP, [2, 0, 0.3], [1.6, 2.6, 1.6], LIMB),
+  ...biped("leg", DEEP, 2, 0.3, 1.6, 2.6),
   mk("body", "capsule", DEEP, [0, 4.2, 0], [5.6, 8, 5.0]),
   lathe("band1", PALE_BAND, [0, 4, 0], [2.8, 0.9, 2.5], BAND, { outline: false }),
   lathe("band2", PALE_BAND, [0, 5, 0], [2.8, 0.9, 2.5], BAND, { outline: false }),

@@ -46,8 +46,73 @@ export const EYE_DARK = "#5b43a8";
  */
 export function squashXY(p: CharPart, s: number): CharPart {
   const out: CharPart = { ...p, pos: [p.pos[0] * s, p.pos[1] * s, p.pos[2]], size: [p.size[0] * s, p.size[1] * s, p.size[2]] };
-  if (p.rig) out.rig = { kind: p.rig.kind, pivot: [p.rig.pivot[0] * s, p.rig.pivot[1] * s] };
+  if (p.rig) {
+    out.rig = { kind: p.rig.kind, pivot: [p.rig.pivot[0] * s, p.rig.pivot[1] * s] };
+    const l = p.rig.limb;
+    if (l) out.rig.limb = { ...l, knee: [l.knee[0] * s, l.knee[1] * s], ankle: [l.ankle[0] * s, l.ankle[1] * s] };
+  }
   return out;
+}
+
+/** Radius of a lathe profile at height t in [0, 1] (linear between points). */
+function radiusAt(profile: Profile, t: number): number {
+  for (let i = 1; i < profile.length; i++) {
+    const [r0, t0] = profile[i - 1]!;
+    const [r1, t1] = profile[i]!;
+    if (t <= t1) return t1 === t0 ? r1 : r0 + ((r1 - r0) * (t - t0)) / (t1 - t0);
+  }
+  return profile[profile.length - 1]![0];
+}
+
+export type LegSpec = {
+  name: string;
+  colour: string;
+  /** Foot centre on the ground (y = 0). */
+  base: V3;
+  /** [radius x, leg length, radius z], as for the unsplit lathe. */
+  size: V3;
+  profile: Profile;
+  slot: 0 | 1 | 2 | 3;
+  /** True when the part list faces +z (pivots are then given as (z, y)). */
+  fwdZ: boolean;
+  /** Sign of the legacy one-piece `uSwing` for this limb: +1, -1 or 0 (never swung). */
+  sign: 0 | 1 | -1;
+  outline?: boolean;
+  /** Radial segments of both lathes (default 16). */
+  radial?: number;
+};
+
+/**
+ * One straight leg as a thigh and a shin lathe split at the middle (task 15.2, design G.7). Both halves keep the
+ * original radius profile. The thigh ends in a hemispherical cap centred on the knee, so the joint stays round when
+ * the shin turns (the cap lies inside the shin at rest, so the rest silhouette is the unsplit leg).
+ * Returns [thigh, shin]. The knee is at half the leg length, the hip at the top, the ankle on the ground.
+ */
+export function splitLeg(s: LegSpec): [CharPart, CharPart] {
+  const [rx, len, rz] = s.size;
+  const half = len / 2;
+  const rKnee = radiusAt(s.profile, 0.5);
+  const lower: [number, number][] = [];
+  const upper: [number, number][] = [];
+  for (const [r, t] of s.profile) {
+    if (t < 0.5 - 1e-9) lower.push([r, t * 2]);
+    else if (t > 0.5 + 1e-9) upper.push([r, (t - 0.5) * 2]);
+  }
+  const capH = Math.min(rKnee * rx, 0.8 * half) / half;
+  const shinProfile: Profile = [...lower, [rKnee, 1]];
+  const thighProfile: Profile = [
+    [MIN_R, -capH], [Math.max(MIN_R, rKnee * Math.SQRT1_2), -capH * Math.SQRT1_2], [rKnee, 0], ...upper,
+  ];
+  const fwd = s.fwdZ ? s.base[2] : s.base[0];
+  const limb = (segment: 0 | 1): NonNullable<NonNullable<CharPart["rig"]>["limb"]> => ({
+    slot: s.slot, segment, knee: [fwd, s.base[1] + half], ankle: [fwd, s.base[1]], lat: s.fwdZ ? s.base[0] : s.base[2],
+  });
+  const rig = (segment: 0 | 1): CharPart["rig"] => ({ kind: s.sign, pivot: [fwd, s.base[1] + len], limb: limb(segment) });
+  const outline = s.outline ?? true;
+  const radial = s.radial ?? 16;
+  const thigh = lathe(`${s.name}Thigh`, s.colour, [s.base[0], s.base[1] + half, s.base[2]], [rx, half, rz], thighProfile, { outline, radial, rig: rig(0) });
+  const shin = lathe(`${s.name}Shin`, s.colour, s.base, [rx, half, rz], shinProfile, { outline, radial, rig: rig(1) });
+  return [thigh, shin];
 }
 
 export function mk(name: string, shape: CharPart["shape"], colour: string, pos: V3, size: V3, o: Partial<CharPart> = {}): CharPart {

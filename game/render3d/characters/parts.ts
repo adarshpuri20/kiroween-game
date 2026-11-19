@@ -6,6 +6,19 @@ export type CharShape = "capsule" | "sphere" | "lathe" | "roundedBox";
 /** Rig kind written to the `aRig` vertex attribute: none, leg pair A, leg pair B, tail, ear. */
 export type RigKind = 0 | 1 | -1 | 2 | 3;
 
+/**
+ * Joint data of one segment of a limb (task 15.2, see joints.ts). `rig.pivot` is the hip; `rig.kind` is then only the
+ * sign of the legacy one-piece `uSwing` (+1, -1, or 0 for no legacy swing). Every segment of a limb carries the whole
+ * limb: the knee and ankle pivots as (forward, up) and the hip's lateral coordinate.
+ */
+export type LimbRig = {
+  slot: 0 | 1 | 2 | 3;
+  segment: 0 | 1 | 2;
+  knee: readonly [number, number];
+  ankle: readonly [number, number];
+  lat: number;
+};
+
 export type CharPart = {
   name: string;
   shape: CharShape;
@@ -22,6 +35,8 @@ export type CharPart = {
   rot?: readonly [number, number, number];
   /** Radial segments of curved parts, 16 to 24. */
   radial: number;
+  /** Corner segments of a roundedBox (default 3). Fewer segments save triangles on large boxes. */
+  bevelSegments?: number;
   /** False for eyes, nose and small decals: the part is left out of the outline hull. */
   outline: boolean;
   /** Glowing eye or spark: goes to the second (glow) geometry and the Bloom_Set. */
@@ -34,7 +49,7 @@ export type CharPart = {
    * Swing pivot. Legs and ears rotate about z around (x, y). The tail rotates about y,
    * so its pair is (x, z). Only used when `kind` is not 0.
    */
-  rig?: { kind: RigKind; pivot: readonly [number, number] };
+  rig?: { kind: RigKind; pivot: readonly [number, number]; limb?: LimbRig };
   /** Lathe profile as (radius, y) points. Required for "lathe". */
   lathe?: readonly (readonly [number, number])[];
 };

@@ -128,7 +128,7 @@ describe("toon material", () => {
     m.onBeforeCompile(shader as never, null as never);
     expect(shader.vertexShader).toContain("rigged(vec3(position))");
     expect(shader.vertexShader).toContain(RIGGED_GLSL.trim());
-    expect(shader.uniforms.uSwing).toBe(u.uSwing);
+    expect(shader.uniforms.uLimb).toBe(u.uLimb); // task 15.5: uSwing is gone, the legs read uLimb
     expect(shader.uniforms.uTail).toBe(u.uTail);
     expect(shader.uniforms.uEar).toBe(u.uEar);
   });
@@ -165,7 +165,7 @@ describe("outline", () => {
     const u = createRigUniforms();
     const m = createOutlineMaterial(u, new Vector2(1280, 720));
     expect(m.side).toBe(1);
-    expect(m.uniforms.uSwing).toBe(u.uSwing);
+    expect(m.uniforms.uLimb).toBe(u.uLimb);
     expect(m.uniforms.uPx!.value).toBe(OUTLINE_PX);
     expect(m.fragmentShader).not.toMatch(/rim/i);
   });

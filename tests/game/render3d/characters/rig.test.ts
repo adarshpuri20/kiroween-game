@@ -95,9 +95,9 @@ describe("actor rig structure", () => {
   it("shares one RigUniforms object between every toon variant and the outline", () => {
     for (const rig of rigs) {
       for (const m of Object.values(rig.tintMaterials)) {
-        expect(compileFragment(m).uniforms.uSwing).toBe(rig.rig.uSwing);
+        expect(compileFragment(m).uniforms.uLimb).toBe(rig.rig.uLimb);
       }
-      expect(rig.outlineMaterial.uniforms.uSwing).toBe(rig.rig.uSwing);
+      expect(rig.outlineMaterial.uniforms.uLimb).toBe(rig.rig.uLimb);
       expect(rig.outlineMaterial.uniforms.uViewportCss!.value).toBe(shared.viewportCss);
     }
   });
@@ -146,7 +146,7 @@ describe("Feature: visual-pipeline-characters, Property 15: Rim_Light is bounded
         fc.constantFrom(...FORMS), fc.constantFrom(...(Object.keys(TINT_COLOURS) as (keyof typeof TINT_COLOURS)[])),
         (tick, reduce, which, form, tint) => {
           const rig = rigs[which]!;
-          rig.rig.uSwing.value = reduce ? 0 : Math.sin(tick);
+          rig.rig.uLimb.value[0]!.x = reduce ? 0 : Math.sin(tick);
           applyWolfyForm(rig, form, tint);
           const strength = RIM_UNIFORMS.uRimStrength.value;
           return strength === RIM_STRENGTH && strength >= 0 && strength <= 1 &&
@@ -186,43 +186,41 @@ describe("updateScene drives the rig", () => {
     after.forEach((o, i) => expect(o).toBe(first[i]));
   });
 
-  it(gaslampName("the five rig uniform objects change with the tick and are zero under Reduce_Motion"), () => {
+  // Updated on purpose in task 15.5: the legs are the Walk_Pose (uLimb), not the legacy uSwing, and Reduce_Motion keeps
+  // a calmer walk (0.4 times, Requirement 4.4 and 38.11) with the tail and ears still, instead of a zero pose.
+  const limbs = (r: { uLimb: { value: { toArray(): number[] }[] } }): number[] => r.uLimb.value.flatMap((v) => v.toArray());
+
+  it(gaslampName("the five rigs' limb uniforms change as the actors move; under Reduce_Motion the tail and ears stay still"), () => {
     const s = states();
     if (!s || !gaslampMaze) return;
     const scene = buildScene(gaslampMaze);
     expect(scene.rigs).toHaveLength(5);
     updateScene(scene, s.prev, s.state, 0.5, false, 7);
-    const a = scene.rigs.map((r) => [r.uSwing.value, r.uTail.value, r.uEar.value]);
-    // The leg swing follows distance travelled (anim-rig.ts), so the second frame also moves the actors.
+    const a = scene.rigs.map(limbs);
+    // The legs follow distance travelled, so the second frame (later alpha) moves the actors and their legs.
     updateScene(scene, s.prev, s.state, 0.9, false, 13);
-    const b = scene.rigs.map((r) => [r.uSwing.value, r.uTail.value, r.uEar.value]);
+    const b = scene.rigs.map(limbs);
     scene.rigs.forEach((_, i) => expect(a[i]).not.toEqual(b[i]));
     updateScene(scene, s.prev, s.state, 0.5, true, 13);
-    for (const r of scene.rigs) {
-      expect([r.uSwing.value, r.uTail.value, r.uEar.value]).toEqual([0, 0, 0]);
-    }
-    for (const rig of [scene.woody, ...scene.monsters]) {
-      expect(rig.inner.position.y).toBe(0);
-      expect(rig.inner.rotation.z).toBe(0);
-    }
+    for (const r of scene.rigs) expect([r.uTail.value, r.uEar.value]).toEqual([0, 0]);
+    for (const w of scene.walks) expect(w.pose.amp).toBeLessThanOrEqual(0.4);
   });
 
-  it(gaslampName("moving actors swing, standing actors do not, and a moving monster keeps turning to its direction"), () => {
+  it(gaslampName("moving actors step, stopped actors ease to rest, and a moving monster keeps turning to its direction"), () => {
     const s = states();
     if (!s || !gaslampMaze) return;
     const scene = buildScene(gaslampMaze);
-    // Task 3.15: the gait eases in from 0 on a fresh scene (no pop), so the swing is non-zero from the second frame.
     updateScene(scene, s.prev, s.state, 0.5, false, 5);
     updateScene(scene, s.prev, s.state, 0.9, false, 5);
-    expect(scene.rigs[1]!.uSwing.value).not.toBe(0);
+    expect(limbs(scene.rigs[1]!).some((v) => v !== 0)).toBe(true);
     for (let i = 0; i < 4; i++) {
       const before = positionToXY(scene.index, s.prev.monsters[i]!.pos);
       const after = positionToXY(scene.index, s.state.monsters[i]!.pos);
       const want = normaliseAngle(nextFacing(0, { x: after.x - before.x, y: after.y - before.y }));
       expect(scene.monsters[i]!.root.rotation.y).toBeCloseTo(want, 9);
     }
-    // Standing: the swing eases to zero (task 3.15) over a second of 60 fps frames instead of dropping in one frame.
+    // Standing: the eased channels go to the stop pose over 0.25 s (G.4) instead of dropping in one frame.
     for (let k = 1; k <= 60; k++) updateScene(scene, s.state, { ...s.state, tick: s.state.tick + k }, 0, false, 5);
-    expect(Math.abs(scene.rigs[1]!.uSwing.value)).toBeLessThan(0.01);
+    expect(scene.walks[1]!.pose.amp).toBeLessThan(0.01);
   });
 });

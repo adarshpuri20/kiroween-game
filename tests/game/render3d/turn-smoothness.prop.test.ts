@@ -1,12 +1,13 @@
 // Feature: characters-feel-world, Property 20: turn smoothness across actors and junctions
 // **Validates: Requirements 23.2, 23.3, 23.4, 23.5, 23.6**
 // Path direction is compared with the PATH_DIR_MIN_SPEED_FRACTION low-speed filter (inside measureTurn); the U-turn settle
-// limit is 260 ms, every other junction 150 ms (see the review note in turn-smoothness.test.ts).
+// limit is 260 ms, every other junction 150 ms (see the review note in turn-smoothness.test.ts). Task 15.5: Woody is
+// sampled with his sharp-corner yaw cap (turn-rate.ts) and has his own settle bounds (`settleBound`, Forest to see).
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { propConfig } from "../../support/prop-config";
 import {
-  ACTOR_SPEEDS, angleGap, JUNCTIONS, measureTurn, sampleTurn, velocityChangeBound, type ActorName,
+  ACTOR_SPEEDS, angleGap, JUNCTIONS, measureTurn, sampleTurn, settleBound, velocityChangeBound, type ActorName,
 } from "../../support/turn-sampler";
 
 const ACTORS = Object.keys(ACTOR_SPEEDS) as ActorName[];
@@ -21,11 +22,11 @@ describe("Feature: characters-feel-world, Property 20: turn smoothness across ac
         fc.double({ min: 0.5, max: 1, noNaN: true }),
         (actor, junction, share) => {
           const speed = ACTOR_SPEEDS[actor] * share;
-          const m = measureTurn(sampleTurn(junction, speed));
+          const m = measureTurn(sampleTurn(junction, speed, false, actor === "Woody"));
           expect(m.maxYawStepDeg).toBeLessThanOrEqual(15);
           expect(m.maxPathTurnDeg).toBeLessThanOrEqual(25);
           expect(m.maxVelChange).toBeLessThanOrEqual(velocityChangeBound(speed));
-          expect(m.settleS).toBeLessThanOrEqual(junction === "uturn" ? 0.26 : 0.15);
+          expect(m.settleS).toBeLessThanOrEqual(settleBound(actor, junction));
 
           const rm = sampleTurn(junction, speed, true);
           const first = rm.samples[0]!;

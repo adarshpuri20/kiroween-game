@@ -297,8 +297,22 @@ describe("face assets and provenance", () => {
     expect(faceUrlsFromGlob({})).toEqual({});
   });
 
-  it("finds Wolfy, Drac and Mummie, and not Franky or Woody, from the real glob", () => {
-    expect(Object.keys(FACE_URLS).sort()).toEqual(["drac", "mummie", "wolfy"]);
+  it("maps neo/franky.png and neo/woody.png to their actor keys, and ignores the other files in neo/", () => {
+    expect(faceUrlsFromGlob({
+      "../a/neo/franky.png": "/u/f.png",
+      "../a/neo/woody.png": "/u/wo.png",
+      "../a/neo/wolfy.png": "/u/ignored.png",
+    })).toEqual({ franky: "/u/f.png", woody: "/u/wo.png" });
+  });
+
+  it("finds all five painted faces from the real glob (task 16.1)", () => {
+    expect(Object.keys(FACE_URLS).sort()).toEqual(["drac", "franky", "mummie", "wolfy", "woody"]);
+  });
+
+  it("the Franky and Woody source PNGs exist, with their sizes recorded", () => {
+    const sizes = ["franky", "woody"].map((n) => statSync(resolve(ROOT, `assets-src/faces/neo/${n}.png`)).size);
+    expect(sizes.every((s) => s > 0)).toBe(true);
+    expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(700_000); // measured 572,502 bytes (349,073 + 223,429) at task 16.1
   });
 
   it("the three source PNGs exist and their total size is recorded", () => {
