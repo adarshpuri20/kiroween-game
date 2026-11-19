@@ -19,6 +19,7 @@ import type { CityInput } from "../../game/render3d/city/loader";
 import { RIM_COLOUR, RIM_STRENGTH, rimTerm } from "../../game/render3d/characters/rim";
 import { ACTOR_LIFT, GRADIENT_BANDS } from "../../game/render3d/characters/toon";
 import { KEY_DIR } from "../../game/render3d/lighting";
+import { BLOB_ACTOR_SCALE_BY_TIER } from "../../game/render3d/contact-blobs";
 import { POOL_PEAK_ALPHA } from "../../game/render3d/ground-discs";
 import { hexToLinear, lambertRadiance, NORMAL_SOUTH, WALL_SHADE_SOUTH } from "../../game/render3d/pipeline/shading-model";
 import type { QualityTier } from "../../game/render3d/quality/tier-selector";
@@ -54,6 +55,10 @@ export type Frame = {
   base: Float32Array | null;
   /** Contact blob placements of this frame, copied from the (shared) scene at build time. */
   sources: Source[];
+  /** `blobs.actorScale` the sources were written with (the shared scene's tier at build time); see `blobRadiusFor`. */
+  blobScale: number;
+  /** Actor discs and Tracking_Spotlight pools of this frame, copied at build time (task 12.2, fc5-terms.ts). */
+  discs: DiscCapture;
   /** Ground rings per Actor id, filled by measureActor. */
   rings?: Map<PixelId, ReturnType<typeof groundRing>>;
 };
@@ -242,10 +247,50 @@ export function buildFrame(maze: Maze, size: CanvasSize, cells: Record<ActorName
   drawLitMesh(raster, camera, handle.props.treats.mesh, ID.PICKUP);
   drawLitMesh(raster, camera, handle.props.powerUps.mesh, ID.PICKUP);
   drawPools(raster, camera, handle);
-  return { raster, camera, pose, size, handle, cells, base: null, sources: contactSources(handle) };
+  return { raster, camera, pose, size, handle, cells, base: null, sources: contactSources(handle), blobScale: handle.blobs.actorScale, discs: captureDiscs(handle) };
 }
 
-type Source = { x: number; z: number; radius: number };
+/** `slot` is the blob instance: 0 Woody, 1 to 4 the monsters (actor blobs, scaled per tier), 5 up (pumpkins). */
+type Source = { x: number; z: number; radius: number; slot: number };
+
+/**
+ * Radius of a blob source at `tier` (task 12.3). The shared scene is built at one tier, so its actor blobs carry that
+ * tier's scale; the model re-scales them to the tier it measures (contact-blobs.ts BLOB_ACTOR_SCALE_BY_TIER).
+ */
+export function blobRadiusFor(frame: Frame, s: { slot: number; radius: number }, tier: QualityTier): number {
+  return s.slot < 5 ? (s.radius * (blobScaleOverride[tier] ?? BLOB_ACTOR_SCALE_BY_TIER[tier])) / frame.blobScale : s.radius;
+}
+
+const blobScaleOverride: Partial<Record<QualityTier, number>> = {};
+/** Runs `fn` with `tier`'s actor blob scale replaced (the fails-before record of the pre-fix Medium blob, task 12.3). */
+export function withBlobScale<T>(tier: QualityTier, scale: number, fn: () => T): T {
+  const saved = blobScaleOverride[tier];
+  blobScaleOverride[tier] = scale;
+  try { return fn(); } finally { if (saved === undefined) delete blobScaleOverride[tier]; else blobScaleOverride[tier] = saved; }
+}
+
+/** One ground circle: centre (x, z) and radius in metres. A pool also has its clear inner fraction and intensity. */
+export type DiscCircle = { x: number; z: number; r: number };
+export type PoolCircle = DiscCircle & { inner: number; intensity: number };
+/** Actor discs and spotlight pools in `ACTOR_IDS` order (woody, wolfy, drac, mummie, franky). */
+export type DiscCapture = { discs: DiscCircle[]; pools: PoolCircle[] };
+
+/** Reads the five actor discs and their spotlight pools from the scene's ground-disc mesh (set by `updateScene`). */
+function captureDiscs(h: SceneHandle): DiscCapture {
+  const { mesh, base, capacity, pool } = h.discs;
+  const out: DiscCapture = { discs: [], pools: [] };
+  for (let k = 0; k < 5; k++) {
+    mesh.getMatrixAt(base + k, mat);
+    out.discs.push({ x: mat.elements[12]!, z: mat.elements[14]!, r: Math.hypot(mat.elements[0]!, mat.elements[1]!, mat.elements[2]!) });
+    const at = base + capacity + k;
+    mesh.getMatrixAt(at, mat);
+    out.pools.push({
+      x: mat.elements[12]!, z: mat.elements[14]!, r: Math.hypot(mat.elements[0]!, mat.elements[1]!, mat.elements[2]!),
+      inner: pool.getX(at), intensity: pool.getY(at),
+    });
+  }
+  return out;
+}
 
 /** Contact blob placements (actors and pumpkins), read from the scene's own blob instances. */
 function contactSources(h: SceneHandle): Source[] {
@@ -254,7 +299,7 @@ function contactSources(h: SceneHandle): Source[] {
     h.blobs.mesh.getMatrixAt(i, mat);
     const e = mat.elements;
     const radius = Math.hypot(e[0]!, e[1]!, e[2]!);
-    if (radius > 1e-6) out.push({ x: e[12]!, z: e[14]!, radius });
+    if (radius > 1e-6) out.push({ x: e[12]!, z: e[14]!, radius, slot: i });
   }
   return out;
 }
@@ -267,7 +312,8 @@ export function frameLuminance(frame: Frame, tier: QualityTier): Float32Array {
   frame.base ??= radianceToLuminance(frame.raster);
   const lum = Float32Array.from(frame.base);
   const { raster, camera, size, pose } = frame;
-  for (const s of frame.sources) {
+  for (const src of frame.sources) {
+    const s = { ...src, radius: blobRadiusFor(frame, src, tier) };
     const a = projectToCanvas(pose, size, { x: s.x, y: 0, z: s.z });
     const b = projectToCanvas(pose, size, { x: s.x + 1, y: 0, z: s.z });
     const c = projectToCanvas(pose, size, { x: s.x, y: 0, z: s.z + 1 });

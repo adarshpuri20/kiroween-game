@@ -142,3 +142,25 @@ Faces: the face quads are 1.8x the torso or more in 3D, but at the unchanged pla
 Tests: Kiro's suite green (381 files, 2,745 tests; scene-build-time failed once under a 483 s loaded run and passes alone). Independent device-VM check: npm ci and tsc clean; shard 1 had world.prop Property 12 run 63 s under load (passes alone in 23 s); scene-build-time measured 2,119 ms CPU against the 1,500 ms ceiling while Kiro's suite ran on the same laptop. The laptop then shut down; re-measure on a quiet machine before gate F3. Scene build margin was already thin at gate R (1,417 ms).
 
 Forest's decision (2026-11-18 13:58): **face close-up pop**. Camera and maze view stay the same. Group F3 is added before group H.
+
+## Gate D-F3 (2026-11-18 15:40-15:50 PT): PARTIAL, follow-ups F4
+
+State: commit e0a170e (F3 WIP checkpoint, pushed). Dev server restarted by Kiro after the laptop shutdown.
+
+Browser: Chrome on the portrait monitor, viewport 1080x1729, DPR 1 (same setup as gates C-F2), RTX 2060. Note: a first High round on the laptop screen (1536x673, DPR 2.5) gave FC1 1.93 and about 14 fps; that setup is not comparable to earlier gates and is not counted.
+
+| Tier | FC1 | FC2 | FC3 | FC4 | F4 | FC5 (Woody / Wolfy / Drac / Mummie / Franky), 4 samples | Result |
+|---|---|---|---|---|---|---|---|
+| High | 2.40-2.41 | 1.95-1.99 | P | P | P | 7.23-7.26 / 4.47-7.32 / 4.11-6.77 / 5.13-7.59 / 5.55-8.72 | PASS |
+| Medium | 2.42-2.47 | P | P | P | P | 4.33-4.87 / 3.46-4.05 / 3.90-5.05 / **2.61, 2.77, 2.80**, 5.06 / 4.17-5.78 | FAIL: Mummie below 3.0 in 3 of 4 |
+| Low | 2.08-2.10 | P | P | P | P | 6.40-6.91 / 3.49-4.78 / 4.23-5.15 / 3.17-6.05 / 4.56-5.96 | PASS |
+
+Samples marked 0.00? (monster still in the den) are left out. Task 11.2 did not lift Medium Mummie in the browser (gate F2: 2 of 5 below 3.0; now 3 of 4); the CPU model predicted a pass.
+
+Face close-up pop (11.3/11.4): works in live play. With a monster near and on a catch, a painted face card (270x380 CSS px at this viewport, canvas 270x270) appears at the bottom left, clear of Woody, score and lives; reduced motion was on (fade). Screenshot gateDF3_face_pop_2026.11.18.1546.jpg (Wolfy card after a catch). Readable at a glance.
+
+Tests: the device VM still fails to start after the shutdown, so the independent check was a clean clone of e0a170e run by Kiro in _to_delete/clean-f3: npm ci clean, tsc clean, full suite 384/385 files and 2,806/2,807 tests, 302 s; the one failure is scene-build-time under full-suite load (passes alone, 5.6 s). This is its fourth failure under full load (gate F2 run, VM, clean clone, earlier) and it always passes alone: the default suite is not deterministic.
+
+Also found: `git add -A` picked up a personal PDF in the repo root. Kiro removed it from the commit before pushing (it is in no commit), kept it on disk and added it to .gitignore.
+
+Follow-ups (group F4, before H): (1) Medium Mummie FC5 >= 3.0 in every browser sample; the CPU model must be calibrated to the browser numbers above. (2) Move the scene-build CPU check out of the default `vitest run` into its own command that runs alone, without raising the 1,500 ms ceiling, so the default suite is deterministic.

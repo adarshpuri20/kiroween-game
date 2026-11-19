@@ -9,11 +9,13 @@ import { defineConfig } from "vitest/config";
 const SERIAL_FILES = [
   "tests/game/render3d/readability-occlusion.prop.test.ts",
   "tests/game/render3d/readability/greyscale.test.ts",
-  "tests/game/render3d/scene-build-time.test.ts",
   "tests/game/render3d/shadow/shadow-flags.prop.test.ts",
   "tests/game/render3d/world.prop.test.ts", // Property 12 builds 100 full scenes (~8 s alone); fails under full load
   "tests/support/readability-frame.test.ts",
 ];
+// scene-build-time has a 1,500 ms CPU ceiling that fails under full-suite load, so it is not in any default project.
+// Run it alone with `npm run test:perf` (vitest.perf.config.ts).
+const PERF_FILE = "tests/game/render3d/scene-build-time.test.ts";
 export default defineConfig({
   test: {
     projects: [
@@ -22,7 +24,7 @@ export default defineConfig({
           name: "unit",
           environment: "node",
           include: ["tests/**/*.test.ts"],
-          exclude: ["tests/**/*.prop.test.ts", "**/node_modules/**", ...SERIAL_FILES],
+          exclude: ["tests/**/*.prop.test.ts", "**/node_modules/**", PERF_FILE, ...SERIAL_FILES],
           testTimeout: 60000,
         },
       },

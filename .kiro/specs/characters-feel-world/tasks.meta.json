@@ -1950,6 +1950,66 @@
         "executionId": "14e98d80-30d7-4701-9653-66f2f1ef1c44",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795044251220
+      },
+      {
+        "executionId": "613df166-5faf-4158-9c9a-8f9927bcadda",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795046158642
+      }
+    ],
+    "12.1 Deterministic default suite: move scene-build-time to `npm run test:perf` (F4.1)": [
+      {
+        "executionId": "613df166-5faf-4158-9c9a-8f9927bcadda",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795046515131
+      },
+      {
+        "executionId": "613df166-5faf-4158-9c9a-8f9927bcadda",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795047143434
+      }
+    ],
+    "12.2 Calibrate the CPU FC5 model against the browser (F4.2)": [
+      {
+        "executionId": "613df166-5faf-4158-9c9a-8f9927bcadda",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795047395015
+      },
+      {
+        "executionId": "613df166-5faf-4158-9c9a-8f9927bcadda",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795049669270
+      }
+    ],
+    "12.3 Fix Medium Mummie FC5 (F4.3)": [
+      {
+        "executionId": "7e93de6f-1747-45b0-a3b3-1cda44b325f2",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795052620969
+      },
+      {
+        "executionId": "7e93de6f-1747-45b0-a3b3-1cda44b325f2",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795057422044
+      }
+    ],
+    "12.4 F4 gate (F4.4)": [
+      {
+        "executionId": "7e93de6f-1747-45b0-a3b3-1cda44b325f2",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795057580512
+      },
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795058237890
+      }
+    ],
+    "12. Group F4: Gate F3 follow-ups (starts after gate D-F3)": [
+      {
+        "executionId": "6a18f6c0-2fcd-4367-8a7f-0a99cb619999",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795058238567
       }
     ]
   }

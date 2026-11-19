@@ -45,7 +45,16 @@ const P = new Vector3();
 const S = new Vector3();
 const FLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
 
-export type ContactBlobs = { mesh: InstancedMesh };
+/**
+ * Actor blob diameter as a multiple of the actor footprint, per tier (task 12.3). High draws no blobs. At Medium and
+ * Low the blob is a circle that the frame check's ID frame classes `other` over the actor's ground disc (the blob is
+ * drawn in the transparent pass, after the disc), so the disc colour under it counts in the FC5 ring. Medium's
+ * Mummie has the lightest disc (signature gold), so Medium draws a tighter blob: 0.78 = 0.6 x the old 1.3. The
+ * soft falloff is mostly under the actor, so the visible contact shadow changes little. High and Low keep 1.3.
+ */
+export const BLOB_ACTOR_SCALE_BY_TIER: Readonly<Record<QualityTier, number>> = { high: 1.3, medium: 0.78, low: 1.3 };
+
+export type ContactBlobs = { mesh: InstancedMesh; /** Actor blob diameter / footprint, set by `setBlobTier`. */ actorScale: number };
 
 export function createContactBlobs(tier: QualityTier): ContactBlobs {
   const material = new MeshBasicMaterial({
@@ -58,7 +67,7 @@ export function createContactBlobs(tier: QualityTier): ContactBlobs {
   mesh.frustumCulled = false;
   mesh.count = BLOB_COUNT;
   mesh.layers.mask = MAIN;
-  const blobs = { mesh };
+  const blobs: ContactBlobs = { mesh, actorScale: BLOB_ACTOR_SCALE_BY_TIER[tier] };
   for (let i = 0; i < BLOB_COUNT; i++) hideBlob(blobs, i);
   setBlobTier(blobs, tier);
   return blobs;
@@ -67,6 +76,7 @@ export function createContactBlobs(tier: QualityTier): ContactBlobs {
 /** Shows or hides the whole blob mesh for the tier. */
 export function setBlobTier(blobs: ContactBlobs, tier: QualityTier): void {
   blobs.mesh.visible = blobsVisible(tier);
+  blobs.actorScale = BLOB_ACTOR_SCALE_BY_TIER[tier];
 }
 
 /** Places blob `index` under a point at Scene_Space (x, z) with the given diameter in metres. */

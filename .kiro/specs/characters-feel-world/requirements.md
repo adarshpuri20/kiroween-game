@@ -512,6 +512,31 @@ Terms used here: **Face_Card** is a large 2D picture of one monster's face, draw
 14. THE Renderer SHALL keep FC5 for Mummie at the Medium tier at or above 3.0 at every sample in the CPU model, with the orchestrator's browser frame check as the authority.
 15. THE real Gaslamp `buildScene` SHALL complete in under about 1,300 ms on the developer machine, run alone and quiet, and THE scene-build-time test ceiling of 1,500 ms SHALL stay unchanged.
 
+### Requirement 35: Gate F3 follow-ups: Medium Mummie FC5 and a deterministic default suite (F4)
+
+**User Story:** As the product owner, I want Mummie to read clearly at the Medium tier in the real browser and the default test run to give the same result every time, so that the quality tiers hold in play and a loaded machine cannot fail the suite.
+
+Source: browser gate D-F3 (orchestrator, Chrome on a portrait monitor, 1080x1729, DPR 1, commit `e0a170e`). High and Low pass (browser FC5 ranges: High 5.13 to 7.59, Low 3.17 to 6.05). Medium fails: Mummie FC5 was 2.61, 2.77 and 2.80 in 3 of 4 samples. Task 11.2 (Mummie Medium outline mix 1, CPU `MEDIUM_BLOOM_HALO` 0.4) did not lift it in the browser, although the CPU model predicted a pass (Medium Mummie minimum 4.86). The face pop works in live play. A clean-clone run of `e0a170e` was good apart from the known timing test: `scene-build-time.test.ts` failed under full-suite load and passed alone (the fourth such failure).
+
+Terms used here: **Calibrated_Model** is the CPU FC5 model (`tests/support/fc5-model.ts`) after it is fitted to the recorded browser numbers. **Portrait_Viewport** is 1080x1729 at DPR 1. **Perf_Check** is the `scene-build-time` CPU timing test. Values marked "proposal" are for Forest to confirm.
+
+#### Acceptance Criteria
+
+1. WHILE the quality tier is Medium, THE Renderer SHALL keep FC5 for Mummie at or above 3.0 in every orchestrator browser frame-check sample, and THE threshold of 3.0 SHALL stay unchanged.
+2. THE Calibrated_Model SHALL include the Portrait_Viewport in its viewports, in addition to the existing test viewports.
+3. THE Calibrated_Model SHALL return a Medium Mummie FC5 below 3.0 for the configuration of commit `e0a170e`, so that the model fails where the browser fails (browser samples 2.61 to 2.80).
+4. THE Calibrated_Model SHALL return an FC5 of at least 3.0 for every actor at the High tier (browser range 5.13 to 7.59) and at the Low tier (browser range 3.17 to 6.05) for the configuration of commit `e0a170e`.
+5. THE calibration SHALL record the fitted terms and the residual (model minus browser) for each recorded browser range per tier, in the task report and in `design.md`.
+6. WHEN the Medium Mummie fix is applied, THE Calibrated_Model SHALL return a Medium Mummie FC5 of at least 3.3 at every sample and every viewport including the Portrait_Viewport (proposal: margin of 0.3 over the 3.0 threshold).
+7. WHEN the Medium Mummie fix is applied, THE Renderer SHALL keep the High and Low per-tier uniform values identical to those of commit `e0a170e`, and THE Calibrated_Model SHALL return unchanged High and Low CPU values.
+8. WHEN the Medium Mummie fix is applied, THE Renderer SHALL keep FC1, FC2, FC4 and F4 no worse than their gate D-F3 values.
+9. THE Renderer SHALL keep draw calls at or below 80 and triangles at or below 250,000 at every Rendering_Tier, and the fix SHALL use shared uniforms and add no draw call.
+10. THE default test run (`npm test` and `npx vitest run`) SHALL exclude the Perf_Check.
+11. THE project SHALL provide an npm script `test:perf` that runs the Perf_Check alone, with no operating-system-specific shell syntax.
+12. THE Perf_Check SHALL keep its ceiling of 1,500 ms, and THE ceiling SHALL NOT be raised.
+13. THE definition of done for every task of group F4 from task 12.1 on SHALL include `npm run test:perf` run alone, in addition to `npm test`.
+14. THE orchestrator's browser frame check SHALL be the authority for criterion 1, and a CPU model result alone SHALL NOT close the requirement.
+
 ## Open Questions
 
 None.

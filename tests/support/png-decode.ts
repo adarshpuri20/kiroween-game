@@ -1,63 +1,53 @@
-// Test-only PNG decoder (characters-feel-world task 9.4). Uses Node's built-in zlib; no dependency.
-// Supports non-interlaced, 8-bit greyscale (0), RGB (2), grey+alpha (4) and RGBA (6), which covers the face art
-// (`assets-src/faces/*_neo.png` are 512 x 512, 8-bit RGBA). Anything else throws, so a new file format is never skipped.
+// Minimal PNG decoder for tests (characters-feel-world task 12.2): 8-bit RGBA or RGB, non-interlaced, the five filter
+// types. Uses node:zlib only (no package), so the CPU FC5 model can read the painted face PNGs the browser draws.
+import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 
 export type Rgba = { width: number; height: number; data: Uint8ClampedArray };
 
-const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
-const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 4: 2, 6: 4 };
-
-function paeth(a: number, b: number, c: number): number {
-  const p = a + b - c;
-  const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+const paeth = (a: number, b: number, c: number): number => {
+  const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-}
+};
 
-/** Decodes PNG bytes to straight (non-premultiplied) RGBA8. */
+/** Decodes a PNG byte array to straight-alpha RGBA. Throws on an unsupported format. */
 export function decodePng(bytes: Uint8Array): Rgba {
-  const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (SIGNATURE.some((v, i) => buf[i] !== v)) throw new Error("not a PNG");
-  let pos = 8;
-  let width = 0, height = 0, depth = 0, colour = 0, interlace = 0;
-  const idat: Buffer[] = [];
-  while (pos < buf.length) {
-    const len = buf.readUInt32BE(pos);
-    const type = buf.toString("latin1", pos + 4, pos + 8);
-    const body = buf.subarray(pos + 8, pos + 8 + len);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let off = 8, width = 0, height = 0, colour = 0;
+  const idat: Uint8Array[] = [];
+  while (off < bytes.length) {
+    const len = view.getUint32(off);
+    const type = String.fromCharCode(...bytes.subarray(off + 4, off + 8));
+    const body = bytes.subarray(off + 8, off + 8 + len);
     if (type === "IHDR") {
-      width = body.readUInt32BE(0); height = body.readUInt32BE(4);
-      depth = body[8]!; colour = body[9]!; interlace = body[12]!;
+      width = view.getUint32(off + 8);
+      height = view.getUint32(off + 12);
+      const depth = body[8]!, interlace = body[12]!;
+      colour = body[9]!;
+      if (depth !== 8 || interlace !== 0 || (colour !== 6 && colour !== 2)) throw new Error(`unsupported PNG (depth ${depth}, colour ${colour}, interlace ${interlace})`);
     } else if (type === "IDAT") idat.push(body);
     else if (type === "IEND") break;
-    pos += 12 + len;
+    off += 12 + len;
   }
-  const ch = CHANNELS[colour];
-  if (ch === undefined || depth !== 8 || interlace !== 0) throw new Error(`unsupported PNG: colour ${colour}, depth ${depth}, interlace ${interlace}`);
-  const raw = inflateSync(Buffer.concat(idat));
-  const stride = width * ch;
-  const px = new Uint8Array(stride * height);
+  const raw = inflateSync(Buffer.concat(idat.map((b) => Buffer.from(b))));
+  const bpp = colour === 6 ? 4 : 3, stride = width * bpp;
+  const px = new Uint8Array(height * stride);
   for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)]!;
-    const src = y * (stride + 1) + 1;
+    const f = raw[y * (stride + 1)]!, src = y * (stride + 1) + 1, dst = y * stride;
     for (let x = 0; x < stride; x++) {
-      const a = x >= ch ? px[y * stride + x - ch]! : 0;
-      const b = y > 0 ? px[(y - 1) * stride + x]! : 0;
-      const c = x >= ch && y > 0 ? px[(y - 1) * stride + x - ch]! : 0;
+      const a = x >= bpp ? px[dst + x - bpp]! : 0, b = y > 0 ? px[dst - stride + x]! : 0, c = x >= bpp && y > 0 ? px[dst - stride + x - bpp]! : 0;
       const v = raw[src + x]!;
-      const pred = filter === 0 ? 0 : filter === 1 ? a : filter === 2 ? b : filter === 3 ? (a + b) >> 1 : filter === 4 ? paeth(a, b, c) : -1;
-      if (pred < 0) throw new Error(`bad PNG filter ${filter}`);
-      px[y * stride + x] = (v + pred) & 255;
+      px[dst + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + paeth(a, b, c)) & 0xff;
     }
   }
   const data = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < width * height; i++) {
-    const s = i * ch;
-    const grey = colour === 0 || colour === 4;
-    data[i * 4] = px[s]!;
-    data[i * 4 + 1] = grey ? px[s]! : px[s + 1]!;
-    data[i * 4 + 2] = grey ? px[s]! : px[s + 2]!;
-    data[i * 4 + 3] = colour === 6 ? px[s + 3]! : colour === 4 ? px[s + 1]! : 255;
+    data[i * 4] = px[i * bpp]!; data[i * 4 + 1] = px[i * bpp + 1]!; data[i * 4 + 2] = px[i * bpp + 2]!;
+    data[i * 4 + 3] = bpp === 4 ? px[i * bpp + 3]! : 255;
   }
   return { width, height, data };
+}
+
+export function readPng(path: string): Rgba {
+  return decodePng(new Uint8Array(readFileSync(path)));
 }

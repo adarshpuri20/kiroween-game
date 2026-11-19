@@ -10,6 +10,7 @@
   "scripts": {
     "test": "vitest run",
     "test:prop": "vitest run .prop.test.ts",
+    "test:perf": "vitest run --config vitest.perf.config.ts",
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify.ts",
     "fetch:preset": "tsx maze/scripts/fetch-preset.ts",

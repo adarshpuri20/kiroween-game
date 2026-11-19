@@ -702,6 +702,128 @@ About 160 to 220 px tall at 1536 x 864, scaling with the viewport (proposal, For
 4. **Mirroring.** Faces mirror toward the direction of travel; the alternative is always front-facing.
 5. **Tier boost values** (lift 1.8, rim 0.75, outline mix 0.45) are proposals; the tinted outline at Medium and Low differs from High's dark outline.
 
+## Group F4: gate F3 follow-ups
+
+Requirement 35. Browser gate D-F3 (orchestrator, Chrome, portrait 1080x1729, DPR 1, commit `e0a170e`): High 5.13 to 7.59 and Low 3.17 to 6.05 pass; Medium Mummie FC5 was 2.61, 2.77 and 2.80 in 3 of 4 samples. Task 11.2 (outline mix 1, CPU `MEDIUM_BLOOM_HALO` 0.4) predicted a pass (model minimum 4.86) and did not lift the browser value, so the model is wrong in a way that matters. Also, `scene-build-time.test.ts` failed under full-suite load for the fourth time. Order of work: deterministic suite first, then calibration, then the fix, then the gate.
+
+### F4.1 Deterministic default suite
+
+- `vitest.config.ts`: exclude `tests/game/render3d/scene-build-time.test.ts` from the default run (a `test.exclude` entry that keeps the Vitest defaults, for example `[...configDefaults.exclude, "tests/game/render3d/scene-build-time.test.ts"]`).
+- Perf project: a second config file `vitest.perf.config.ts` whose `include` is only that file, with `fileParallelism` off. The file itself is unchanged: its 1,500 ms ceiling stays and the test is not weakened.
+- `package.json` script `"test:perf": "vitest run --config vitest.perf.config.ts"`. No `&&`, no shell-specific syntax, so it runs the same on Windows, macOS and Linux. `test:prop` (`vitest run .prop.test.ts`) must still find the same property files; a task check compares the file list before and after.
+- Docs: the test-commands line in `.kiro/steering/tech.md` gains `npm run test:perf` (timing check, run alone), and the tasks.md header "Definition of done" gains the same, from task 12.1 on.
+- Verify: `npm test` no longer lists the timing file; `npm run test:perf` runs it alone and passes. Record the measured time.
+
+### F4.2 Calibrating the CPU model
+
+**Read first.** The browser code: `game/render3d/frame-check/` (`metrics.ts` and the FC5 sampler: the 12 px ring, the 3x3 clean-pixel erosion of the actor class, how lit pixels are read after tone mapping) and the Medium pipeline in `game/render3d/` (half-scale selective bloom, grade pass, no GTAO, tone mapping). Then read `tests/support/fc5-model.ts` and `readability-frame.ts` against it.
+
+**What the model leaves out (candidates; measure each, keep what moves the fit).**
+
+1. Lit windows and the bloom halo's spatial spread near walls. The CPU frame has no lit windows, so the halo is a uniform fraction of wall luminance (`MEDIUM_BLOOM_HALO`) and cannot make one position worse than another.
+2. Street glow and edge emissive, and the gaslamp glow near junctions, which brighten ring pixels.
+3. The half-scale bloom upsample blur. It spreads Mummie's own pale pixels outward into the ring, which raises ring luminance right where the metric samples (and bloom is not applied to actors, but the blur of nearby bloomed light lands in the ring).
+4. DPR 1 on a 1080x1729 portrait viewport. The fit-to-extent camera makes the maze smaller on screen, so actors have fewer pixels while the ring stays 12 px: the ring covers more ground and more wall and window.
+5. The 3x3 clean-pixel erosion on thin wraps. Mummie's wraps are thin, so erosion removes more of her pale pixels than it removes from the other monsters, and the clean-pixel mean moves toward the darker outline and shadow pixels.
+6. The face quad share of the actor mean at the smaller pixel size.
+
+**Method.**
+
+- Add the Portrait_Viewport (1080x1729, DPR 1) to the model's viewports next to 1536x864 and 1920x1080.
+- Add the missing terms one at a time as small pure functions in `tests/support/fc5-model.ts` (or a sibling file if it would pass about 300 lines): a window-light term for ring pixels near walls (a deterministic pattern from `hash32` of the wall position, at the same density as the real window bake), a street-glow and lamp-glow term, a blur term for the bloom upsample, and the erosion on the actor raster.
+- Fit the few free constants (halo strength, blur radius, glow strength) to the recorded browser ranges: Medium Mummie 2.61 to 2.80, High 5.13 to 7.59, Low 3.17 to 6.05, and the earlier gate D-F2 minima (Wolfy 3.16, Drac 3.60, Franky 3.97 at Medium). Keep the fit to the fewest constants that work.
+- Record the fit and the residual (model minus browser) per tier in a table in this section and in the task report. Fit target: the pre-fix configuration (outline mix 1 at Medium, halo as fitted) puts Medium Mummie below 3.0 at the Portrait_Viewport, and High and Low stay at or above 3.0 everywhere.
+- Fails-before test: an `it` that builds the pre-fix configuration and asserts Medium Mummie is below 3.0. A passing model for the unfixed configuration would mean the model is still not calibrated.
+- If a term cannot be modelled on the CPU, record why and which direction it moves the ratio. The browser stays the authority.
+
+**Measured fit (task 12.2).** Sampled where the browser samples: `actorsOut` (actor-spots.ts `pickActorJunctions(maze, 5)`), Gaslamp, at 1536x864, 1920x1080 and the Portrait_Viewport. Code: `tests/support/fc5-model.ts` (model `"calibrated"`, `FULL_TERMS`), `fc5-terms.ts`, `fc5-bloom.ts`, `fc5-face.ts`, `png-decode.ts`; tests in `tests/game/render3d/fc5-calibrated.test.ts`. The model is pure and deterministic (asserted).
+
+Terms read from the code (no free constant):
+
+| Term | What it models | Code | Moves Medium Mummie (portrait, actorsOut) |
+| --- | --- | --- | --- |
+| Square ring | 12 px Chebyshev dilation (the legacy model used a disc) | `frame-check/metrics.ts` `actorCheck` | not measured on its own (added with the fit) |
+| Ring exclusions | actor discs and the actor's own spotlight pool left out (alpha test 0.01) | `classes.ts` `ringExcluded`, `id-render.ts` `writeDiscClasses`, `idDiscMaterial` | -0.04 |
+| Window grid | arched window cells, lit table byte and brightness, dark `#1a1030`; all dark at Low | `wall-shader.ts`, `city/windows.ts`, `scene.ts` `setCityTier` | -0.09 |
+| Lamp glow | `lampGlow` spheres (class `lamp`, kept in the ring; take actor pixels when in front) | `scene-props.ts`, `id-render.ts` `BY_NAME` | 0.00 (inside the body at play scale) |
+| Street detail and trees | kerbs, markings, crosswalks (all tiers), trees (Medium, High) | `scene-world.ts`, `city/tree-mesh.ts` | -0.02 (up to -0.2 at other spots) |
+| Bloom, windows | Bloom_Set windows x `WINDOW_BLOOM_GAIN`; emit behind actors (actors are not in the bloom render) | `wall-shader.ts` `uBloomOnly`, `selective-bloom.ts` | -0.52 (largest code term) |
+| Bloom, lamps | lamp glow in the Bloom_Set | `scene-props.ts` (MAIN \| BLOOM) | -0.01 |
+| Half-scale blur | Medium target 0.5, five mips, kernels 6 to 22, sigma k/3, factors 1 to 0.2 with radius 0.4, strength 0.45, added with the sharp target | `pass-list.ts`, `UnrealBloomPass.js` | included above; spreads twice as far in screen px as High |
+| Display | ACES, grade (Medium, High), vignette | `grade-pass.ts`, `grade.ts`, `vignette.ts` | 0.00 at central spots |
+
+Fitted constants:
+
+| Constant | Value | Why it exists | Fitted to |
+| --- | --- | --- | --- |
+| `HIGH_RING_FIT` | 0.5 | GTAO (radius 3 m, blend 0.85) and the 4096 shadow map darken the High ring; the CPU frame has neither | D-F2 High at 1536x864 (Wolfy +0.09, the tightest actor) |
+| `MEDIUM_RING_FIT` | 0.9 | the 2048 shadow map at Medium darkens ring ground; not in the CPU frame | D-F2 Medium Wolfy minimum 3.16 |
+| ~~`MUMMIE_MEDIUM_FIT`~~ | ~~0.47 on Mummie's Medium actor mean~~ **removed in task 12.3** | It compensated, on the wrong side of the ratio, for a ring term the model lacked (the blob over her disc, below). The browser reads her actor mean at 0.51 to 0.64, not 0.24 | - |
+
+**Task 12.3 recalibration.** The orchestrator's browser reading (`docs/planning/2026.11.17/mummie-medium-browser-reading_2026.11.18.1658.md`) put the gap in Mummie's ring. A headless Chrome harness (SwiftShader, dev server, `_to_delete/cdp-*.mjs`; the authority stays the orchestrator's Chrome) reproduced it: over 34 junctions at Medium portrait (others at actorsOut), Mummie read 2.51 to 4.24, 19 below 3.0, ring mean 0.13 to 0.23, ring P95 0.60, actor mean 0.63 to 0.65. The orchestrator's samples match this: B (2.62, 1,000 / 2,689 px) is the in-play kind (junction `49080848` read 2.69, 988 / 2,617 px); A (5.12, 228 px) is Mummie half hidden by the others near the den.
+
+**What is bright in her ring.** Her own gold ground disc, seen through her contact blob. `contactBlobs` (contact-blobs.ts) is drawn in the transparent pass, after the opaque `groundDiscs` mesh, and the ID frame draws it as one opaque flat class `other` (not in id-render.ts `BY_NAME`) over its whole circle, so inside the blob circle the disc stops being `actorDisc` (excluded by `classes.ts` `ringExcluded`) and its colour counts in the ring. Mummie's signature gold (`MUMMIE_DISC_COLOUR`) is the lightest monster disc. Headless Chrome, Medium portrait, pre-fix: `other` 404 to 770 px at mean 0.55 to 0.58 in her ring (actorsOut: 447 px at 0.57; ring 2,154 px, mean 0.180, P95 0.602), against Wolfy's red disc `other` 604 px at 0.25, Drac 342 at 0.24, Franky 682 at 0.22. Everything else in her ring is dark: slab top 0.08, roof 0.06, wall 0.08, window 0.08, asphalt 0.02 to 0.09, kerb 0.04, lamp glow 2 to 16 px at 0.71 to 0.81, trees 0.16 to 0.57 (7 to 25 px). Pickups and lamp pools are excluded as designed. Her spotlight pool and the 0.01 alpha cut behave as designed; it is the blob that hides the disc class.
+
+**Terms added or changed (calibrated model, `FULL_TERMS`).**
+
+| Term | What it models | Code | Moves (Medium Mummie, actorsOut portrait) |
+| --- | --- | --- | --- |
+| `blobOverDisc` | actor blob circle over a disc: disc colour x blob alpha counts in the ring as `other` (lamp-pool pixels under it too); Medium blends before ACES, Low after encoding | `tests/support/fc5-blob.ts`, `contact-blobs.ts`, `id-render.ts` | ring 0.054 -> 0.157, P95 0.15 -> 0.59 |
+| `offSlab` | ring pixels past the slab edge (empty in the CPU frame) as mist over the sky dome (`FOG_COLOUR` at alpha 0.6 over `SKY_COLOUR`) | `fc5-model.ts` `MIST_LINEAR`, `scene-world.ts` `mist` | 0 here; up to +1,700 ring px at edge junctions |
+| `faceQuad` | face pixels from the frame's own face quad (camera-facing square of side `d`, atlas alpha cut, edge band), replacing the east-view face share (54% of her clean pixels; Chrome 30%) | `fc5-face.ts` `faceProbe`, `face-quads.ts`, `face-material.ts` | face px 290 of 930 (Chrome 283 of 892) |
+| `paintedFaces`, `faceShader` | Wolfy, Drac, Mummie use their painted PNG cells; face radiance `faceInverseAces(texel)` | `fc5-face.ts`, `face-assets.ts`, `face-tonemap.ts` | small (the face luminance still reads low, next row) |
+| `faceMeasured` (measured, not derived) | face pixels at the browser's face luminance, `BROWSER_FACE_LUM` (headless Chrome, lowest over the measured viewports): Medium 0.607 / 0.562 / 0.403 / 0.553 / 0.545 | `fc5-face.ts` | actor mean 0.583 -> 0.638 (Chrome 0.633) |
+
+Open question (not decided here): the code-derived face reads 0.17 to 0.38 while the browser shows 0.37 to 0.70 at every tier, Low included (no bloom), and the face centre pixel is paler than its atlas texel (Wolfy rgb(73, 6, 26) shows as rgb(226, 195, 177)). The mechanism is not found. `HIGH_RING_FIT` 0.5 and `MEDIUM_RING_FIT` 0.9 are kept.
+
+**Residuals after 12.3 (model minus headless Chrome, actorsOut with the actors placed, Medium Mummie).**
+
+| Config, viewport | ratio model / Chrome | actorMean | ringMean | ringP95 |
+| --- | --- | --- | --- | --- |
+| pre-fix, portrait | 3.32 / 2.96 (+0.36) | 0.638 / 0.633 | 0.157 / 0.180 | 0.594 / 0.602 |
+| pre-fix, 1536x864 | 3.88 / 3.02 (+0.86) | 0.640 / 0.641 | 0.128 / 0.179 | 0.593 / 0.601 |
+| pre-fix, 1920x1080 | 3.48 / 3.11 (+0.37) | 0.639 / 0.632 | 0.148 / 0.170 | 0.596 / 0.602 |
+| shipped, portrait | 5.35 / 3.99 to 4.17 (+1.2) | 0.638 / 0.631 to 0.640 | 0.078 / 0.113 to 0.123 | 0.572 / 0.596 to 0.601 |
+| shipped, 1536x864 | 5.87 / 3.74 (+2.1) | 0.640 / 0.638 | 0.068 / 0.134 | 0.175 / 0.596 |
+| shipped, 1920x1080 | 5.26 / 4.14 (+1.1) | 0.639 / 0.628 | 0.081 / 0.114 | 0.544 / 0.597 |
+| pre-fix, in-play scan (34 junctions, portrait) | 2.67 to 5.26 / 2.51 to 4.24; at Chrome's 19 failing junctions the model reads 2.67 to 3.61 (8 below 3.0, all also below 3.0 in Chrome) | 0.62 to 0.65 / 0.63 to 0.65 | 0.08 to 0.21 / 0.11 to 0.23 | 0.58 to 0.60 / 0.60 |
+
+The model's ring stays 0.02 to 0.05 darker than Chrome (Chrome's slab top 0.08 and roof 0.06 against the model's ground 0.03), and after the fix it counts about half of Chrome's remaining `other` pixels (73 against 129 at portrait), so the model is optimistic for Mummie after the fix. Headless Chrome is the evidence for the margin (F4.3 measured results); the model asserts the direction and the 3.3 floor.
+
+Model values at actorsOut with the fit (pre-fix e0a170e unless marked), and residual model minus browser:
+
+| Tier, viewport | Woody | Wolfy | Drac | Mummie | Franky | Browser | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| High 1536x864 | 6.49 | 4.32 | 4.63 | 6.12 | 5.40 | D-F2: 7.26 / 4.23 / 6.35 / 8.24 / 8.06 | -0.77 / +0.09 / -1.72 / -2.12 / -2.66 |
+| High portrait | 6.39 | 4.49 | 5.12 | 5.91 | 5.52 | D-F3: 5.13 to 7.59 (all) | min -0.64, max -1.20 |
+| Medium 1536x864, pre-11.2 (mix 0.45) | 4.67 | 3.17 | 3.56 | 2.70 | 4.13 | D-F2: 4.52-4.87 / 3.16-3.69 / 3.60-4.81 / 2.69-5.29 / 3.97-4.99 | in / in / -0.04 / in / in |
+| Medium portrait (shipped e0a170e) | 4.63 | 3.44 | 4.03 | 2.77 | 4.24 | D-F3 Mummie 2.61 / 2.77 / 2.80 | Mummie in band |
+| Medium 1920x1080 | 4.25 | 3.37 | 3.38 | 2.52 | 4.42 | none | - |
+| Low 1536x864 | 5.04 | 3.12 | 3.77 | 5.87 | 4.15 | D-F2: 6.91 / 3.50-4.11 / 4.91 / 4.11-6.13 / 4.43-5.91 | -1.87 / -0.38 / -1.14 / in / -0.28 |
+| Low portrait | 4.99 | 3.41 | 4.35 | 5.85 | 4.13 | D-F3: 3.17 to 6.05 (all) | all in band |
+
+Medium Mummie, shipped configuration, before (legacy model) and after calibration: 1536x864 5.81 -> 2.80; 1920x1080 5.50 -> 2.52; portrait 5.67 -> 2.77 (actorsOut). Legacy minimum over the six rotated spots: 4.86 / 5.50 / 5.37.
+
+Not modelled (direction): fog (ratio up), wall shadow receive (up), portal glows (class `portal`, kept in the ring, edge junctions only: down there), actor eye and spark emitters (down, local), MSAA edges (none on clean pixels). At the six rotated spots the browser never measured, the calibrated model puts Wolfy at Medium down to 2.43 (report only).
+
+Fix options in the calibrated model (Medium Mummie, 1536 / 1920 / portrait): (a) whole-ring bound x0.8: 3.15 / 2.82 / 3.10, x0.6: 3.56 / 3.18 / 3.50 (a real blob change darkens less, because the excluded disc and pool cover most of the blob); (b) outline mix 0: 2.56 / 2.28 / 2.50, mix 0.45: 2.70 / 2.41 / 2.65 (worse than mix 1, so (b) is not the lever, matching the browser); (c) no Bloom_Set at Mummie: 3.16 / 2.90 / 3.07, no window bloom: 3.14 / 2.89 / 3.06. None reaches 3.3 alone, because the dominant term (`MUMMIE_MEDIUM_FIT`) is unexplained. The browser report already holds `actorMean` and `ringMean` per actor: the model expects Mummie at portrait actor 0.237 / ring 0.054. A browser reading of those two numbers tells whether the gap is in her pixels (fit holds) or in her ring (then (a) or (c)).
+
+### F4.3 Fix options for Medium Mummie
+
+Chosen after the calibration shows which term dominates. Take the smallest change that clears 3.3 in the Calibrated_Model (proposal; the threshold stays 3.0) at every sample and viewport. All options use shared uniforms and add no draw call; High and Low stay as they are.
+
+- **(a) Darken the ground ring behind actors at Medium.** The Medium contact shadow or blob strength is a per-tier uniform on the existing ground discs or blob shadows. Raise it at Medium, for Mummie only or for all actors, with High and Low untouched. This lowers the ring mean, which is the denominator. Preferred, because it needs no new geometry and also helps Wolfy, Drac and Franky if applied to all actors.
+- **(b) Mummie Medium rim or outline.** A darker, thicker outline so the bloom halo does not bleed into the clean actor pixels, or a lower rim if the rim is blooming. Task 11.2 already set the Medium outline mix to 1 (full signature colour), which did not lift the browser value; so this option needs the calibrated model to show it helps before it is used.
+- **(c) Keep actors out of the Medium bloom halo, or shrink the halo radius near actors.** For example a per-tier halo radius uniform that drops near actors, or a bloom-set tweak. Use only if (a) and (b) do not clear the margin, because it touches the bloom pass shared by the whole frame and could change FC1, FC2 or FC4.
+
+**Chosen fix (task 12.3): option (a), a tighter Medium contact blob.** `contact-blobs.ts` `BLOB_ACTOR_SCALE_BY_TIER` = High 1.3, Medium 0.78 (was 1.3), Low 1.3; `setBlobTier` writes `blobs.actorScale` and `scene-blobs.ts` `updateBlobs` sizes the five actor blobs with it (pumpkin blobs unchanged). The blob still darkens under the actor, but its circle covers about a third of the disc area it covered, so far less of the gold disc turns into ring pixels. Nothing brightens Mummie; the FC5 definition and the 3.0 threshold are unchanged; same instances, so no draw call or triangle is added. High draws no blobs; Low keeps 1.3, so High and Low render and model the same as before. Options (b) and (c) were not needed.
+
+Re-checks after the fix: the Calibrated_Model at every sample and viewport (Mummie at least 3.3, every other actor at least 3.0); High and Low per-tier values and CPU values identical to `e0a170e`; FC1, FC2, FC4 and F4 not worse in the model; budgets (at most 80 calls and 250,000 triangles at every tier; the pinned totals High 79 / 189,824, Medium 64 / 161,339, Low 36 / 93,023 unchanged). A live-path `buildScene` test asserts the per-tier values. Old and new pinned values are recorded in the task report.
+
+### F4.4 Gate
+
+Per-tier budgets, `npm run build`, `npm run check:bundle`, `npx tsc --noEmit`, `npm test`, `npm run test:perf` alone, and a list of `_to_delete/`. Frame checks stay "pending browser check". Browser gate F4: the orchestrator runs the Medium frame checks on the Portrait_Viewport before group H starts.
+
 ## Group H: castle (carried over, shortened)
 
 All render-only. The sim treats a monster as being at `maze.den` in den form for the whole leap and return; `maze.den` is used directly as the Den_Entry. The Maze type, generator and serialiser are not touched.
@@ -867,6 +989,13 @@ Groups H, S and W files are the ones named in their sections above.
 | Group S: sound and announcer defaults | sound off by default; announcer on by default (banner shown when sound is off) |
 | Group S: engine voice cap | 12 |
 | Group S frame checks FC1 to FC5 at every tier | pending browser check |
+| F4 task 12.3: Medium actor blob scale (old then new), High and Low | Medium 1.3 then 0.78 (`BLOB_ACTOR_SCALE_BY_TIER`); High 1.3 (no blobs drawn) and Low 1.3 unchanged |
+| F4 task 12.3: FC5 headless Chrome (SwiftShader), actorsOut with the actors placed, Woody / Wolfy / Drac / Mummie / Franky | Medium before: portrait 4.29 / 3.52 / 4.22 / **2.96** / 4.32; 1536x864 4.88 / 3.29 / 4.22 / 3.02 / 4.15; 1920x1080 3.91 (fails ring p95 0.698 > 0.673) / 3.40 / 4.03 / 3.11 / 3.96. Medium after: portrait 4.75 to 5.21 / 4.06 to 4.23 / 5.14 / **3.99 to 4.17** / 5.55 to 5.63; 1536x864 4.97 / 3.75 / 4.74 / 3.74 / 5.11; 1920x1080 4.59 (p95 0.624 < 0.682) / 3.80 / 4.67 / 4.14 / 5.33. Low (unchanged code): portrait 5.56 to 5.73 / 3.54 to 3.57 / 4.35 to 4.40 / 3.59 to 3.60 / 4.32 to 4.38; 1536x864 5.71 / 3.65 / 4.67 / 3.90 / 4.58; 1920x1080 5.28 / 3.52 / 4.37 / 3.87 / 3.93. High (unchanged): portrait 6.42 / 5.42 / 6.85 / 7.32 / 7.02; 1536x864 6.68 / 4.78 / 5.91 / 6.81 / 6.34; 1920x1080 5.63 / 5.33 / 5.60 / 6.91 / 7.12 |
+| F4 task 12.3: Medium Mummie over 34 junctions (headless Chrome, portrait, others at actorsOut) | before: 2.51 to 4.24, 19 of 34 below 3.0; after: lowest 3.63, none below 3.3 |
+| F4 task 12.3: calibrated CPU model, minimum per tier over the three viewports at actorsOut (Woody / Wolfy / Drac / Mummie / Franky) | High 6.90 / 6.17 / 5.29 / 6.41 / 8.01 (unchanged by the fix); Medium before 3.64 / 3.20 / 3.52 / 3.32 / 3.81, after 3.94 / 4.20 / 4.21 / 5.26 / 5.45; Low 4.94 / 3.23 / 3.90 / 3.46 / 3.80 (unchanged). Medium Mummie at the five browser-failing in-play junctions (portrait): before 2.67 to 2.77, after at least 3.3 (asserted). Six rotated Gaslamp spots (`fc5-tiers.test.ts`): at least 3.3 (asserted) |
+| F4 task 12.3: FC1 / FC2 / FC4 / F4 (headless Chrome, `__frameCheck.run()`, portrait, in play) | Medium before 2.404 / 1.973 / 0.11% / kerb 1.973, lane 536, crosswalk 243 (need 180); after 2.412 / 1.948 / 0.11% / kerb 1.948, lane 534, crosswalk 252. High after 2.395 / 1.958 / 0.11% / lane 557, crosswalk 260; Low after 2.086 / 2.007 / 0.06% / lane 557, crosswalk 265. The fix touches no bloom emitter (lamp and window bloom unchanged, FC4 unchanged); FC2 -0.025 is within the run-to-run change of in-play placements |
+| F4 task 12.3: budgets | High 79 / 189,824; Medium 64 / 161,339; Low 36 / 93,023 (unchanged, `faces-readability.test.ts` pins them) |
+| F4 task 12.3 frame checks | pending browser check |
 | `_to_delete/` files added by group S | none (newest file is `commit-msg-spec-d-gate-m.txt`, 2026-11-17 22:36, before the gate M commit at 22:38) |
 
 ## Testing strategy

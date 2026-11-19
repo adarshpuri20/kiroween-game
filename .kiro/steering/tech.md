@@ -24,5 +24,5 @@ inclusion: always
 - Never install anything globally. Use project-local tools via `npx` / npm scripts.
 - **The shell is Windows PowerShell. It rejects `&&`.** Run commands separately or chain with `;`.
 - Never rewrite or create source, spec or test files through shell scripts (e.g. `Set-Content`, `echo >`, `python -c`). Edit files with the editor tools.
-- Test commands: `npm test` (all), `npm run test:prop` (property tests). Keep them fast enough to run after every task.
+- Test commands: `npm test` (all), `npm run test:prop` (property tests), `npm run test:perf` (timing check, run alone). Keep them fast enough to run after every task.
 - Same input + same seed ⇒ same output. No `Math.random()` in maze or planner code; use a seeded PRNG.

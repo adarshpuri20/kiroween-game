@@ -5,19 +5,19 @@ import { monsterFootprint } from "./monster-rigs";
 import { WOODY_FOOTPRINT_M } from "./characters/woody";
 import type { SceneHandle } from "./scene"; // type only: no import cycle at run time
 
-const BLOB_ACTOR_SCALE = 1.3;
 const BLOB_PUMPKIN_DIAMETER_M = 3;
 const PUMPKIN_BLOB_SLOT = 5;
 
 /** Moves the nine contact blobs: five actors, then up to four pumpkins that are still on the map. */
 export function updateBlobs(h: SceneHandle, state: GameState): void {
   const w = h.woody.root.position;
-  writeBlob(h.blobs, 0, w.x, w.z, WOODY_FOOTPRINT_M * h.woody.inner.scale.x * BLOB_ACTOR_SCALE);
+  const scale = h.blobs.actorScale; // per tier (contact-blobs.ts BLOB_ACTOR_SCALE_BY_TIER)
+  writeBlob(h.blobs, 0, w.x, w.z, WOODY_FOOTPRINT_M * h.woody.inner.scale.x * scale);
   for (let i = 0; i < h.monsters.length; i++) {
     const rig = h.monsters[i]!;
     if (!rig.root.visible) { hideBlob(h.blobs, i + 1); continue; }
     const p = rig.root.position;
-    writeBlob(h.blobs, i + 1, p.x, p.z, monsterFootprint(i, "active") * rig.inner.scale.z * BLOB_ACTOR_SCALE);
+    writeBlob(h.blobs, i + 1, p.x, p.z, monsterFootprint(i, "active") * rig.inner.scale.z * scale);
   }
   const base = h.props.powerUps.base;
   for (let k = 0; k < BLOB_COUNT - PUMPKIN_BLOB_SLOT; k++) {
