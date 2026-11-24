@@ -8,7 +8,7 @@ import { createCoordinator, type Coordinator } from "./agents/coordinator";
 import type { BubbleWiring } from "./agents/bubble-wiring";
 import type { FacePopWiring } from "./ui/face-pop/face-pop-wiring";
 import type { McpClient } from "./agents/mcp-client";
-import { bindReduceMotion, disposeOf, isThenable, loadCityThen, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
+import { bindReduceMotion, type DevAidsGetter, devLoopOptions, disposeOf, isThenable, loadCityThen, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
 import { DEFAULT_CONFIG } from "./config";
 import type { BuildingsFile } from "../maze/buildings-file";
 import { createKeyboard, type KeyLike, type KeyTarget } from "./input/keyboard";
@@ -67,6 +67,7 @@ export type AppDeps = {
   releasePreview?: () => void;
   /** Tab visibility; the idle loop stops while hidden and resumes on `subscribe` notifications. */
   visibility?: { isHidden: () => boolean; subscribe: (onChange: () => void) => () => void };
+  devAids?: DevAidsGetter; // dev-only play-test aids (task 6.4); main.ts supplies it only under import.meta.env.DEV
   /** Loads the Stage's Buildings_File before the renderer is created (6.2). Resolves null on failure, never logs. */
   loadCity?: (shortName: string) => Promise<BuildingsFile | null>;
 };
@@ -154,7 +155,7 @@ export function createApp(deps: AppDeps): App | null {
     // Read the renderer every frame so a context-loss swap takes effect on the next frame.
     round?.renderer.draw(deps.ctx2d, prev, state, alpha);
     if (round) { deps.bubbles?.frame(round.renderer, prev, state, alpha); deps.facePop?.frame(round.renderer, round.ctx.index, prev, state, alpha); }
-    syncBadge();
+    deps.devAids?.()?.onDraw(state); syncBadge();
     if (appState.screen === "running" && appState.sim?.screen !== state.screen) {
       appState = { ...appState, sim: state };
       refresh();
@@ -220,7 +221,7 @@ export function createApp(deps: AppDeps): App | null {
       ctx,
       initial,
       ...(coordinator ? { beatPlans: (s: GameState) => coordinator.onTick(s) } : {}),
-      ...(deps.audio ? { onTick: (p: GameState, n: GameState, e: readonly Effect[]) => deps.audio?.onTick(p, n, e, ctx.index) } : {}),
+      ...devLoopOptions(deps.devAids, deps.audio, ctx, initial), // audio tap plus the dev-only aids (task 6.4)
       scheduler: deps.scheduler,
       store,
       drain: keyboard.drain,
@@ -240,7 +241,7 @@ export function createApp(deps: AppDeps): App | null {
     const next = createRound(round.ctx, store.read(round.stageId));
     keyboard.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
     round.coordinator?.reset();
-    round.loop.setState(next);
+    round.loop.setState(next); deps.devAids?.()?.reset(round.ctx, next);
     appState = { ...appState, sim: next };
     refresh();
   }

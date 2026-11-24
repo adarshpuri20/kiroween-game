@@ -21,6 +21,8 @@ export type ScanOptions = {
   dumpTick: number | null;
   /** With `dumpTick`: also write PNG crops of the colour and ID frames. */
   dumpPng: boolean;
+  /** Dev-only junction-mode ring dump (task 6.1): the one monster is placed on this junction id, as the junction scan does. null = no dump. */
+  dumpJunction: number | null;
 };
 
 export const SCAN_MODES = ["junction", "in-play", "both"] as const;
@@ -28,7 +30,7 @@ export type ScanMode = (typeof SCAN_MODES)[number];
 
 export const DEFAULT_OPTIONS: ScanOptions = {
   tiers: [...TIERS], monsters: [...MONSTERS], stride: 1, limit: 0, gpu: false, out: "scan-output", blobScale: {},
-  mode: "both", scenarios: [...SCENARIO_NAMES], dumpTick: null, dumpPng: false,
+  mode: "both", scenarios: [...SCENARIO_NAMES], dumpTick: null, dumpPng: false, dumpJunction: null,
 };
 
 export const runsJunction = (o: Pick<ScanOptions, "mode">): boolean => o.mode !== "in-play";
@@ -76,6 +78,7 @@ export function parseArgs(argv: readonly string[]): ScanOptions {
     else if (name === "tier") o.tiers = pickList(name, value, TIERS);
     else if (name === "monster") o.monsters = pickList(name, value, MONSTERS);
     else if (name === "dump-tick") o.dumpTick = posInt(name, value, 0);
+    else if (name === "dump-junction") o.dumpJunction = posInt(name, value, 0);
     else if (name === "out") o.out = value;
     else if (name === "mode") o.mode = pickList(name, value, SCAN_MODES).slice(-1)[0]!;
     else if (name === "scenario") o.scenarios = [...new Set(pickList(name, value, SCENARIO_NAMES))];
@@ -86,11 +89,23 @@ export function parseArgs(argv: readonly string[]): ScanOptions {
       o.blobScale[tier as Tier] = scale;
     } else throw new Error(`unknown option --${name}`);
   }
+  if (o.dumpTick !== null && o.dumpJunction !== null) throw new Error("--dump-tick and --dump-junction cannot be combined");
   if (o.dumpTick !== null) {
     if (o.monsters.length !== 1) throw new Error("--dump-tick needs exactly one monster (--monster=wolfy)");
     if (o.mode !== "in-play") throw new Error("--dump-tick needs --mode=in-play");
-  } else if (o.dumpPng) throw new Error("--dump-png needs --dump-tick=N");
+  } else if (o.dumpJunction !== null) {
+    if (o.monsters.length !== 1) throw new Error("--dump-junction needs exactly one monster (--monster=drac)");
+    if (o.mode !== "junction") throw new Error("--dump-junction needs --mode=junction");
+  } else if (o.dumpPng) throw new Error("--dump-png needs --dump-tick=N or --dump-junction=ID");
   return o;
+}
+
+/** True when the options ask for a dump instead of a scan. */
+export const isDump = (o: Pick<ScanOptions, "dumpTick" | "dumpJunction">): boolean => o.dumpTick !== null || o.dumpJunction !== null;
+
+/** Output file stem of a junction-mode dump, e.g. `ring-dump-drac-high-junction-j49746189`. */
+export function dumpJunctionName(monster: string, tier: string, junction: number): string {
+  return `ring-dump-${monster}-${tier}-junction-j${junction}`;
 }
 
 /** The scenario a dump reads: `play` when selected, else the first selected one. */

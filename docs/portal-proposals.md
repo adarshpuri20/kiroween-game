@@ -5,7 +5,7 @@ These constants are proposals, not decisions. They live in `maze/portals.ts`.
 | Constant | Value | Meaning |
 |---|---|---|
 | `BOUNDARY_TOLERANCE_M` | 25 m | A degree-1 junction within 25 m of the bounding-box edge is a portal candidate. |
-| `PORTAL_MAX_OFFSET` | 0.25 | Two ends may differ by at most 25% of the edge length along the edge. |
+| `PORTAL_MAX_OFFSET` (removed) | 0.25 | Removed in task 6.3 of `maze-dual-carriageway-and-wraps`: opposite-edge pairing has no offset limit since generator 1.2.0. Formerly: two ends could differ by at most 25% of the edge length along the edge. |
 | `PORTAL_MIN_SEPARATION_M` | 60 m | Two ends must be at least 60 m apart in a straight line. |
 
 ## Decided (Forest, 2026-11-18): place power-ups after portals (option 3)

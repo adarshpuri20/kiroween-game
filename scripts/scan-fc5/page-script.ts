@@ -46,12 +46,17 @@ export function setupExpr(tier: string, blobScale: number | null): string {
     return out;
   };
   window.__scan = {
-    run(monster, id) {
+    placement(monster, id) {
+      if (!byId.has(id)) throw new Error("junction " + id + " is not a usable junction of this maze");
       const far = others(id);
       const junctions = [far[0], 0, 0, 0, 0];
       junctions[monster] = id;
       let k = 1;
       for (let m = 1; m <= 4; m++) if (m !== monster) junctions[m] = far[k++];
+      return junctions;
+    },
+    run(monster, id) {
+      const junctions = window.__scan.placement(monster, id);
       const r = window.__frameCheck.run({ actorsOut: true, junctions });
       const a = r.fc5.actors[monster];
       return { ratio: a.ratio, actorMean: a.actorMean, ringMean: a.ringMean, ringP95: a.ringP95, inconclusive: !!a.inconclusive, pixels: a.pixels, phase: r.phase.phase, label: r.phase.label, tick: r.phase.tick };
@@ -72,6 +77,15 @@ export function dumpExpr(name: string, tick: number, monster: number, tier: stri
   const i = D.nearestSample(sc.ticks, ${tick});
   if (i < 0) throw new Error("the scenario has no samples");
   return D.dumpSample(sc, i, ${monster}, ${JSON.stringify(tier)}, ${JSON.stringify(name)}, ${png ? "true" : "false"});
+})()`;
+}
+
+/** Junction-mode dump (task 6.1): places `monster` on junction `id` exactly as the scan does (needs `setupExpr` first). */
+export function dumpJunctionExpr(id: number, monster: number, tier: string, png: boolean): string {
+  return `(async () => {
+  const D = await import("/render3d/frame-check/ring-dump-live.ts");
+  const junctions = window.__scan.placement(${monster}, ${id});
+  return D.dumpJunction(junctions, ${monster}, ${JSON.stringify(tier)}, ${id}, ${png ? "true" : "false"});
 })()`;
 }
 

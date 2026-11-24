@@ -1,10 +1,36 @@
 // Small pure helpers for app.ts, split out to keep that file under the size limit.
 import type { BuildingsFile } from "../maze/buildings-file";
-import type { FrameStats } from "./loop/game-loop";
+import type { SoundAdapter } from "./audio/sound-adapter";
+import type { FrameStats, GameLoopOptions } from "./loop/game-loop";
+import type { GameState, SimContext } from "./sim/state";
 import type { Renderer } from "./render/renderer";
 import type { ReduceMotion } from "./settings/reduce-motion";
 import type { StageEntry } from "./stages";
 import type { DocumentLike } from "./ui/shell";
+
+export type DevAidsGetter = () => import("./dev/dev-aids").DevAids | null;
+
+/**
+ * Loop options for the round: the audio tap plus the dev-only aids (task 6.4). The getter is undefined in production,
+ * and then this adds nothing but the audio tap. Never changes the sim; `afterTick` is set only for `?debug=calm`.
+ */
+export function devLoopOptions(
+  getAids: DevAidsGetter | undefined,
+  audio: SoundAdapter | undefined,
+  ctx: SimContext,
+  initial: GameState,
+): Pick<GameLoopOptions, "onTick" | "afterTick"> {
+  const aids = getAids?.() ?? null;
+  aids?.reset(ctx, initial);
+  const hold = aids?.afterTick() ?? null;
+  return {
+    onTick: (p, n, e) => {
+      audio?.onTick(p, n, e, ctx.index);
+      getAids?.()?.onTick(p, n);
+    },
+    ...(hold ? { afterTick: hold } : {}),
+  };
+}
 
 /** Controls that handle Enter or Space themselves. */
 const SELF_HANDLING_TAGS: ReadonlySet<string> = new Set(["BUTTON", "SELECT", "A", "INPUT", "TEXTAREA"]);

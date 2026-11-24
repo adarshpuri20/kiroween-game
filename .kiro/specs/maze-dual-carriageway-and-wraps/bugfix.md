@@ -6,13 +6,13 @@ Forest's play-test (2026-11-19 12:34 PT) found two defects in the generated maze
 
 **Bug 1, dual carriageways.** OpenStreetMap maps parts of a street as two one-way carriageways about 11 m apart. The maze keeps them as two corridors, while the renderer draws one 22 m street ribbon. Woody walks one side and cannot eat the treats on the other side. Junctions 11 m apart (below the 8 m merge distance) stay separate, so one crossing becomes two junctions and eating looks direction-dependent. The shadow rule (`maze/shadow.ts`, `SHADOW_MAX_GAP_M` 22) skips pairs that share a junction, and it hides treats on a corridor Woody can walk.
 
-**Bug 2, edge wraps.** The Gaslamp maze has 9 degree-1 boundary ends but one portal pair. `findPortals` pairs only opposite edges within `PORTAL_MAX_OFFSET` 0.25 and at least `PORTAL_MIN_SEPARATION_M` 60 m apart, so the other ends are dead ends and Woody stops at the map edge.
+**Bug 2, edge wraps.** The Gaslamp maze has 9 degree-1 boundary ends but one portal pair. `findPortals` pairs only opposite edges within `PORTAL_MAX_OFFSET` 0.25 (constant removed in task 6.3) and at least `PORTAL_MIN_SEPARATION_M` 60 m apart, so the other ends are dead ends and Woody stops at the map edge.
 
 **Decided by Forest (12:50 PT), recorded as decisions, not questions:**
 - (a) Collapse parallel one-way carriageway pairs into one centreline corridor, and merge junctions within about 12 m (12 m approved).
 - (b) Every edge road wraps. Pair opposite edges first with no offset limit. Pair any leftover edge road with the nearest remaining end on another edge.
 
-**Fixed constraints:** the generator stays pure and deterministic (no `Math.random`); the sim is untouched; the Gaslamp preset is regenerated; the maze properties hold (fully connected, every treat and power-up reachable from Puppy_Start, no zero-length corridor); the generator version is bumped from 1.1.0; the "© OpenStreetMap contributors" attribution is kept.
+**Fixed constraints:** the generator stays pure and deterministic (no `Math.random`); the sim is untouched, except the wrap-back fix (criteria 2.18 and 3.11, approved by the orchestrator 2026-11-19); the Gaslamp preset is regenerated; the maze properties hold (fully connected, every treat and power-up reachable from Puppy_Start, no zero-length corridor); the generator version is bumped from 1.1.0; the "© OpenStreetMap contributors" attribution is kept.
 
 ### Glossary
 
@@ -80,7 +80,7 @@ Counterexample (Gaslamp, seed 1): corridors `49080850-1041765553` and `49080850-
 
 1.5 WHEN a corridor is shadowed (for example `49112938-10040862975`, 0 treats) THEN the system gives it no treats, although Woody can walk it and sees the other row he cannot reach.
 
-1.6 WHEN a map has more Edge_Ends than the opposite-edge pairing accepts (offset above `PORTAL_MAX_OFFSET` 0.25, or no partner on the opposite edge) THEN the system leaves those ends as dead ends and Woody stops there. The Gaslamp maze has 9 Edge_Ends and 1 Portal_Link.
+1.6 WHEN a map has more Edge_Ends than the opposite-edge pairing accepts (offset above `PORTAL_MAX_OFFSET` 0.25, a constant removed in task 6.3, or no partner on the opposite edge) THEN the system leaves those ends as dead ends and Woody stops there. The Gaslamp maze has 9 Edge_Ends and 1 Portal_Link.
 
 ### Expected Behavior (Correct)
 
@@ -129,6 +129,14 @@ Counterexample (Gaslamp, seed 1): corridors `49080850-1041765553` and `49080850-
 
 2.16 WHEN the renderer builds the scene for a maze that has End_Caps THEN the system SHALL draw a visible barrier across the street end at each End_Cap (for example a low fence or a pumpkin row), using existing materials and staying within the draw-call and triangle caps, so that a capped road end is never invisible. The barrier SHALL be a render change only, with no change to the sim or the planner.
 
+2.17 WHEN the FC5 junction scan runs on the regenerated Gaslamp maze, THE FC5 measure at every junction and every tier SHALL be at least 3.0 (Wolfy at least 3.1). The fix SHALL address the bright source at its cause. IF the cause is a portal glow, THEN the portal marker SHALL stay clearly visible and its spill near junctions SHALL be limited (radius or intensity), or the marker SHALL move to the outer end of the stub. Scenery SHALL NOT be excluded from FC5, and an actor SHALL NOT be brightened only to compensate. The scan found High Drac 2.35 at junction 49746189 (task 5).
+
+2.18 WHEN Woody arrives through a portal, THE sim SHALL NOT send him back into the portal he just came out of, either in the same pass or from an input that was buffered before the wrap. Only a fresh press after arrival SHALL take him back. The sim SHALL stay deterministic (same input and seed give the same result).
+
+2.19 WHERE the build is a development build (`import.meta.env.DEV`), THE game SHALL expose a read-only `window.__simProbe()` that returns: Woody's position (corridor id and distance, or junction id), heading and buffered input; the score and the treats eaten out of the total; the uneaten treat ids on Woody's current corridor; the portals, the endCaps and the last wrap event (from, to, tick). The production build SHALL NOT contain `__simProbe`.
+
+2.20 WHERE the build is a development build (`import.meta.env.DEV`) and the URL has `?debug=calm`, THE game SHALL keep the monsters in the den. The production build SHALL NOT contain this switch.
+
 ### Unchanged Behavior (Regression Prevention)
 
 3.1 WHEN the input is a preset or seed in which no Carriageway_Pair, no junction pair under 12 m and no unpaired Edge_End exists THEN the system SHALL CONTINUE TO produce the same maze as before, apart from `generatorVersion`.
@@ -150,6 +158,8 @@ Counterexample (Gaslamp, seed 1): corridors `49080850-1041765553` and `49080850-
 3.9 WHEN the maze is generated THEN the system SHALL CONTINUE TO include the attribution "© OpenStreetMap contributors" in the Maze and the preset, and the preset SHALL CONTINUE TO be derived OSM data cached in the repository.
 
 3.10 WHEN a maze is too small (fewer than `minJunctions` junctions, or fewer candidates than `powerUpCount` after the portal exclusion) THEN the system SHALL CONTINUE TO return the typed Maze_Too_Small_Error and SHALL return no Maze.
+
+3.11 Exception to "the sim untouched" (approved by the orchestrator, 2026-11-19): the wrap-back fix (criterion 2.18) is the one allowed change in `game/sim/`. All other sim behaviour SHALL CONTINUE TO be unchanged, and the existing wrap tests SHALL CONTINUE TO pass. The dev-only aids (2.19, 2.20) are read-only and change no sim behaviour.
 
 ## Open Questions for Forest
 

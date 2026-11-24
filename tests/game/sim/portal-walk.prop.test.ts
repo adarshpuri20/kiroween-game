@@ -61,16 +61,8 @@ describe("Property 31: Crossing a portal is atomic and lands on a valid Position
             arrivedBy: null,
             trail: [],
           };
-          // New with adjacent-side links and stubs that run along the edge (task 3.10): a press that nothing at the start
-          // junction uses stays pending after the wrap. If it then qualifies at the partner's portal (it is that end's
-          // outward direction), Woody wraps straight back: the press doing what it says, not a bounce. Skip those
-          // draws. The old Gaslamp stubs ran straight to the edge, so the press was always consumed at the start.
-          const partnerSide = dirFrom ? link.toSide : link.fromSide;
-          const cosTol = Math.cos((ctx.config.turnToleranceDeg * Math.PI) / 180) - 1e-9;
-          if (pressVec !== null) {
-            const usedAtStart = (ctx.index.incident.get(start) ?? []).some((i: Incidence) => dot(pressVec, i.heading) >= cosTol);
-            fc.pre(usedAtStart || dot(pressVec, OUT[partnerSide]) < cosTol);
-          }
+          // Wrap-back draws (a pending press equal to the partner's outward direction) are covered again since task
+          // 6.2.2: the sim no longer offers the arrival portal to a press made before the wrap (criterion 2.18).
           const input = pressVec === null ? null : dirFor(pressVec);
           const r = advanceWoody({ woody, input, ...empty(maze) }, ctx, budget);
 

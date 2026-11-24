@@ -71,7 +71,7 @@ Measured on the current Gaslamp maze (seed 0, generator 1.1.0), by a temporary t
 
 1. **No corridor-level comparison before treat placement.** Only `shadowedCorridors` compares corridors, and it skips pairs that share a junction (`sharesJunction` in `maze/shadow.ts`).
 2. **Merge radius below the carriageway gap.** `mergeDistance` 8 m is under the 11 m spacing of the ends.
-3. **Offset-limited, opposite-only pairing.** `PORTAL_MAX_OFFSET` and `axes` in `findPortals`.
+3. **Offset-limited, opposite-only pairing.** `PORTAL_MAX_OFFSET` (removed in task 6.3) and `axes` in `findPortals`.
 4. **Schema forbids non-opposite links.** `OPPOSITE` check in `checkPortals`.
 
 ## Correctness Properties
@@ -151,7 +151,7 @@ Chaining: single linkage can chain A-B 11 m and B-C 11 m into one 22 m cluster. 
 
 ### Edge-wrap pairing (`maze/portals.ts`)
 
-New `findPortalsDetailed(graph, bbox, exclude)` returns `{ portals, endCaps }`; `findPortals` returns `.portals`, so existing callers and tests keep compiling. `PORTAL_MAX_OFFSET` is removed from the pairing (the export stays for the old tests until they are updated on purpose).
+New `findPortalsDetailed(graph, bbox, exclude)` returns `{ portals, endCaps }`; `findPortals` returns `.portals`, so existing callers and tests keep compiling. `PORTAL_MAX_OFFSET` is removed from the pairing. The export was kept for the old tests until task 3.10 and deleted in task 6.3.
 - Candidates: degree-1 junctions within `BOUNDARY_TOLERANCE_M` (25 m) of the bbox edge, not in `exclude` (Puppy_Start, Den). `edgeInfo` is unchanged.
 - Phase 1: all cross pairs on (west, east) and (south, north) with straight distance at least `PORTAL_MIN_SEPARATION_M` (60 m). Cost is `round(|du| * 1e6)`. Sort by `(cost, lower id, higher id)`; take greedily.
 - Phase 2: unused candidates; pairs on different sides, 60 m apart or more. Cost is squared distance in integer cm. Same sort and greedy take. Adjacent sides are allowed, so the link `fromSide` and `toSide` may be adjacent.

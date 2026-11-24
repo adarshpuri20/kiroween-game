@@ -5,6 +5,7 @@ import { createMcpClient } from "./agents/mcp-client";
 import { createFaceLayer } from "./ui/face-pop/face-pop-layer";
 import { createFacePopWiring } from "./ui/face-pop/face-pop-wiring";
 import { createApp, type App } from "./app";
+import type { DevAids } from "./dev/dev-aids";
 import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
 import { chooseRenderer, createRendererFactory, detectWebgl, type Render3dModuleLike } from "./render-select";
 import { load3d } from "./render3d-loader";
@@ -77,6 +78,13 @@ function boot(): void {
   if (import.meta.env.DEV) {
     void import("./render3d/frame-check/hook");
   }
+  // Dev-only play-test aids (task 6.4): the sim probe and the den-hold switch (see game/dev/dev-aids.ts). Same gate as the hook above.
+  let devAids: DevAids | null = null;
+  if (import.meta.env.DEV) {
+    void import("./dev/dev-aids").then((m) => {
+      devAids = m.createDevAids(window.location.search, window as unknown as Parameters<typeof m.createDevAids>[1]);
+    });
+  }
 
   const mcpUrl = import.meta.env.VITE_MCP_URL;
   const { DEV: isDevBuild } = import.meta.env; // Vite's built-in flag, not a user variable
@@ -113,6 +121,7 @@ function boot(): void {
       : null;
 
   app = createApp({
+    devAids: () => devAids,
     ...(preview
       ? {
           idleScheduler: {

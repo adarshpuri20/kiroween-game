@@ -4,8 +4,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Cdp } from "./cdp";
-import { dumpName, dumpScenario, type ScanOptions } from "./args";
-import { dumpExpr, scenarioInitExpr } from "./page-script";
+import { dumpJunctionName, dumpName, dumpScenario, type ScanOptions } from "./args";
+import { dumpExpr, dumpJunctionExpr, scenarioInitExpr } from "./page-script";
 import { MONSTERS, type Tier } from "./report";
 
 type PageDump = { json: unknown; colourPng?: string; idPng?: string; tick: number };
@@ -21,8 +21,19 @@ export async function dumpTier(cdp: Cdp, tier: Tier, o: ScanOptions): Promise<st
   const monster = MONSTERS.indexOf(o.monsters[0]!) + 1;
   await cdp.evaluate<number>(scenarioInitExpr(scenario));
   const r = await cdp.evaluate<PageDump>(dumpExpr(scenario, o.dumpTick!, monster, tier, o.dumpPng));
-  mkdirSync(o.out, { recursive: true });
-  const stem = join(o.out, dumpName(o.monsters[0]!, tier, scenario, r.tick));
+  return writeDump(o.out, dumpName(o.monsters[0]!, tier, scenario, r.tick), r);
+}
+
+/** Junction-mode dump (task 6.1). The page must be freshly set up (`__scan` installed by `setupExpr`). Returns the files written. */
+export async function dumpJunctionTier(cdp: Cdp, tier: Tier, o: ScanOptions): Promise<string[]> {
+  const monster = MONSTERS.indexOf(o.monsters[0]!) + 1;
+  const r = await cdp.evaluate<PageDump>(dumpJunctionExpr(o.dumpJunction!, monster, tier, o.dumpPng));
+  return writeDump(o.out, dumpJunctionName(o.monsters[0]!, tier, o.dumpJunction!), r);
+}
+
+function writeDump(out: string, name: string, r: PageDump): string[] {
+  mkdirSync(out, { recursive: true });
+  const stem = join(out, name);
   const files = [`${stem}.json`];
   writeFileSync(files[0]!, JSON.stringify(r.json) + "\n");
   if (r.colourPng) { files.push(`${stem}.colour.png`); writeFileSync(files.at(-1)!, decodeDataUrl(r.colourPng)); }

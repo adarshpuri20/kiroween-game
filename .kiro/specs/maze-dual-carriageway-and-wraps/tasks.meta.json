@@ -293,6 +293,16 @@
         "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795515678178
+      },
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795539674889
+      },
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795544469792
       }
     ],
     "6. Monster-agents baseline refresh note": [
@@ -331,6 +341,66 @@
         "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795514952329
+      }
+    ],
+    "6.1 Junction-mode ring dump and FC5 fix near portal ends": [
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795539675078
+      },
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795544469485
+      }
+    ],
+    "6.2.1 Wrap-back bug: failing exploration test": [
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795544793725
+      },
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795545327289
+      }
+    ],
+    "6.2.2 Wrap-back bug: minimal sim fix": [
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795545327885
+      },
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795545796634
+      }
+    ],
+    "6.3 Remove `PORTAL_MAX_OFFSET`": [
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795545797394
+      },
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795545909396
+      }
+    ],
+    "6.4 DEV-only play-test aids": [
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795545909752
+      },
+      {
+        "executionId": "442fbf82-b596-43a2-ac10-a38bd5910e61",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795547362964
       }
     ]
   }

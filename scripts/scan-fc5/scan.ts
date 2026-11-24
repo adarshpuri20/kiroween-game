@@ -12,17 +12,18 @@
 // Preconditions: none beyond `npm ci`. Options: --tier=high,medium --monster=wolfy --stride=N --limit=N --gpu
 // --out=DIR --blob-scale-<tier>=X (runtime override, e.g. --blob-scale-medium=1.3). Chrome: CHROME_PATH or common paths.
 // Ring dump (task 15.10, dev only): --dump-tick=N [--dump-png] with --mode=in-play and one --monster writes
-// scan-output/ring-dump-*.json instead of scanning (see dump.ts).
+// scan-output/ring-dump-*.json instead of scanning (see dump.ts). Junction mode (task 6.1): --mode=junction --monster=drac
+// --dump-junction=ID [--dump-png] dumps the junction placement of the scan, portal glows and pads listed in `lights`.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseArgs, reportName, runsInPlay, runsJunction, scanParts, selectJunctions, type ScanOptions } from "./args";
+import { isDump, parseArgs, reportName, runsInPlay, runsJunction, scanParts, selectJunctions, type ScanOptions } from "./args";
 import { findChrome, launchChrome } from "./chrome";
 import { connectCdp, sleep, type Cdp } from "./cdp";
 import { batchExpr, CLICK_PLAY_EXPR, READY_EXPR, scenarioInitExpr, scenarioRunExpr, setupExpr } from "./page-script";
 import {
   buildInPlay, buildReport, exitCodeFor, formatInPlayTable, formatTable, MONSTERS, type InPlaySample, type ReportMeta, type Sample, type Tier,
 } from "./report";
-import { dumpTier } from "./dump";
+import { dumpJunctionTier, dumpTier } from "./dump";
 import { freePort, startGameServer } from "./server";
 
 const VIEWPORT = { width: 1080, height: 1729, dpr: 1 };
@@ -134,9 +135,9 @@ async function main(): Promise<number> {
     console.log(`scan:fc5  ${server.url}  Chrome ${chromePath}  ${o.gpu ? "GPU" : "software rendering"}`);
     for (const tier of o.tiers) {
       console.log(`${tier}:`);
-      if (o.dumpTick !== null) { // dev-only ring dump (task 15.10): no scan, no report
+      if (isDump(o)) { // dev-only ring dump (task 15.10, junction mode 6.1): no scan, no report
         await freshSetup(cdp, server.url, tier, o);
-        for (const f of await dumpTier(cdp, tier, o)) console.log(`  wrote ${f}`);
+        for (const f of await (o.dumpJunction !== null ? dumpJunctionTier(cdp, tier, o) : dumpTier(cdp, tier, o))) console.log(`  wrote ${f}`);
         continue;
       }
       junctionCount = await scanTier(cdp, server.url, tier, o, samples, inPlay);
@@ -144,7 +145,7 @@ async function main(): Promise<number> {
   } finally {
     cleanup();
   }
-  if (o.dumpTick !== null) return 0;
+  if (isDump(o)) return 0;
   const inPlayReport = runsInPlay(o) ? buildInPlay(inPlay, o.tiers, o.monsters) : undefined;
   const report = buildReport(meta(junctionCount), samples, o.tiers, o.monsters, inPlayReport, runsJunction(o));
   mkdirSync(o.out, { recursive: true });

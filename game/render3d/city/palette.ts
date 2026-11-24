@@ -23,8 +23,10 @@ export const LAMP_POST = "#5e5648";
 /**
  * Portal pad paint (characters-feel-world task 8.15): violet-white, the painterly-neon accent. It is not part of
  * GASLAMP_PALETTE: the ground hue rule (no violet cast) covers the city, and the pad is a deliberate marker.
+ * maze-dual-carriageway-and-wraps task 6.1 (criterion 2.17): dimmed from #c9b6ff (relative luminance 0.53) to about
+ * 0.20, still violet (hue 252). The brighter pad spilled into the FC5 ring of a tall monster at a junction.
  */
-export const PORTAL_PAD = "#c9b6ff";
+export const PORTAL_PAD = "#7f6ec0";
 
 /** The three wall colours; a building picks one with `hash32(seed, id) % 3`. */
 export const BUILDING_COLOURS = [BRICK, STUCCO, WOOD_TRIM] as const;

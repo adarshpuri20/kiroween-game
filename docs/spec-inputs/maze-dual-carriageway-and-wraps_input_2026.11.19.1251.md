@@ -35,7 +35,7 @@ Junctions 49112938 and 1041765553 sit 11.05 m apart, joined by an 11 m connector
 ### Root cause
 - The map has 9 degree-1 boundary ends.
 - Only 1 portal pair exists: 10040852408 (west, u 0.66) ↔ 10717988842 (east, u 0.86).
-- `findPortals` only pairs opposite edges within `PORTAL_MAX_OFFSET` 0.25. North (u 0.55, 0.69) has no south partner.
+- `findPortals` only pairs opposite edges within `PORTAL_MAX_OFFSET` 0.25 (constant removed in task 6.3; no offset limit since generator 1.2.0). North (u 0.55, 0.69) has no south partner.
 - Every other end is a dead end, so Woody stops there.
 
 ### Approved fix (Forest, 12:50 PT: "accept the recommendation")

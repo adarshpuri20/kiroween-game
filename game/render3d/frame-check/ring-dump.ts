@@ -16,7 +16,7 @@ export type ScreenEllipse = { cx: number; cy: number; rx: number; ry: number };
 export type Project = (x: number, y: number, z: number) => readonly [number, number] | null;
 
 export type DumpLight = {
-  kind: "disc" | "pool" | "lamp";
+  kind: "disc" | "pool" | "lamp" | "portal" | "pad";
   /** "woody", "wolfy", ...; null for a lamp pool. */
   actor: string | null;
   /** Instance index in the ground-disc mesh. */

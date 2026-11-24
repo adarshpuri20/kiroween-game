@@ -6,8 +6,11 @@ import { placeInstance, type GroundDiscs } from "./ground-discs";
 import { PORTAL_GLOW_ALPHA } from "../render/wrap-model";
 import type { Vec3 } from "./world";
 
-/** Glow radius (m). */
-export const PORTAL_GLOW_RADIUS_M = 10;
+/**
+ * Glow radius (m). Was 10; halved in maze-dual-carriageway-and-wraps task 6.1 (criterion 2.17) so the disc's area,
+ * and its spill into a nearby monster's FC5 ring, falls by 75%. The pad (7 m arms) still frames it.
+ */
+export const PORTAL_GLOW_RADIUS_M = 5;
 /** Steady glow alpha (defined in portal-fx.ts with the flash maths). The clarity checklist limit is 0.35. */
 export { PORTAL_GLOW_ALPHA };
 /** Painterly-neon cyan rim light; the violet-white pad (city/palette.ts PORTAL_PAD) sits on it. */

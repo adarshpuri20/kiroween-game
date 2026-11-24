@@ -8,10 +8,16 @@ import { describe, expect, it } from "vitest";
 import { build } from "vite";
 import { GAIT_VIEWER_MARKER, GAIT_VIEWER_TITLE } from "../../../../game/render3d/gait-viewer/controls";
 import { LOOK_MARKER } from "../../../../game/render3d/dev-look";
+import { CALM_MARKER } from "../../../../game/dev/dev-aids";
+import { SIM_PROBE_MARKER } from "../../../../game/dev/sim-probe";
 
 const ROOT = resolve(__dirname, "../../../..");
 /** Strings that exist only in the viewer, and the module path of its dynamic import. */
-const MARKERS = [GAIT_VIEWER_MARKER, GAIT_VIEWER_TITLE, "gait-viewer/", "Keys: 1 / 2 / 3 speed", LOOK_MARKER, "dev-look"];
+const MARKERS = [
+  GAIT_VIEWER_MARKER, GAIT_VIEWER_TITLE, "gait-viewer/", "Keys: 1 / 2 / 3 speed", LOOK_MARKER, "dev-look",
+  // Task 6.4: the sim probe and the calm switch (criteria 2.19, 2.20).
+  SIM_PROBE_MARKER, CALM_MARKER, "debug=calm", "dev-aids", "sim-probe",
+];
 
 type Output = { fileName: string; type: string; code?: string; source?: string | Uint8Array };
 
@@ -39,6 +45,17 @@ describe("production exclusion of the Gait_Viewer", () => {
     for (const f of ["game/render3d/characters/tier-boost.ts", "game/render3d/characters/rig.ts", "game/render3d/characters/toon.ts", "game/main.ts"]) {
       expect(readFileSync(resolve(ROOT, f), "utf8"), f).not.toContain("dev-look\"");
     }
+  });
+
+  it("task 6.4: the dev aids are in their sources, and main.ts reaches them only inside an `import.meta.env.DEV` block", () => {
+    expect(readFileSync(resolve(ROOT, "game/dev/sim-probe.ts"), "utf8")).toContain(`"${SIM_PROBE_MARKER}"`);
+    expect(readFileSync(resolve(ROOT, "game/dev/dev-aids.ts"), "utf8")).toContain(`"${CALM_MARKER}"`);
+    expect(readFileSync(resolve(ROOT, "game/dev/dev-aids.ts"), "utf8")).toContain("debug=calm");
+    const main = readFileSync(resolve(ROOT, "game/main.ts"), "utf8");
+    const at = main.indexOf('import("./dev/dev-aids")');
+    expect(at).toBeGreaterThan(-1);
+    expect(main.slice(main.lastIndexOf("import.meta.env.DEV", at), at)).not.toContain("\n  }");
+    expect(main).not.toContain("calm"); // the switch name lives only in the dev module
   });
 
   it("main.ts reaches the viewer only inside an `import.meta.env.DEV` branch", () => {

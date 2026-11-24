@@ -5,6 +5,7 @@ import { Vector3 } from "three";
 import type { PerspectiveCamera } from "three";
 import { DISC_Y, POOL_PEAK_ALPHA } from "../ground-discs";
 import type { GroundDiscs } from "../ground-discs";
+import { PORTAL_ARM_M } from "../city/street-detail";
 import { ACTOR_CLASSES, CLASS_ID } from "./classes";
 import type { CapturedFrames } from "./hook";
 import { luminanceFrame } from "./metrics";
@@ -61,24 +62,36 @@ function png(canvas: HTMLCanvasElement, pixel: (x: number, y: number) => [number
 
 export type DumpResult = { json: RingDump; colourPng?: string; idPng?: string; tick: number };
 
-/** Draws sample `index` of the built scenario `name` and dumps `monster` (1..4). `wantPng` adds the colour and ID crops. */
-export function dumpSample(
-  scenario: { run: (i: number) => unknown; ticks: number[] }, index: number, monster: number, tier: string, scenarioName: string, wantPng: boolean,
-): DumpResult {
-  let frames: CapturedFrames | null = null;
-  window.__frameCheckCapture = (f) => { frames = f; };
-  let rows: { phase: string; tick: number }[];
-  try { rows = scenario.run(index) as { phase: string; tick: number }[]; } finally { delete window.__frameCheckCapture; }
-  const f = frames as CapturedFrames | null;
-  if (!f) throw new Error("dump: the frame check captured no frame");
+/**
+ * Portal glow discs (instances `lamps` to `base - 1`, radius from the instance scale) and, at the same street end, the
+ * painted pad's footprint as a circle of the pad's arm reach (an over-estimate: the pad itself sits 1 m or more inside
+ * the end). Junction-mode dump (task 6.1), so the glow and pad footprint can be compared with the ring.
+ */
+export function dumpPortalLights(discs: GroundDiscs, camera: PerspectiveCamera, w: number, h: number): DumpLight[] {
+  camera.updateMatrixWorld(true);
+  const project = (x: number, y: number, z: number): [number, number] | null => {
+    V.set(x, y, z).project(camera);
+    if (V.z > 1 || V.z < -1) return null;
+    return [(V.x * 0.5 + 0.5) * w, (V.y * 0.5 + 0.5) * h];
+  };
+  const out: DumpLight[] = [];
+  for (let i = discs.lamps; i < discs.base; i++) {
+    const c = circleAt(discs, i);
+    out.push({ kind: "portal", actor: null, index: i, centreM: { x: c.x, z: c.z }, radiusM: c.r, screen: projectEllipse(c.x, c.z, c.r, DISC_Y, project, h) });
+    out.push({ kind: "pad", actor: null, index: i, centreM: { x: c.x, z: c.z }, radiusM: PORTAL_ARM_M, screen: projectEllipse(c.x, c.z, PORTAL_ARM_M, DISC_Y, project, h) });
+  }
+  return out;
+}
+
+function dumpFrames(f: CapturedFrames, monster: number, meta: { tick: number; tier: string; scenario: string; phase: string }, wantPng: boolean, portals: boolean): DumpResult {
   const { rgba, ids, width: w, height: h, masks, camera, handle } = f;
   const actor = ACTOR_CLASSES[monster]!;
   const json = buildRingDump({
     actor, ids, lum: luminanceFrame(rgba, w * h), width: w, height: h, masks,
-    lights: dumpLights(handle.discs, camera, w, h),
-    meta: { tick: scenario.ticks[index]!, tier, scenario: scenarioName, phase: rows[0]?.phase ?? "unknown" },
+    lights: [...dumpLights(handle.discs, camera, w, h), ...(portals ? dumpPortalLights(handle.discs, camera, w, h) : [])],
+    meta,
   });
-  const result: DumpResult = { json, tick: scenario.ticks[index]! };
+  const result: DumpResult = { json, tick: meta.tick };
   if (wantPng && json.ringBox) {
     const crop = cropBox(json.ringBox, 8, w, h);
     const canvas = document.createElement("canvas");
@@ -87,6 +100,35 @@ export function dumpSample(
     result.idPng = png(canvas, (x, y) => idColour(ids[(h - 1 - y) * w + x] ?? CLASS_ID.other), crop);
   }
   return result;
+}
+
+function capture(run: () => unknown): { f: CapturedFrames; out: unknown } {
+  let frames: CapturedFrames | null = null;
+  window.__frameCheckCapture = (f) => { frames = f; };
+  let out: unknown;
+  try { out = run(); } finally { delete window.__frameCheckCapture; }
+  const f = frames as CapturedFrames | null;
+  if (!f) throw new Error("dump: the frame check captured no frame");
+  return { f, out };
+}
+
+/** Draws sample `index` of the built scenario `name` and dumps `monster` (1..4). `wantPng` adds the colour and ID crops. */
+export function dumpSample(
+  scenario: { run: (i: number) => unknown; ticks: number[] }, index: number, monster: number, tier: string, scenarioName: string, wantPng: boolean,
+): DumpResult {
+  const { f, out } = capture(() => scenario.run(index));
+  const rows = out as { phase: string }[];
+  return dumpFrames(f, monster, { tick: scenario.ticks[index]!, tier, scenario: scenarioName, phase: rows[0]?.phase ?? "unknown" }, wantPng, false);
+}
+
+/**
+ * Junction mode (task 6.1): places `monster` (1..4) as the junction scan does (`junctions` = ids for Woody, Wolfy, Drac,
+ * Mummie, Franky, from `__scan.placement`), runs the real frame check with `actorsOut` and dumps it, portal lights included.
+ */
+export function dumpJunction(junctions: readonly number[], monster: number, tier: string, junctionId: number, wantPng: boolean): DumpResult {
+  const { f, out } = capture(() => window.__frameCheck!.run({ actorsOut: true, junctions }));
+  const phase = (out as { phase: { phase: string; tick: number } }).phase;
+  return dumpFrames(f, monster, { tick: phase.tick, tier, scenario: `junction-j${junctionId}`, phase: phase.phase }, wantPng, true);
 }
 
 /** The sample whose tick is nearest to `tick` (the first one on a tie). -1 for an empty list. */

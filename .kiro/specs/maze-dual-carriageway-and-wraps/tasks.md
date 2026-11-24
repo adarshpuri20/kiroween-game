@@ -8,7 +8,7 @@ Spec: `maze-dual-carriageway-and-wraps` (bugfix). Source documents: `bugfix.md` 
 - `npm test` passes. `npm run test:perf` passes and is run alone.
 - Same input plus same seed gives byte-identical output (`serializeMaze` text).
 - No `Math.random`, clock or I/O in `maze/`.
-- The sim (`game/sim/`) is untouched. `planner/` and `mcp-server/` are not edited. `game/render3d/` is edited only by task 3.11.1 (End_Cap barrier) and its test.
+- The sim (`game/sim/`) may change only for task 6.2.2 (wrap-back fix). `planner/` and `mcp-server/` are not edited. `game/render3d/` is edited only by task 3.11.1 (End_Cap barrier) and its test.
 - Each source file stays under about 300 lines.
 - No new dependencies. No `package.json` or lock-file change.
 - Shell commands are Windows PowerShell: no `&&`. Run commands separately or chain with `;`.
@@ -106,7 +106,7 @@ All questions were answered by the orchestrator on 2026-11-19 with the defaults 
     - **Decision needed before this task: open questions 1, 2, 8 and A** (defaults: 60 m on every pair; power-ups avoid portal ends; long diagonals accepted; adjacent-side wraps accepted).
     - Add `findPortalsDetailed(graph, bbox, exclude)` returning `{ portals, endCaps }`; `findPortals` returns `.portals`. Candidates are degree-1 junctions within `BOUNDARY_TOLERANCE_M` of the bbox edge, excluding Puppy_Start and Den.
     - Phase 1: cross pairs west with east and south with north, at least `PORTAL_MIN_SEPARATION_M` apart, no offset limit, cost `round(|du| * 1e6)`, sorted by `(cost, lower id, higher id)`, taken greedily. Phase 2: unused candidates on different sides, 60 m or more apart, cost squared distance in integer cm, same sort. Leftovers become End_Caps sorted by ID.
-    - Keep `PORTAL_MAX_OFFSET` exported only until the old tests are updated (task 3.10). Pass portal ends as `exclude` to the unchanged `placePowerUps` call.
+    - Keep `PORTAL_MAX_OFFSET` exported only until the old tests are updated (task 3.10; removed in task 6.3). Pass portal ends as `exclude` to the unchanged `placePowerUps` call.
     - Write unit tests: no offset limit, adjacent-side leftover, odd cap, 60 m rule, tie-breaks, input-order independence.
     - _Bug_Condition: isBugCondition2(M) where EXISTS e IN edgeEnds(M) not in a portal and not an End_Cap_
     - _Requirements: 2.6, 2.7, 2.8, 2.9, 2.11, 3.4_
@@ -216,9 +216,9 @@ All questions were answered by the orchestrator on 2026-11-19 with the defaults 
     - No new dependencies: pass. `git diff --stat -- package.json package-lock.json` is empty.
     - `_to_delete/`: pass. Nothing from this spec remains (every entry is dated 11/13 to 11/19, from earlier specs; none created or removed here). None needed.
     - Goldens not ignored: pass. `git check-ignore -v tests/maze/fixtures/preservation/grid-spurs.seed0.golden.json` prints nothing (exit 1). `tests/maze/fixtures/` is untracked (`??`), so it must be added to the commit.
-    - `PORTAL_MAX_OFFSET`: unused. Only `maze/portals.ts` line 13 defines it (exported, no code or test imports it); old values appear in `docs/portals-notes.md` and `docs/portal-proposals.md`. Not removed: those docs and the spec text still name it, so removal is left to the orchestrator.
+    - `PORTAL_MAX_OFFSET`: unused. Only `maze/portals.ts` line 13 defines it (exported, no code or test imports it); old values appear in `docs/portals-notes.md` and `docs/portal-proposals.md`. Not removed: those docs and the spec text still name it, so removal is left to the orchestrator (done in task 6.3).
 
-- [-] 5. Orchestrator-run FC5 junction scan (sub-agent must NOT run this)
+- [x] 5. Orchestrator-run FC5 junction scan (sub-agent must NOT run this)
   - The main agent (not a sub-agent) runs `npm run scan:fc5 -- --gpu` (headless Chrome, about 15 minutes, not part of `npm test`) and records the minima. The sub-agent stops here and hands over.
   - Junction IDs change after the collapse and merge (for example 1041765553 and 49112938 may vanish or move), so the scan reads the new junctions from the maze at run time.
   - Record the new minima and the new junction IDs in the FC5 notes and the task report, and update recorded values and notes that name old IDs.
@@ -252,10 +252,60 @@ All questions were answered by the orchestrator on 2026-11-19 with the defaults 
   - Make no change in `planner/` or `mcp-server/`.
   - _Requirements: 3.7_
 
+  - [x] 6.1 Junction-mode ring dump and FC5 fix near portal ends
+    - Extend `scan:fc5` so `--dump-tick` works in junction mode, for example `--mode=junction --dump-junction=<id>`. Sub-agents must NOT run the scan; the main agent does.
+    - The main agent dumps High at 49746189 and 49746191 and reports `bySource` and the brightest pixels.
+    - Fix at the cause with the smallest change, per criterion 2.17: if it is the portal glow, limit its spill near junctions (radius or intensity) or move the marker to the stub's outer end. Keep the marker clearly visible. Do not exclude scenery from FC5 and do not brighten an actor to compensate.
+    - The main agent re-runs `npm run scan:fc5 -- --gpu` and records the minima (every junction and tier at least 3.0, Wolfy at least 3.1).
+    - _Requirements: 2.17_
+    - Notes (fix half, sub-agent, not yet confirmed by the scan):
+      - Dump findings. Drac at 49746189: the portal marker is end 3843174827 (instance 40), which is 66 m from that junction, not on a short stub. The tall Drac silhouette (68 px, drawn up the screen) puts its head at y 566 and the marker at y 561, so the marker falls inside the 12 px ring. Wolfy at 49746191: end 5757928693 is 30.5 m away. Portal pixels sit at 0.2 to 0.57 (121 of 372 at 0.4 or more). The brightest are the pad (`#c9b6ff`, relative luminance 0.53) and the pad plus the 0.18 cyan glow (0.54 to 0.57). The glow alone over asphalt is about 0.13. So the pad drives ring P95 (0.451 against actorMean 0.313) and the glow adds area.
+      - Fix (renderer only, applies to every end, no junction-distance rule because the cause is projection, not stub length). `PORTAL_GLOW_RADIUS_M` 10 to 5 (disc area down 75%, still one instance per end). `PORTAL_PAD` `#c9b6ff` to `#7f6ec0` (luminance 0.53 to 0.195, hue 257 to 252, still violet). Glow alpha 0.18, pad geometry, flash maths and instance order unchanged.
+      - Expected effect on Drac 49746189: portal (pixels x luminance) about 128 down to about 50, ring mean about 0.104 to about 0.065 (limit 0.071), brightest portal pixel about 0.57 to about 0.31, so ring P95 should drop below actorMean 0.313. Estimate only; the scan decides.
+      - CPU check `tests/game/render3d/portal-spill.test.ts`: spill (area x added luminance inside the actor box plus 12 px ring, scale 1.33 x 1.0 px per m) over all Gaslamp ends and junctions fell 142.1 to 41.6 (70%); worst single end 52.5 to 14.9 (bound 16). Visibility minimum: glow at least 100 px (78 m2, about 104 px), pad at least 50 px (42 m2, about 56 px), pad luminance at least 0.18 (2.9:1 over asphalt).
+      - Budgets unchanged (no geometry, call or instance change): High 79 / 192,386, Medium 64 / 163,283, Low 36 / 94,618. `npx tsc --noEmit` clean; full suite 435 files, 3267 tests passed.
+      - Re-check dumps: `npm run scan:fc5 -- --gpu --mode=junction --tier=high --monster=drac --dump-junction=49746189 --dump-png` and `npm run scan:fc5 -- --gpu --mode=junction --tier=high --monster=wolfy --dump-junction=49746191 --dump-png`, then `npm run scan:fc5 -- --gpu`.
+
+  - [x] 6.2.1 Wrap-back bug: failing exploration test
+    - Write a sim test that reproduces the immediate wrap straight back at the Gaslamp east stub, with a held or buffered direction (same pass, and an input buffered before the wrap).
+    - It MUST fail on the current code. Do not fix the sim in this task; record the failure.
+    - Add the opposite case: a fresh press after arrival takes Woody back through the portal.
+    - _Requirements: 2.18_
+    - **6.2.1 notes:** `tests/game/sim/wrap-back.test.ts` (7 tests: 2 fail as expected, 3 pass, 2 skipped). East to west (start 5757928693, press `left`, budget 1 m to the junction plus 0.2 m): Woody wraps to 10040852408 and straight back, ending on stub corridor `49746191-5757928693-10717988844` at distance 30.884 with the press consumed (same pass and across two ticks). The fresh-press test passes. West to east is skipped: `right` is consumed at the west junction, so the bug does not occur there.
+
+  - [x] 6.2.2 Wrap-back bug: minimal sim fix
+    - Make the smallest change in `game/sim/` so Woody does not re-enter the portal he just came out of, in the same pass or from a pre-wrap buffered input. Only a fresh press after arrival may take him back.
+    - Re-run the exploration test from 6.2.1 (now passing) and confirm the existing wrap tests and determinism tests are green.
+    - This is the one allowed sim change (criterion 3.11).
+    - _Requirements: 2.18, 3.8, 3.11_
+    - **6.2.2 notes:** Root cause: `advanceWoody` in `game/sim/woody.ts`. After a wrap it lands on the partner junction with the press still pending, and `chooseOutgoing` (`game/sim/turn.ts`) lets a press qualify every incidence, the arrival portal one included. A press equal to the partner end's outward direction therefore wrapped straight back, in the same pass or after being buffered across ticks. Fix: a local `justWrapped` flag in `advanceWoody` (set on a wrap, cleared at the next junction choice). While it is set, the arrival portal incidence is filtered out of the incidences offered to `chooseOutgoing`. The press stays buffered and can still serve another incidence. A wrap always continues into the next pass, so no tick ends at the arrival junction and a fresh press in a later tick still takes Woody back (the 6.2.1 fresh-press test passes). Chosen over ending movement at the arrival junction because that would change walking speed on wraps. No new state: nothing is added to `GameState`, the MCP snapshot or the planner input, so the schemas are unchanged. Tests: `wrap-back.test.ts` passes unchanged (5 pass, 2 skipped by design: west to east is consumed at the west junction). `portal-walk.prop.test.ts`: the wrap-back `fc.pre` skip (3.10) is removed on purpose, so the property covers those draws again; it passes. `portal-balance` and `gaslamp-downstream` numbers did not move. `npx tsc --noEmit` clean. Full suite: 436 files passed, 3272 tests passed, 2 skipped.
+
+  - [x] 6.3 Remove `PORTAL_MAX_OFFSET`
+    - Remove the export in `maze/portals.ts` and any remaining references (use `grep_search`).
+    - Update the docs and spec text that name it, for example `docs/portals-notes.md`, `docs/portal-proposals.md` and this spec's own text. Note it as removed, and keep the historical notes readable.
+    - Run `npx tsc --noEmit` and the maze tests.
+    - _Requirements: 2.6_
+    - **6.3 notes:** Removed the `PORTAL_MAX_OFFSET` export from `maze/portals.ts`; no code or test imported it. Added "removed in task 6.3" notes at the mentions in `docs/portals-notes.md`, `docs/portal-proposals.md`, the spec input, and this spec's `bugfix.md`, `design.md` and `tasks.md`; old values stay readable. Opposite-edge pairing has no offset limit since generator 1.2.0. In `docs/clarity-checklist.md`, rows 2 and 4 now quote `#7f6ec0` and 5 m (task 6.1). Left alone: `.kiro/specs/characters-feel-world/design.md` line 390 and `tasks.md` line 391 still name it.
+
+  - [x] 6.4 DEV-only play-test aids
+    - Add read-only `window.__simProbe()` returning Woody's position (corridor id and distance, or junction id), heading and buffered input; score and treats eaten out of the total; the uneaten treat ids on Woody's current corridor; the portals, the endCaps and the last wrap event (from, to, tick).
+    - Add `?debug=calm`, which keeps the monsters in the den.
+    - Both exist only under `import.meta.env.DEV`. No sim change beyond 6.2.2; the probe only reads state.
+    - Cover both with the existing production-exclusion test (the production build contains neither `__simProbe` nor the calm switch).
+    - Then run `npx tsc --noEmit`, `npm test`, and `npm run test:perf` alone.
+    - _Requirements: 2.19, 2.20_
+    - **6.4 notes:** Files: `game/dev/sim-probe.ts` (pure probe and wrap detection), `game/dev/dev-aids.ts` (probe install, `?debug=calm`), `game/app-helpers.ts` (`devLoopOptions`), small hooks in `game/app.ts` and `game/main.ts`, one optional `afterTick` loop option in `game/loop/game-loop.ts`, tests in `tests/game/dev/dev-aids.test.ts` and the extended `tests/game/render3d/gait-viewer/prod-exclusion.test.ts`. The sim is unchanged.
+      - **Gate:** `main.ts` loads `./dev/dev-aids` by a dynamic `import()` inside `if (import.meta.env.DEV)`, like the frame-check hook. In production the `devAids` getter stays null and the module, `__simProbe` and the calm switch are not in the bundle (the prod-exclusion test scans for `__simProbe`, `dev-calm-hold-grace`, `debug=calm`, `dev-aids`, `sim-probe`).
+      - **Probe usage:** open the dev server as usual, start a round, then in the console call `__simProbe()`. It returns null before a round starts. Fields: `tick`, `screen`, `woody.at` (`{kind:"junction",junctionId}` or `{kind:"corridor",corridorId,distance}`), `woody.heading`, `woody.input`, `score`, `treats {eaten,total}`, `treatsHere` (uneaten treat ids as indexes into `maze.treats`; on a corridor that corridor only, on a junction the real corridors at that junction, `source` says which), `portals`, `endCaps`, `lastWrap` (`{from,to,tick}` or null). The last wrap is derived in dev app code from consecutive ticks (Woody touches portal end A before and its partner B after), never in the sim. It resets on a new round or play again. Illustrative output (shape, values made up): `{"tick":412,"screen":"playing","woody":{"at":{"kind":"corridor","corridorId":"49746191-5757928693-10717988844","distance":12.4},"heading":{"x":-1,"y":0},"input":"left"},"score":340,"treats":{"eaten":34,"total":410},"treatsHere":{"source":"corridor","corridorIds":["49746191-5757928693-10717988844"],"ids":[57,58]},"portals":[{"from":5757928693,"to":10040852408,"fromSide":"east","toSide":"west"}],"endCaps":[],"lastWrap":{"from":5757928693,"to":10040852408,"tick":398}}`.
+      - **Calm usage:** open `http://localhost:5173/?debug=calm` (dev server only). Monsters never leave the den; Woody, treats and scoring behave normally. How: `holdGrace` keeps `timers.grace` at 1 or more after each tick. Release needs `grace === 0` (`game/sim/release.ts`), and grace is read nowhere else (checked), so no monster is released, moves or catches. It runs through the new optional `afterTick` option of the game loop, which only dev code supplies. No sim file is edited.
+      - **Tests:** shape on a built Gaslamp state, JSON safety, read-only (two calls equal, result mutation does not reach the live data, state JSON unchanged), last wrap on a scripted east to west crossing (`from 5757928693, to 10040852408`), null on ordinary walking and after reset, calm over 600 ticks with Woody moving (plus a control showing monsters release without it), prod exclusion.
+      - **Results:** `npx tsc --noEmit` clean. Full suite: 437 files passed, 3282 tests passed, 2 skipped. `npm run test:perf` alone: passed. `tests/source-scan.test.ts` caps files at 330 lines, so the app wiring went into `app-helpers.ts`. The production-exclusion test also checks that `main.ts` has no word "calm".
+
 - [~] 7. Browser gate: STOP for the orchestrator's check
   - The sub-agent stops here and reports. The orchestrator checks in the browser: the reported routes (the west-edge two-way street and the reported crossings), the treats eaten from both directions, and every edge road wrapping.
   - Check each wrap link: Woody exits at the paired Portal and keeps moving away from it. Check that each End_Cap shows a visible barrier and Woody stops at it with a clear cue.
   - Record the check made and the result in the task report. "Verified" means the check is written down.
+  - The orchestrator can use `window.__simProbe()` and `?debug=calm` (dev build only) during the check.
   - Do not mark the spec complete until the orchestrator confirms.
   - _Requirements: 2.15, 3.8_
 
@@ -293,7 +343,12 @@ Fix two generator defects under `maze/`: parallel one-way carriageways and close
     { "id": 16, "tasks": ["4"] },
     { "id": 17, "tasks": ["5"] },
     { "id": 18, "tasks": ["6"] },
-    { "id": 19, "tasks": ["7"] }
+    { "id": 19, "tasks": ["6.1"] },
+    { "id": 20, "tasks": ["6.2.1"] },
+    { "id": 21, "tasks": ["6.2.2"] },
+    { "id": 22, "tasks": ["6.3"] },
+    { "id": 23, "tasks": ["6.4"] },
+    { "id": 24, "tasks": ["7"] }
   ]
 }
 ```

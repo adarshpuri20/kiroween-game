@@ -2,9 +2,9 @@
 // No Chrome here; the browser run is `npm run scan:fc5 -- --gpu --mode=in-play --tier=high --monster=wolfy --dump-tick=3060`.
 // **Validates: Requirements 37.2**
 import { describe, expect, it } from "vitest";
-import { dumpName, dumpScenario, parseArgs } from "../../scripts/scan-fc5/args";
+import { dumpJunctionName, dumpName, dumpScenario, isDump, parseArgs } from "../../scripts/scan-fc5/args";
 import { decodeDataUrl } from "../../scripts/scan-fc5/dump";
-import { dumpExpr } from "../../scripts/scan-fc5/page-script";
+import { dumpExpr, dumpJunctionExpr } from "../../scripts/scan-fc5/page-script";
 
 const DUMP = ["--gpu", "--mode=in-play", "--tier=high", "--monster=wolfy", "--dump-tick=3060"];
 
@@ -33,6 +33,31 @@ describe("scan options for the ring dump", () => {
     expect(dumpScenario({ scenarios: ["corners", "play"] })).toBe("play");
     expect(dumpScenario({ scenarios: ["corners"] })).toBe("corners");
     expect(dumpName("wolfy", "high", "play", 3060)).toBe("ring-dump-wolfy-high-play-t3060");
+  });
+
+  it("parses the junction-mode dump and names its file", () => {
+    const J = ["--gpu", "--mode=junction", "--tier=high", "--monster=drac", "--dump-junction=49746189"];
+    const o = parseArgs([...J, "--dump-png"]);
+    expect(o.dumpJunction).toBe(49746189);
+    expect(o.dumpTick).toBeNull();
+    expect(o.dumpPng).toBe(true);
+    expect(isDump(o)).toBe(true);
+    expect(isDump(parseArgs([]))).toBe(false);
+    expect(parseArgs([]).dumpJunction).toBeNull();
+    expect(dumpJunctionName("drac", "high", 49746189)).toBe("ring-dump-drac-high-junction-j49746189");
+  });
+
+  it("rejects a junction dump without one monster, without junction mode, with a bad id or with --dump-tick", () => {
+    expect(() => parseArgs(["--mode=junction", "--dump-junction=5"])).toThrow(/one monster/);
+    expect(() => parseArgs(["--monster=drac", "--dump-junction=5"])).toThrow(/--mode=junction/);
+    expect(() => parseArgs(["--monster=drac", "--mode=junction", "--dump-junction=x"])).toThrow(/integer/);
+    expect(() => parseArgs(["--monster=drac", "--mode=in-play", "--dump-junction=5", "--dump-tick=3"])).toThrow(/cannot be combined/);
+  });
+
+  it("builds the junction page expression from the scan's own placement", () => {
+    const expr = dumpJunctionExpr(49746191, 1, "high", false);
+    expect(expr).toContain("__scan.placement(1, 49746191)");
+    expect(expr).toContain('dumpJunction(junctions, 1, "high", 49746191, false)');
   });
 
   it("builds the page expression and decodes a PNG data URL", () => {

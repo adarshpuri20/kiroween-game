@@ -70,6 +70,7 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
   let powerUpsCollected = 0;
   let travelled = 0;
   let left = budget;
+  let justWrapped = false; // local to this pass loop; a wrap always continues into the next pass
 
   const sweep = (corridorId: string, a: number, b: number): void => {
     for (const idx of treatsInInterval(ctx, corridorId, Math.min(a, b), Math.max(a, b))) {
@@ -100,8 +101,15 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
     if (woody.pos.kind === "junction") {
       const junctionId = woody.pos.junctionId;
       takePowerUp(junctionId);
+      // Right after a wrap, a press made before it must not take Woody back through the portal he came out of
+      // (criterion 2.18): the arrival portal Incidence is not offered at this Junction.
+      const all = index.incident.get(junctionId) ?? [];
+      const offered = justWrapped
+        ? all.filter((i) => woody.arrivedBy === null || i.corridorId !== woody.arrivedBy.corridorId || i.end !== woody.arrivedBy.end)
+        : all;
+      justWrapped = false;
       const choice = chooseOutgoing(
-        index.incident.get(junctionId) ?? [],
+        offered,
         input === null ? null : dirVector(input),
         woody.heading,
         woody.arrivedBy,
@@ -125,6 +133,7 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
           arrivedBy: { corridorId: inc.corridorId, end: partnerEnd },
           trail: woody.trail,
         };
+        justWrapped = true;
         continue;
       }
       const entersAtStart = inc.end === "start";

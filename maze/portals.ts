@@ -9,8 +9,6 @@ import type { Bbox, EndCap, Portal, PortalSide } from './types';
 
 /** A degree-1 junction within this many metres of the Bbox edge is a boundary candidate. */
 export const BOUNDARY_TOLERANCE_M = 25;
-/** Largest difference in position along the edge, as a share of the edge length. */
-export const PORTAL_MAX_OFFSET = 0.25;
 /** Pair ends must be at least this far apart (metres, straight line). */
 export const PORTAL_MIN_SEPARATION_M = 60;
 
