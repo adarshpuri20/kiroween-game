@@ -58,7 +58,7 @@ function treatArcsById(corridors: readonly CorridorLike[], treats: readonly Trea
 /** `powerUps`: power-up centres on the Local_Plane ([x, y]); lane paint and crosswalks keep clear of them and of `treats`. */
 export function buildStreets(
   corridors: readonly CorridorLike[], treats: readonly TreatLike[] = [], powerUps: readonly (readonly [number, number])[] = [],
-  portalJunctions: readonly number[] = [],
+  portalJunctions: readonly number[] = [], endCapJunctions: readonly number[] = [],
 ): StreetGeometry {
   const asphaltPos: number[] = [];
   const asphaltIdx: number[] = [];
@@ -74,7 +74,7 @@ export function buildStreets(
     if (item.pts.length < 2) continue;
     appendSlopedStrip(item.pts, -half, half, ASPHALT_Y, ASPHALT_Y, asphaltPos, asphaltIdx);
   }
-  const parts = buildStreetParts(items, scenePoints(powerUps), new Set(portalJunctions));
+  const parts = buildStreetParts(items, scenePoints(powerUps), new Set(portalJunctions), new Set(endCapJunctions));
   return {
     asphalt: finish(asphaltPos, asphaltIdx),
     sidewalk: finish(parts.walk.pos, parts.walk.idx),

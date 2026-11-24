@@ -109,7 +109,8 @@ describe("Property 24: bones lie on the Pickup_Line", () => {
   it.skipIf(!gaslampAvailable)(gaslampName("buildScene: every rendered bone lies on its corridor; the shadowed corridors have none"), () => {
     const maze = gaslampMaze!;
     const shadowed = shadowedCorridors(maze.corridors);
-    expect(shadowed.size).toBeGreaterThan(0);
+    // Old (generator 1.1.0): > 0 (one shadowed corridor). New (1.2.0): the carriageway collapse leaves none.
+    expect(shadowed.size).toBe(0);
     expect(maze.treats.some((t) => shadowed.has(t.corridorId))).toBe(false);
 
     const h = buildScene(maze);

@@ -37,10 +37,11 @@ describe("runStats", () => {
     expect(r.stdout).toBe(
       [
         // Changed on purpose by task 8.1 (boundary stubs kept): was 38 / 60 / 6049.6 / 469.
-        "Junctions: 41",
-        "Corridors: 63",
-        "Total corridor length (m): 6088.6",
-        "Treats: 471",
+        // Changed on purpose by task 3.10 (generator 1.2.0): was 41 / 63 / 6088.6 / 471.
+        "Junctions: 38",
+        "Corridors: 59",
+        "Total corridor length (m): 5920.5",
+        "Treats: 464",
       ].join("\n") + "\n",
     );
   });

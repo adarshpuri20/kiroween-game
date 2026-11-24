@@ -1,0 +1,337 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test": {
+      "status": "passed",
+      "failingExample": "Test fails as expected on unfixed code. Gaslamp seed 0: carriageway pairs [1041765553-10040862974-10281361616 + 49112938-10040862975-10281361617, 49080850-1041765553-5837177069 + 49080850-49112938-5837177078]; junction pairs <12 m [49112938-1041765553 11.05, 49746191-10717988842 8.92, 10040862974-10040862975 10.73]; shadowed [49112938-10040862975-10281361617]; uncovered edge ends [3843174826 N, 3843174827 N, 5757928693 E, 10040862974 W, 10040862975 W, 10040862980 W]. Synthetic: pair 5-6-8 + 5-7-9, junctions 6-7 at 11.00 m, 2 treat rows (25 treats on 5-6-8).",
+      "lastRunTimestamp": 1795502242052
+    },
+    "2. Write preservation property tests (BEFORE implementing fix)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795502833341
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502086902
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502103194
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502260541
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502086996
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502550120
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795503218776
+      }
+    ],
+    "3.1 Add the `dir` annotation (`maze/oneway.ts`)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502087167
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795503473615
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795503840608
+      }
+    ],
+    "3.2 Split `mergeJunctions` into `applyClusters` with `kept` and `centroid` modes (`maze/merge.ts`)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502087281
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795504077259
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795504400769
+      }
+    ],
+    "3.3 Carriageway pair detection (`maze/carriageway.ts`)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502087410
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795504645484
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795505033564
+      }
+    ],
+    "3.4 Carriageway collapse and centreline construction (`maze/carriageway.ts` or `maze/centreline.ts`)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502087585
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795505340820
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795505820662
+      }
+    ],
+    "3.5 `settleGraph` loop (`maze/settle.ts`) and pipeline wiring": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502087688
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795506134705
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795506640583
+      }
+    ],
+    "3.6 `findPortalsDetailed`, opposite-first pairing, leftover pairing and End_Caps (`maze/portals.ts`)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502087804
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795506946026
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795507570606
+      }
+    ],
+    "3.7 `parse-maze` `checkPortals` relaxation and the optional `endCaps` field": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502087946
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795507895971
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795508425392
+      }
+    ],
+    "3.8 Bump `GENERATOR_VERSION` to 1.2.0": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088084
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795508733099
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795509497804
+      }
+    ],
+    "3.9 Gaslamp \"after\" measurement and preset regeneration (no refetch)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088196
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795509813062
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795510359729
+      }
+    ],
+    "3.10 Update dependent tests on purpose and add the permanent property tests": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088295
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795510668048
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795511810452
+      }
+    ],
+    "3.11.1 End_Cap barrier render": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088405
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795512223197
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795513448333
+      }
+    ],
+    "3.12 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088505
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795513792332
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795514207785
+      }
+    ],
+    "3.13 Verify preservation tests still pass": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088609
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795514542225
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795514952220
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088714
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795515278060
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795515372218
+      }
+    ],
+    "5. Orchestrator-run FC5 junction scan (sub-agent must NOT run this)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088828
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795515678178
+      }
+    ],
+    "6. Monster-agents baseline refresh note": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502088950
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795517110057
+      },
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795517428140
+      }
+    ],
+    "7. Browser gate: STOP for the orchestrator's check": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795502089064
+      }
+    ],
+    "3.11 Downstream no-change check (planner, MCP, sim, renderer)": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795513448499
+      }
+    ],
+    "3. Fix for dual carriageways and unpaired edge wraps in the maze generator": [
+      {
+        "executionId": "6f4be698-924c-44db-9140-e97accb634a1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795514952329
+      }
+    ]
+  }
+}

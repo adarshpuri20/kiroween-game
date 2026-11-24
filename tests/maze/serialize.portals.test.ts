@@ -8,8 +8,11 @@ import { syntheticPortalMazes } from "./support/portal-synth";
 // Task 8.5, Requirements 29.1, 29.2, 29.4, 29.6.
 // Golden: Gaslamp, seed 0, portals removed, generatorVersion "1.0.0", serialised by the serialiser
 // as it was before task 8.5 (captured from the code before the change: 44375 bytes).
-const GOLDEN_LENGTH = 44375;
-const GOLDEN_SHA256 = "f4b6fdcf9f0bcbbca05623261937564876690753d7677c2427b20c51192fa97f";
+// Re-pinned on purpose (task 3.10): the 1.2.0 generator builds a smaller Gaslamp maze (38 junctions, 59 corridors,
+// 464 treats), so the same portal-free serialisation is now 42951 bytes. Old: 44375 bytes, sha256 f4b6fdcf....
+// The key order and number formatting are still guarded byte for byte by the preservation goldens.
+const GOLDEN_LENGTH = 42951;
+const GOLDEN_SHA256 = "aa9dae0d8923ae83907d819f8fcedef8b8f69524ef2e1ae2f5016449de7b5e6d";
 
 function gaslamp(): Maze {
   const r = generateMaze(GASLAMP_PRESET, 0);
@@ -18,17 +21,18 @@ function gaslamp(): Maze {
 }
 
 describe("serializeMaze portals", () => {
-  it("GENERATOR_VERSION is 1.1.0", () => {
-    expect(GENERATOR_VERSION).toBe("1.1.0");
-    expect(gaslamp().generatorVersion).toBe("1.1.0");
+  it("GENERATOR_VERSION is 1.2.0", () => {
+    expect(GENERATOR_VERSION).toBe("1.2.0");
+    expect(gaslamp().generatorVersion).toBe("1.2.0");
   });
 
   it("a portal-free maze serialises to exactly the pre-8.5 bytes", () => {
-    const { portals: _p, ...rest } = gaslamp();
+    const { portals: _p, endCaps: _c, ...rest } = gaslamp();
     const text = serializeMaze({ ...rest, generatorVersion: "1.0.0" });
     expect(text.length).toBe(GOLDEN_LENGTH);
     expect(createHash("sha256").update(text).digest("hex")).toBe(GOLDEN_SHA256);
     expect(text).not.toContain("portals");
+    expect(text).not.toContain("endCaps");
   });
 
   it("an empty portals array writes no key", () => {
@@ -40,9 +44,24 @@ describe("serializeMaze portals", () => {
     const m = gaslamp();
     const text = serializeMaze(m);
     expect(Object.keys(JSON.parse(text)).slice(-2)).toEqual(["den", "portals"]);
+    // Old: one link, 10040852408 west to 10717988842 east. New: three links sorted by from; no endCaps key (no caps).
     expect(text.endsWith(
-      `"portals":[{"from":10040852408,"to":10717988842,"fromSide":"west","toSide":"east"}]}`,
+      `"portals":[` +
+        `{"from":3843174826,"to":10040862974,"fromSide":"north","toSide":"west"},` +
+        `{"from":3843174827,"to":10040862980,"fromSide":"north","toSide":"west"},` +
+        `{"from":5757928693,"to":10040852408,"fromSide":"east","toSide":"west"}]}`,
     )).toBe(true);
+  });
+
+  it("writes endCaps after portals only when non-empty, and round trips them", () => {
+    const m = gaslamp();
+    const withCap: Maze = { ...m, endCaps: [{ junctionId: m.den, side: "west" }] };
+    const text = serializeMaze(withCap);
+    expect(Object.keys(JSON.parse(text)).slice(-2)).toEqual(["portals", "endCaps"]);
+    expect(serializeMaze({ ...m, endCaps: [] })).toBe(serializeMaze(m));
+    const parsed = parseMaze(text);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(serializeMaze(parsed.value)).toBe(text);
   });
 
   it("sorts portals by from", () => {
@@ -71,7 +90,7 @@ describe("serializeMaze portals", () => {
 
   it("round trips the Gaslamp maze with its portal byte for byte", () => {
     const m = gaslamp();
-    expect(m.portals).toHaveLength(1);
+    expect(m.portals).toHaveLength(3); // old: 1
     const text = serializeMaze(m);
     const parsed = parseMaze(text);
     expect(parsed.ok).toBe(true);

@@ -62,11 +62,17 @@ export function serializeMaze(maze: Maze): string {
 
   // `portals` comes after `den` and is written only when non-empty, so a portal-free maze
   // serialises to the pre-1.1.0 bytes.
+  const extra: Record<string, unknown> = {};
   if (maze.portals !== undefined && maze.portals.length > 0) {
-    const portals = [...maze.portals]
+    extra.portals = [...maze.portals]
       .sort((a, b) => cmpNum(a.from, b.from) || cmpNum(a.to, b.to))
       .map((p) => ({ from: n(p.from), to: n(p.to), fromSide: p.fromSide, toSide: p.toSide }));
-    return JSON.stringify({ ...out, portals });
   }
-  return JSON.stringify(out);
+  // `endCaps` follows `portals`, also only when non-empty.
+  if (maze.endCaps !== undefined && maze.endCaps.length > 0) {
+    extra.endCaps = [...maze.endCaps]
+      .sort((a, b) => cmpNum(a.junctionId, b.junctionId))
+      .map((c) => ({ junctionId: n(c.junctionId), side: c.side }));
+  }
+  return JSON.stringify({ ...out, ...extra });
 }

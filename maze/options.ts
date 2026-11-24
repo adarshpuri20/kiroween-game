@@ -1,9 +1,12 @@
 import type { InvalidSeedError, Result } from "./errors";
 import type { GeneratorOptions } from "./types";
 
-export const GENERATOR_VERSION = "1.1.0";
+export const GENERATOR_VERSION = "1.2.0";
 
 export const ATTRIBUTION = "© OpenStreetMap contributors";
+
+/** Close-junction merge distance (metres) used by the settle stage; separate from `mergeDistance`. */
+export const CLOSE_JUNCTION_MERGE_M = 12;
 
 export const MAX_SEED = 4294967295;
 

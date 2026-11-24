@@ -132,7 +132,10 @@ describe.each(TIERS)("head quads and budget, tier %s (synthetic city)", (tier) =
   });
 });
 
-const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 194_104], medium: [64, 164_563], low: [36, 95_691] };
+const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 192_386], medium: [64, 163_283], low: [36, 94_618] };
+// Task 3.10 (generator 1.2.0, smaller Gaslamp maze: 38 junctions, 59 corridors, one ribbon per collapsed carriageway
+// pair; was High 194,104, Medium 164,563, Low 95,691): -1,718 / -1,280 / -1,073 triangles, calls unchanged.
+// Measured totals; the brief's 192,360 / 163,217 / 94,552 were 26 / 66 / 66 lower (the pads and glows of the 3 links).
 // Task 15.2 (leg split into thigh and shin, was High 189,824, Medium 161,339, Low 93,023): +1,464 / +1,112 / +908
 // triangles, calls unchanged. Committed bounds (design G.7): High 196,000, Medium 166,000, Low 98,000.
 // Task 15.4 (Drac's legs and boots, hem panels as limbs; was High 191,288, Medium 162,451, Low 93,931): +2,816 / +2,112 /

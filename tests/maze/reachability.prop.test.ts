@@ -99,14 +99,17 @@ function graphShape(g: Graph, portals: Portal[], puppyStart: number): Shape {
 }
 
 describe('Property 32: reachability with and without portals', () => {
-  it('holds for the Gaslamp preset, which has its west-east portal', () => {
+  it('holds for the Gaslamp preset, which has its three portal links', () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 31 - 1 }), (seed) => {
         const r = generateMaze(GASLAMP_PRESET, seed);
         expect(r.ok).toBe(true);
         if (!r.ok) return;
+        // Old: one west-east link, 10040852408 to 10717988842. New (1.2.0): three links, two of them north-west.
         expect(r.value.portals).toEqual([
-          { from: 10040852408, to: 10717988842, fromSide: 'west', toSide: 'east' },
+          { from: 3843174826, to: 10040862974, fromSide: 'north', toSide: 'west' },
+          { from: 3843174827, to: 10040862980, fromSide: 'north', toSide: 'west' },
+          { from: 5757928693, to: 10040852408, fromSide: 'east', toSide: 'west' },
         ]);
         expect(violations(mazeShape(r.value))).toEqual([]);
       }),

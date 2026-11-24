@@ -7,8 +7,12 @@ export type Pt = { x: number; y: number };
 /** `osm` is the OSM node ID of the vertex; set on every vertex, including both ends. */
 export type Vertex = Pt & { osm?: number };
 export type GJunction = { id: number; x: number; y: number };
-/** `a` and `b` are Junction IDs, `vertices` run from a to b, `lengthMm` is an integer. */
-export type GCorridor = { a: number; b: number; vertices: Vertex[]; lengthMm: number };
+/**
+ * `a` and `b` are Junction IDs, `vertices` run from a to b, `lengthMm` is an integer.
+ * `dir` is internal and never serialised: 1 when every edge is one-way in vertex order,
+ * -1 when one-way against it, 0 for two-way or mixed; absent before `annotateDirections`.
+ */
+export type GCorridor = { a: number; b: number; vertices: Vertex[]; lengthMm: number; dir?: 1 | -1 | 0 };
 export type Graph = { junctions: Map<number, GJunction>; corridors: GCorridor[] };
 
 /** Integer millimetres of `round3(sum of segment lengths)` over already-rounded vertices. */

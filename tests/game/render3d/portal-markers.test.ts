@@ -21,7 +21,7 @@ describe("portal markers (task 8.15)", () => {
     if (!gaslampAvailable || !gaslampMaze) return;
     const maze = gaslampMaze;
     const city = gaslampCity(maze);
-    expect(maze.portals).toHaveLength(1);
+    expect(maze.portals).toHaveLength(3); // old: 1 (generator 1.1.0); markers stay one per portal end, two per link
     const links = maze.portals!.length;
     const h = buildScene(maze, city);
     const bare = buildScene({ ...maze, portals: [] }, city);
@@ -30,8 +30,13 @@ describe("portal markers (task 8.15)", () => {
       // Pad: PORTAL_CHEVRONS chevrons x 2 arms = 6 quads = 24 vertices per end; both ends of the one link.
       let padVertices = 0;
       for (const c of d.classes) if (c === DetailClass.PORTAL) padVertices++;
-      expect(padVertices).toBe(links * 2 * PORTAL_CHEVRONS * 2 * 4);
-      expect(h.data.streets.paint.portalPadsDropped).toBe(0);
+      // Old (1 link): both ends got a pad and portalPadsDropped was 0. New (3 links): the east end 5757928693 sits on a
+      // 31 m stub with treats along it, so no bone-free spot exists within the 30 m slide and that one pad is dropped
+      // (the designed fallback: "the end then keeps no pad"). Every end still has its glow disc (checked below).
+      const dropped = h.data.streets.paint.portalPadsDropped;
+      console.log(`PORTAL pads dropped ${dropped} of ${2 * links}`);
+      expect(dropped).toBe(1);
+      expect(padVertices).toBe((links * 2 - dropped) * PORTAL_CHEVRONS * 2 * 4);
       expect(DETAIL_ALBEDO[DetailClass.PORTAL]).toBe(PORTAL_PAD);
       // The pad is paint: it keeps the bone clearance.
       const padToBone = minQuadDistance(d, DetailClass.PORTAL, h.data.treats);
@@ -42,6 +47,9 @@ describe("portal markers (task 8.15)", () => {
       // Instance order: lamps, portal ends, actors, spotlights.
       const ends = h.data.portalEnds;
       expect(ends).toHaveLength(2 * links);
+      // One marker per paired end, adjacent-side links included: six distinct ground points, one per link end.
+      expect(new Set(ends.map((e) => `${e.x.toFixed(2)},${e.z.toFixed(2)}`)).size).toBe(2 * links);
+      expect(new Set(maze.portals!.flatMap((l) => [l.fromSide, l.toSide])).size).toBeGreaterThan(1);
       const lamps = h.data.lamps.length;
       expect(h.discs.lamps).toBe(lamps);
       expect(h.discs.portals).toBe(ends.length);

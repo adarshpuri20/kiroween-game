@@ -52,7 +52,7 @@ function boxesFarApart(a: Box, b: Box, gap: number): boolean {
 }
 
 /** `n` points spread evenly along the polyline, at the middle of n equal parts of its length. */
-function samplePolyline(polyline: readonly Pt[], n: number): Pt[] {
+export function samplePolyline(polyline: readonly Pt[], n: number): Pt[] {
   const cum: number[] = [0];
   for (let i = 1; i < polyline.length; i++) {
     const a = polyline[i - 1]!;
@@ -82,7 +82,7 @@ function distToSegment(p: Pt, a: Pt, b: Pt): number {
   return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
 }
 
-function distToPolyline(p: Pt, polyline: readonly Pt[]): number {
+export function distToPolyline(p: Pt, polyline: readonly Pt[]): number {
   let best = Infinity;
   for (let i = 1; i < polyline.length; i++) {
     const d = distToSegment(p, polyline[i - 1]!, polyline[i]!);

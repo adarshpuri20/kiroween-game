@@ -1,7 +1,7 @@
 import type { ParseError, Result } from "./errors";
 import { ATTRIBUTION, validateSeed } from "./options";
 import { isValidShortName } from "./preset";
-import type { Bbox, Corridor, Junction, Maze, Portal, PowerUp, Treat } from "./types";
+import type { Bbox, Corridor, EndCap, Junction, Maze, Portal, PowerUp, Treat } from "./types";
 
 type Obj = Record<string, unknown>;
 type Fail = ParseError;
@@ -106,9 +106,8 @@ function checkReferences(m: Maze): Fail | null {
 }
 
 const SIDES = ["north", "east", "south", "west"];
-const OPPOSITE: Record<string, string> = { north: "south", south: "north", east: "west", west: "east" };
 
-/** Validates the optional `portals` field (Requirement 29). Returns the first failure. */
+/** Validates the optional `portals` field. Sides may be opposite or adjacent. Returns the first failure. */
 function checkPortals(v: unknown, junctionIds: Set<number>): Fail | null {
   if (v === undefined) return null;
   if (!Array.isArray(v)) return fail("portals", "must be an array");
@@ -124,13 +123,34 @@ function checkPortals(v: unknown, junctionIds: Set<number>): Fail | null {
     if (shape) return shape;
     const q = p as { from: number; to: number; fromSide: string; toSide: string };
     if (q.from >= q.to) return fail(`${path}.to`, "must be greater than from");
-    if (OPPOSITE[q.fromSide] !== q.toSide) return fail(`${path}.toSide`, `must be opposite of fromSide "${q.fromSide}"`);
     if (!junctionIds.has(q.from)) return fail(`${path}.from`, `references nonexistent junction ${q.from}`);
     if (!junctionIds.has(q.to)) return fail(`${path}.to`, `references nonexistent junction ${q.to}`);
     if (used.has(q.from)) return fail(`${path}.from`, `junction ${q.from} is already in another portal`);
     if (used.has(q.to)) return fail(`${path}.to`, `junction ${q.to} is already in another portal`);
     used.add(q.from);
     used.add(q.to);
+  }
+  return null;
+}
+
+/** Validates the optional `endCaps` field: junction exists, valid side, not a portal end, no repeats. */
+function checkEndCaps(v: unknown, junctionIds: Set<number>, portals: Portal[]): Fail | null {
+  if (v === undefined) return null;
+  if (!Array.isArray(v)) return fail("endCaps", "must be an array");
+  const portalEnds = new Set<number>(portals.flatMap((p) => [p.from, p.to]));
+  const seen = new Set<number>();
+  for (const [i, c] of v.entries()) {
+    const path = `endCaps[${i}]`;
+    const shape = checkObj(c, path, [
+      ["junctionId", isInt, "an integer"],
+      ["side", (s) => SIDES.includes(s as string), "one of north, east, south, west"],
+    ]);
+    if (shape) return shape;
+    const id = (c as { junctionId: number }).junctionId;
+    if (!junctionIds.has(id)) return fail(`${path}.junctionId`, `references nonexistent junction ${id}`);
+    if (portalEnds.has(id)) return fail(`${path}.junctionId`, `junction ${id} is already a portal end`);
+    if (seen.has(id)) return fail(`${path}.junctionId`, `junction ${id} is already an end cap`);
+    seen.add(id);
   }
   return null;
 }
@@ -197,5 +217,11 @@ export function parseMaze(text: string): Result<Maze, ParseError> {
   if (refErr) return { ok: false, error: refErr };
   const portalErr = checkPortals(o.portals, new Set(maze.junctions.map((j) => j.id)));
   if (portalErr) return { ok: false, error: portalErr };
-  return { ok: true, value: withPortals(maze, (o.portals ?? []) as Portal[]) };
+  const portals = (o.portals ?? []) as Portal[];
+  const capErr = checkEndCaps(o.endCaps, new Set(maze.junctions.map((j) => j.id)), portals);
+  if (capErr) return { ok: false, error: capErr };
+  withPortals(maze, portals);
+  const caps = (o.endCaps ?? []) as EndCap[];
+  if (caps.length > 0) maze.endCaps = caps.map((c) => ({ junctionId: c.junctionId, side: c.side }));
+  return { ok: true, value: maze };
 }

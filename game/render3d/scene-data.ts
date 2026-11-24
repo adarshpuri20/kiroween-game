@@ -56,7 +56,7 @@ export function buildSceneData(maze: Maze, city: CityInput | null = null): Scene
     streets: buildStreets(maze.corridors, maze.treats, maze.powerUps.map((p): [number, number] => {
       const xy = positionToXY(index, { kind: "junction", junctionId: p.junctionId });
       return [xy.x, xy.y];
-    }), portalJunctions),
+    }), portalJunctions, (maze.endCaps ?? []).map((c) => c.junctionId)),
     city: data,
     slab: {
       outline,

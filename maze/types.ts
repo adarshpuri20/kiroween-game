@@ -34,8 +34,10 @@ export type Treat = { corridorId: string; distance: number };
 export type PowerUp = { junctionId: number };
 
 export type PortalSide = "north" | "east" | "south" | "west";
-/** A wrap link between two boundary junctions on opposite sides; `from < to`. */
+/** A wrap link between two boundary junctions on any two sides (opposite or adjacent); `from < to`. */
 export type Portal = { from: number; to: number; fromSide: PortalSide; toSide: PortalSide };
+/** An Edge_End that found no partner; the renderer draws a barrier there. */
+export type EndCap = { junctionId: number; side: PortalSide };
 
 export type Maze = {
   generatorVersion: string;
@@ -52,6 +54,19 @@ export type Maze = {
   den: number; // Junction_ID
   /** Wrap links; absent means none. Never an empty array. */
   portals?: Portal[];
+  /** Unpaired Edge_Ends; absent means none. Never an empty array. Written after `portals`. */
+  endCaps?: EndCap[];
 };
 
-export type GenerationReport = { waysKept: number; waysExcluded: number };
+export type GenerationReport = {
+  waysKept: number;
+  waysExcluded: number;
+  /** Edge_Ends (portal candidates): 2 * portalLinks + endCaps. */
+  edgeEnds?: number;
+  portalLinks?: number;
+  endCaps?: number;
+  /** Carriageway pairs collapsed in the settle stage. */
+  carriagewayPairs?: number;
+  /** Junctions removed by the close-junction merge in the settle stage. */
+  junctionsMerged?: number;
+};

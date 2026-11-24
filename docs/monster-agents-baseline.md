@@ -11,6 +11,26 @@ The constants `BASELINE_DRAW_CALLS` and `BASELINE_TRIANGLES` in the test must eq
 
 The baseline is a one-monster fixture: the test builds the Gaslamp scene, hides monsters 1 to 3 and limits the disc mesh to 2 instances, which reproduces the original scene exactly. All three forms of Wolfy are counted in it (as built, before any form is chosen).
 
+## Refresh for maze-dual-carriageway-and-wraps (task 6, generator 1.2.0)
+
+Re-measured by `tests/game/render3d/scene-budget.test.ts` (run with `--disableConsoleIntercept` to see the logged numbers) on the regenerated Gaslamp maze (38 junctions, 59 corridors, 464 treats, 3 Portal_Links, 0 End_Caps). Nothing in `planner/` or `mcp-server/` changed.
+
+| Measure | Old (monster-agents) | New (generator 1.2.0) |
+| --- | --- | --- |
+| One-monster baseline, draw calls | 25 | 24 |
+| One-monster baseline, triangles | 88,294 | 58,108 |
+| Four monsters as drawn, draw calls | 33 | 33 |
+| Four monsters as drawn, triangles | 89,294 | 70,804 |
+| Four monsters, all forms built, draw calls / triangles | 47 / 92,290 | 33 / 70,804 |
+
+Notes:
+
+- The old numbers are from the monster-agents spec. Since then the renderer changed many times (toon actors, bones, deck and mist, street detail, city buildings, one-form-per-monster rigs), so the difference is not caused by the maze fix alone. A measurement of the scene just before the maze fix was not taken, so the effect of the maze fix on its own is not separated out.
+- The maze fix changes the scene through fewer junctions and corridors, 464 treats (was 471), 3 portal links (was 1) and the End_Cap barrier (none on Gaslamp, so no barrier is drawn).
+- The test no longer has `BASELINE_DRAW_CALLS` and `BASELINE_TRIANGLES` constants. It logs the baseline and asserts the Frame_Budget (80 calls, 250,000 triangles), so there was nothing to update. The current numbers stay inside the budget: the other tests in the file pass (18 of 18).
+- Per-tier all-pass totals (logged by "STAGE 12.1"): High 79 calls / 192,386 triangles, Medium 64 / 163,283, Low 36 / 94,618.
+- Other monster-agents baselines: none depend on the maze. The spec records no chase-distance, catch-distance or planner-timing baseline. The 60 fps requirement is a manual `?fps=1` check.
+
 ## Interim four-monster numbers (task 10.1, all four use the Wolfy look)
 
 Measured by the test "four-monster budget" in the same file.

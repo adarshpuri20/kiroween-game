@@ -8,12 +8,14 @@ import type { GenerateError, Result } from './errors';
 import { buildGraph } from './graph-build';
 import type { Pt } from './graph-types';
 import { neighbourhoodId } from './neighbourhood-id';
+import { annotateDirections } from './oneway';
 import { ATTRIBUTION, GENERATOR_VERSION, resolveOptions, validateSeed } from './options';
-import { boundaryPredicate, findPortals } from './portals';
+import { boundaryPredicate, findPortalsDetailed } from './portals';
 import { placePowerUps } from './power-ups';
 import { makeProjection, round2 } from './projection';
 import { selectWays } from './select-ways';
 import { shadowedCorridors } from './shadow';
+import { settleGraph, type SettleStats } from './settle';
 import { simplify } from './simplify';
 import { chooseStartAndDen } from './start-den';
 import { placeTreats } from './treats';
@@ -71,7 +73,13 @@ export function generateMazeDetailed(
     }
   }
 
-  const graph = largestComponent(simplify(buildGraph(segments, pos), opts, boundaryPredicate(bbox)));
+  const annotated = annotateDirections(buildGraph(segments, pos), selection.kept);
+  const keepStart = boundaryPredicate(bbox);
+  const stats: SettleStats = { junctionsMerged: 0, carriagewayPairs: 0 };
+  const settled = settleGraph(simplify(annotated, opts, keepStart), opts, keepStart, stats);
+  report.junctionsMerged = stats.junctionsMerged;
+  report.carriagewayPairs = stats.carriagewayPairs;
+  const graph = largestComponent(settled);
 
   const junctionCount = graph.junctions.size;
   if (junctionCount < opts.minJunctions || junctionCount < opts.powerUpCount + 2) {
@@ -84,7 +92,14 @@ export function generateMazeDetailed(
   const corridors = assignCorridorIds(graph.corridors);
   // Portals are chosen first (Forest, 2026-11-18): ends exclude only Puppy_Start and Den, and
   // power-ups then avoid portal ends.
-  const portals = findPortals(graph, bbox, new Set([startDen.puppyStart, startDen.den]));
+  const { portals, endCaps } = findPortalsDetailed(
+    graph,
+    bbox,
+    new Set([startDen.puppyStart, startDen.den]),
+  );
+  report.portalLinks = portals.length;
+  report.endCaps = endCaps.length;
+  report.edgeEnds = portals.length * 2 + endCaps.length;
   const portalEnds = new Set<number>(portals.flatMap((p) => [p.from, p.to]));
   const powerUps = placePowerUps(
     graph,
@@ -117,6 +132,7 @@ export function generateMazeDetailed(
   };
   // The key is only set when non-empty; serialiser and parser carry it (task 8.5).
   if (portals.length > 0) maze.portals = portals;
+  if (endCaps.length > 0) maze.endCaps = endCaps;
   return { result: { ok: true, value: maze }, report };
 }
 

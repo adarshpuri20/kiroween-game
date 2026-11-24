@@ -143,8 +143,10 @@ describe("catches across the map", () => {
 });
 
 describe("Gaslamp pair", () => {
-  it("has the west-east link 10040852408 to 10717988842", () => {
+  // Old (1.1.0): the west-east link 10040852408 to 10717988842 (the only link). New (1.2.0): that end is gone.
+  it("has the east-west link 5757928693 to 10040852408 among its three links", () => {
     const links = gaslamp.value.portals ?? [];
-    expect(links).toContainEqual({ from: 10040852408, to: 10717988842, fromSide: "west", toSide: "east" });
+    expect(links).toHaveLength(3);
+    expect(links).toContainEqual({ from: 5757928693, to: 10040852408, fromSide: "east", toSide: "west" });
   });
 });

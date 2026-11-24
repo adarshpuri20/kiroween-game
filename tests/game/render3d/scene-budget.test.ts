@@ -177,7 +177,8 @@ describe("scene budget (Gaslamp)", () => {
         expect(s.triangles, `slot ${slot} ${form}`).toBeLessThanOrEqual(4000);
       }
     });
-    // Measured on Gaslamp with all four monsters drawn: 33 draw calls, 89,294 triangles (baseline 25 / 88,294).
+    // Measured on Gaslamp (generator 1.2.0) with all four monsters drawn: 33 draw calls, 70,804 triangles
+    // (one-monster baseline 24 / 58,108; see docs/monster-agents-baseline.md).
     for (const rig of h.monsters) applyWolfyForm(rig, "active", "normal", h.materials);
     const s = countScene(h.scene);
     expect(s.drawCalls).toBeLessThanOrEqual(FRAME_BUDGET_DRAW_CALLS);

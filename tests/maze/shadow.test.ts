@@ -49,16 +49,20 @@ describe("shadow rule", () => {
     expect(shadowedCorridors([a, b]).size).toBe(0);
   });
 
-  it("Gaslamp: shadows only the shorter corridor of the west-edge pair", () => {
+  // Old (1.1.0): shadowed only SHORT, the shorter corridor of the west-edge pair; LONG kept its bones.
+  // New (1.2.0): the settle stage collapsed that pair into one corridor, so nothing is shadowed and neither id exists.
+  it("Gaslamp: shadows no corridor, and the old west-edge pair is one corridor", () => {
     if (!gaslampAvailable || gaslampMaze === null) return;
-    expect([...shadowedCorridors(gaslampMaze.corridors)]).toEqual([SHORT]);
-    const ids = new Set(gaslampMaze.treats.map((t) => t.corridorId));
-    expect(ids.has(LONG)).toBe(true);
-    expect(ids.has(SHORT)).toBe(false);
+    expect([...shadowedCorridors(gaslampMaze.corridors)]).toEqual([]);
+    const corridorIds = new Set(gaslampMaze.corridors.map((c) => c.id));
+    expect(corridorIds.has(LONG)).toBe(false);
+    expect(corridorIds.has(SHORT)).toBe(false);
+    const withBones = new Set(gaslampMaze.treats.map((t) => t.corridorId));
+    for (const id of withBones) expect(corridorIds.has(id)).toBe(true);
   });
 
-  it(gaslampName("Gaslamp: 471 bones (469 before the east boundary stubs were kept, task 8.1)"), () => {
+  it(gaslampName("Gaslamp: 464 bones (471 on generator 1.1.0)"), () => {
     if (gaslampMaze === null) return;
-    expect(gaslampMaze.treats.length).toBe(471);
+    expect(gaslampMaze.treats.length).toBe(464);
   });
 });

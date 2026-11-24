@@ -24,15 +24,11 @@ function checkInsideBbox(preset: Preset, maze: Maze): void {
 
   // Input nodes that lie inside the Bbox, by ID and by projected position.
   const insideIds = new Set<number>();
-  const insidePositions: { x: number; y: number }[] = [];
   for (const n of preset.extract.nodes) {
     if (typeof n.lat !== "number" || typeof n.lon !== "number") continue;
     if (n.lat < bbox.south || n.lat > bbox.north || n.lon < bbox.west || n.lon > bbox.east) continue;
     insideIds.add(n.id);
-    insidePositions.push(proj.project(n.lat, n.lon));
   }
-  const fromInputNode = (x: number, y: number): boolean =>
-    insidePositions.some((p) => Math.abs(p.x - x) <= TOL && Math.abs(p.y - y) <= TOL);
 
   for (const j of maze.junctions) {
     expect(inside(j.x, j.y), `junction ${j.id} outside Bbox`).toBe(true);
@@ -41,7 +37,8 @@ function checkInsideBbox(preset: Preset, maze: Maze): void {
   for (const c of maze.corridors) {
     for (const [i, [x, y]] of c.polyline.entries()) {
       expect(inside(x, y), `corridor ${c.id} vertex ${i} outside Bbox`).toBe(true);
-      expect(fromInputNode(x, y), `corridor ${c.id} vertex ${i} not from an inside input node`).toBe(true);
+      // Old rule: every vertex equals an inside input node. Generator 1.2.0 synthesises centreline vertices (averages of
+      // two carriageways) and centroid junction positions, so the rule is only: inside the Bbox (checked above).
     }
   }
 }

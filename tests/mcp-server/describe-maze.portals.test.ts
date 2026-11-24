@@ -18,8 +18,9 @@ import { staticPresetSource } from "../../mcp-server/presets";
 const deps: ToolDeps = { presets: createPresetSource() };
 const maze = gaslampMaze!;
 const GASLAMP_ID = maze.neighbourhoodId;
+// Old link (1.1.0): WEST 10040852408 to EAST 10717988842. Now the east-west link of 1.2.0 (junction 10717988842 is gone).
 const WEST = 10040852408;
-const EAST = 10717988842;
+const EAST = 5757928693;
 const junction = (junctionId: number) => ({ kind: "junction" as const, junctionId });
 
 function viewOf(name: MonsterName, junctionId: number): MonsterView {
@@ -59,9 +60,14 @@ describe("describe_maze portal fields", () => {
     expect(out["junctions"]).toBe(maze.junctions.length);
     expect(out["corridors"]).toBe(maze.corridors.length);
     expect(Array.isArray(out["streetNames"])).toBe(true);
-    expect(out["portals"]).toBe(1);
-    expect(out["portalLinks"]).toEqual([{ from: WEST, to: EAST }]);
-    expect(out["generatorVersion"]).toBe("1.1.0");
+    // Old: 1 link, [{ from: 10040852408, to: 10717988842 }]. New: 3 links, in portal order (sorted by from).
+    expect(out["portals"]).toBe(3);
+    expect(out["portalLinks"]).toEqual([
+      { from: 3843174826, to: 10040862974 },
+      { from: 3843174827, to: 10040862980 },
+      { from: EAST, to: WEST },
+    ]);
+    expect(out["generatorVersion"]).toBe("1.2.0");
   });
 
   it("leaves list_monsters unchanged", () => {

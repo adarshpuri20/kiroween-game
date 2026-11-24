@@ -35,7 +35,8 @@ const caseArb: fc.Arbitrary<Case> = fc
   .map(({ preset, seed, sides, shuffle, count }) => {
     const r = generateMaze(preset, seed);
     if (!r.ok) return undefined;
-    const { portals: _drop, ...base } = r.value;
+    // endCaps dropped too: the random links below may use any dead end, and a cap may not share a portal end.
+    const { portals: _drop, endCaps: _dropCaps, ...base } = r.value;
     const ids = degreeOneIds(r.value)
       .map((id, i) => ({ id, k: shuffle[i % shuffle.length] ?? 0 }))
       .sort((a, b) => a.k - b.k || a.id - b.id)
@@ -44,7 +45,9 @@ const caseArb: fc.Arbitrary<Case> = fc
     for (let i = 0; i + 1 < ids.length && portals.length < count; i += 2) {
       const [from, to] = [ids[i] as number, ids[i + 1] as number].sort((a, b) => a - b) as [number, number];
       const fromSide = sides[portals.length % sides.length] as PortalSide;
-      portals.push({ from, to, fromSide, toSide: OPPOSITE[fromSide] });
+      // Old: toSide was always OPPOSITE[fromSide]. New: opposite and adjacent sides both round trip.
+      const toSide = SIDES[(SIDES.indexOf(fromSide) + 1 + (portals.length % 3)) % 4] as PortalSide;
+      portals.push({ from, to, fromSide, toSide });
     }
     const withPortals: Maze = portals.length > 0 ? { ...base, portals } : base;
     return { base, withPortals, portals };
@@ -130,7 +133,7 @@ describe("Property 29: serializeMaze portals", () => {
       kind: fc.constantFrom(
         "fromGeTo",
         "unknownSide",
-        "sameAxis",
+        // "sameAxis" removed: the sides-not-opposite rule was dropped in 3.7, so that mutation now parses.
         "missingFrom",
         "missingTo",
         "reused",
@@ -165,8 +168,6 @@ describe("Property 29: serializeMaze portals", () => {
             return bad({ ...good, from: to, to: from }, ".to");
           case "unknownSide":
             return bad({ ...good, fromSide: "up" }, ".fromSide");
-          case "sameAxis":
-            return bad({ ...good, toSide: m.side }, ".toSide");
           case "missingFrom":
             return bad({ ...good, from: (ids[0] as number) - 1 - (m.pick % 5) }, ".from");
           case "missingTo":

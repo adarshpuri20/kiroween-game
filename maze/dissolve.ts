@@ -9,7 +9,9 @@ type Item = { index: number; c: GCorridor };
 /** The corridor oriented so that it runs from `from` to its other end (self-loops are never passed in). */
 function startingAt(c: GCorridor, from: number): GCorridor {
   if (c.a === from) return c;
-  return { a: c.b, b: c.a, vertices: [...c.vertices].reverse(), lengthMm: c.lengthMm };
+  const reversed: GCorridor = { a: c.b, b: c.a, vertices: [...c.vertices].reverse(), lengthMm: c.lengthMm };
+  if (c.dir !== undefined) reversed.dir = c.dir === 0 ? 0 : (-c.dir as 1 | -1);
+  return reversed;
 }
 
 function replaceIn(list: Item[] | undefined, remove: readonly Item[], add: Item): Item[] {
@@ -48,6 +50,9 @@ export function dissolve(graph: Graph): { graph: Graph; changed: boolean } {
     const second = startingAt(q.c, id); // starts at id
     const vertices: Vertex[] = [...first.vertices, ...second.vertices.slice(1)];
     const joined: GCorridor = { a: first.a, b: second.b, vertices, lengthMm: polylineLengthMm(vertices) };
+    if (first.dir !== undefined || second.dir !== undefined) {
+      joined.dir = first.dir === second.dir ? first.dir : 0;
+    }
 
     const merged: Item = { index: p.index, c: joined };
     items[p.index] = merged;

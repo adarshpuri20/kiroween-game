@@ -7,9 +7,9 @@ import type { PlannerParams } from "../planner/monster-types";
  *
  * Formula: round(k * L_total / T) with k = 1.25, T = 150 s.
  *
- * Current Gaslamp preset (seed 0, generator 1.1.0): L_total = 6088.6 m, N_treats = 471.
- * The formula now gives round(1.25 * 6088.6 / 150) = round(50.7) = 51 m/s, but the constant stays 50
- * (set when L_total was 6049.6 m and N_treats 475). Pending Forest's decision; not changed.
+ * Current Gaslamp preset (seed 0, generator 1.2.0): L_total = 5920.5 m, N_treats = 464.
+ * The formula now gives round(1.25 * 5920.5 / 150) = round(49.3) = 49 m/s, but the constant stays 50
+ * (set when L_total was 6049.6 m and N_treats 475; 1.1.0 had 6088.6 m and 471). Pending Forest's decision; not changed.
  * See docs/game-loop-speed-confirmation.md.
  */
 export const WOODY_SPEED = 50;

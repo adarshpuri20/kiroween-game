@@ -6,10 +6,10 @@ import { junctionDegrees } from '../../maze/graph-types';
 import type { GCorridor, GJunction, Graph } from '../../maze/graph-types';
 import {
   BOUNDARY_TOLERANCE_M,
-  PORTAL_MAX_OFFSET,
   PORTAL_MIN_SEPARATION_M,
   edgeInfo,
   findPortals,
+  findPortalsDetailed,
   halfExtents,
 } from '../../maze/portals';
 import type { Bbox } from '../../maze/types';
@@ -98,8 +98,9 @@ function checkProperty(graph: Graph, bbox: Bbox, exclude: ReadonlySet<number>, k
       candidates.set(j.id, { ...e, x: j.x, y: j.y });
     }
   }
-  const portals = findPortals(graph, bbox, exclude);
+  const { portals, endCaps } = findPortalsDetailed(graph, bbox, exclude);
   const used = new Set<number>();
+  // Old rule: opposite sides only, |du| <= 0.25. New rule (design.md): any two different sides, no offset limit.
   for (const p of portals) {
     const a = candidates.get(p.from);
     const b = candidates.get(p.to);
@@ -107,36 +108,49 @@ function checkProperty(graph: Graph, bbox: Bbox, exclude: ReadonlySet<number>, k
     expect(b).toBeDefined();
     expect(p.from).not.toBe(p.to);
     expect(p.from).toBeLessThan(p.to);
-    expect([a!.side, b!.side]).toSatisfy(
-      ([s, t]: string[]) => (s === 'west' && t === 'east') || (s === 'east' && t === 'west') ||
-        (s === 'south' && t === 'north') || (s === 'north' && t === 'south'),
-    );
+    expect(a!.side).not.toBe(b!.side);
     expect([p.fromSide, p.toSide]).toEqual([a!.side, b!.side]);
-    expect(Math.abs(a!.u - b!.u)).toBeLessThanOrEqual(PORTAL_MAX_OFFSET);
     expect(Math.hypot(a!.x - b!.x, a!.y - b!.y)).toBeGreaterThanOrEqual(PORTAL_MIN_SEPARATION_M);
     expect(used.has(p.from)).toBe(false);
     expect(used.has(p.to)).toBe(false);
     used.add(p.from);
     used.add(p.to);
   }
+  // Every candidate is in exactly one portal or exactly one cap; caps are sorted by id and carry their side.
+  for (const c of endCaps) {
+    const cand = candidates.get(c.junctionId);
+    expect(cand).toBeDefined();
+    expect(c.side).toBe(cand!.side);
+    expect(used.has(c.junctionId)).toBe(false);
+    used.add(c.junctionId);
+  }
+  expect(used.size).toBe(candidates.size);
+  expect(endCaps.map((c) => c.junctionId)).toEqual(endCaps.map((c) => c.junctionId).sort((x, y) => x - y));
   expect(portals.map((p) => p.from)).toEqual(portals.map((p) => p.from).sort((x, y) => x - y));
+  // Maximal: no two capped ends on different sides are 60 m or more apart (that is the only reason for a cap).
+  for (const a of endCaps) {
+    for (const b of endCaps) {
+      if (a.junctionId >= b.junctionId) continue;
+      const pa = candidates.get(a.junctionId)!;
+      const pb = candidates.get(b.junctionId)!;
+      if (pa.side !== pb.side) expect(Math.hypot(pa.x - pb.x, pa.y - pb.y)).toBeLessThan(PORTAL_MIN_SEPARATION_M);
+    }
+  }
   // Determinism: repeated call and any input ordering.
+  expect(findPortalsDetailed(graph, bbox, exclude)).toEqual({ portals, endCaps });
+  expect(findPortalsDetailed(reorder(graph, key), bbox, exclude)).toEqual({ portals, endCaps });
   expect(findPortals(graph, bbox, exclude)).toEqual(portals);
-  expect(findPortals(reorder(graph, key), bbox, exclude)).toEqual(portals);
-  // Empty exactly when no valid pair exists (brute force).
+  // Empty exactly when no valid pair exists (brute force; old brute force also required opposite sides and |du| <= 0.25).
   const list = [...candidates.entries()];
   let anyValid = false;
   for (const [ia, a] of list) {
     for (const [ib, b] of list) {
       if (ia >= ib) continue;
-      const opposite = (a.side === 'west' && b.side === 'east') || (a.side === 'east' && b.side === 'west') ||
-        (a.side === 'south' && b.side === 'north') || (a.side === 'north' && b.side === 'south');
-      if (opposite && Math.abs(a.u - b.u) <= PORTAL_MAX_OFFSET &&
-          Math.hypot(a.x - b.x, a.y - b.y) >= PORTAL_MIN_SEPARATION_M) anyValid = true;
+      if (a.side !== b.side && Math.hypot(a.x - b.x, a.y - b.y) >= PORTAL_MIN_SEPARATION_M) anyValid = true;
     }
   }
   expect(portals.length === 0).toBe(!anyValid);
-  return portals;
+  return { portals, endCaps };
 }
 
 describe('Property 27: portal detection and pairing', () => {
@@ -207,8 +221,10 @@ describe('Property 27: portal detection and pairing', () => {
           })),
         };
         const expected = checkProperty(graph, preset.bbox, new Set([m.puppyStart, m.den]), key);
-        expect(m.portals ?? []).toEqual(expected);
-        if (expected.length === 0) expect('portals' in m).toBe(false);
+        expect(m.portals ?? []).toEqual(expected.portals);
+        expect(m.endCaps ?? []).toEqual(expected.endCaps);
+        if (expected.portals.length === 0) expect('portals' in m).toBe(false);
+        if (expected.endCaps.length === 0) expect('endCaps' in m).toBe(false);
         const ends = new Set((m.portals ?? []).flatMap((p) => [p.from, p.to]));
         for (const p of m.powerUps) expect(ends.has(p.junctionId)).toBe(false);
         expect(ends.has(m.puppyStart)).toBe(false);

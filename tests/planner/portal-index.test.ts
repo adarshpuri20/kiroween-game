@@ -81,13 +81,15 @@ describe("planner index portal links", () => {
     });
   }
 
-  it("Gaslamp: one link, and no real corridor id starts with the portal prefix", () => {
+  // Old: one link (10040852408 to 10717988842). New (1.2.0): three links, six portal ends with one incidence each.
+  it("Gaslamp: three links, and no real corridor id starts with the portal prefix", () => {
     const r = generateMaze(GASLAMP_PRESET, 0);
     if (!r.ok) throw new Error("Gaslamp must generate");
     const g = buildMazeIndex(r.value);
-    expect(g.portals.size).toBe(1);
+    expect(g.portals.size).toBe(3);
     for (const c of r.value.corridors) expect(c.id.startsWith(PORTAL_ID_PREFIX)).toBe(false);
-    const west = g.incident.get(10040852408)!;
-    expect(west.filter(isPortalIncidence)).toHaveLength(1);
+    for (const l of r.value.portals ?? []) {
+      for (const id of [l.from, l.to]) expect(g.incident.get(id)!.filter(isPortalIncidence)).toHaveLength(1);
+    }
   });
 });

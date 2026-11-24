@@ -28,8 +28,9 @@ function tJunction(westLength: number): CorridorLike[] {
 describe("street detail", () => {
   it("builds every class on a junction: kerb tops, kerb faces, dashes and crosswalks", () => {
     const g = buildStreets(tJunction(100));
-    // PORTAL needs a portal end (tests/game/render3d/portal-markers.test.ts).
-    for (const id of Object.values(DetailClass).filter((c) => c !== DetailClass.PORTAL)) expect(count(g.detail.classes, id), `class ${id}`).toBeGreaterThan(0);
+    // PORTAL needs a portal end (tests/game/render3d/portal-markers.test.ts); BARRIER needs an End_Cap
+    // (tests/game/render3d/end-barrier.test.ts).
+    for (const id of Object.values(DetailClass).filter((c) => c !== DetailClass.PORTAL && c !== DetailClass.BARRIER)) expect(count(g.detail.classes, id), `class ${id}`).toBeGreaterThan(0);
     expect(g.detail.classes.length).toBe(g.detail.positions.length / 3);
     for (const i of g.detail.indices) expect(i).toBeLessThan(g.detail.classes.length);
   });
@@ -136,7 +137,9 @@ describe("street detail", () => {
     const tris = (r: { indices: Uint32Array }): number => r.indices.length / 3;
     // eslint-disable-next-line no-console
     console.log(`STREET-TRIS asphalt=${tris(s.asphalt)} sidewalk=${tris(s.sidewalk)} detail=${tris(s.detail)}`);
-    for (const id of Object.values(DetailClass)) expect(count(s.detail.classes, id)).toBeGreaterThan(0);
+    // Old: every class. Gaslamp has no End_Cap (generator 1.2.0), so BARRIER is absent here by design.
+    for (const id of Object.values(DetailClass).filter((c) => c !== DetailClass.BARRIER)) expect(count(s.detail.classes, id)).toBeGreaterThan(0);
+    expect(count(s.detail.classes, DetailClass.BARRIER)).toBe(0);
     for (const v of s.detail.positions) expect(Number.isFinite(v)).toBe(true);
   });
 });

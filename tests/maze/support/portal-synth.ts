@@ -21,7 +21,8 @@ export function syntheticPortalMazes(): { name: string; maze: Maze }[] {
   for (const preset of fc.sample(syntheticPresetArb, { seed: 8190, numRuns: 60 })) {
     const r = generateMaze(preset, 1);
     if (!r.ok) continue;
-    const { portals: _drop, ...base } = r.value;
+    // Generator 1.2.0 may report End_Caps on those dead ends; a forced link must not share an end with a cap.
+    const { portals: _drop, endCaps: _dropCaps, ...base } = r.value;
     const ids = degreeOneIds(r.value);
     if (ids.length < 2) continue;
     out.push({

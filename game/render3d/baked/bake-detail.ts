@@ -5,6 +5,7 @@
 import { BufferAttribute, BufferGeometry } from "three";
 import { KERB_STONE, MARKING, PORTAL_PAD } from "../city/palette";
 import { DetailClass } from "../city/strip";
+import { PUMPKIN_BODY_COLOUR } from "../pumpkin-geometry";
 import { hexToLinear } from "../pipeline/shading-model";
 import { aoFactorGround, bakeVertexColour } from "./bake-lighting";
 import type { BakeField } from "./bake-apply";
@@ -24,6 +25,8 @@ export const DETAIL_ALBEDO: Readonly<Record<number, string>> = {
   [DetailClass.MARKING]: MARKING_ALBEDO,
   [DetailClass.CROSSWALK]: MARKING_ALBEDO,
   [DetailClass.PORTAL]: PORTAL_PAD,
+  /** End_Cap fence: the pumpkin body orange, so a capped road end reads as a Halloween barrier. */
+  [DetailClass.BARRIER]: PUMPKIN_BODY_COLOUR,
 };
 
 /** Geometry with `position` (world metres) and one class id per vertex; writes the `color` attribute. */

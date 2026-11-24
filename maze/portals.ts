@@ -5,7 +5,7 @@
 import { junctionDegrees } from './graph-types';
 import type { Graph } from './graph-types';
 import { makeProjection } from './projection';
-import type { Bbox, Portal, PortalSide } from './types';
+import type { Bbox, EndCap, Portal, PortalSide } from './types';
 
 /** A degree-1 junction within this many metres of the Bbox edge is a boundary candidate. */
 export const BOUNDARY_TOLERANCE_M = 25;
@@ -60,13 +60,48 @@ export function isBoundary(halfW: number, halfH: number, pt: { x: number; y: num
 type Candidate = { id: number; x: number; y: number; side: EdgeSide; u: number };
 type Pair = { cost: number; lo: Candidate; hi: Candidate };
 
+/** An Edge_End that could not be paired: it gets a barrier instead of a wrap. */
+export type { EndCap };
+
+const OPPOSITE: Record<EdgeSide, EdgeSide> = { north: 'south', south: 'north', east: 'west', west: 'east' };
+
+/** Straight distance in integer centimetres, squared (exact, no float ordering issues). */
+function distSqCm(a: Candidate, b: Candidate): number {
+  const dx = Math.round((a.x - b.x) * 100);
+  const dy = Math.round((a.y - b.y) * 100);
+  return dx * dx + dy * dy;
+}
+
+const MIN_SEP_SQ_CM = (PORTAL_MIN_SEPARATION_M * 100) ** 2;
+
+/** Greedy take over pairs sorted by (cost, lower id, higher id). Marks used ids and appends links. */
+function takeGreedy(pairs: Pair[], used: Set<number>, out: Portal[]): void {
+  pairs.sort((p, q) => p.cost - q.cost || p.lo.id - q.lo.id || p.hi.id - q.hi.id);
+  for (const p of pairs) {
+    if (used.has(p.lo.id) || used.has(p.hi.id)) continue;
+    used.add(p.lo.id);
+    used.add(p.hi.id);
+    out.push({ from: p.lo.id, to: p.hi.id, fromSide: p.lo.side, toSide: p.hi.side });
+  }
+}
+
+function orderPair(a: Candidate, b: Candidate, cost: number): Pair {
+  return a.id < b.id ? { cost, lo: a, hi: b } : { cost, lo: b, hi: a };
+}
+
 /**
- * Pairs boundary stubs on opposite edges (west-east, south-north) into wrap links.
- * Candidates: degree-1 boundary junctions not in `exclude`. Pairs within PORTAL_MAX_OFFSET along
- * the edge and PORTAL_MIN_SEPARATION_M apart are accepted greedily by (cost, lower id, higher id).
- * The sort key is total, so the result does not depend on input order. Empty list when none.
+ * Pairs boundary stubs into wrap links and caps the rest (Requirements 2.6 to 2.9).
+ * Candidates: degree-1 junctions within BOUNDARY_TOLERANCE_M of the Bbox edge, not in `exclude`.
+ * Phase 1 pairs opposite sides (west-east, south-north), no offset limit, cost round(|du| * 1e6).
+ * Phase 2 pairs unused candidates on different sides, cost squared distance in integer cm.
+ * Every pair is at least PORTAL_MIN_SEPARATION_M apart. Greedy by (cost, lower id, higher id), a
+ * total order, so input order never matters. Unused candidates become End_Caps sorted by ID.
  */
-export function findPortals(graph: Graph, bbox: Bbox, exclude: ReadonlySet<number>): Portal[] {
+export function findPortalsDetailed(
+  graph: Graph,
+  bbox: Bbox,
+  exclude: ReadonlySet<number>,
+): { portals: Portal[]; endCaps: EndCap[] } {
   const { halfW, halfH } = halfExtents(bbox);
   const degrees = junctionDegrees(graph);
   const cands: Candidate[] = [];
@@ -75,30 +110,37 @@ export function findPortals(graph: Graph, bbox: Bbox, exclude: ReadonlySet<numbe
     const e = edgeInfo(halfW, halfH, j);
     if (e.distance <= BOUNDARY_TOLERANCE_M) cands.push({ id: j.id, x: j.x, y: j.y, side: e.side, u: e.u });
   }
-  const axes: [EdgeSide, EdgeSide][] = [['west', 'east'], ['south', 'north']];
-  const pairs: Pair[] = [];
-  for (const [s1, s2] of axes) {
-    for (const a of cands) {
-      if (a.side !== s1) continue;
-      for (const b of cands) {
-        if (b.side !== s2) continue;
-        const du = Math.abs(a.u - b.u);
-        if (du > PORTAL_MAX_OFFSET || Math.hypot(a.x - b.x, a.y - b.y) < PORTAL_MIN_SEPARATION_M) continue;
-        const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
-        pairs.push({ cost: Math.round(du * 1e6), lo, hi });
-      }
-    }
-  }
-  pairs.sort((p, q) => p.cost - q.cost || p.lo.id - q.lo.id || p.hi.id - q.hi.id);
+  cands.sort((p, q) => p.id - q.id);
   const used = new Set<number>();
   const out: Portal[] = [];
-  for (const p of pairs) {
-    if (used.has(p.lo.id) || used.has(p.hi.id)) continue;
-    used.add(p.lo.id);
-    used.add(p.hi.id);
-    out.push({ from: p.lo.id, to: p.hi.id, fromSide: p.lo.side, toSide: p.hi.side });
+
+  const phase1: Pair[] = [];
+  for (const a of cands) {
+    for (const b of cands) {
+      if (a.id >= b.id || OPPOSITE[a.side] !== b.side || distSqCm(a, b) < MIN_SEP_SQ_CM) continue;
+      phase1.push(orderPair(a, b, Math.round(Math.abs(a.u - b.u) * 1e6)));
+    }
   }
-  return out.sort((p, q) => p.from - q.from);
+  takeGreedy(phase1, used, out);
+
+  const phase2: Pair[] = [];
+  for (const a of cands) {
+    if (used.has(a.id)) continue;
+    for (const b of cands) {
+      if (a.id >= b.id || used.has(b.id) || a.side === b.side) continue;
+      const d = distSqCm(a, b);
+      if (d >= MIN_SEP_SQ_CM) phase2.push(orderPair(a, b, d));
+    }
+  }
+  takeGreedy(phase2, used, out);
+
+  const endCaps = cands.filter((c) => !used.has(c.id)).map((c) => ({ junctionId: c.id, side: c.side }));
+  return { portals: out.sort((p, q) => p.from - q.from), endCaps };
+}
+
+/** The wrap links of `findPortalsDetailed`. Empty list when none. */
+export function findPortals(graph: Graph, bbox: Bbox, exclude: ReadonlySet<number>): Portal[] {
+  return findPortalsDetailed(graph, bbox, exclude).portals;
 }
 
 /** Predicate for `removeDeadEnds`: is this junction a boundary candidate for the given Bbox? */

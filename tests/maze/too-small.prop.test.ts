@@ -85,34 +85,35 @@ describe("Property 9: too-small graphs give Maze_Too_Small_Error", () => {
     );
   });
 
-  // Junction count 38 became 41 on purpose in task 8.1 (boundary stubs kept).
-  it("real Gaslamp preset: 41 Junctions; minJunctions 42 errors, 41 gives a Maze", () => {
+  // Junction count 38 became 41 on purpose in task 8.1 (boundary stubs kept), then 38 again in 1.2.0 (task 3.10):
+  // the settle stage merges close junctions and collapses carriageways. Old pins: 41 and minJunctions 42.
+  it("real Gaslamp preset: 38 Junctions; minJunctions 39 errors, 38 gives a Maze", () => {
     fc.assert(
       fc.property(seedArb, (seed) => {
-        const tooMany = generateMaze(GASLAMP_PRESET, seed, { minJunctions: 42 });
+        const tooMany = generateMaze(GASLAMP_PRESET, seed, { minJunctions: 39 });
         expect(tooMany.ok).toBe(false);
-        if (!tooMany.ok) expect(tooMany.error).toMatchObject({ kind: "maze-too-small", junctionCount: 41, minJunctions: 42 });
+        if (!tooMany.ok) expect(tooMany.error).toMatchObject({ kind: "maze-too-small", junctionCount: 38, minJunctions: 39 });
 
-        const exact = generateMaze(GASLAMP_PRESET, seed, { minJunctions: 41 });
+        const exact = generateMaze(GASLAMP_PRESET, seed, { minJunctions: 38 });
         expect(exact.ok).toBe(true);
-        if (exact.ok) expect(exact.value.junctions.length).toBe(41);
+        if (exact.ok) expect(exact.value.junctions.length).toBe(38);
       }),
       { ...PROP_CONFIG, numRuns: 25 },
     );
   });
 
-  // Portals first (Forest, 2026-11-18): the 2 portal ends are not power-up candidates, so the limit
-  // moved from 39 (old) to 37 (41 junctions - Puppy_Start - Den - 2 portal ends).
-  it("real Gaslamp preset: powerUpCount 38 or more gives an error with junctionCount 41; 37 gives a Maze", () => {
+  // Portals first (Forest, 2026-11-18): portal ends are not power-up candidates. Old limit: 37 (41 junctions - Puppy_Start
+  // - Den - 2 portal ends). New limit: 30 (38 junctions - Puppy_Start - Den - 6 portal ends of the 3 links).
+  it("real Gaslamp preset: powerUpCount 31 or more gives an error with junctionCount 38; 30 gives a Maze", () => {
     fc.assert(
-      fc.property(seedArb, fc.integer({ min: 38, max: 100 }), (seed, powerUpCount) => {
+      fc.property(seedArb, fc.integer({ min: 31, max: 100 }), (seed, powerUpCount) => {
         const r = generateMaze(GASLAMP_PRESET, seed, { minJunctions: 20, powerUpCount });
         expect(r.ok).toBe(false);
-        if (!r.ok) expect(r.error).toMatchObject({ kind: "maze-too-small", junctionCount: 41, powerUpCount });
+        if (!r.ok) expect(r.error).toMatchObject({ kind: "maze-too-small", junctionCount: 38, powerUpCount });
       }),
       { ...PROP_CONFIG, numRuns: 25 },
     );
-    const edge = generateMaze(GASLAMP_PRESET, 1, { minJunctions: 20, powerUpCount: 37 });
+    const edge = generateMaze(GASLAMP_PRESET, 1, { minJunctions: 20, powerUpCount: 30 });
     expect(edge.ok).toBe(true);
   });
 });

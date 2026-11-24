@@ -6,6 +6,7 @@ import {
   appendCrosswalk, appendDashes, CROSSWALK_CLEAR_M, CROSSWALK_CLEARANCE_M, CROSSWALK_FROM_M, CROSSWALK_MIN_ARM_M,
   CROSSWALK_TO_M, crosswalkWindow, POWERUP_CLEARANCE_M, quadsClear, type KeepOut,
 } from "./street-paint";
+import { appendEndBarrier } from "./end-barrier";
 import { planJunctions, type PlanItem } from "./street-junctions";
 import { arcLengths, DetailClass, newBuf, pointAt, quad, strip, trimPolyline, type Buf, type Pt, type V3 } from "./strip";
 
@@ -105,6 +106,7 @@ function outward(pts: readonly Pt[], atStart: boolean): { e: Pt; ux: number; uz:
 /** `powerUps`: power-up centres in Scene_Space; paint keeps POWERUP_CLEARANCE_M from them. */
 export function buildStreetParts(
   items: readonly PlanItem[], powerUps: readonly Pt[] = [], portalJunctions: ReadonlySet<number> = new Set(),
+  endCapJunctions: ReadonlySet<number> = new Set(),
 ): StreetParts {
   const walk = newBuf();
   const detail = newBuf();
@@ -161,6 +163,8 @@ export function buildStreetParts(
         }
       } else {
         appendEndCap(walk, detail, o.e, o.ux, o.uz);
+        // An End_Cap (unpaired Edge_End) also gets a visible fence across the street (criterion 2.16).
+        if (junction !== undefined && endCapJunctions.has(junction)) appendEndBarrier(detail, o.e, o.ux, o.uz);
       }
     }
     if (sub) {

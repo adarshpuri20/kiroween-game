@@ -72,12 +72,18 @@ describe('every portal end is a boundary junction (Gaslamp plus the two fixtures
 });
 
 describe('Gaslamp boundary stubs kept by task 8.1', () => {
-  it('keeps the 30.0 m and 8.9 m east stubs (corridor ids from the probe)', () => {
+  // Old (1.1.0): kept the 30.0 m east stub 49746191-5757928693-10717988844 and the 8.9 m east stub 49746191-10717988842.
+  // New (1.2.0): the 31.1 m stub is kept (its end 5757928693 is now a portal end); the 8.9 m stub is gone because
+  // the 12 m merge removed junction 10717988842.
+  it('keeps the 31.1 m east boundary stub and no longer has the 8.9 m one (corridor ids from the probe)', () => {
     const r = generateMaze(GASLAMP_PRESET, 1);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
+    const stub = r.value.corridors.find((c) => c.id === '49746191-5757928693-10717988844');
+    expect(stub).toBeDefined();
+    expect(stub!.length).toBeCloseTo(31.1, 1);
     const ids = new Set(r.value.corridors.map((c) => c.id));
-    expect(ids.has('49746191-5757928693-10717988844')).toBe(true);
-    expect(ids.has('49746191-10717988842')).toBe(true);
+    expect(ids.has('49746191-10717988842')).toBe(false);
+    expect(r.value.junctions.some((j) => j.id === 10717988842)).toBe(false);
   });
 });
