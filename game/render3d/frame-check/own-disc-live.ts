@@ -10,7 +10,7 @@ import type { OwnDiscMask, PoolCircle } from "./own-disc-mask";
 const MAT = new Matrix4();
 const V = new Vector3();
 
-function circleAt(discs: GroundDiscs, index: number): { x: number; z: number; r: number } {
+export function circleAt(discs: GroundDiscs, index: number): { x: number; z: number; r: number } {
   discs.mesh.getMatrixAt(index, MAT);
   const e = MAT.elements;
   return { x: e[12]!, z: e[14]!, r: Math.hypot(e[0]!, e[1]!, e[2]!) };

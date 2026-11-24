@@ -186,9 +186,9 @@ export function cellStats(data: Uint8ClampedArray, size: number = CELL_SIZE): Ce
 /** Target mean linear luminance a face is lifted or dimmed toward. */
 export const FACE_LUM_TARGET = 0.2;
 export const FACE_GAIN_MIN = 0.8;
-export const FACE_GAIN_MAX = 1.5;
+export const FACE_GAIN_MAX = 1.9; // task 15.10 (was 1.5): Wolfy's and Franky's faces reach the 0.2 target
 
-/** Per-cell brightness gain from `meanLum`: dark faces are lifted, bright ones dimmed, within 0.8 to 1.5. */
+/** Per-cell brightness gain from `meanLum`: dark faces are lifted, bright ones dimmed, within 0.8 to 1.9. */
 export function faceGain(meanLum: number): number {
   if (!(meanLum > 0)) return 1;
   return Math.max(FACE_GAIN_MIN, Math.min(FACE_GAIN_MAX, FACE_LUM_TARGET / meanLum));

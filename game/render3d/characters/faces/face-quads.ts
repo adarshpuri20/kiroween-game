@@ -6,6 +6,7 @@ import {
 } from "three";
 import { MAIN } from "../../pipeline/layers";
 import { ACTOR_RENDER_ORDER, MONSTER_DISC_COLOURS, WOODY_DISC_COLOUR } from "../../readability";
+import { devLookSlot } from "../dev-look-slot";
 import { twistInPlace } from "../joints";
 import type { CharSet, FormKey } from "../parts";
 import type { ActorRig } from "../rig";
@@ -100,6 +101,7 @@ export function setFaceAtlas(f: FaceQuads, atlas: FaceAtlas): void {
   f.material.uniforms.uAtlas!.value = atlas.texture;
   old.dispose();
   for (const c of atlas.cells) f.gains[c.cell] = c.gain;
+  if (import.meta.env.DEV) devLookSlot.atlas?.(f.gains);
 }
 
 const SCRATCH_POS = new Vector3();

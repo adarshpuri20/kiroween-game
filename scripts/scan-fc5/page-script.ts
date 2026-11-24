@@ -61,6 +61,20 @@ export function setupExpr(tier: string, blobScale: number | null): string {
 })()`;
 }
 
+/**
+ * Dumps the ring of `monster` (1..4) at the sample of the built scenario `name` whose tick is nearest to `tick`
+ * (task 15.10). Returns { json, colourPng?, idPng?, tick }. The scenario must have been built with `scenarioInitExpr`.
+ */
+export function dumpExpr(name: string, tick: number, monster: number, tier: string, png: boolean): string {
+  return `(async () => {
+  const D = await import("/render3d/frame-check/ring-dump-live.ts");
+  const sc = window.__scenarios[${JSON.stringify(name)}];
+  const i = D.nearestSample(sc.ticks, ${tick});
+  if (i < 0) throw new Error("the scenario has no samples");
+  return D.dumpSample(sc, i, ${monster}, ${JSON.stringify(tier)}, ${JSON.stringify(name)}, ${png ? "true" : "false"});
+})()`;
+}
+
 /** Runs a batch in the page: one row per (monster, junction) pair, junction order by id. */
 export function batchExpr(monsters: readonly number[], ids: readonly number[]): string {
   return `(() => {

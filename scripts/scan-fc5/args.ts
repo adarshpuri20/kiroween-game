@@ -17,6 +17,10 @@ export type ScanOptions = {
   mode: ScanMode;
   /** In-play scenarios to run (default both). */
   scenarios: ScenarioName[];
+  /** Dev-only ring dump (task 15.10): the sample nearest to this sim tick is dumped instead of running the scan. null = no dump. */
+  dumpTick: number | null;
+  /** With `dumpTick`: also write PNG crops of the colour and ID frames. */
+  dumpPng: boolean;
 };
 
 export const SCAN_MODES = ["junction", "in-play", "both"] as const;
@@ -24,7 +28,7 @@ export type ScanMode = (typeof SCAN_MODES)[number];
 
 export const DEFAULT_OPTIONS: ScanOptions = {
   tiers: [...TIERS], monsters: [...MONSTERS], stride: 1, limit: 0, gpu: false, out: "scan-output", blobScale: {},
-  mode: "both", scenarios: [...SCENARIO_NAMES],
+  mode: "both", scenarios: [...SCENARIO_NAMES], dumpTick: null, dumpPng: false,
 };
 
 export const runsJunction = (o: Pick<ScanOptions, "mode">): boolean => o.mode !== "in-play";
@@ -65,11 +69,13 @@ export function parseArgs(argv: readonly string[]): ScanOptions {
     const name = m[1]!;
     const value = m[2];
     if (name === "gpu" && value === undefined) { o.gpu = true; continue; }
+    if (name === "dump-png" && value === undefined) { o.dumpPng = true; continue; }
     if (value === undefined) throw new Error(`--${name} needs a value (--${name}=...)`);
     if (name === "stride") o.stride = posInt(name, value, 1);
     else if (name === "limit") o.limit = posInt(name, value, 0);
     else if (name === "tier") o.tiers = pickList(name, value, TIERS);
     else if (name === "monster") o.monsters = pickList(name, value, MONSTERS);
+    else if (name === "dump-tick") o.dumpTick = posInt(name, value, 0);
     else if (name === "out") o.out = value;
     else if (name === "mode") o.mode = pickList(name, value, SCAN_MODES).slice(-1)[0]!;
     else if (name === "scenario") o.scenarios = [...new Set(pickList(name, value, SCENARIO_NAMES))];
@@ -80,7 +86,21 @@ export function parseArgs(argv: readonly string[]): ScanOptions {
       o.blobScale[tier as Tier] = scale;
     } else throw new Error(`unknown option --${name}`);
   }
+  if (o.dumpTick !== null) {
+    if (o.monsters.length !== 1) throw new Error("--dump-tick needs exactly one monster (--monster=wolfy)");
+    if (o.mode !== "in-play") throw new Error("--dump-tick needs --mode=in-play");
+  } else if (o.dumpPng) throw new Error("--dump-png needs --dump-tick=N");
   return o;
+}
+
+/** The scenario a dump reads: `play` when selected, else the first selected one. */
+export function dumpScenario(o: Pick<ScanOptions, "scenarios">): ScenarioName {
+  return o.scenarios.includes("play") ? "play" : o.scenarios[0]!;
+}
+
+/** Output file stem of a dump, e.g. `ring-dump-wolfy-high-play-t3060` (the tick actually dumped). */
+export function dumpName(monster: string, tier: string, scenario: string, tick: number): string {
+  return `ring-dump-${monster}-${tier}-${scenario}-t${tick}`;
 }
 
 /** The junction ids to place, from the sorted list: every `stride`-th, at most `limit`. */

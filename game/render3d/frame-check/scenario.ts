@@ -43,7 +43,8 @@ export type ScenarioRow = {
   ratioWithout: { tension: number; deathLook: number };
 };
 
-export type Scenario = { name: ScenarioName; count: number; run: (i: number) => ScenarioRow[] };
+/** `ticks[i]` is the sim tick that sample `i` draws (for the scan's `--dump-tick`). */
+export type Scenario = { name: ScenarioName; count: number; ticks: number[]; run: (i: number) => ScenarioRow[] };
 
 const reset = (h: SceneHandle): void => {
   snapActorMotion(h);
@@ -81,6 +82,7 @@ function playScenario(h: SceneHandle): Scenario {
   return {
     name: "play",
     count: schedule.length,
+    ticks: schedule.map((s) => states[s.index]!.tick),
     run(i) {
       const s = schedule[i]!;
       reset(h);
@@ -120,6 +122,7 @@ function cornersScenario(h: SceneHandle): Scenario {
   return {
     name: "corners",
     count: schedule.length,
+    ticks: schedule.map((c) => c.heartbeatTick),
     run(i) {
       const c = schedule[i]!;
       const franky = nearestToCorner(ndc, c.corner)!;

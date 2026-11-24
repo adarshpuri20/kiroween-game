@@ -7,10 +7,11 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { build } from "vite";
 import { GAIT_VIEWER_MARKER, GAIT_VIEWER_TITLE } from "../../../../game/render3d/gait-viewer/controls";
+import { LOOK_MARKER } from "../../../../game/render3d/dev-look";
 
 const ROOT = resolve(__dirname, "../../../..");
 /** Strings that exist only in the viewer, and the module path of its dynamic import. */
-const MARKERS = [GAIT_VIEWER_MARKER, GAIT_VIEWER_TITLE, "gait-viewer/", "Keys: 1 / 2 / 3 speed"];
+const MARKERS = [GAIT_VIEWER_MARKER, GAIT_VIEWER_TITLE, "gait-viewer/", "Keys: 1 / 2 / 3 speed", LOOK_MARKER, "dev-look"];
 
 type Output = { fileName: string; type: string; code?: string; source?: string | Uint8Array };
 
@@ -20,6 +21,24 @@ describe("production exclusion of the Gait_Viewer", () => {
     expect(src).toContain(`"${GAIT_VIEWER_MARKER}"`);
     expect(src).toContain(`"${GAIT_VIEWER_TITLE}"`);
     expect(readFileSync(resolve(ROOT, "game/main.ts"), "utf8")).toContain("render3d/gait-viewer/viewer");
+  });
+
+  it("task 15.10: the `?look=old` module is reached only from DEV branches, and the old values live only in dev-look.ts", () => {
+    expect(readFileSync(resolve(ROOT, "game/render3d/dev-look.ts"), "utf8")).toContain(`"${LOOK_MARKER}"`);
+    // gl-renderer.ts: the one dynamic import sits in the `import.meta.env.DEV` block that registers the frame-check target.
+    const gl = readFileSync(resolve(ROOT, "game/render3d/gl-renderer.ts"), "utf8");
+    const at = gl.indexOf('import("./dev-look")');
+    expect(at).toBeGreaterThan(-1);
+    expect(gl.slice(gl.lastIndexOf("import.meta.env.DEV", at), at)).not.toContain("\n  }");
+    // The slot calls in production modules are gated too.
+    for (const f of ["game/render3d/characters/tier-boost.ts", "game/render3d/characters/faces/face-quads.ts"]) {
+      const src = readFileSync(resolve(ROOT, f), "utf8");
+      expect(src.match(/devLookSlot\./g)?.length, f).toBe(src.match(/import\.meta\.env\.DEV\) devLookSlot\./g)?.length);
+    }
+    // Only dev code imports dev-look.ts.
+    for (const f of ["game/render3d/characters/tier-boost.ts", "game/render3d/characters/rig.ts", "game/render3d/characters/toon.ts", "game/main.ts"]) {
+      expect(readFileSync(resolve(ROOT, f), "utf8"), f).not.toContain("dev-look\"");
+    }
   });
 
   it("main.ts reaches the viewer only inside an `import.meta.env.DEV` branch", () => {

@@ -122,11 +122,16 @@ const MOON_DIR = KEY_DIR;
 const RIM_LINEAR = hexToLinear(RIM_COLOUR);
 
 /** Per-tier body boost (characters/tier-boost.ts): the lift and the rim strength of the toon shader. */
-export type ActorBoost = { lift: number; rim: number };
+export type ActorBoost = {
+  lift: number; rim: number;
+  /** Per-monster albedo gain and rim multiplier (task 15.10), keyed by the MONSTER_ORDER index. Missing = 1. */
+  gainBy?: Readonly<Partial<Record<number, number>>>;
+  rimMulBy?: Readonly<Partial<Record<number, number>>>;
+};
 const DEFAULT_BOOST: ActorBoost = { lift: ACTOR_LIFT, rim: RIM_STRENGTH };
 
 /** Toon radiance per vertex of an Actor body: band from the moon, lift, rim from the view direction. */
-function toonColours(geo: BufferGeometry, world: Matrix4, eye: Vec3t, boost: ActorBoost): Float32Array {
+function toonColours(geo: BufferGeometry, world: Matrix4, eye: Vec3t, boost: ActorBoost, gain = 1, rimMul = 1): Float32Array {
   const pos = geo.getAttribute("position"), nor = geo.getAttribute("normal"), colr = geo.getAttribute("color");
   const e = world.elements;
   const out = new Float32Array(pos.count * 3);
@@ -145,8 +150,9 @@ function toonColours(geo: BufferGeometry, world: Matrix4, eye: Vec3t, boost: Act
     const band = GRADIENT_BANDS[Math.min(GRADIENT_BANDS.length - 1, Math.floor((nDotL * 0.5 + 0.5) * GRADIENT_BANDS.length))]! / 255;
     const vx = eye[0] - px, vy = eye[1] - py, vz = eye[2] - pz;
     const cosNV = (nx * vx + ny * vy + nz * vz) / (Math.hypot(vx, vy, vz) || 1);
-    const rim = (rimTerm(cosNV) * boost.rim) / RIM_STRENGTH;
-    const albedo: Vec3t = [colr.getX(v), colr.getY(v), colr.getZ(v)];
+    const rim = (rimTerm(cosNV) * boost.rim * rimMul) / RIM_STRENGTH;
+    // The shader's diffuseColor is material.color (the gain) times the vertex colour; the lift term uses it too.
+    const albedo: Vec3t = [colr.getX(v) * gain, colr.getY(v) * gain, colr.getZ(v) * gain];
     const l = lambertRadiance(albedo);
     for (let k = 0; k < 3; k++) out[v * 3 + k] = l[k]! * band + albedo[k]! * boost.lift + RIM_LINEAR[k]! * rim;
   }
@@ -164,7 +170,7 @@ export function drawActors(raster: Raster, cam: Camera, h: SceneHandle, boost: A
       if (!geo || mesh.name.endsWith("-outline")) continue;
       const colours = mesh.name.endsWith("-glow")
         ? Float32Array.from(geo.getAttribute("color").array as ArrayLike<number>)
-        : toonColours(geo, mesh.matrixWorld, cam.eye, boost);
+        : toonColours(geo, mesh.matrixWorld, cam.eye, boost, i === 0 ? 1 : boost.gainBy?.[i - 1] ?? 1, i === 0 ? 1 : boost.rimMulBy?.[i - 1] ?? 1);
       drawMesh(raster, cam, mesh.matrixWorld.elements, geo.getAttribute("position").array, geo.getIndex()?.array ?? null, colours, { id });
     }
   });

@@ -153,7 +153,7 @@ describe("pure pixel functions", () => {
   });
 
   it("faceGain lifts dark faces, dims bright ones and stays within 0.8 to 1.5", () => {
-    expect(faceGain(0.05)).toBe(1.5);
+    expect(faceGain(0.05)).toBe(1.9); // task 15.10: cap 1.5 -> 1.9
     expect(faceGain(0.9)).toBe(0.8);
     expect(faceGain(0.2)).toBeCloseTo(1, 6);
     expect(faceGain(0)).toBe(1);

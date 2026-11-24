@@ -135,6 +135,8 @@ function run(options: RunOptions = {}): FrameCheckReport {
         ...detailCounts(renderIdFrame(t, w, h, set), w, h),
       }));
     }
+    // Ring dump (task 15.10): the scan's `--dump-tick` reads the raw frames of the very run that was measured.
+    window.__frameCheckCapture?.({ rgba, ids, width: w, height: h, masks, camera, handle });
     const phase = state ? phaseInfo(state) : unknownPhase();
     return { ...report, phase, fc5Scope: fc5Scope(phase, report.fc5.actors), rings, url: window.location.href, classNames: CLASS_NAMES, ...(placed ? { actorsOutJunctions: placed } : {}) };
   } finally {
@@ -150,8 +152,15 @@ function run(options: RunOptions = {}): FrameCheckReport {
   }
 }
 
+/** The frames of one `run`, handed to `window.__frameCheckCapture` when it is set (development only). */
+export type CapturedFrames = {
+  rgba: Uint8Array; ids: Uint8Array; width: number; height: number;
+  masks: ReturnType<typeof liveOwnDiscMasks>; camera: import("three").PerspectiveCamera; handle: SceneHandle;
+};
+
 declare global {
   interface Window {
+    __frameCheckCapture?: (f: CapturedFrames) => void;
     __frameCheck?: { run: (options?: RunOptions) => FrameCheckReport; classNames: readonly string[] };
   }
 }

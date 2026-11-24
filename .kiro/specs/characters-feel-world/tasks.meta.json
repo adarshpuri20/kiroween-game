@@ -2271,6 +2271,11 @@
         "executionId": "9724738d-eca5-45e7-b88b-24cb5549e441",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795110540722
+      },
+      {
+        "executionId": "c6df07ed-0d44-43c1-9d67-dbaa3f08bfb1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795500491018
       }
     ],
     "15.8.1 Dev-only gait viewer (G.11)": [
@@ -2283,6 +2288,11 @@
         "executionId": "429ca823-33f4-4299-91c8-b547cd0dad31",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795112296425
+      },
+      {
+        "executionId": "c6df07ed-0d44-43c1-9d67-dbaa3f08bfb1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795500490851
       }
     ],
     "15.9 G gate visual fixes (bug fix, gait viewer capture 2026-11-19 10:20)": [
@@ -2290,6 +2300,35 @@
         "executionId": "429ca823-33f4-4299-91c8-b547cd0dad31",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795112296769
+      },
+      {
+        "executionId": "c241e76b-f983-480a-aa51-7fec3d3bcd99",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795117056585
+      },
+      {
+        "executionId": "c6df07ed-0d44-43c1-9d67-dbaa3f08bfb1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795500492808
+      }
+    ],
+    "15.10 Character readability without the ghost (FC5 target 3.6 in play)": [
+      {
+        "executionId": "c241e76b-f983-480a-aa51-7fec3d3bcd99",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795117057126
+      },
+      {
+        "executionId": "c6df07ed-0d44-43c1-9d67-dbaa3f08bfb1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795500493256
+      }
+    ],
+    "15. Group G: Characters really walk (starts after group F7)": [
+      {
+        "executionId": "c6df07ed-0d44-43c1-9d67-dbaa3f08bfb1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795500493415
       }
     ]
   }

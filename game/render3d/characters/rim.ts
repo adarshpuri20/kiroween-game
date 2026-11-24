@@ -32,11 +32,12 @@ uniform float uRimPower;
 uniform float uRimStrength;
 uniform vec2 uRimStep;
 uniform float uActorLift;
+uniform float uRimMul;
 `;
 
 /** Injected before #include <opaque_fragment>. Uses the toon `normal`, `vViewPosition` and `diffuseColor`. */
 export const RIM_GLSL = /* glsl */ `
 outgoingLight += diffuseColor.rgb * uActorLift;
 float fres = pow(1.0 - saturate(dot(normalize(normal), normalize(vViewPosition))), uRimPower);
-outgoingLight += uRimColour * uRimStrength * smoothstep(uRimStep.x, uRimStep.y, fres);
+outgoingLight += uRimColour * uRimStrength * uRimMul * smoothstep(uRimStep.x, uRimStep.y, fres);
 `;

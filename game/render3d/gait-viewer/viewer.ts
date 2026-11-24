@@ -7,6 +7,7 @@ import { loadFaceAtlas } from "../characters/faces/face-atlas";
 import { FACE_URLS } from "../characters/faces/face-assets";
 import { setFaceAtlas } from "../characters/faces/face-quads";
 import { setActorTier } from "../characters/tier-boost";
+import { installDevLook } from "../dev-look";
 import { MaterialSwap } from "../pipeline/material-swap";
 import { createPipeline, type PipelineHandle } from "../pipeline/pipeline";
 import { parseQualityOverride } from "../quality/quality-override";
@@ -57,9 +58,10 @@ export function startGaitViewer(search: string): void {
   const tier = parseQualityOverride(search) ?? "high";
   // The tier boost reads the monsters' outline materials and the face material, as in the game.
   const tierTarget = {
-    monsters: v.rigs.slice(1) as unknown as { outlineMaterial: import("three").ShaderMaterial }[],
+    monsters: v.rigs.slice(1),
     faces: v.faces,
   };
+  installDevLook(search); // `?look=old|new` (task 15.10); the viewer is dev-only, so a static import is fine
   setActorTier(tierTarget, tier);
   let pipeline: PipelineHandle | null = null;
   let size = { width: 1, height: 1 };

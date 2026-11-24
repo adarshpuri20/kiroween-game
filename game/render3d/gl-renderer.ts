@@ -206,6 +206,11 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   refit();
   if (import.meta.env.DEV) {
     registerFrameCheckTarget({ gl, camera, handle, swap, render: renderFrame, place: () => placeCamera(TILT_DEG), pipeline: () => pipeline, lastDraw: () => lastDraw });
+    // `?look=old|new` (task 15.10): the module loads late, so it also re-applies to the live scene.
+    void import("./dev-look").then((m) => {
+      m.installDevLook(typeof window === "undefined" ? "" : window.location.search);
+      m.refreshDevLook(handle, pipeline?.tier);
+    });
   }
 
   return {

@@ -40,6 +40,8 @@ export type RigUniforms = {
   uTwistY: IUniform<Vector2>;
   /** 1 when the part list faces +z (Drac, Mummie, Franky). */
   uFwdZ: IUniform<number>;
+  /** Per-actor multiplier on the shared `uRimStrength` (task 15.10). 1 = the tier's rim. Written by `setActorTier`. */
+  uRimMul: IUniform<number>;
 };
 
 export function createRigUniforms(cfg: JointConfig = JOINTS.woody): RigUniforms {
@@ -49,6 +51,7 @@ export function createRigUniforms(cfg: JointConfig = JOINTS.woody): RigUniforms 
     uTwist: { value: 0 },
     uTwistY: { value: new Vector2(cfg.hipY, cfg.shoulderY) },
     uFwdZ: { value: cfg.fwdZ },
+    uRimMul: { value: 1 },
   };
 }
 

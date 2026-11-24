@@ -24,6 +24,8 @@ import { MAIN } from "../pipeline/layers";
 import { CITY_WALL_FRAGMENT_SHADER, CITY_WALL_VERTEX_SHADER } from "../window-texture";
 import { ACTOR_CLASSES, CLASS_ID, SPOTLIGHT_CLASSES } from "./classes";
 import type { ClassName } from "./classes";
+import type { ActorRig } from "../characters/rig";
+import { actorMeshPart, idActorMaterial, rigOfObject } from "./id-actors";
 import { idFaceMaterial, idSilhouetteMaterial } from "./id-faces";
 import type { FrameCheckTarget } from "./target";
 
@@ -144,6 +146,11 @@ function actorRoots(t: FrameCheckTarget): Map<Object3D, ClassName> {
   return m;
 }
 
+/** Root object of every actor rig (Woody, then the monsters), for the rigged ID materials (id-actors.ts). */
+export function actorRigs(t: FrameCheckTarget): Map<Object3D, ActorRig> {
+  return new Map<Object3D, ActorRig>([[t.handle.woody.root, t.handle.woody], ...t.handle.monsters.map((r) => [r.root, r] as const)]);
+}
+
 function classOfObject(o: Object3D, roots: Map<Object3D, ClassName>): ClassName {
   for (let p: Object3D | null = o; p; p = p.parent) {
     const c = roots.get(p);
@@ -190,6 +197,7 @@ export function renderIdFrame(
 ): Uint8Array {
   const { gl, scene, camera } = { gl: t.gl, scene: t.handle.scene, camera: t.camera };
   const roots = actorRoots(t);
+  const rigs = actorRigs(t);
   const saved: Saved[] = [];
   const made: (Material | BufferGeometry)[] = [];
   const hidden: Object3D[] = [];
@@ -250,6 +258,13 @@ export function renderIdFrame(
         if (prev) discColours = { mesh: mesh as InstancedMesh, colours: prev };
         if (ablate.includes("pools")) lampIntensities = hideLampInstances(t.handle.discs);
         mesh.material = idDiscMaterial(first);
+        made.push(mesh.material);
+        return;
+      }
+      const part = actorMeshPart(o.name);
+      const actorRig = part ? rigOfObject(o, rigs) : null;
+      if (part && actorRig) {
+        mesh.material = idActorMaterial(part, first, actorRig.rig, CLASS_ID[classOfObject(o, roots)]);
         made.push(mesh.material);
         return;
       }
