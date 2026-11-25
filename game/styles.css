@@ -292,6 +292,56 @@ button:hover {
   z-index: 2;
 }
 
+/* Introduction prompt (task 2.7): top centre below the announcer banner, at most 40% wide, fixed 64 px high. Not
+   announced to screen readers (the announcer toggle speaks the tagline). Reduce_Motion: no fade. */
+.intro-prompt {
+  position: absolute;
+  top: 128px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 40%;
+  height: 64px;
+  margin: 0;
+  padding: 6px 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 2px solid var(--pumpkin);
+  border-radius: 8px;
+  background: rgba(26, 11, 46, 0.92);
+  color: var(--bone);
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.intro-prompt[data-state="shown"] {
+  opacity: 1;
+}
+
+.intro-name {
+  font-family: var(--display-font);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.intro-tagline {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.reduce-motion .intro-prompt,
+.intro-prompt.reduce-motion {
+  transition: none;
+}
+
 .sound-field {
   gap: 8px;
 }

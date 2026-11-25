@@ -5,6 +5,8 @@ import { monsterFootprint } from "./monster-rigs";
 import { WOODY_FOOTPRINT_M } from "./characters/woody";
 import type { SceneHandle } from "./scene"; // type only: no import cycle at run time
 
+import { isAirborne } from "./castle/leap-arc";
+
 const BLOB_PUMPKIN_DIAMETER_M = 3;
 const PUMPKIN_BLOB_SLOT = 5;
 
@@ -15,7 +17,8 @@ export function updateBlobs(h: SceneHandle, state: GameState): void {
   writeBlob(h.blobs, 0, w.x, w.z, WOODY_FOOTPRINT_M * h.woody.inner.scale.x * scale);
   for (let i = 0; i < h.monsters.length; i++) {
     const rig = h.monsters[i]!;
-    if (!rig.root.visible) { hideBlob(h.blobs, i + 1); continue; }
+    // A monster in the air (leap or return flight) is over empty space, so its blob is hidden until it lands.
+    if (!rig.root.visible || isAirborne(h.castle.leaps.slots[i]?.phase)) { hideBlob(h.blobs, i + 1); continue; }
     const p = rig.root.position;
     writeBlob(h.blobs, i + 1, p.x, p.z, monsterFootprint(i, "active") * rig.inner.scale.z * scale);
   }

@@ -28,7 +28,7 @@ export function roundStates(maze: Maze, p: RoundParams): { prev: GameState; stat
     ...base,
     resetEpoch: p.resetEpoch,
     woody: { ...base.woody, pos: at(p.from) },
-    monsters: base.monsters.map((m, i) => ({ ...m, pos: at(Math.min(1, p.from + 0.05 * i)) })),
+    monsters: base.monsters.map((m, i) => ({ ...m, released: true, pos: at(Math.min(1, p.from + 0.05 * i)) })),
   };
   const state: GameState = {
     ...prev,
@@ -38,7 +38,7 @@ export function roundStates(maze: Maze, p: RoundParams): { prev: GameState; stat
     powerUpsTaken: taken,
     timers: { ...prev.timers, frightened: p.frightened },
     woody: { ...prev.woody, pos: at(p.to), heading: { x: 1, y: 0 } },
-    monsters: prev.monsters.map((m, i) => ({ ...m, pos: at(Math.min(1, p.to + 0.05 * i)) })),
+    monsters: prev.monsters.map((m, i) => ({ ...m, released: true, pos: at(Math.min(1, p.to + 0.05 * i)) })),
   };
   return { prev, state };
 }

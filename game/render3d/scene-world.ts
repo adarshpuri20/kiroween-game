@@ -18,7 +18,8 @@ import { bakeEnvironment, createBakeField } from "./baked/bake-apply";
 import { bakeDetail } from "./baked/bake-detail";
 import { createTreeMesh } from "./city/tree-mesh";
 import { setWindowTable, type Materials } from "./materials";
-import { deckGeometry, mistGeometry, restoreDeckColours, roofGeometry, wallGeometry } from "./scene-geometry";
+import { deckGeometry, mergeRoofGeometry, mistGeometry, restoreDeckColours, roofGeometry, wallGeometry } from "./scene-geometry";
+import { SHADOW_ONLY } from "./actor-silhouettes";
 import { createLights } from "./lighting";
 import { FOG_COLOUR, NIGHT_BACKGROUND_COLOUR } from "./materials";
 import { ribbonToGeometry } from "./mesh-parts";
@@ -58,7 +59,8 @@ export type World = {
   /** Present only when a city was loaded. */
   walls: Mesh | null;
   roofs: Mesh | null;
-  roofDetail: Mesh | null;
+  /** Shadow-only twin of the coarse roofs (layer SHADOW_ONLY, never drawn in the main pass). */
+  roofShadow: Mesh | null;
   roofsLow: Mesh | null;
   trees: InstancedMesh | null;
   /** The key light; the pipeline configures its shadow per tier. */
@@ -109,12 +111,15 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
   group.add(deck, mist, sidewalk, asphalt, streetDetail);
   let walls: Mesh | null = null;
   let roofs: Mesh | null = null;
-  let roofDetail: Mesh | null = null;
+  let roofShadow: Mesh | null = null;
   let roofsLow: Mesh | null = null;
   if (city && wallGeo && roofGeo) {
     walls = named(new Mesh(wallGeo, m.wall), "walls");
     roofs = named(new Mesh(roofGeo, m.roof), "roofs");
-    roofDetail = named(new Mesh(roofGeometry(city.roofDetail), m.roof), "roofDetail");
+    // Forest 2026-11-24 15:00: coarse roofs and roof detail are one MAIN draw. The coarse roofs keep their shadow
+    // through a shadow-only twin (same geometry, SHADOW_ONLY layer), so the shadow pass is unchanged.
+    roofs.geometry = mergeRoofGeometry(roofGeo, roofGeometry(city.roofDetail));
+    roofShadow = named(new Mesh(roofGeo, m.roof), "roofShadow");
     const wallsLow = named(new Mesh(wallGeometry(city.wallsLow, city.windows), m.wall), "wallsLow");
     roofsLow = named(new Mesh(roofGeometry(city.roofsLow), m.roof), "roofsLow");
     for (const w of [walls, wallsLow]) w.frustumCulled = false; // uRise changes the height in the shader
@@ -122,15 +127,15 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
     walls.receiveShadow = true;
     walls.layers.mask = MAIN;
     wallsLow.layers.mask = AO | OCCLUDER;
-    // Spec C task 5.3: the coarse roofs cast shadows; the detail mesh only receives them.
-    roofs.castShadow = true;
+    // Spec C task 5.3: only the coarse roofs cast shadows (via roofShadow); the merged mesh receives them.
+    roofs.castShadow = false;
     roofs.receiveShadow = true;
-    roofDetail.castShadow = false;
-    roofDetail.receiveShadow = true;
+    roofShadow.castShadow = true;
+    roofShadow.receiveShadow = false;
     roofs.layers.mask = MAIN;
-    roofDetail.layers.mask = MAIN;
+    roofShadow.layers.mask = SHADOW_ONLY;
     roofsLow.layers.mask = OCCLUDER;
-    group.add(walls, wallsLow, roofs, roofDetail, roofsLow);
+    group.add(walls, wallsLow, roofs, roofShadow, roofsLow);
   }
   const trees = createTreeMesh(data.trees, "high"); // hidden on the Low tier by setCityTier
   if (trees) {
@@ -158,7 +163,7 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
 
   const lights = createLights();
   scene.add(lights.moonlight, lights.hemisphere);
-  return { group, sky, deck, walls, roofs, roofDetail, roofsLow, trees, moonlight: lights.moonlight };
+  return { group, sky, deck, walls, roofs, roofShadow, roofsLow, trees, moonlight: lights.moonlight };
 }
 
 /**

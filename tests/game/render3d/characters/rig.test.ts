@@ -165,10 +165,10 @@ function states(): { prev: GameState; state: GameState } | null {
   const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
   const c = maze.corridors[0]!;
   const at = (distance: number) => ({ kind: "corridor" as const, corridorId: c.id, distance });
-  const prev = { ...base, woody: { ...base.woody, pos: at(1) }, monsters: base.monsters.map((m, i) => ({ ...m, pos: at(2 + i) })) };
+  const prev = { ...base, woody: { ...base.woody, pos: at(1) }, monsters: base.monsters.map((m, i) => ({ ...m, released: true, pos: at(2 + i) })) };
   const state = {
     ...prev, tick: 30, woody: { ...prev.woody, pos: at(4), heading: { x: 0, y: 1 } },
-    monsters: prev.monsters.map((m, i) => ({ ...m, pos: at(5 + 2 * i) })),
+    monsters: prev.monsters.map((m, i) => ({ ...m, released: true, pos: at(5 + 2 * i) })),
   };
   return { prev, state };
 }

@@ -6,7 +6,7 @@ import { roofInputs } from "./city/scene-city";
 import type { QualityTier } from "./quality/tier-selector";
 import type { SceneHandle } from "./scene";
 import { refreshFadeRises } from "./scene-fade";
-import { roofGeometry } from "./scene-geometry";
+import { mergeRoofGeometry, roofGeometry } from "./scene-geometry";
 
 /**
  * Rebuilds only the two roof buffers when the tier's roof allowance differs from the built one.
@@ -14,7 +14,7 @@ import { roofGeometry } from "./scene-geometry";
  */
 export function rebuildRoofsForTier(h: SceneHandle, tier: QualityTier): void {
   const city = h.data.city;
-  if (!city || !h.roofs || !h.roofDetail || h.roofTier === tier) return;
+  if (!city || !h.roofs || !h.roofShadow || h.roofTier === tier) return;
   const set = buildRoofSet(roofInputs(city.footprints), h.seed, DETAIL, tier, h.data.slab.outline as Ring);
   city.roofs = set.coarse;
   city.roofDetail = set.detail;
@@ -22,8 +22,9 @@ export function rebuildRoofsForTier(h: SceneHandle, tier: QualityTier): void {
   city.roofRises = set.rises;
   refreshFadeRises(h.fade, city);
   h.roofs.geometry.dispose();
-  h.roofDetail.geometry.dispose();
-  h.roofs.geometry = roofGeometry(set.coarse);
-  h.roofDetail.geometry = roofGeometry(set.detail);
+  h.roofShadow.geometry.dispose();
+  const coarse = roofGeometry(set.coarse);
+  h.roofs.geometry = mergeRoofGeometry(coarse, roofGeometry(set.detail));
+  h.roofShadow.geometry = coarse; // shadow-only twin keeps the coarse roofs as the only shadow caster
   h.roofTier = tier;
 }

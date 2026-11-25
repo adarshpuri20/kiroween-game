@@ -35,7 +35,6 @@ export const BY_NAME: Readonly<Record<string, ClassName>> = {
   sidewalk: "sidewalk",
   asphalt: "asphalt",
   roofs: "roof",
-  roofDetail: "roof",
   trees: "tree",
   lampPosts: "lamp",
   lampGlow: "lamp",

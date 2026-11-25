@@ -17,7 +17,7 @@ const maze = buildSyntheticMaze({ cols: 5, rows: 5, spacing: 60, seed: 3 });
 const handle = buildScene(maze, syntheticCity(maze));
 const index = buildMazeIndex(maze);
 const base = createRound({ maze, index, config: DEFAULT_CONFIG }, 0);
-const state: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0 })) };
+const state: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0, released: true })) };
 afterAll(() => disposeScene(handle));
 
 const last: LastDraw = { prev: state, state, alpha: 0, reduceMotion: false };

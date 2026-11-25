@@ -12,7 +12,9 @@ import { load3d } from "./render3d-loader";
 import { getAudioEngine } from "./audio/audio-engine";
 import { bindSound } from "./audio/sound-binding";
 import { createSoundAdapter } from "./audio/sound-adapter";
-import { createAnnouncer } from "./audio/announcer";
+import { browserSpeechEnv, createAnnouncer } from "./audio/announcer";
+import { bindTaglineSpeech } from "./audio/tagline-speech";
+import { bindIntroPrompt } from "./ui/intro-prompt/intro-prompt-layer";
 import { bindAnnouncerBanner, bindAnnouncerToggle } from "./audio/announcer-banner";
 import { createAnnouncerSettings } from "./settings/announcer-settings";
 import { createReduceMotion } from "./settings/reduce-motion";
@@ -49,7 +51,18 @@ function boot(): void {
     output: audioEngine,
     announce: createAnnouncer({ settings: announcerSettings, engine: audioEngine }),
   });
-  // TODO(group H): speak the taglines from intro-prompt.ts here when it exists.
+  // Introduction prompts (2.7): the HUD box shows name and tagline; the announcer (same on/off toggle and mute) may speak
+  // the tagline. No voice means no banner line, because the prompt box already shows the text.
+  bindIntroPrompt({
+    box: document.getElementById("intro-prompt"),
+    nameEl: document.getElementById("intro-name"),
+    taglineEl: document.getElementById("intro-tagline"),
+    source: window,
+    reduceMotion: reduceMotion.get,
+  });
+  bindTaglineSpeech(window, createAnnouncer({
+    settings: announcerSettings, engine: audioEngine, env: { ...browserSpeechEnv(), target: null },
+  }));
 
   const search = window.location.search;
   const stage = canvas.parentElement;

@@ -51,7 +51,7 @@ describe("head quad size, unlit material and depth (live buildScene + updateScen
       const pose = fitCamera({ minX: e.minX - pad, minY: e.minY - pad, maxX: e.maxX + pad, maxY: e.maxY + pad }, canvas, RENDER3D_MARGIN, TILT_DEG);
       applyView(handle, pose, canvas);
       const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
-      const out: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0 })) };
+      const out: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0, released: true })) };
       const scared: GameState = { ...out, timers: { ...out.timers, frightened: 400 } };
       const rigs = [handle.woody, ...handle.monsters];
       const t = (pose.tiltDeg * Math.PI) / 180;

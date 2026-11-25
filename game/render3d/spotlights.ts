@@ -45,9 +45,9 @@ export function writeSpotlight(
 export function writeActorDisc(
   h: { discs: GroundDiscs; slabDistance: (x: number, z: number) => number },
   actor: SpotlightActor, form: WolfyForm, at: { x: number; z: number }, footprintM: number, factor: number,
-  colour: string, tick: number, reduceMotion: boolean,
+  colour: string, tick: number, reduceMotion: boolean, scale = 1,
 ): void {
-  const d = Math.min(discDiameter(footprintM, factor) * discPulse(tick, reduceMotion), DISC_MAX_M);
+  const d = Math.min(discDiameter(footprintM, factor) * discPulse(tick, reduceMotion), DISC_MAX_M) * scale;
   writeDisc(h.discs, SLOT[actor], at.x, at.z, d, colour);
   writeSpotlight(h.discs, actor, form, at.x, at.z, d, tick, reduceMotion, h.slabDistance);
 }

@@ -50,6 +50,28 @@ export function badgeRect(canvas: CanvasSize): Rect {
   return { x: canvas.width / 2 + 100, y: 38, width: 140, height: 24 };
 }
 
+/**
+ * Introduction prompt box (CSS px, task 2.7), worst case: top centre, below the announcer banner (which ends near
+ * y = 118), at most 40% of the stage width (so it stays clear of the 25%-wide face cards at the edges), 64 px high.
+ */
+export function introPromptRect(canvas: CanvasSize): Rect {
+  const width = canvas.width * 0.4;
+  return { x: (canvas.width - width) / 2, y: 128, width, height: 64 };
+}
+
+/**
+ * Castle key-art card (CSS px, task 2.10, Gate H finding 2): left edge, just under the HUD rows (the score rows end at
+ * y = 58; the lives, hearts and agents badge are on the right and in the middle), square, 12% of the stage width
+ * clamped to 96 to 200 px. The card's CSS is built from these numbers (castle-card.ts).
+ */
+export const CASTLE_CARD_BOX = { left: 16, top: 72, widthShare: 0.12, minSide: 96, maxSide: 200 } as const;
+
+export function castleCardRect(canvas: CanvasSize): Rect {
+  const b = CASTLE_CARD_BOX;
+  const side = Math.min(b.maxSide, Math.max(b.minSide, canvas.width * b.widthShare));
+  return { x: b.left, y: b.top, width: side, height: side };
+}
+
 /** Rectangles (CSS px) of what hud.ts draws, with room for the widest expected text. */
 export function hudRects(canvas: CanvasSize): {
   score: Rect;

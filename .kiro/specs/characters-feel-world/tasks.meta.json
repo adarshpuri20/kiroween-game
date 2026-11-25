@@ -69,6 +69,15 @@
       "status": "failed",
       "failingExample": "Mutation kind \"nonArray\" with portals = \"x\" (a string), on a generated synthetic maze (seed 0). parseMaze throws TypeError \"portals.map is not a function\" instead of returning ParseError field \"portals\". fast-check seed 509413820, path 15:0:0:...",
       "lastRunTimestamp": 1795002223469
+    },
+    "2.2 Write property test for castle placement (H.1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795552144367
+    },
+    "2.6 Write property test for leap arc (H.4)": {
+      "status": "failed",
+      "failingExample": "Gaslamp: castle y 94, peakY 109 (hop 15), Den_Entry y 0: arc max y = 94 (at t=0), expected > 94. y(t) = 94 - 34t - 60t^2 is strictly decreasing.",
+      "lastRunTimestamp": 1795558330833
     }
   },
   "executionHistory": {
@@ -304,6 +313,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964485962
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795551397048
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795552033045
       }
     ],
     "2.2 Write property test for castle placement (H.1)": [
@@ -316,6 +335,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486065
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795552033411
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795552156476
       }
     ],
     "2.3 Castle mesh (H.2)": [
@@ -328,6 +357,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486174
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795552158952
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795553095190
       }
     ],
     "2.4 Castle state machine (H.3)": [
@@ -340,6 +379,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486298
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795553095752
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795554149877
       }
     ],
     "2.5 Leap arc (H.4)": [
@@ -352,6 +401,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486405
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795554505060
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795557112362
       }
     ],
     "2.6 Write property test for leap arc (H.4)": [
@@ -364,6 +423,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486509
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795558186346
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795559117263
       }
     ],
     "2.7 Introduction prompts (H.5)": [
@@ -376,6 +445,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486624
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795559118200
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795560136846
       }
     ],
     "2.8 Merge castle, surroundings placeholder, and budget headroom (H.6)": [
@@ -388,6 +467,26 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486734
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795560137394
+      },
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795560811575
+      },
+      {
+        "executionId": "02ad05bc-6d8c-42ba-9105-2c66d4a378f4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795562242074
+      },
+      {
+        "executionId": "02ad05bc-6d8c-42ba-9105-2c66d4a378f4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795562884446
       }
     ],
     "2.9 H group budget gate and browser gate (H.7)": [
@@ -400,6 +499,36 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964486843
+      },
+      {
+        "executionId": "02ad05bc-6d8c-42ba-9105-2c66d4a378f4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795563231871
+      },
+      {
+        "executionId": "02ad05bc-6d8c-42ba-9105-2c66d4a378f4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795563738553
+      },
+      {
+        "executionId": "118692a9-2676-4825-8eea-ac59428dca60",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795564237946
+      },
+      {
+        "executionId": "041f5948-07e3-476b-afc7-6b8d5c55b251",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795566807927
+      },
+      {
+        "executionId": "f9cfb7dc-d999-45a6-b9a3-ed2c4d9b1666",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795569520270
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795570552439
       }
     ],
     "3.1 Smooth facing (M.1)": [
@@ -2329,6 +2458,42 @@
         "executionId": "c6df07ed-0d44-43c1-9d67-dbaa3f08bfb1",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795500493415
+      }
+    ],
+    "2.10 Painterly-neon castle (H.8)": [
+      {
+        "executionId": "5eb9374f-cdce-4d1e-82f0-abb4e91e73d9",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795561153663
+      },
+      {
+        "executionId": "02ad05bc-6d8c-42ba-9105-2c66d4a378f4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795561290839
+      },
+      {
+        "executionId": "02ad05bc-6d8c-42ba-9105-2c66d4a378f4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795561891834
+      }
+    ],
+    "2. Group H: Castle and leap arcs (starts after gate G)": [
+      {
+        "executionId": "02ad05bc-6d8c-42ba-9105-2c66d4a378f4",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795563738806
+      }
+    ],
+    "2.11 Castle on screen: B3 placement, camera framing, scaled castle, rise-first return (H.9)": [
+      {
+        "executionId": "041f5948-07e3-476b-afc7-6b8d5c55b251",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795566808309
+      },
+      {
+        "executionId": "041f5948-07e3-476b-afc7-6b8d5c55b251",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795568405683
       }
     ]
   }

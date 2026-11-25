@@ -14,7 +14,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ANNOUNCER_LINES } from "../../../game/audio/announcer";
-import { badgeRect, hudRects, rectsOverlap, type Rect } from "../../../game/render/layout";
+import {
+  badgeRect, castleCardRect, CASTLE_CARD_BOX, hudRects, introPromptRect, rectsOverlap, type Rect } from "../../../game/render/layout";
+import { FACE_EDGES, faceCardRect } from "../../../game/ui/face-pop/face-pop-placement";
+import { MONSTER_TAGLINES } from "../../../game/render3d/castle/intro-prompt";
 import { palette } from "../../../game/render/palette";
 import { GASLAMP_PALETTE } from "../../../game/render3d/city/palette";
 import { DRAC_SET } from "../../../game/render3d/characters/drac";
@@ -117,6 +120,74 @@ function scenes(w: number, h: number): Record<string, Named[]> {
     "panel (settings, menu, result)": [...e.rows, e.banner, e.panel, e.attribution],
   };
 }
+
+describe("introduction prompt layout (task 2.7)", () => {
+  for (const [w, h] of [[1536, 864], [1920, 1080]] as const) {
+    it(`${w}x${h}: the prompt box is clear of the HUD rows, the banner, the respawn text and every face card edge`, () => {
+      const e = elements(w, h);
+      const box = introPromptRect({ width: w, height: h });
+      const others: Named[] = [
+        ...e.rows, e.banner, e.attribution, e.respawnText, e.respawnBand, e.countdown,
+        ...FACE_EDGES.map((edge) => ({ name: `faceCard ${edge}`, rect: faceCardRect(edge, { width: w, height: h }) })),
+      ];
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(w);
+      expect(box.y + box.height).toBeLessThanOrEqual(h);
+      for (const o of others) expect(rectsOverlap(box, o.rect), `prompt overlaps ${o.name}`).toBe(false);
+    });
+  }
+
+  it("the CSS prompt box is the introPromptRect rectangle", () => {
+    const css = rule(".intro-prompt");
+    const r = introPromptRect({ width: 1536, height: 864 });
+    expect(css["left"]).toBe("50%");
+    expect(px(css["top"])).toBe(r.y);
+    expect(px(css["height"])).toBe(r.height);
+    expect(pct(css["max-width"]) * 1536).toBe(r.width);
+  });
+
+  it("the longest tagline fits one line inside the box", () => {
+    const widest = Math.max(...Object.values(MONSTER_TAGLINES).map((l) => l.length)) * 16 * 0.75 + 36;
+    expect(widest).toBeLessThanOrEqual(0.4 * 1536);
+  });
+});
+
+describe("castle key-art card layout (Gate H finding 2)", () => {
+  // Landscape and portrait stage sizes, including the portrait frame-check size where the card covered the lives.
+  const SIZES = [[1280, 720], [1536, 864], [1920, 1080], [1080, 1785]] as const;
+  for (const [w, h] of SIZES) {
+    it(`${w}x${h}: the card is inside the stage and clear of every HUD element, the prompt, the banner and the face cards`, () => {
+      const canvas = { width: w, height: h };
+      const card = castleCardRect(canvas);
+      const e = elements(w, h);
+      expect(card.x).toBeGreaterThanOrEqual(0);
+      expect(card.y).toBeGreaterThanOrEqual(0);
+      expect(card.x + card.width).toBeLessThanOrEqual(w);
+      expect(card.y + card.height).toBeLessThanOrEqual(h);
+      // Face cards are only placed where they clear the HUD rows (placeCard), so only those edges can be in play.
+      const hudRows = e.rows.map((r) => r.rect);
+      const faceEdges = FACE_EDGES
+        .map((edge) => ({ name: `faceCard ${edge}`, rect: faceCardRect(edge, canvas) }))
+        .filter((f) => !hudRows.some((r) => rectsOverlap(f.rect, r)));
+      const others: Named[] = [
+        ...e.rows, e.banner, e.attribution, e.countdown, e.respawnText,
+        { name: "introPrompt", rect: introPromptRect(canvas) },
+        ...faceEdges,
+      ];
+      for (const o of others) expect(rectsOverlap(card, o.rect), `card overlaps ${o.name}`).toBe(false);
+    });
+  }
+
+  it("the card CSS is built from the same box numbers", () => {
+    const b = CASTLE_CARD_BOX;
+    expect(castleCardRect({ width: 1000, height: 800 })).toEqual({ x: b.left, y: b.top, width: 120, height: 120 });
+    expect(castleCardRect({ width: 400, height: 800 }).width).toBe(b.minSide);
+    expect(castleCardRect({ width: 3000, height: 800 }).width).toBe(b.maxSide);
+    // It sits below the score rows and left of the centred stage name.
+    const hud = hudRects({ width: 1536, height: 864 });
+    expect(b.top).toBeGreaterThanOrEqual(hud.highScore.y + hud.highScore.height);
+  });
+});
 
 describe("HUD layout (P3 item 1)", () => {
   for (const [w, h] of [[1536, 864], [1920, 1080]] as const) {

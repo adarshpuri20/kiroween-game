@@ -96,12 +96,13 @@ describe("live scene path", () => {
     const city3 = h.data.city!;
     const rises = city3.roofRises;
     expect(Math.max(...rises)).toBeGreaterThanOrEqual(8);
-    const roofTop = Math.max(maxY(meshNamed(h, "roofs")), maxY(meshNamed(h, "roofDetail")));
+    expect(h.scene.getObjectByName("roofDetail")).toBeUndefined(); // merged into "roofs" (Forest 2026-11-24 15:00)
+    const roofTop = maxY(meshNamed(h, "roofs"));
     const wantTop = Math.max(...city3.footprints.map((f, i) => f.height + (rises[i] ?? 0)));
     expect(roofTop).toBeGreaterThanOrEqual(wantTop - 0.01);
     const risers = city3.footprints.filter((f, i) => (rises[i] ?? 0) >= 8).length;
     expect(risers).toBeGreaterThan(5);
-    const tris = (meshNamed(h, "roofs").geometry.index!.count + meshNamed(h, "roofDetail").geometry.index!.count) / 3;
+    const tris = meshNamed(h, "roofs").geometry.index!.count / 3;
     expect(tris).toBeGreaterThan(city3.footprints.length * 8);
 
     // Merged mesh (characters-feel-world task 3.9): lamp pools first, then 5 discs, then 5 spotlight pools.
@@ -129,7 +130,8 @@ describe("live scene path", () => {
       expect(aPool.getY(i)).toBeGreaterThan(0);
     }
     // Spotlights: an aPool attribute with pool values > 0 once actors are placed.
-    const round = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
+    const fresh = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
+    const round = { ...fresh, monsters: fresh.monsters.map((m) => ({ ...m, released: true })) }; // on the street (task 2.5)
     updateScene(h, round, round, 0, false, 0);
     for (let k = 0; k < 5; k++) {
       expect(aPool.getX(base + 5 + k)).toBeGreaterThan(0);

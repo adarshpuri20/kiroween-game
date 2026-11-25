@@ -39,7 +39,7 @@ function states(): { prev: GameState; state: GameState } | null {
   const prev = {
     ...base,
     woody: { ...base.woody, pos: at(1) },
-    monsters: base.monsters.map((m, i) => (i === 0 ? { ...m, pos: at(2) } : m)),
+    monsters: base.monsters.map((m, i) => (i === 0 ? { ...m, released: true, pos: at(2) } : m)),
   };
   const state = {
     ...prev,
@@ -150,7 +150,7 @@ describe("updateScene with four monsters", () => {
     const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
     const c = maze.corridors[0]!;
     const at = (distance: number) => ({ kind: "corridor" as const, corridorId: c.id, distance });
-    const prev = { ...base, monsters: base.monsters.map((m, i) => ({ ...m, pos: at(2 + i) })) };
+    const prev = { ...base, monsters: base.monsters.map((m, i) => ({ ...m, released: true, pos: at(2 + i) })) };
     const state = { ...prev, tick: 30, monsters: prev.monsters.map((m, i) => ({ ...m, pos: at(5 + 2 * i) })) };
     return { prev: deepFreeze(prev), state: deepFreeze(state) };
   }

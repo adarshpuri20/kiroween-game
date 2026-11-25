@@ -34,7 +34,7 @@ function state(tick: number, dist: (s: number) => number, over: Partial<GameStat
   return {
     ...base, tick, screen: "playing", ...over,
     woody: { ...base.woody, pos: at(dist(0)), heading: hd },
-    monsters: base.monsters.map((m, i) => ({ ...m, denWait: 0, pos: at(dist(i + 1)) })),
+    monsters: base.monsters.map((m, i) => ({ ...m, denWait: 0, released: true, pos: at(dist(i + 1)) })),
   };
 }
 

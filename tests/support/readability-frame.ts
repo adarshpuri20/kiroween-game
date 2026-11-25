@@ -199,7 +199,7 @@ function stateFor(maze: Maze, cells: Record<ActorName, Cell>): GameState {
   return {
     ...base,
     woody: { ...base.woody, pos: cells.woody.position },
-    monsters: base.monsters.map((m, i) => ({ ...m, pos: cells[MONSTER_ORDER[i]!].position, denWait: 0 })),
+    monsters: base.monsters.map((m, i) => ({ ...m, pos: cells[MONSTER_ORDER[i]!].position, denWait: 0, released: true })),
   };
 }
 

@@ -83,7 +83,7 @@ describe("live-path turn smoothness (M5)", () => {
     let state = createRound(ctx, 0);
     let prevState = state;
     let lastEpoch = state.resetEpoch;
-    let last: { yaw: number; x: number; z: number }[] | null = null;
+    let last: { yaw: number; x: number; z: number; on: boolean }[] | null = null;
     let lastDir: (V | null)[] = rigs.map(() => null);
     const maxYaw = rigs.map(() => 0);
     const maxPath = rigs.map(() => 0);
@@ -109,12 +109,16 @@ describe("live-path turn smoothness (M5)", () => {
         }
       }
       updateScene(scene, prevState, state, ALPHA, false, state.tick);
-      const now = rigs.map((r) => ({ yaw: r.root.rotation.y, x: r.root.position.x, z: r.root.position.z }));
+      const now = rigs.map((r, i) => ({
+        yaw: r.root.rotation.y, x: r.root.position.x, z: r.root.position.z, on: i === 0 || state.monsters[i - 1]!.released,
+      }));
       const snap = state.resetEpoch !== lastEpoch;
       if (last && !snap) {
         compared++;
         now.forEach((n, i) => {
           const p = last![i]!;
+          // A monster still waiting in the castle (task 2.5) is hidden or in the air: its root does not walk the street.
+          if (!n.on || !p.on) { lastDir[i] = null; return; }
           const yawStep = angleGap(n.yaw, p.yaw) * (180 / Math.PI);
           const dx = n.x - p.x;
           const dz = n.z - p.z;

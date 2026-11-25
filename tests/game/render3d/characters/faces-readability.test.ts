@@ -132,7 +132,18 @@ describe.each(TIERS)("head quads and budget, tier %s (synthetic city)", (tier) =
   });
 });
 
-const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 192_386], medium: [64, 163_283], low: [36, 94_618] };
+const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 192_910], medium: [64, 163_807], low: [36, 95_142] };
+// Task 2.8 follow-up, Forest's 15:00 decision of 2026-11-24 (roofs + roofDetail merge, -1 main call per tier;
+// Requirement 14.6 target remains "at most 78", we keep looking for merges): High 80 -> 79, Medium 65 -> 64,
+// Low 37 -> 36, triangles unchanged (192,910 / 163,807 / 95,142). The shadow pass is unchanged (4 / 38,314 at High and
+// Medium) because the coarse roofs still cast through a shadow-only twin (layer SHADOW_ONLY).
+// Task 2.10 (painterly-neon castle: 14 circuit-line boxes, +144 triangles, castle 380 -> 524; still one call):
+// High 80 / 192,766 -> 80 / 192,910; Medium 65 / 163,663 -> 65 / 163,807; Low 37 / 94,998 -> 37 / 95,142.
+// Task 2.3 (castle mesh, one MAIN-layer call, 380 triangles; was High 79 / 192,386, Medium 64 / 163,283, Low 36 / 94,618):
+// +1 call and +380 triangles at every tier. The bloom proxy is not in the scene yet (it would make High 81; task 2.8).
+// Task 2.8 (castle and surroundings merge, orchestrator correction 2026-11-24): EXPECTED_TOTALS deliberately kept at
+// High 80 / 192,766, Medium 65 / 163,663, Low 37 / 94,998 (old = new). The castle is already one call; surroundings are
+// a null placeholder; the bloom proxy stays out of the scene (it would be call 81 on High).
 // Task 3.10 (generator 1.2.0, smaller Gaslamp maze: 38 junctions, 59 corridors, one ribbon per collapsed carriageway
 // pair; was High 194,104, Medium 164,563, Low 95,691): -1,718 / -1,280 / -1,073 triangles, calls unchanged.
 // Measured totals; the brief's 192,360 / 163,217 / 94,552 were 26 / 66 / 66 lower (the pads and glows of the 3 links).

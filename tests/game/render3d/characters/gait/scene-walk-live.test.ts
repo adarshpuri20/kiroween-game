@@ -27,7 +27,7 @@ function state(tick: number, dist: (slot: number) => number): GameState {
   return {
     ...base, tick, screen: "playing",
     woody: { ...base.woody, pos: at(dist(0)), heading },
-    monsters: base.monsters.map((m, i) => ({ ...m, denWait: 0, pos: at(dist(i + 1)) })),
+    monsters: base.monsters.map((m, i) => ({ ...m, denWait: 0, released: true, pos: at(dist(i + 1)) })),
   };
 }
 

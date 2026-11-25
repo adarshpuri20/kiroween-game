@@ -120,7 +120,7 @@ describe("idle and den breathing (Requirement 38.17)", () => {
 
   it("a monster in the den breathes with its den height and its phase does not move", () => {
     const h = buildScene(maze, syntheticCity(maze));
-    const den: GameState = { ...base, tick: 1, monsters: base.monsters.map((m, i) => (i === 2 ? { ...m, denWait: 500 } : m)) };
+    const den: GameState = { ...base, tick: 1, monsters: base.monsters.map((m, i) => (i === 2 ? { ...m, denWait: 500, released: true } : m)) }; // drawn on the street in den form
     updateScene(h, den, den, 0, false, 1);
     const ys: number[] = [];
     for (let t = 2; t <= 92; t++) {

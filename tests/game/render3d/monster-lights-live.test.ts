@@ -17,7 +17,7 @@ const maze = buildSyntheticMaze({ cols: 4, rows: 4, spacing: 60, seed: 3 });
 const handle = buildScene(maze, syntheticCity(maze));
 const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
 // Every monster out of the den, so no pool is dimmed by DEN_DIM.
-const state: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0 })) };
+const state: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0, released: true })) };
 const TICK = 0;
 updateScene(handle, state, state, 0, true, TICK); // Reduce_Motion: the disc pulse is exactly 1
 

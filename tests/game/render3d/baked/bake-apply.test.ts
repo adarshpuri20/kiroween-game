@@ -138,7 +138,7 @@ describe("bake at scene build (Gaslamp Stage)", () => {
     if (!data) return;
     const { scene } = build(data);
     expect(meshNames(scene).sort()).toEqual(
-      ["asphalt", "deck", "mist", "moon", "moonHalo", "roofDetail", "roofs", "roofsLow", "sidewalk", "skyDome", "streetDetail", "trees", "walls", "wallsLow"].sort(),
+      ["asphalt", "deck", "mist", "moon", "moonHalo", "roofShadow", "roofs", "roofsLow", "sidewalk", "skyDome", "streetDetail", "trees", "walls", "wallsLow"].sort(),
     );
     const { mesh } = build(data);
     const raw = buildSceneData(gaslampMaze!);

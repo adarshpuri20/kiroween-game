@@ -1,5 +1,6 @@
 // BufferGeometry builders for the city, deck and mist data in SceneData. No GL context is needed.
 import { BufferAttribute, BufferGeometry } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { WallBuffers } from "./city/facade";
 import type { MistBuffers } from "./city/mist";
 import type { RoofBuffers } from "./city/roof";
@@ -30,6 +31,14 @@ export function roofGeometry(d: RoofBuffers): BufferGeometry {
   g.setAttribute("aEdge", new BufferAttribute(d.edge, 1));
   g.setIndex(new BufferAttribute(d.indices, 1));
   return g;
+}
+
+/** Coarse roofs followed by the roof detail, as one geometry (one main-pass draw). Inputs are left untouched. */
+export function mergeRoofGeometry(coarse: BufferGeometry, detail: BufferGeometry): BufferGeometry {
+  const merged = mergeGeometries([coarse, detail], false);
+  detail.dispose();
+  if (!merged) throw new Error("roof geometries could not be merged");
+  return merged;
 }
 
 /** Deck geometry (world metres, y up). Normals come from the deck builder, not from the index order. */

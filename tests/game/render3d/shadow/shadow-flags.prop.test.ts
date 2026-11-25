@@ -19,8 +19,8 @@ const TABLE: Record<string, readonly [boolean, boolean]> = {
   streetDetail: [false, true],
   deck: [false, true],
   actorSilhouettes: [true, false], // tasks 2.4 and 6.3: custom depth material in the shadow pass, through-wall draw in MAIN
-  roofs: [true, true], // task 5.3: coarse roofs
-  roofDetail: [false, true], // task 5.3: finials, merlons, trim
+  roofs: [false, true], // coarse roofs + detail, one MAIN draw (Forest 2026-11-24 15:00); receives, casts via roofShadow
+  roofShadow: [true, false], // shadow-only twin of the coarse roofs (layer SHADOW_ONLY): the same caster as before
 };
 
 // Exception to the "property tests run >= 100 times" rule: this is a build-time flag check, not an input-space

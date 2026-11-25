@@ -43,3 +43,9 @@ Prompts, seeds 1701 to 1705 and the generation log are in `docs/assets/face-prom
 ## How the game uses them
 
 The browser loads the source PNGs that exist (all five actors now), draws them at 116 px into a 128 px cell of one 512 x 512 canvas (`game/render3d/characters/faces/`), and uploads that canvas as one texture. A missing or failed image uses the vector fallback face for that cell with no console output. No face image is fetched from any other server.
+
+## Castle card key art (task 2.10, Requirement 33.3)
+
+`assets-src/theme/castle_1902.png` is original art supplied by Claude (seed 1902, 515 px, 185,994 bytes). `castle_1901_alt.png` is an unused alternate (it came out with two moons). The prompts, seeds and notes are in `docs/assets/theme-prompts_2026.11.19.0208.md`; model id, licence and date follow that file and the "to confirm (Forest/Claude)" rule above. The style is described by its qualities (hand-painted illustration, neon rim light, deep night blues and violets); no studio or film is named.
+
+The game shows it as a small HTML `<img>` beside the GL canvas (`game/render3d/castle/castle-card.ts`), faded in with the castle. It adds no draw call. The loader globs the file, so a missing file means no request and no card; a load error removes the card quietly. Either way the code-built castle is shown alone.

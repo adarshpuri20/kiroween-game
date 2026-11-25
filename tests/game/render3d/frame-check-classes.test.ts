@@ -68,7 +68,7 @@ describe("ID wall shader", () => {
 describe("building mesh classes", () => {
   it("roof meshes are roof only; walls are never named in the flat map", () => {
     expect(BY_NAME.roofs).toBe("roof");
-    expect(BY_NAME.roofDetail).toBe("roof");
+    expect(BY_NAME.roofDetail).toBeUndefined(); // merged into "roofs" (Forest 2026-11-24 15:00)
     // Every building mesh name: walls (own ID shader: wall and window), roofs and roofDetail (roof only).
     // wallsLow and roofsLow are never on the MAIN layer, so the ID frame does not draw them.
     expect(BY_NAME.walls).toBeUndefined();

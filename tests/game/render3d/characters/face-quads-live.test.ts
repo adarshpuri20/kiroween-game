@@ -16,7 +16,7 @@ import { syntheticCity } from "../../../support/synthetic-city";
 const maze = buildSyntheticMaze({ cols: 4, rows: 4, spacing: 60, seed: 3 });
 const handle = buildScene(maze, syntheticCity(maze));
 const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
-const out: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0 })) };
+const out: GameState = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0, released: true })) };
 const scared: GameState = { ...out, timers: { ...out.timers, frightened: 400 } };
 
 afterAll(() => disposeScene(handle));

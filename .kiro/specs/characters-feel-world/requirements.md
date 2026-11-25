@@ -146,16 +146,20 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 #### Acceptance Criteria
 
 1. THE system SHALL implement the Castle as a Castle_Prefab: one asset, the same for every neighbourhood, that requires no maze-specific geometry and no network request.
-2. WHEN the scene is built for any maze, THE system SHALL position the Castle in the sky beside the maze (off the slab, elevated above the roofline) at a location derived deterministically from the map bounds and the Den_Entry junction of that maze.
-3. THE Castle position SHALL keep the Castle visible from the gameplay camera without obscuring the playable maze.
+2. WHEN the scene is built for any maze, THE system SHALL position the Castle in the sky on the flank of the maze (off the slab, elevated above the roofline) by this rule (orchestrator decision 2026-11-24 under Forest's standing approval, gate H, placement B3, replaces the earlier rule "80 m outward from the Den_Entry projection"): on the west side if the x of `maze.den` is left of the slab centre, otherwise on the east side; x = slab minX − 20 m (west) or slab maxX + 20 m (east), measured outward from the slab edge before scaling per criterion 13; z = slab minZ + 0.25 × slab depth (a quarter of the way down from the north edge); y = 94 m (the existing castle base height rule). The result SHALL be computed at build time by the pure function `castlePlacement` from the maze and slab bounds only, and SHALL be identical for the same maze and seed.
+3. THE Castle position SHALL keep the Castle visible from the gameplay camera without obscuring the playable maze; WHEN the Castle is idle or active, THE Castle bounding box (all eight corners projected through the gameplay camera) SHALL lie fully inside the viewport at 1080×1785, 1920×1080, 1280×720 and 1536×864, and at any other portrait or landscape viewport, on the Gaslamp preset and on the synthetic mazes.
 4. WHEN no monster is being released or returning, THE Renderer SHALL display the Castle in its `idle` Castle_State: faded, dim, blending into the night background, fading with the background fog.
 5. WHEN a monster is being released or returning, THE Renderer SHALL transition the Castle to its `active` Castle_State: brightened, with a glow and light emission, for the duration of the release or return animation, then return to `idle`.
 6. THE Castle geometry SHALL keep the total draw-call count and triangle count within the Frame_Budget (80 draw calls, 250,000 triangles) at every Rendering_Tier.
 7. THE Castle SHALL NOT harm FC1–FC5: it is off-slab, in the background, and fades with fog; it SHALL NOT add bloom pixels that push FC4 above 2% when in its `idle` state.
-8. THE Castle placement SHALL be tested on the Gaslamp preset and at least two other mazes (generated or test fixtures), confirming the Castle is off-slab and visible from the gameplay camera in each case.
+8. THE Castle placement SHALL be tested on the Gaslamp preset and at least two other mazes (generated or test fixtures: the synthetic 4×5 and 6×3 mazes `syn4x5` and `syn6x3` of `castle-placement.test.ts`), confirming in each case that the Castle is off-slab and that its projected bounding-box corners lie fully on screen at 1080×1785, 1920×1080, 1280×720 and 1536×864.
 9. WHEN the scene is built, THE system SHALL include at least one live-path `buildScene` test asserting that the Castle mesh is present in the scene graph and positioned off the slab.
 10. THE maze generator SHALL NOT be modified; the Castle position is computed entirely at scene-build time from `maze.den` and the slab bounds.
 11. THE scene build with the Castle SHALL complete within the existing 1,500 ms ceiling; no extra network fetch is permitted.
+12. (orchestrator decision 2026-11-24 under Forest's standing approval, gate H, camera framing) THE gameplay camera fit SHALL include the eight corners of the Castle bounding box among its fit points, in addition to the slab points, so that criterion 3 holds; the camera tilt SHALL stay at 35° from vertical. This extends the frame-points rules of visual-city-shape (8.1, 8.2) and visual-gothic-tracking (3.7, 3.8); those specs are not edited.
+13. (orchestrator decision 2026-11-24 under Forest's standing approval, gate H, castle scale) THE Castle (geometry, bloom geometry, leap height and the outward placement offset of criterion 2) SHALL scale with the slab size by a factor s that is clamped to at most 1, and THE factor SHALL be exactly 1 on the Gaslamp preset, so that Gaslamp keeps the current Castle size.
+14. (orchestrator decision 2026-11-24 under Forest's standing approval, gate H, Gaslamp only) THE gameplay camera distance with the slab and Castle fit points, compared with the camera distance fitting the slab alone, SHALL give a "map size kept" ratio (slab-only distance ÷ slab-plus-Castle distance) of at least 0.94 at 1080×1785, 1920×1080, 1280×720 and 1536×864 for the Gaslamp preset, and a test SHALL assert this ratio and that the Gaslamp Castle scale is exactly 1; for the synthetic test mazes `syn4x5` and `syn6x3` the ratio SHALL be reported (logged by the test), not asserted. Note: with the castle base fixed at y = 94, small mazes cannot reach 0.94 at any castle scale (best 80.8% and 64.9% at scale 0.2).
+15. (orchestrator decision 2026-11-24 under Forest's standing approval, gate H, tower overhang) THE Castle keep SHALL stay off the slab; THE Castle towers MAY overhang the slab edge in plan, provided the Castle hides no street, junction or treat at 1080×1785, 1920×1080, 1280×720 and 1536×864 on the Gaslamp preset, and a test SHALL assert that no street sample, junction or treat is hidden by the Castle at those four viewports on Gaslamp.
 
 ### Requirement 19: Monster release leap (H2)
 
@@ -165,12 +169,13 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 
 1. AT round start, THE Sim SHALL release each of the four monsters one at a time in MONSTER_ORDER (Wolfy, Drac, Mummie, Franky), with a staggered gap between releases (gap duration proposed by Kiro in the design).
 2. THE release schedule SHALL be driven by the existing Release_Clock mechanism in `release.ts`; no new sim field is required for the scheduling.
-3. WHEN a monster is released, THE Renderer SHALL play a Leap_Arc animation: the monster appears at the Castle, travels along a parabolic arc, and lands at the Den_Entry junction with a visible landing beat (a brief impact pose or ground ring).
-4. THE sim SHALL treat the monster as being at `maze.den` (den form, not released) for the entire duration of the Leap_Arc; the arc is render-only.
+3. (orchestrator decision 2026-11-24) WHEN a monster's scheduled release is `LEAP_DURATION_TICKS` (60) ticks away, THE Renderer SHALL start the Leap_Arc, so that the arc plays during the last `LEAP_DURATION_TICKS` before the release: the monster appears at the Castle, travels along a parabolic arc, and lands at the Den_Entry junction at the moment the monster's `released` flag becomes true, with a visible landing beat (a brief impact pose or ground ring).
+4. (orchestrator decision 2026-11-24) THE sim SHALL keep the monster at `maze.den` (den form, not released) for the whole Leap_Arc; this holds because the arc ends at the release tick. The arc is render-only and the sim is unchanged.
 5. THE Leap_Arc SHALL NOT clip badly through tall buildings; if the arc path intersects building geometry, the Castle position or arc height SHALL be adjusted so the arc passes above or beside the tallest buildings along the route.
 6. WHILE a monster has not yet been released, THE Renderer SHALL show the monster inside or at the Castle (den form), not on the street grid.
 7. WHILE Reduce_Motion is enabled, THE Renderer SHALL skip the arc animation and show the monster appearing at the Den_Entry directly.
 8. THE existing release-schedule tests SHALL remain valid; the Leap_Arc is render-only and does not affect any sim timing.
+9. (orchestrator decision 2026-11-24) THE Renderer SHALL predict each monster's release tick deterministically from the remaining Grace, the Release_Clock, the Release_Interval (`releaseAt(config, i)`) and the remaining Den_Wait; IF fewer than `LEAP_DURATION_TICKS` ticks remain before that release tick (for example after a pause or a reset during the countdown), THEN THE Renderer SHALL shorten the Leap_Arc to the remaining ticks or show the monster at the Den_Entry directly, and THE Renderer SHALL NOT draw a Leap_Arc that ends after the release tick or draw a monster in the air while its `released` flag is true.
 
 ### Requirement 20: Monster introduction prompts (H3)
 
@@ -190,10 +195,10 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 
 #### Acceptance Criteria
 
-1. WHEN a monster in Frightened_Form is caught by Woody, THE Renderer SHALL play a return animation: the monster drifts or flies upward from the catch position along a curved path back to the Castle.
+1. WHEN a monster in Frightened_Form is caught by Woody, THE Renderer SHALL play a return animation: the monster drifts or flies upward from the catch position along a curved, rise-first path back to the Castle (orchestrator decision 2026-11-24 under Forest's standing approval, gate H): x and z follow start + (end − start) · t^p with p ≈ 2.3 (the implementation picks and records the exact value), y follows the existing peak-through parabola with peak P = castle y + `LEAP_HOP_M`, `LEAP_HOP_M` = 40 m (P = 134 m on Gaslamp). The return arc SHALL clear every roof by at least 5 m on Gaslamp for every junction start, and its apex SHALL stay on screen at 1080×1785, 1920×1080, 1280×720 and 1536×864. The return flight lasts 90 ticks; the leap (Castle to Den_Entry) stays linear in x and z, lasts 60 ticks, and SHALL clear roofs by at least 5 m wherever it crosses the slab.
 2. THE sim SHALL treat the returning monster as it does today (den form, Den_Wait countdown running at `maze.den`); the return flight is render-only.
 3. WHEN the return animation is playing, THE Castle SHALL transition to its `active` Castle_State (brightened, glowing) and return to `idle` once the monster is inside.
-4. AFTER the Den_Wait expires, THE Renderer SHALL play a new Leap_Arc from the Castle to the Den_Entry, as defined in Requirement 19 criterion 3.
+4. (orchestrator decision 2026-11-24) THE Renderer SHALL play a new Leap_Arc from the Castle to the Den_Entry that ends at the moment the Den_Wait expires, as defined in Requirement 19 criteria 3 and 9; the return flight plus the Leap_Arc SHALL fit inside the Den_Wait, and IF they do not fit, THEN THE Renderer SHALL shorten the return flight.
 5. THE monster SHALL NOT be catchable by Woody at any point during the return flight or the subsequent Leap_Arc; this is already guaranteed because the sim keeps the monster in den form throughout.
 6. WHILE Reduce_Motion is enabled, THE Renderer SHALL skip both the return flight and the Leap_Arc animations; the monster SHALL appear at the Den_Entry directly when the Den_Wait expires.
 7. THE Maze type, Maze_Generator, maze-core serialiser, and all maze-core tests SHALL remain valid and unchanged; the Castle is a render-only feature that reads `maze.den` as a plain junction ID and adds no new field to the Maze type.
@@ -499,6 +504,7 @@ Art direction for every group (Forest, 2026-11-17): clarity over complexity; sty
 4. THE 3D geometry of the Castle and the surroundings SHALL keep the Frame_Budget and take its palette from the Painterly_Neon_Theme.
 5. THE theme prompts, documents and code comments SHALL describe the theme by its qualities and SHALL NOT name any studio or film; every design SHALL be original.
 6. THE Renderer SHALL keep FC1 to FC5 and the clarity rule of Requirement 26 satisfied with the theme applied, so that readability wins over decoration.
+7. (orchestrator decision 2026-11-24 under Forest's standing approval, castle card) THE Renderer SHALL show the Castle card (the 2D key-art image of the Castle) only while the Castle is visible, that is, not on the start screen and not during the countdown.
 
 ### Requirement 34: Face close-up pop and gate F2 follow-ups (F3)
 

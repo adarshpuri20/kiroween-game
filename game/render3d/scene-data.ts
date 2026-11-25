@@ -4,6 +4,8 @@ import type { Maze } from "../../maze/types";
 import { buildMazeIndex, positionToXY } from "../../planner/maze-index";
 import { mazeExtent } from "../render/extent";
 import type { Extent } from "../render/layout";
+import { castleCorners, castlePlacement, type CastlePlacement } from "./castle/castle-placement";
+import { slabBoxOf } from "./scene-slab-box";
 import { DETAIL } from "./city/detail-config";
 import type { CityInput } from "./city/loader";
 import { buildMist } from "./city/mist";
@@ -40,8 +42,12 @@ export type SceneData = {
   powerUps: Vec3[];
   /** Local_Plane extent including the street half-width and the sidewalk. */
   extent: Extent;
-  /** Input to `fitCameraToPoints`. */
+  /** Input to `fitCameraToPoints`: the slab points plus the eight castle bounding-box corners (task 2.11). */
   framePoints: Vec3[];
+  /** The slab-only fit points (no castle); the reference for "map size kept". */
+  slabFramePoints: Vec3[];
+  /** Castle placement and scale, from the maze and the slab box. */
+  castle: CastlePlacement;
 };
 
 export function buildSceneData(maze: Maze, city: CityInput | null = null): SceneData {
@@ -52,7 +58,7 @@ export function buildSceneData(maze: Maze, city: CityInput | null = null): Scene
   const outline = built.outline.map((p): [number, number] => [p[0], p[1]]);
   const data = built.city;
   const portalJunctions = (maze.portals ?? []).flatMap((p) => [p.from, p.to]);
-  return {
+  const out: SceneData = {
     streets: buildStreets(maze.corridors, maze.treats, maze.powerUps.map((p): [number, number] => {
       const xy = positionToXY(index, { kind: "junction", junctionId: p.junctionId });
       return [xy.x, xy.y];
@@ -83,5 +89,10 @@ export function buildSceneData(maze: Maze, city: CityInput | null = null): Scene
     }),
     extent: { minX: e.minX - reach, minY: e.minY - reach, maxX: e.maxX + reach, maxY: e.maxY + reach },
     framePoints: built.framePoints,
+    slabFramePoints: built.framePoints,
+    castle: { position: { x: 0, y: 0, z: 0 }, denEntryScene: { x: 0, y: 0, z: 0 }, leapHeight: 0, scale: 1 },
   };
+  out.castle = castlePlacement(maze, slabBoxOf(out), maze.seed);
+  out.framePoints = [...built.framePoints, ...castleCorners(out.castle.position, out.castle.scale)];
+  return out;
 }

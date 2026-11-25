@@ -110,7 +110,8 @@ describe("ACTOR_SIZE_FACTOR", () => {
 
   it.skipIf(!gaslampAvailable)(gaslampName("live path: buildScene actors carry the scaled size (px = 32 x factor)"), () => {
     const maze = gaslampMaze!;
-    const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
+    const round = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
+    const base = { ...round, monsters: round.monsters.map((m) => ({ ...m, released: true })) }; // on the street (task 2.5)
     const scene = buildScene(maze);
     const size = { width: 1536, height: 864 };
     const pose = fitCamera(scene.data.extent, size, RENDER3D_MARGIN, TILT_DEG);

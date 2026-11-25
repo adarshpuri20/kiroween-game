@@ -360,7 +360,7 @@ describe("head quad anchor follows the twist (live path)", () => {
   const maze = buildSyntheticMaze({ cols: 4, rows: 4, spacing: 60, seed: 3 });
   const handle = buildScene(maze, syntheticCity(maze));
   const base = createRound({ maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG }, 0);
-  const state = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0 })) };
+  const state = { ...base, monsters: base.monsters.map((m) => ({ ...m, denWait: 0, released: true })) };
 
   it("at twist 0 the anchor is unchanged; with a twist it moves to the twisted head position of every actor", () => {
     updateScene(handle, state, state, 0, true, 0);

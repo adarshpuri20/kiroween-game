@@ -34,7 +34,7 @@ export type FrameCheckReport = FrameReport & {
 };
 
 /** Elements hidden while measuring (the GL canvas stays). */
-const HUD_IDS = ["game", "bubble-layer", "panel", "agents-badge", "attribution"];
+const HUD_IDS = ["game", "bubble-layer", "panel", "agents-badge", "attribution", "intro-prompt"];
 
 /** Steps every see-through fade to its target at the placed camera, so reports are reproducible. */
 function settleFades(handle: SceneHandle, camera: Vec3): void {
@@ -79,7 +79,7 @@ function run(options: RunOptions = {}): FrameCheckReport {
   const savedRise = wall.uniforms.uRise!.value as number;
   const savedRoof = handle.roofs?.scale.y ?? 1;
   const savedRoofLow = handle.roofsLow?.scale.y ?? 1;
-  const savedRoofDetail = handle.roofDetail?.scale.y ?? 1;
+  const savedRoofShadow = handle.roofShadow?.scale.y ?? 1;
   const emitTarget = (() => {
     const s = gl.getDrawingBufferSize(new Vector2());
     return new WebGLRenderTarget(s.x, s.y, {
@@ -95,7 +95,7 @@ function run(options: RunOptions = {}): FrameCheckReport {
     wall.uniforms.uRise!.value = 1;
     if (handle.roofs) handle.roofs.scale.y = 1;
     if (handle.roofsLow) handle.roofsLow.scale.y = 1;
-    if (handle.roofDetail) handle.roofDetail.scale.y = 1;
+    if (handle.roofShadow) handle.roofShadow.scale.y = 1;
 
     const w = emitTarget.width;
     const h = emitTarget.height;
@@ -148,7 +148,7 @@ function run(options: RunOptions = {}): FrameCheckReport {
     wall.uniforms.uRise!.value = savedRise;
     if (handle.roofs) handle.roofs.scale.y = savedRoof;
     if (handle.roofsLow) handle.roofsLow.scale.y = savedRoofLow;
-    if (handle.roofDetail) handle.roofDetail.scale.y = savedRoofDetail;
+    if (handle.roofShadow) handle.roofShadow.scale.y = savedRoofShadow;
   }
 }
 
