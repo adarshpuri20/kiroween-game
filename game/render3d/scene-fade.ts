@@ -37,7 +37,8 @@ export function createFadeRuntime(
 ): FadeRuntime | null {
   if (!city || city.footprintRings.length === 0) return null;
   try {
-    const table = createFadeTable(city.footprintRings.length);
+    // One spare texel (never written, so 0 = no fade) for the surroundings, whose fade index is the building count.
+    const table = createFadeTable(city.footprintRings.length + 1);
     const wall = materials.wall;
     (wall.uniforms.uFadeTable as { value: DataTexture | null }).value = table.texture;
     materials.roofFade.value = table.texture;

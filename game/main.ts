@@ -21,6 +21,7 @@ import { createReduceMotion } from "./settings/reduce-motion";
 import { createSoundSettings } from "./settings/sound-settings";
 import { buildingsUrlFor, STAGE_REGISTRY } from "./stages";
 import { createStartPreview } from "./start-preview";
+import { loadStartKeyArt } from "./ui/start-keyart";
 
 function boot(): void {
   const canvas = document.getElementById("game");
@@ -63,6 +64,9 @@ function boot(): void {
   bindTaglineSpeech(window, createAnnouncer({
     settings: announcerSettings, engine: audioEngine, env: { ...browserSpeechEnv(), target: null },
   }));
+
+  // Start-screen key art (5.8): a CSS background on the panel once the image has loaded; no art, no change.
+  loadStartKeyArt(document.getElementById("panel"), () => new Image());
 
   const search = window.location.search;
   const stage = canvas.parentElement;

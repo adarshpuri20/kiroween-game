@@ -1,7 +1,6 @@
 // Static world: ground, streets, merged buildings, sky, stars, moon, lights and fog.
 // Built once from SceneData. No GL context is needed.
 import {
-  BufferAttribute,
   BufferGeometry,
   Color,
   type DirectionalLight,
@@ -17,10 +16,15 @@ import {
 import { bakeEnvironment, createBakeField } from "./baked/bake-apply";
 import { bakeDetail } from "./baked/bake-detail";
 import { createTreeMesh } from "./city/tree-mesh";
+import { buildSurroundings } from "./city/surroundings";
+import { slabBoxOf } from "./scene-slab-box";
 import { setWindowTable, type Materials } from "./materials";
 import { deckGeometry, mergeRoofGeometry, mistGeometry, restoreDeckColours, roofGeometry, wallGeometry } from "./scene-geometry";
 import { SHADOW_ONLY } from "./actor-silhouettes";
 import { createLights } from "./lighting";
+import { buildMoonSphere } from "./world/moon-sphere";
+import { buildStarField } from "./world/star-field";
+import { loadMoonArt } from "./world/moon-art";
 import { FOG_COLOUR, NIGHT_BACKGROUND_COLOUR } from "./materials";
 import { ribbonToGeometry } from "./mesh-parts";
 import { AO, MAIN, OCCLUDER } from "./pipeline/layers";
@@ -68,7 +72,7 @@ export type World = {
 };
 
 /** Adds the static meshes and lights to `scene` and sets background and fog. */
-export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
+export function buildWorld(scene: Scene, data: SceneData, m: Materials, seed = 0): World {
   scene.background = new Color(NIGHT_BACKGROUND_COLOUR);
   scene.fog = new Fog(FOG_COLOUR, 100, 1000);
   const e = data.extent;
@@ -118,7 +122,9 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
     roofs = named(new Mesh(roofGeo, m.roof), "roofs");
     // Forest 2026-11-24 15:00: coarse roofs and roof detail are one MAIN draw. The coarse roofs keep their shadow
     // through a shadow-only twin (same geometry, SHADOW_ONLY layer), so the shadow pass is unchanged.
-    roofs.geometry = mergeRoofGeometry(roofGeo, roofGeometry(city.roofDetail));
+    // Surroundings (task 5.1) join the same mesh; their fade index is one the fade table never writes.
+    const around = buildSurroundings(slabBoxOf(data), seed, "high", city.footprintRings.length);
+    roofs.geometry = mergeRoofGeometry(roofGeo, roofGeometry(city.roofDetail), around);
     roofShadow = named(new Mesh(roofGeo, m.roof), "roofShadow");
     const wallsLow = named(new Mesh(wallGeometry(city.wallsLow, city.windows), m.wall), "wallsLow");
     roofsLow = named(new Mesh(roofGeometry(city.roofsLow), m.roof), "roofsLow");
@@ -148,17 +154,12 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials): World {
   sky.name = "sky";
   sky.position.set(cx, 0, cz);
   sky.add(named(new Mesh(skyGeometry(), m.sky), "skyDome"));
-  const starGeo = new BufferGeometry();
-  starGeo.setAttribute("position", new BufferAttribute(Float32Array.from(data.stars), 3));
-  const stars = named(new Points(starGeo, m.stars), "stars");
-  stars.frustumCulled = false;
-  sky.add(stars);
-  const moonAt = { x: -190, y: 190, z: -285 };
-  const moon = named(new Mesh(new SphereGeometry(16, 12, 8), m.moon), "moon");
-  moon.position.set(moonAt.x, moonAt.y, moonAt.z);
-  const halo = named(new Mesh(new SphereGeometry(30, 12, 8), m.moonHalo), "moonHalo");
-  halo.position.copy(moon.position);
-  sky.add(moon, halo);
+  sky.add(buildStarField(seed, m.stars)); // task 5.5: one instanced draw in the old Points slot
+  // Task 5.3: lit sphere + halo in the old moon's two draw slots. The bloom proxy is built but not added: it would be
+  // one more call in the bloom pass (High 80), the same trade as the castle proxy in task 2.8.
+  const moonParts = buildMoonSphere(seed, m);
+  sky.add(moonParts.sphere, moonParts.halo);
+  loadMoonArt(moonParts.sphere, m.moon); // task 5.9: painterly-neon surface once the image loads; else the code-built map
   scene.add(sky);
 
   const lights = createLights();

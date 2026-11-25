@@ -1,25 +1,39 @@
 // Gaslamp_Palette: base colours (albedo, sRGB hex) of the city, tuned in visual-city-shape task 13.1
 // against Environment_Value_Band_B under the key light of lighting.ts (see city/environment-band.ts and
-// tests/game/render3d/city/band-b.test.ts). Warm brick, cream stucco and dark wood trim for buildings;
-// neutral stone, soil and moss elsewhere. Every colour has HSL saturation at most 0.40, and the rendered
-// hue of ground, walls and roofs stays outside 240 to 300 degrees (no lavender or violet cast).
+// tests/game/render3d/city/band-b.test.ts).
+// Painterly-neon theme (characters-feel-world task 5.8, Requirement 33): the same values re-hued, not re-lit. Each
+// colour keeps the relative luminance of its Gaslamp value (within 1.5%), so FC1, FC2, FC4, FC5 and F4 keep their
+// numbers; only the hue moves. Streets, kerbs, slab and plaza go to deep night blue-slate; walls go to coral brick,
+// periwinkle stucco and warm rose trim (soft hand-painted warmth against cool streets); trees lean teal. Kerb and stucco
+// were lowered 7 to 10% (sidewalk 3%, for the lamp-pool cap of 0.06 in bake-lighting.test.ts) from the equal-luminance value because the warm key light renders
+// blue albedo brighter (Band B limits). Rose and violet hues failed the Band B hue rule after lighting, so trim is warm.
+// Every colour has HSL saturation at most 0.40, and the albedo hue stays outside 240 to 300 degrees (Band B bans
+// that range, so the violet of the theme lives in the lights, fog, sky and the accents below, not in the albedo).
 // The numbers are albedo: they look lighter than the rendered result, which is tone mapped at night.
 
-export const BRICK = "#b4725c";
-export const STUCCO = "#917f5f";
-export const WOOD_TRIM = "#a07a52";
-export const ASPHALT = "#4e5256";
-export const KERB_STONE = "#706e66";
-export const SIDEWALK_STONE = "#625f58";
-export const SLAB_TOP = "#58564e";
-export const SLAB_STONE = "#5c5a54";
-export const SLAB_SOIL = "#6a5440";
-export const GREEN = "#4a5a40";
-export const PLAZA = "#605e58";
-export const TREE_CROWN = "#5f7d4f";
-export const TREE_TRUNK = "#5a4636";
-export const MARKING = "#9a9680";
-export const LAMP_POST = "#5e5648";
+export const BRICK = "#b77065";
+export const STUCCO = "#6f7ca3";
+export const WOOD_TRIM = "#a77569";
+export const ASPHALT = "#4a5162";
+export const KERB_STONE = "#60697a";
+export const SIDEWALK_STONE = "#555d6a";
+export const SLAB_TOP = "#505666";
+export const SLAB_STONE = "#555a68";
+export const SLAB_SOIL = "#6a5440"; // unchanged: a less saturated soil renders violet under the blue fill (Band B hue rule)
+export const GREEN = "#3e5b5d";
+export const PLAZA = "#595e6c";
+export const TREE_CROWN = "#507d72";
+export const TREE_TRUNK = "#524843";
+export const MARKING = "#89979f";
+export const LAMP_POST = "#525664";
+/**
+ * Painterly-neon accents (task 5.8). Not part of GASLAMP_PALETTE: they are light colours (rim, glow, circuit line),
+ * not albedo, so the Band B hue and saturation rules do not apply. The cyan equals PORTAL_GLOW_COLOUR.
+ */
+export const NEON_CYAN = "#52d9ff";
+export const NEON_MAGENTA = "#ff3df2";
+/** Lamp glow stays warm gaslight amber (the quarter is named for its lamps). */
+export const LAMP_GLOW_AMBER = "#ffb347";
 /**
  * Portal pad paint (characters-feel-world task 8.15): violet-white, the painterly-neon accent. It is not part of
  * GASLAMP_PALETTE: the ground hue rule (no violet cast) covers the city, and the pad is a deliberate marker.

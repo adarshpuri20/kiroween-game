@@ -34,9 +34,11 @@ export function roofGeometry(d: RoofBuffers): BufferGeometry {
 }
 
 /** Coarse roofs followed by the roof detail, as one geometry (one main-pass draw). Inputs are left untouched. */
-export function mergeRoofGeometry(coarse: BufferGeometry, detail: BufferGeometry): BufferGeometry {
-  const merged = mergeGeometries([coarse, detail], false);
+export function mergeRoofGeometry(coarse: BufferGeometry, detail: BufferGeometry, extra: BufferGeometry | null = null): BufferGeometry {
+  // `extra` (the surroundings, characters-feel-world 5.1) goes last, so the coarse and detail index ranges stay put.
+  const merged = mergeGeometries(extra ? [coarse, detail, extra] : [coarse, detail], false);
   detail.dispose();
+  extra?.dispose();
   if (!merged) throw new Error("roof geometries could not be merged");
   return merged;
 }

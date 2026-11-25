@@ -132,7 +132,15 @@ describe.each(TIERS)("head quads and budget, tier %s (synthetic city)", (tier) =
   });
 });
 
-const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 192_910], medium: [64, 163_807], low: [36, 95_142] };
+const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 198_598], medium: [64, 167_215], low: [36, 96_254] };
+// Task 5.5 (refined stars: one InstancedMesh of 400 PlaneGeometry quads = 800 triangles replaces the Points draw, which
+// counted 1 call and 0 triangles): +800 triangles at every tier, calls unchanged at 79 / 64 / 36
+// (was High 79 / 197,798, Medium 64 / 166,415, Low 36 / 95,454).
+// Task 5.3 (refined moon: SphereGeometry(16,16,16) = 480 triangles replaces SphereGeometry(16,12,8) = 168, same two
+// MAIN calls with the halo): +312 triangles at every tier, calls unchanged at 79 / 64 / 36. The bloom proxy is built
+// but not added to the scene (it would be bloom-pass call 80 on High and 65 on Medium).
+// Task 5.1 (surroundings merged into the `roofs` mesh, no new call): triangles only. High 192,910 -> 197,486 (+4,576),
+// Medium 163,807 -> 166,103 (+2,296), Low unchanged (surroundings are null at Low). Calls stay 79 / 64 / 36.
 // Task 2.8 follow-up, Forest's 15:00 decision of 2026-11-24 (roofs + roofDetail merge, -1 main call per tier;
 // Requirement 14.6 target remains "at most 78", we keep looking for merges): High 80 -> 79, Medium 65 -> 64,
 // Low 37 -> 36, triangles unchanged (192,910 / 163,807 / 95,142). The shadow pass is unchanged (4 / 38,314 at High and

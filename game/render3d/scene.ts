@@ -63,6 +63,7 @@ import { createTension, updateTension, type TensionState } from "./proximity-wir
 import { createFaceQuads, disposeFaceQuads, updateFaceQuads, type FaceQuads } from "./characters/faces/face-quads";
 import { addCastle, disposeCastle, updateCastle, type CastleHandle } from "./castle/castle-scene";
 import { actorFactor, MONSTER_KINDS, updateMonsters } from "./scene-monsters";
+import { setStarTime, STAR_TWINKLE_RATE } from "./world/star-field";
 
 export type SceneHandle = {
   scene: Scene;
@@ -141,9 +142,10 @@ export function buildScene(maze: Maze, city: CityInput | null = null): SceneHand
   let fadeWarning: string | null = null;
   const materials = createMaterials(maze.seed);
   const scene = new Scene();
-  const world = buildWorld(scene, data, materials);
+  const world = buildWorld(scene, data, materials, maze.seed);
   const props = createProps(data, materials, world.group);
   const shared = { gradientMap: createGradientMap(), viewportCss: new Vector2(1280, 720) };
+  materials.stars.uniforms.uViewportCss!.value = shared.viewportCss; // star quads size in CSS px
   const woody = createWoody(shared);
   const monsters = createMonsterRigs(shared);
   const discs = createGroundDiscs(1 + monsters.length, data.lamps.length, data.portalEnds.length);
@@ -234,6 +236,7 @@ export function updateScene(
   if (h.roofShadow) h.roofShadow.scale.y = rise;
   if (h.roofsLow) h.roofsLow.scale.y = rise;
   if (h.trees) setTreeSway(h.trees, tick, reduceMotion);
+  setStarTime(h.materials.stars, reduceMotion ? 0 : tSec * STAR_TWINKLE_RATE); // 5.5: held at 0 under Reduce_Motion
 
   const w = interpolatedXY(h.index, prev, state, "woody", alpha);
   h.facing.woody = nextFacing(h.facing.woody, state.woody.heading);

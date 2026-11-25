@@ -10,6 +10,8 @@ import { toScene } from "../../../../game/render3d/world";
 import { gaslampAvailable, gaslampMaze, gaslampName } from "../../../support/gaslamp";
 import { gaslampCity } from "../../../support/gaslamp-city";
 import { roofTopIndex } from "../../../support/roof-tops";
+import { surroundingsTopIndex } from "../../../support/surroundings-tops";
+import { buildSurroundings } from "../../../../game/render3d/city/surroundings";
 
 const VIEWPORTS = [
   { width: 1080, height: 1785 }, { width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 1536, height: 864 },
@@ -46,7 +48,9 @@ describe("Gaslamp flights", () => {
     if (!gaslampAvailable || !gaslampMaze) return;
     const h = buildScene(gaslampMaze, gaslampCity(gaslampMaze));
     if (!h.data.city) throw new Error("Gaslamp scene has no city");
-    const top = roofTopIndex(h.data.city);
+    const cityTop = roofTopIndex(h.data.city);
+    const aroundTop = surroundingsTopIndex(buildSurroundings(h.slabBox, h.seed, "high")); // task 5.1: roofs of the surroundings too
+    const top = (x: number, z: number): number => Math.max(cityTop(x, z), aroundTop(x, z));
     const { position, leapHeight } = h.castle.placement;
     expect(leapHeight).toBe(134);
     const poses = VIEWPORTS.map((v) => {
@@ -87,7 +91,9 @@ describe("Gaslamp flights", () => {
     if (!gaslampAvailable || !gaslampMaze) return;
     const h = buildScene(gaslampMaze, gaslampCity(gaslampMaze));
     if (!h.data.city) throw new Error("Gaslamp scene has no city");
-    const top = roofTopIndex(h.data.city);
+    const cityTop = roofTopIndex(h.data.city);
+    const aroundTop = surroundingsTopIndex(buildSurroundings(h.slabBox, h.seed, "high")); // task 5.1
+    const top = (x: number, z: number): number => Math.max(cityTop(x, z), aroundTop(x, z));
     const { position, denEntryScene, leapHeight } = h.castle.placement;
     const n = Math.ceil(Math.hypot(denEntryScene.x - position.x, denEntryScene.z - position.z) / 0.25);
     let worst = Infinity;

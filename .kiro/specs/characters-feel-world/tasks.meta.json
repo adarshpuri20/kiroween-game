@@ -729,6 +729,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487645
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795570988115
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795572230903
       }
     ],
     "5.2 Write property test for surroundings triangle budget (W.1)": [
@@ -741,6 +751,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487760
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795572590887
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795573104857
       }
     ],
     "5.3 Refined moon (W.2)": [
@@ -753,6 +773,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964487873
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795573455385
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795573987975
       }
     ],
     "5.4 Write property test for moon sphere (W.2)": [
@@ -765,6 +795,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964488039
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795574337393
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795574846037
       }
     ],
     "5.5 Refined star field (W.3)": [
@@ -777,6 +817,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964488177
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795575210346
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795576198623
       }
     ],
     "5.6 Write property test for star field determinism (W.3)": [
@@ -789,6 +839,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964488288
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795576602310
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795577344858
       }
     ],
     "5.7 Final budget gate and merge checkpoint (W.4 — absorbs Spec C tasks 13 and 14)": [
@@ -1791,6 +1851,16 @@
         "executionId": "08355adf-7767-4952-9e28-2472a6c39bb9",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1794964488394
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795580877680
+      },
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795587268169
       }
     ],
     "3.23 Shape-language pass (Forest 19:20)": [
@@ -2494,6 +2564,37 @@
         "executionId": "041f5948-07e3-476b-afc7-6b8d5c55b251",
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795568405683
+      }
+    ],
+    "5.8 Painterly-neon map palette and start screen (W.5)": [
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795577709441
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795579452680
+      }
+    ],
+    "5.9 Painterly-neon moon and sky (W.6)": [
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795579817854
+      },
+      {
+        "executionId": "c1a6d548-9fc9-4282-8cc2-b3d031f02d6c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795580512897
+      }
+    ],
+    "5. Group W: World (starts after gate H)": [
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795587268563
       }
     ]
   }

@@ -8,8 +8,8 @@ import {
   DoubleSide,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  MeshStandardMaterial,
   NearestFilter,
-  PointsMaterial,
   RedFormat,
   UnsignedByteType,
   ShaderMaterial,
@@ -25,6 +25,8 @@ import { lambertRadiance, NORMAL_SOUTH, WALL_GAIN } from "./pipeline/shading-mod
 import { CITY_WALL_FRAGMENT_SHADER, CITY_WALL_VERTEX_SHADER, WINDOW_LIT_RGB } from "./window-texture";
 import type { WindowTable } from "./city/windows";
 import { patchRoofFade, type FadeUniform } from "./fade-material";
+import { createMoonMaterials } from "./world/moon-sphere";
+import { createStarMaterial } from "./world/star-field";
 
 /** Treat bloom emissive intensity relative to the full bone colour. */
 export const TREAT_BLOOM_INTENSITY = 0.03;
@@ -71,8 +73,8 @@ export type Materials = {
   treatProxy: MeshBasicMaterial;
   bat: MeshBasicMaterial;
   sky: MeshBasicMaterial;
-  stars: PointsMaterial;
-  moon: MeshBasicMaterial;
+  stars: ShaderMaterial;
+  moon: MeshStandardMaterial;
   moonHalo: MeshBasicMaterial;
 };
 
@@ -121,11 +123,8 @@ export function createMaterials(seed = 0): Materials {
     treatProxy: new MeshBasicMaterial({ color: new Color(palette.bone).multiplyScalar(TREAT_BLOOM_INTENSITY), fog: false }),
     bat: new MeshBasicMaterial({ color: "#0a0414", side: DoubleSide, fog: false }),
     sky: new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }),
-    stars: new PointsMaterial({ color: "#f5eefc", size: 2, sizeAttenuation: false, fog: false }),
-    moon: new MeshBasicMaterial({ color: "#f3efd8", fog: false }),
-    moonHalo: new MeshBasicMaterial({
-      color: "#9fb4ff", transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false, fog: false,
-    }),
+    stars: createStarMaterial(), // task 5.5: instanced billboard stars (viewport shared by buildScene)
+    ...createMoonMaterials(seed), // task 5.3: lit, textured moon sphere and its halo
   };
 }
 

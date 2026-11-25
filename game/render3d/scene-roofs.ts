@@ -3,6 +3,7 @@ import { DETAIL } from "./city/detail-config";
 import { buildRoofSet } from "./city/roof";
 import type { Ring } from "./city/ring";
 import { roofInputs } from "./city/scene-city";
+import { buildSurroundings } from "./city/surroundings";
 import type { QualityTier } from "./quality/tier-selector";
 import type { SceneHandle } from "./scene";
 import { refreshFadeRises } from "./scene-fade";
@@ -24,7 +25,8 @@ export function rebuildRoofsForTier(h: SceneHandle, tier: QualityTier): void {
   h.roofs.geometry.dispose();
   h.roofShadow.geometry.dispose();
   const coarse = roofGeometry(set.coarse);
-  h.roofs.geometry = mergeRoofGeometry(coarse, roofGeometry(set.detail));
+  const around = buildSurroundings(h.slabBox, h.seed, tier, city.footprintRings.length); // null at Low
+  h.roofs.geometry = mergeRoofGeometry(coarse, roofGeometry(set.detail), around);
   h.roofShadow.geometry = coarse; // shadow-only twin keeps the coarse roofs as the only shadow caster
   h.roofTier = tier;
 }
