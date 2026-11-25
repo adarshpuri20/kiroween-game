@@ -64,6 +64,9 @@ import { createFaceQuads, disposeFaceQuads, updateFaceQuads, type FaceQuads } fr
 import { addCastle, disposeCastle, updateCastle, type CastleHandle } from "./castle/castle-scene";
 import { actorFactor, MONSTER_KINDS, updateMonsters } from "./scene-monsters";
 import { setStarTime, STAR_TWINKLE_RATE } from "./world/star-field";
+import { placeMoonForView } from "./world/moon-billboard";
+import { placeStarsForView } from "./world/star-view";
+import { castleCorners } from "./castle/castle-placement";
 
 export type SceneHandle = {
   scene: Scene;
@@ -213,6 +216,10 @@ export function applyView(h: SceneHandle, pose: CameraPose, canvas: CanvasSize):
   h.pickupScales.treat = pickupScale(pose, canvas, ext, TREAT_WIDTH_M, TREAT_TARGET_PX);
   h.pickupScales.powerUp = pickupScale(pose, canvas, ext, POWERUP_WIDTH_M, POWERUP_TARGET_PX);
   markPickupsDirty(h.props);
+  const { position, scale } = h.castle.placement; // task 17.3: the painted moon keeps clear of the map, castle and HUD
+  const corners = castleCorners(position, scale);
+  placeMoonForView(h.scene, pose, canvas, h.data.slabFramePoints, corners);
+  placeStarsForView(h.scene, pose, canvas, h.data.slabFramePoints, corners); // task 17.5: stars in the free sky
 }
 
 /** Retunes the fog for a camera `distance` metres from the maze centre. */

@@ -1,77 +1,32 @@
-// Castle mesh (characters-feel-world task 2.3, Requirement 18). Pure geometry: no scene, no GL, no Math.random.
-// One merged BufferGeometry (keep, two flanking lathe towers with conical caps, battlement strip) plus a small bloom
-// proxy sphere for the castle peak. Origin: the centre of the keep; the keep spans y -25..25. Painterly-neon palette
-// (task 2.10): per-vertex night blue/violet gradients, faint circuit lines, magenta/cyan rim (see castle-palette.ts).
+// Castle mesh (characters-feel-world tasks 2.3 and 17.2, Requirement 18). Pure geometry: no scene, no GL, no
+// Math.random. One merged BufferGeometry built to match the key art (assets-src/theme/castle_1902.png): a rocky crag, a
+// tall central keep with a needle spire, a long hall and five thin spired towers with magenta lit windows, plus a small
+// bloom proxy sphere for the castle peak. Origin: inside the keep (y 0 is 8 m above the keep base); the box is
+// CASTLE_BOX. Parts live in castle-parts.ts and castle-detail.ts; colours in castle-palette.ts.
 import {
-  AddEquation, BoxGeometry, BufferAttribute, BufferGeometry, Color, CustomBlending, LatheGeometry, MeshStandardMaterial,
-  OneMinusSrcAlphaFactor, SphereGeometry, SrcAlphaFactor, Vector2,
+  AddEquation, BufferAttribute, BufferGeometry, Color, CustomBlending, MeshStandardMaterial, OneMinusSrcAlphaFactor,
+  SphereGeometry, SrcAlphaFactor,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { mulberry32 } from "../prng";
-import {
-  CAP_HIGH, CAP_LOW, circuitLines, paintGradient, RIM_CYAN, RIM_MAGENTA, RIM_STRENGTH, STONE_HIGH, STONE_LOW,
-} from "./castle-palette";
+import { circuitParts, merlonParts, windowParts } from "./castle-detail";
+import { cragParts, hallParts, keepParts, towerParts } from "./castle-parts";
+import { leanGeometry, leanPoint } from "./castle-lean";
+import { BODY_LIFT, CASTLE_FOG_SHARE, WINDOW_GLOW } from "./castle-look";
+import { CASTLE_GLOW_COLOUR, RIM_CYAN, RIM_MAGENTA, RIM_MAGENTA_SHARE, RIM_STRENGTH } from "./castle-palette";
 
-/** Keep size in metres (x, y, z). */
-export const KEEP_SIZE = { x: 30, y: 50, z: 30 } as const;
-/** Tower radius and shaft height in metres; each tower carries a conical cap. */
-export const TOWER = { radius: 12, height: 40, capHeight: 20, sides: 8, offsetX: 24 } as const;
 /** Castle dark base colour (task text). */
 export const CASTLE_BASE_COLOUR = "#1a0d26";
 /** Hard cap on the merged castle geometry. */
 export const CASTLE_MAX_TRIANGLES = 4000;
-/** Where the bloom proxy sits, relative to the castle origin. */
-export const BLOOM_PROXY_Y = 32;
-
+/** Where the bloom proxy sits before the lean, relative to the castle origin (just under the keep spire's needle). */
+export const BLOOM_PROXY_Y = 39; // 6 m under the needle tip (y 45); was 54 under y 60 before 17.2c
 export type CastleGeometry = { geometry: BufferGeometry; bloomGeometry: BufferGeometry };
 export type MergeFn = (list: BufferGeometry[]) => BufferGeometry | null;
-
-const KEEP_TOP = KEEP_SIZE.y / 2;
-const TOWER_BASE = -KEEP_SIZE.y / 2;
 
 /** Triangles in a geometry (indexed or not). */
 export function castleTriangles(g: BufferGeometry): number {
   const index = g.getIndex();
   return Math.floor((index ? index.count : g.getAttribute("position").count) / 3);
-}
-
-function paintedBox(g: BufferGeometry): BufferGeometry {
-  return paintGradient(g, CAP_LOW, CAP_HIGH);
-}
-
-function keepBox(): BufferGeometry {
-  return paintGradient(new BoxGeometry(KEEP_SIZE.x, KEEP_SIZE.y, KEEP_SIZE.z), STONE_LOW, STONE_HIGH);
-}
-
-function tower(sign: number): BufferGeometry {
-  const r = TOWER.radius;
-  const top = TOWER_BASE + TOWER.height;
-  // Shaft, a small corbel flare under the cap, then the cone to its apex.
-  const profile = [
-    new Vector2(r, TOWER_BASE), new Vector2(r, top), new Vector2(r + 2, top), new Vector2(r + 2, top + 2),
-    new Vector2(0, top + TOWER.capHeight),
-  ];
-  const g = new LatheGeometry(profile, TOWER.sides);
-  g.translate(sign * TOWER.offsetX, 0, 0);
-  return paintGradient(g, STONE_LOW, STONE_HIGH);
-}
-
-/** Flat merlon boxes along the four edges of the keep top; heights vary a little with the seed. */
-function battlements(seed: number): BufferGeometry[] {
-  const rand = mulberry32(seed ^ 0xca57);
-  const out: BufferGeometry[] = [];
-  const perSide = 5;
-  const half = KEEP_SIZE.x / 2 - 1.5;
-  for (let i = 0; i < perSide; i++) {
-    const along = -half + (2 * half * i) / (perSide - 1);
-    for (const [x, z] of [[along, -half], [along, half], [-half, along], [half, along]] as const) {
-      const h = 3 + rand();
-      const g = new BoxGeometry(3, h, 3);
-      g.translate(x, KEEP_TOP + h / 2, z);
-      out.push(paintedBox(g));
-    }
-  }
-  return out;
 }
 
 /** The 1-triangle stand-in used when the merge fails. */
@@ -88,7 +43,10 @@ function fallbackGeometry(): BufferGeometry {
  * null or throws. `merge` is injectable so the fallback can be tested.
  */
 export function buildCastle(seed: number, merge: MergeFn = (l) => mergeGeometries(l, false)): CastleGeometry {
-  const parts = [keepBox(), tower(-1), tower(1), ...battlements(seed), ...circuitLines(KEEP_SIZE, TOWER)];
+  const parts = [
+    ...cragParts(seed), ...keepParts(), ...hallParts(), ...towerParts(),
+    ...merlonParts(seed), ...windowParts(), ...circuitParts(),
+  ];
   let geometry: BufferGeometry | null = null;
   try {
     geometry = merge(parts);
@@ -100,17 +58,19 @@ export function buildCastle(seed: number, merge: MergeFn = (l) => mergeGeometrie
     geometry?.dispose();
     geometry = fallbackGeometry();
   }
+  leanGeometry(geometry); // task 17.2 (B): baked lean toward the camera (castle-lean.ts)
   const bloomGeometry = new SphereGeometry(2, 6, 6);
-  bloomGeometry.translate(0, BLOOM_PROXY_Y, 0);
+  const tip = leanPoint(0, BLOOM_PROXY_Y, 0);
+  bloomGeometry.translate(tip.x, tip.y, tip.z);
   return { geometry, bloomGeometry };
 }
 
-/** Glow colour; `emissiveIntensity` (0 at idle) scales it, so the idle castle adds nothing. */
-export const CASTLE_GLOW_COLOUR = "#6a3a96";
+export { CASTLE_GLOW_COLOUR, WINDOW_GLOW };
 
 /**
  * Dark lit material. `fog: true` so the castle fades into the night. `castleUniforms` writes `opacity` and
- * `emissiveIntensity` each frame (task 2.4).
+ * `emissiveIntensity` each frame (task 2.4). The shader adds a mostly cyan fresnel rim and lights the windows: a vertex
+ * colour that is bright magenta (red above 0.8, green below 0.2, blue above 0.4) is added to the emissive light.
  *
  * Transparency follows the task 15.9 lesson: `transparent` stays false (three draws every transparent mesh after the
  * whole opaque list whatever the renderOrder) and the alpha blend is a custom blend, which three keeps on a
@@ -125,15 +85,29 @@ export function createCastleMaterial(): MeshStandardMaterial {
     blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendEquation: AddEquation,
   });
   m.onBeforeCompile = (shader) => {
-    // Faint magenta/cyan rim light: a fresnel term added to the emissive radiance, independent of `emissiveIntensity`.
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
       {
         float rimF = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.5);
-        vec3 rimC = mix(vec3(${vec3(RIM_CYAN)}), vec3(${vec3(RIM_MAGENTA)}), step(0.0, normal.x));
+        vec3 rimC = mix(vec3(${vec3(RIM_CYAN)}), vec3(${vec3(RIM_MAGENTA)}), step(0.0, normal.x) * ${RIM_MAGENTA_SHARE.toFixed(2)});
         totalEmissiveRadiance += rimC * rimF * ${RIM_STRENGTH.toFixed(2)};
+        float lit = step(0.8, vColor.r) * step(vColor.g, 0.2) * step(0.4, vColor.b);
+        totalEmissiveRadiance += vColor.rgb * lit * ${WINDOW_GLOW.toFixed(2)};
+        totalEmissiveRadiance += vColor.rgb * ${BODY_LIFT.toFixed(2)};
       }`,
+    );
+    // The castle is far away: take only a small share of the violet scene fog so the body stays navy (castle-look.ts).
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <fog_fragment>",
+      `#ifdef USE_FOG
+        #ifdef FOG_EXP2
+          float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+        #else
+          float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
+        #endif
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor * ${CASTLE_FOG_SHARE.toFixed(2)});
+      #endif`,
     );
   };
   return m;

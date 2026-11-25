@@ -2596,6 +2596,120 @@
         "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
         "timestamp": 1795587268563
       }
+    ],
+    "17.1 Before screenshots of the running game (V.0)": [
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795587757662
+      },
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795588333719
+      }
+    ],
+    "17.2 Rebuild the 3D castle to match the key art (V.1)": [
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795588715210
+      },
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795589694063
+      },
+      {
+        "executionId": "951ccda6-225d-4ef1-a544-ac43d4bcc8e1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795595058146
+      },
+      {
+        "executionId": "951ccda6-225d-4ef1-a544-ac43d4bcc8e1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795596461593
+      },
+      {
+        "executionId": "951ccda6-225d-4ef1-a544-ac43d4bcc8e1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795596882440
+      },
+      {
+        "executionId": "05518c5a-7f59-47b7-8d8e-9d380288f22b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795598903743
+      }
+    ],
+    "17.3 Camera-facing painted moon (V.2)": [
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795590105522
+      },
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795591801643
+      },
+      {
+        "executionId": "951ccda6-225d-4ef1-a544-ac43d4bcc8e1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795592370659
+      },
+      {
+        "executionId": "951ccda6-225d-4ef1-a544-ac43d4bcc8e1",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795594600664
+      }
+    ],
+    "17.4 Painted gradient sky with a galaxy band (V.3)": [
+      {
+        "executionId": "16d940b7-2d7a-4c51-9346-372bf2c7228c",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795592186964
+      },
+      {
+        "executionId": "05518c5a-7f59-47b7-8d8e-9d380288f22b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795599298080
+      },
+      {
+        "executionId": "05518c5a-7f59-47b7-8d8e-9d380288f22b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795600800413
+      }
+    ],
+    "17.5 Varied stars along the galaxy band (V.4)": [
+      {
+        "executionId": "05518c5a-7f59-47b7-8d8e-9d380288f22b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795601201335
+      },
+      {
+        "executionId": "05518c5a-7f59-47b7-8d8e-9d380288f22b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795602399515
+      }
+    ],
+    "17.6 After screenshots, budgets and stop for Forest's browser check (V.5)": [
+      {
+        "executionId": "05518c5a-7f59-47b7-8d8e-9d380288f22b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795602686367
+      },
+      {
+        "executionId": "3b73dcfe-9f60-4f5f-80d9-8d0cd79d2f5b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795603730065
+      }
+    ],
+    "17. Group V: Visual fix pass — castle, moon, sky, stars (Forest, 2026-11-24; starts after gate W)": [
+      {
+        "executionId": "3b73dcfe-9f60-4f5f-80d9-8d0cd79d2f5b",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795603730396
+      }
     ]
   }
 }

@@ -117,8 +117,8 @@ describe("castle bounding box", () => {
     const b = g.boundingBox!;
     expect(b.max.x).toBeLessThanOrEqual(CASTLE_BOX.halfX);
     expect(b.min.x).toBeGreaterThanOrEqual(-CASTLE_BOX.halfX);
-    expect(b.max.z).toBeLessThanOrEqual(CASTLE_BOX.halfZ);
-    expect(b.min.z).toBeGreaterThanOrEqual(-CASTLE_BOX.halfZ);
+    expect(b.max.z).toBeLessThanOrEqual(CASTLE_BOX.maxZ);
+    expect(b.min.z).toBeGreaterThanOrEqual(CASTLE_BOX.minZ);
     expect(b.max.y).toBeLessThanOrEqual(CASTLE_BOX.maxY);
     expect(b.min.y).toBeGreaterThanOrEqual(CASTLE_BOX.minY);
   });
@@ -194,8 +194,8 @@ describe("castle on screen (B3, camera fit with the castle corners)", () => {
         const maze = gaslampMaze!;
         const { position, scale } = c.h.castle.placement;
         const box = {
-          min: { x: position.x - CASTLE_BOX.halfX * scale, y: position.y + CASTLE_BOX.minY * scale, z: position.z - CASTLE_BOX.halfZ * scale },
-          max: { x: position.x + CASTLE_BOX.halfX * scale, y: position.y + CASTLE_BOX.maxY * scale, z: position.z + CASTLE_BOX.halfZ * scale },
+          min: { x: position.x - CASTLE_BOX.halfX * scale, y: position.y + CASTLE_BOX.minY * scale, z: position.z + CASTLE_BOX.minZ * scale },
+          max: { x: position.x + CASTLE_BOX.halfX * scale, y: position.y + CASTLE_BOX.maxY * scale, z: position.z + CASTLE_BOX.maxZ * scale },
         };
         const street = streetSamples(maze, 3);
         const junctions = maze.junctions.map((j) => toScene(j.x, j.y));

@@ -11,8 +11,9 @@ import { syntheticCity } from "../../../support/synthetic-city";
 const tris = (g: BufferGeometry): number => (g.getIndex() ? g.getIndex()!.count : g.getAttribute("position").count) / 3;
 
 describe("buildMoonSphere", () => {
-  it("is a ~480-triangle lit sphere with a 64x64 map, a halo and a BLOOM-only proxy", () => {
-    const { sphere, halo, bloomProxy } = buildMoonSphere(3);
+  it("is a ~480-triangle lit sphere with a 64x64 map, a hidden 2-triangle billboard (no halo) and a BLOOM-only proxy", () => {
+    // Task 17.3: the halo sphere is removed (it pinned the old blue ring); the billboard carries its own glow.
+    const { sphere, billboard, bloomProxy } = buildMoonSphere(3);
     expect(tris(sphere.geometry)).toBe(480);
     const mat = sphere.material as MeshStandardMaterial;
     expect(mat.isMeshStandardMaterial).toBe(true);
@@ -21,7 +22,9 @@ describe("buildMoonSphere", () => {
     const img = mat.map!.image as { width: number; height: number };
     expect(img.width).toBe(64);
     expect(img.height).toBe(64);
-    expect(halo.name).toBe("moonHalo");
+    expect(billboard.name).toBe("moonBillboard");
+    expect(billboard.visible).toBe(false);
+    expect(tris(billboard.geometry)).toBe(2);
     expect(bloomProxy.layers.mask).toBe(BLOOM);
     expect(sphere.position.toArray()).toEqual([MOON_POSITION.x, MOON_POSITION.y, MOON_POSITION.z]);
   });
@@ -45,5 +48,6 @@ describe("moon in the live scene", () => {
     expect(tris(moon.geometry)).toBeLessThanOrEqual(600);
     expect(moon.layers.mask).toBe(MAIN);
     expect(handle.scene.getObjectByName("moonBloomProxy")).toBeUndefined();
+    expect(handle.scene.getObjectByName("moonHalo")).toBeUndefined();
   });
 });

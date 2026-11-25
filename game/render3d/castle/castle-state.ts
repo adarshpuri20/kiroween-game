@@ -5,8 +5,8 @@ import type { Screen } from "../../sim/state";
 
 export type CastleAnimState = "hidden" | "idle" | "active";
 
-/** Opacity of the faded castle at idle (Requirement 18.4). */
-export const IDLE_OPACITY = 0.25;
+/** Opacity of the faded castle at idle (Requirement 18.4). 0.4 (Forest, 2026-11-24); was 0.25. */
+export const IDLE_OPACITY = 0.4;
 /** Ticks the glow takes to rise from 0 to 1 after a leap starts (and to fall back after the hold). */
 export const GLOW_RAMP_TICKS = 20;
 /** Ticks the castle stays active after the last leap ended before it returns to idle. */
@@ -56,7 +56,7 @@ const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 /**
  * Material values for a status at `tick`.
  * - hidden: invisible.
- * - idle: opacity 0.25, glow 0. Coming from active it eases down over `GLOW_RAMP_TICKS` instead of jumping.
+ * - idle: opacity 0.4 (IDLE_OPACITY), glow 0. Coming from active it eases down over `GLOW_RAMP_TICKS` instead of jumping.
  * - active: opacity 1, glow rising to 1 over `GLOW_RAMP_TICKS`.
  */
 export function castleUniforms(status: CastleStatus, tick: number): CastleUniforms {

@@ -1,16 +1,13 @@
 // Static world: ground, streets, merged buildings, sky, stars, moon, lights and fog.
 // Built once from SceneData. No GL context is needed.
 import {
-  BufferGeometry,
   Color,
   type DirectionalLight,
-  Float32BufferAttribute,
   Fog,
   Group,
   InstancedMesh,
   Mesh,
   Points,
-  SphereGeometry,
   type Scene,
 } from "three";
 import { bakeEnvironment, createBakeField } from "./baked/bake-apply";
@@ -24,6 +21,7 @@ import { SHADOW_ONLY } from "./actor-silhouettes";
 import { createLights } from "./lighting";
 import { buildMoonSphere } from "./world/moon-sphere";
 import { buildStarField } from "./world/star-field";
+import { buildSkyBackdrop } from "./world/sky-backdrop";
 import { loadMoonArt } from "./world/moon-art";
 import { FOG_COLOUR, NIGHT_BACKGROUND_COLOUR } from "./materials";
 import { ribbonToGeometry } from "./mesh-parts";
@@ -37,23 +35,6 @@ export const FOG_AT_FAR_CORNER = 0.55;
 function named<T extends Mesh | Points>(o: T, name: string): T {
   o.name = name;
   return o;
-}
-
-function skyGeometry(): BufferGeometry {
-  // Upper hemisphere only: no underside below the horizon.
-  const g = new SphereGeometry(SKY_RADIUS, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2);
-  const pos = g.getAttribute("position");
-  const top = new Color("#0b0420");
-  const horizon = new Color(FOG_COLOUR);
-  const colours = new Float32Array(pos.count * 3);
-  const c = new Color();
-  for (let i = 0; i < pos.count; i++) {
-    const t = Math.min(1, Math.max(0, pos.getY(i) / SKY_RADIUS));
-    c.copy(horizon).lerp(top, t);
-    colours.set([c.r, c.g, c.b], i * 3);
-  }
-  g.setAttribute("color", new Float32BufferAttribute(colours, 3));
-  return g;
 }
 
 export type World = {
@@ -153,13 +134,14 @@ export function buildWorld(scene: Scene, data: SceneData, m: Materials, seed = 0
   const sky = new Group();
   sky.name = "sky";
   sky.position.set(cx, 0, cz);
-  sky.add(named(new Mesh(skyGeometry(), m.sky), "skyDome"));
+  sky.add(buildSkyBackdrop(m.sky)); // task 17.4: screen-space painted backdrop, drawn first (replaces the dome)
   sky.add(buildStarField(seed, m.stars)); // task 5.5: one instanced draw in the old Points slot
-  // Task 5.3: lit sphere + halo in the old moon's two draw slots. The bloom proxy is built but not added: it would be
+  // Task 5.3: lit sphere (the fallback moon). Task 17.3: the halo is gone; the painted billboard (hidden until its
+  // image loads, then it replaces the sphere) is one call. The bloom proxy is built but not added: it would be
   // one more call in the bloom pass (High 80), the same trade as the castle proxy in task 2.8.
   const moonParts = buildMoonSphere(seed, m);
-  sky.add(moonParts.sphere, moonParts.halo);
-  loadMoonArt(moonParts.sphere, m.moon); // task 5.9: painterly-neon surface once the image loads; else the code-built map
+  sky.add(moonParts.sphere, moonParts.billboard);
+  loadMoonArt(moonParts.sphere, moonParts.billboard); // painted moon once the image loads; else the code-built sphere
   scene.add(sky);
 
   const lights = createLights();

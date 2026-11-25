@@ -132,7 +132,21 @@ describe.each(TIERS)("head quads and budget, tier %s (synthetic city)", (tier) =
   });
 });
 
-const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [79, 198_598], medium: [64, 167_215], low: [36, 96_254] };
+// Task 17.2 (B, 2026-11-24): the tall leaned castle has 1,204 triangles (was 1,420), so every tier drops by 216 on purpose;
+// calls unchanged. Before: High 78 / 199,326, Medium 63 / 167,943, Low 35 / 96,982.
+// Task 17.4 (painted sky backdrop): the 240-triangle sky dome becomes a 1-triangle full-screen backdrop in the same
+// call slot, so every tier drops by 239 triangles on purpose; calls unchanged.
+// Before: High 78 / 199,110, Medium 63 / 167,727, Low 35 / 96,766.
+// Task 17.5 (screen-space stars): the star instances go from 400 to 600 quads (2 triangles each) in the same single call,
+// so every tier rises by 400 triangles on purpose; calls unchanged.
+// Before: High 78 / 198,871, Medium 63 / 167,488, Low 35 / 96,527.
+const EXPECTED_TOTALS: Record<QualityTier, [number, number]> = { high: [78, 199_271], medium: [63, 167_888], low: [35, 96_927] };
+// Task 17.3 (painted moon): the blue halo sphere (SphereGeometry(30,12,8) = 168 triangles, one MAIN call) is removed on
+// purpose. The painted billboard is hidden until its image loads and then replaces the sphere, so it adds no call at any
+// time: -1 call and -168 triangles at every tier (was High 79 / 199,494, Medium 64 / 168,111, Low 36 / 97,150).
+// Task 17.2 (castle rebuilt to the key art: crag, keep with needle spire, hall, five spired towers, lit windows; still
+// one merged mesh and one call, cap 4,000): +896 triangles at every tier on purpose, calls unchanged at 79 / 64 / 36
+// (was High 79 / 198,598, Medium 64 / 167,215, Low 36 / 96,254).
 // Task 5.5 (refined stars: one InstancedMesh of 400 PlaneGeometry quads = 800 triangles replaces the Points draw, which
 // counted 1 call and 0 triangles): +800 triangles at every tier, calls unchanged at 79 / 64 / 36
 // (was High 79 / 197,798, Medium 64 / 166,415, Low 36 / 95,454).

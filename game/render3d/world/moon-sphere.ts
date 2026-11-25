@@ -1,12 +1,13 @@
-// Refined moon (characters-feel-world task 5.3, Requirement 12): a lit 3D sphere with a procedural crater map,
-// a soft halo sibling and a small bloom proxy. Deterministic: the texture comes from hash32 only.
+// Refined moon (characters-feel-world task 5.3, Requirement 12): a lit 3D sphere with a procedural crater map
+// (the fallback moon since task 17.3), the painted billboard sibling and a small bloom proxy. Deterministic: the texture comes from hash32 only.
 // Size and position are the pre-5.3 moon's (radius 16 at MOON_POSITION), so the on-screen footprint is unchanged.
 // Nothing here animates, so Reduce_Motion has nothing to switch off.
 import {
-  AdditiveBlending, Color, DataTexture, Mesh, MeshBasicMaterial, MeshStandardMaterial, RGBAFormat, SRGBColorSpace,
-  SphereGeometry, UnsignedByteType, LinearFilter, RepeatWrapping,
+  Color, DataTexture, Mesh, MeshBasicMaterial, MeshStandardMaterial, RGBAFormat, SRGBColorSpace,
+  SphereGeometry, UnsignedByteType, LinearFilter, RepeatWrapping, type ShaderMaterial,
 } from "three";
 import { hash32 } from "../../hash32";
+import { buildMoonBillboard, createMoonArtMaterial } from "./moon-billboard";
 import { MOON_POSITION } from "../lighting";
 import { BLOOM } from "../pipeline/layers";
 
@@ -17,8 +18,9 @@ export const MOON_PROXY_RADIUS = 8;
 export const MOON_TEXTURE_SIZE = 64;
 const CRATERS = 16;
 
-export type MoonMaterials = { moon: MeshStandardMaterial; moonHalo: MeshBasicMaterial };
-export type MoonParts = { sphere: Mesh; halo: Mesh; bloomProxy: Mesh };
+// Task 17.3: the blue halo mesh and material are gone; the painted billboard (moon-billboard.ts) carries its own glow.
+export type MoonMaterials = { moon: MeshStandardMaterial; moonArt: ShaderMaterial };
+export type MoonParts = { sphere: Mesh; billboard: Mesh; bloomProxy: Mesh };
 
 const unit = (h: number): number => (h >>> 0) / 4294967296;
 
@@ -65,9 +67,7 @@ export function createMoonMaterials(seed: number): MoonMaterials {
       color: tint, map, emissive: tint, emissiveMap: map, emissiveIntensity: 0.9,
       roughness: 0.9, metalness: 0.0, fog: false,
     }),
-    moonHalo: new MeshBasicMaterial({
-      color: "#9fb4ff", transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false, fog: false,
-    }),
+    moonArt: createMoonArtMaterial(),
   };
 }
 
@@ -78,11 +78,10 @@ export function createMoonMaterials(seed: number): MoonMaterials {
 export function buildMoonSphere(seed: number, materials: MoonMaterials = createMoonMaterials(seed)): MoonParts {
   const sphere = new Mesh(new SphereGeometry(MOON_RADIUS, 16, 16), materials.moon);
   sphere.name = "moon";
-  const halo = new Mesh(new SphereGeometry(30, 12, 8), materials.moonHalo);
-  halo.name = "moonHalo";
+  const billboard = buildMoonBillboard(materials.moonArt);
   const bloomProxy = new Mesh(new SphereGeometry(MOON_PROXY_RADIUS, 6, 6), new MeshBasicMaterial({ color: "#3a3a48", fog: false }));
   bloomProxy.name = "moonBloomProxy";
   bloomProxy.layers.mask = BLOOM;
-  for (const m of [sphere, halo, bloomProxy]) m.position.set(MOON_POSITION.x, MOON_POSITION.y, MOON_POSITION.z);
-  return { sphere, halo, bloomProxy };
+  for (const m of [sphere, bloomProxy]) m.position.set(MOON_POSITION.x, MOON_POSITION.y, MOON_POSITION.z);
+  return { sphere, billboard, bloomProxy };
 }

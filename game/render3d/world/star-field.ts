@@ -1,70 +1,75 @@
-// Refined stars (characters-feel-world task 5.5, Requirement 13): 400 instanced billboard quads in one draw call,
-// replacing the old `Points` draw. Positions, sizes and phases come from hash32 only (no Math.random).
+// Screen-space stars (characters-feel-world task 17.5, V.4; Requirement 13): STAR_COUNT instanced quads in one draw
+// call, in the slot of the 5.5 world-space stars. Orchestrator decision 2026-11-24 under Forest's standing approval
+// (Forest's visual fix pass): the 600 m hemisphere never reached the gameplay camera, so the stars now live in screen
+// space over the painted sky backdrop.
 //
-// Size: a star's quad is `STAR_PX_BASE + STAR_PX_PER_SCALE * scale` CSS pixels wide, whatever its distance, so the
-// smallest star (scale 0.5) is 2 px and the largest (scale 3.0) is 7 px: never a single-pixel dot (13.4).
-// A world-space quad of 0.5 m at 600 m would be well under one pixel at every viewport, hence the screen-space size.
-// Twinkle: alpha = sin(uTime + phase)^2 * 0.6 + 0.4. `uTime` is written by `setStarTime`; the caller passes 0 under
+// Instance data: the instance matrix translation holds (u, v) in 0..1 (v up), `aSize` the core diameter in CSS px,
+// `aPhase` the twinkle phase, `aGlow` 1 for the bright stars, `instanceColor` the tint times brightness. The vertex
+// shader writes clip-space directly at depth 0.99999 (the backdrop's depth), so the depth test hides a star behind any
+// scene geometry; the painted moon billboard (renderOrder 1) draws after the stars and covers them.
+// Twinkle: alpha = sin(uTime + phase)^2 * 0.5 + 0.5. `uTime` is written by `setStarTime`; the caller passes 0 under
 // Reduce_Motion, so the stars hold one fixed brightness (13.3).
-// Phase: three.js `instanceColor` is RGB only, so the phase offset lives in its own instanced attribute `aPhase`.
+// The layout (star-layout.ts) depends on the canvas, so `placeStars` rewrites the instance data after each camera fit.
 import {
-  Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, PlaneGeometry, ShaderMaterial,
-  Vector2,
+  Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, PlaneGeometry, ShaderMaterial, Vector2,
 } from "three";
-import { hash32 } from "../../hash32";
+import type { CanvasSize, Rect } from "../../render/layout";
+import type { PixelPoint } from "../camera";
+import { layoutStars, STAR_COUNT, type StarLayout } from "./star-layout";
 
-export const STAR_COUNT = 400;
-/** Dome radius in metres: outside the 450 m sky dome (which writes no depth), behind the map, castle and moon. */
-export const STAR_FIELD_RADIUS = 600;
-/** Every 20th star (5%) is large and bright. */
-export const BIG_STAR_EVERY = 20;
-export const STAR_SCALE_MIN = 0.5;
-export const STAR_SCALE_MAX = 3.0;
-/** Screen size of a quad in CSS pixels: base + perScale * scale, so scale 0.5..3.0 gives 2..7 px. */
-export const STAR_PX_BASE = 1;
-export const STAR_PX_PER_SCALE = 2;
+export { STAR_COUNT };
 /** Radians of twinkle clock per second of simulation time: sin^2 then repeats about every 2 s (soft). */
 export const STAR_TWINKLE_RATE = 1.5;
-/** Lowest elevation (sine) so no star sits on or below the horizon. */
-const MIN_ELEVATION_SINE = 0.05;
-const SMALL_BRIGHTNESS = 0.7;
-const BIG_BRIGHTNESS = 1;
-
-const unit = (seed: number, i: number, k: number): number => hash32((seed ^ 0x5354_4152) | 0, i * 8 + k) / 4294967296;
-
-/** Quad width in CSS pixels for a star scale. */
-export const starPixelSize = (scale: number): number => STAR_PX_BASE + STAR_PX_PER_SCALE * scale;
+/** Quad extent over the core for the bright stars (room for the cross arms and halo). */
+export const GLOW_EXTENT = 6;
+/** Clip-space depth, the same as the backdrop's. */
+export const STAR_DEPTH = 0.99999;
+/** Canvas the stars are laid out for before the first camera fit. */
+const DEFAULT_CANVAS: CanvasSize = { width: 1280, height: 720 };
 
 const VERTEX = /* glsl */ `
 uniform vec2 uViewportCss;
+attribute float aSize;
 attribute float aPhase;
+attribute float aGlow;
 varying vec2 vUv;
 varying float vPhase;
-varying float vBright;
+varying float vGlow;
+varying float vExtent;
+varying vec3 vColour;
 void main() {
-  vec4 clip = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  float scale = length(instanceMatrix[0].xyz);
-  float px = ${STAR_PX_BASE.toFixed(1)} + ${STAR_PX_PER_SCALE.toFixed(1)} * scale;
-  clip.xy += position.xy * (2.0 * px / uViewportCss) * clip.w;
+  vec2 centre = instanceMatrix[3].xy * 2.0 - 1.0;
+  float extent = aGlow > 0.5 ? ${GLOW_EXTENT.toFixed(1)} : 1.0;
+  vec2 corner = position.xy * (2.0 * aSize * extent / uViewportCss);
   vUv = position.xy * 2.0;
   vPhase = aPhase;
-  vBright = instanceColor.r;
-  gl_Position = clip;
+  vGlow = aGlow;
+  vExtent = extent;
+  vColour = instanceColor;
+  gl_Position = vec4(centre + corner, ${STAR_DEPTH.toFixed(5)}, 1.0);
 }
 `;
 
 const FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
 uniform float uTime;
 varying vec2 vUv;
 varying float vPhase;
-varying float vBright;
+varying float vGlow;
+varying float vExtent;
+varying vec3 vColour;
 void main() {
   float s = sin(uTime + vPhase);
-  float twinkle = s * s * 0.6 + 0.4;
-  float soft = 1.0 - smoothstep(0.35, 1.0, length(vUv));
-  if (soft <= 0.0) discard;
-  gl_FragColor = vec4(uColour * vBright, twinkle * soft);
+  float twinkle = s * s * 0.5 + 0.5;
+  vec2 q = vUv * vExtent;
+  float k = length(q);
+  float a = 1.0 - smoothstep(0.35, 1.0, k);
+  if (vGlow > 0.5) {
+    float arm = exp(-min(abs(q.x), abs(q.y)) * 6.0) * exp(-max(abs(q.x), abs(q.y)) * 0.55);
+    a = clamp(a + 0.8 * arm + 0.3 * exp(-k * k * 0.12), 0.0, 1.0);
+  }
+  a *= twinkle;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(vColour, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
@@ -75,11 +80,7 @@ export function createStarMaterial(viewportCss: Vector2 = new Vector2(1280, 720)
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    uniforms: {
-      uViewportCss: { value: viewportCss },
-      uColour: { value: new Color("#f5eefc") },
-      uTime: { value: 0 },
-    },
+    uniforms: { uViewportCss: { value: viewportCss }, uTime: { value: 0 } },
     transparent: true,
     depthWrite: false,
     depthTest: true,
@@ -92,36 +93,41 @@ export function setStarTime(material: ShaderMaterial, time: number): void {
   material.uniforms.uTime!.value = time;
 }
 
-/** Scale of star `i`: the large ones in [2.5, 3.0], the rest in [0.5, 2.2]. */
-export function starScale(seed: number, i: number): number {
-  const u = unit(seed, i, 3);
-  return i % BIG_STAR_EVERY === 0 ? 2.5 + 0.5 * u : STAR_SCALE_MIN + 1.7 * u;
+function write(mesh: InstancedMesh, l: StarLayout): void {
+  const m = new Matrix4();
+  const c = new Color();
+  for (let i = 0; i < l.count; i++) {
+    m.makeTranslation(l.pos[i * 2]!, l.pos[i * 2 + 1]!, 0);
+    mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, c.setRGB(l.rgb[i * 3]!, l.rgb[i * 3 + 1]!, l.rgb[i * 3 + 2]!));
+  }
+  const g = mesh.geometry;
+  (g.getAttribute("aSize") as InstancedBufferAttribute).array.set(l.px);
+  (g.getAttribute("aPhase") as InstancedBufferAttribute).array.set(l.phase);
+  (g.getAttribute("aGlow") as InstancedBufferAttribute).array.set(l.glow);
+  for (const n of ["aSize", "aPhase", "aGlow"]) g.getAttribute(n).needsUpdate = true;
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor!.needsUpdate = true;
 }
 
-/** The star field: one `InstancedMesh` of 400 unit quads, positioned on the upper hemisphere of `STAR_FIELD_RADIUS`. */
+/** Re-lays the stars out for this canvas, keeping clear of the HUD `rects` and the projected `hulls`. */
+export function placeStars(
+  mesh: InstancedMesh, canvas: CanvasSize, rects: readonly Rect[] = [], hulls: readonly (readonly PixelPoint[])[] = [],
+): void {
+  write(mesh, layoutStars(mesh.userData.seed as number, canvas, rects, hulls));
+}
+
+/** The star field: one `InstancedMesh` of STAR_COUNT unit quads, laid out for a 1280x720 canvas until the first fit. */
 export function buildStarField(seed: number, material: ShaderMaterial = createStarMaterial()): InstancedMesh {
   const mesh = new InstancedMesh(new PlaneGeometry(1, 1), material, STAR_COUNT);
   mesh.name = "stars";
-  mesh.frustumCulled = false; // instances span the whole dome
+  mesh.userData.seed = seed;
+  mesh.frustumCulled = false; // the vertices are clip-space; the bounding sphere means nothing
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-  const phase = new Float32Array(STAR_COUNT);
-  const m = new Matrix4();
-  const c = new Color();
-  for (let i = 0; i < STAR_COUNT; i++) {
-    const sinEl = MIN_ELEVATION_SINE + (1 - MIN_ELEVATION_SINE) * unit(seed, i, 0);
-    const cosEl = Math.sqrt(1 - sinEl * sinEl);
-    const theta = unit(seed, i, 1) * 2 * Math.PI;
-    const s = starScale(seed, i);
-    m.makeScale(s, s, s);
-    m.setPosition(
-      STAR_FIELD_RADIUS * cosEl * Math.cos(theta), STAR_FIELD_RADIUS * sinEl, STAR_FIELD_RADIUS * cosEl * Math.sin(theta),
-    );
-    mesh.setMatrixAt(i, m);
-    const b = i % BIG_STAR_EVERY === 0 ? BIG_BRIGHTNESS : SMALL_BRIGHTNESS;
-    mesh.setColorAt(i, c.setRGB(b, b, b));
-    phase[i] = unit(seed, i, 2) * 2 * Math.PI;
+  for (const n of ["aSize", "aPhase", "aGlow"]) {
+    mesh.geometry.setAttribute(n, new InstancedBufferAttribute(new Float32Array(STAR_COUNT), 1));
   }
-  mesh.geometry.setAttribute("aPhase", new InstancedBufferAttribute(phase, 1));
-  mesh.instanceMatrix.needsUpdate = true;
+  mesh.setColorAt(0, new Color());
+  write(mesh, layoutStars(seed, DEFAULT_CANVAS));
   return mesh;
 }

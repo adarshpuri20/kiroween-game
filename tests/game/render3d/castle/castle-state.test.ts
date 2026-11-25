@@ -74,7 +74,7 @@ describe("stepCastleState", () => {
 });
 
 describe("castleUniforms", () => {
-  it("idle is 0.25 opacity and no glow; active is opacity 1 with the glow ramping to 1 over 20 ticks", () => {
+  it("idle is 0.4 opacity (Forest, 2026-11-24; was 0.25) and no glow; active is opacity 1 with the glow ramping to 1 over 20 ticks", () => {
     const idle = run([false]).at(-1)!;
     expect(castleUniforms(idle, 50)).toEqual({ opacity: IDLE_OPACITY, glowIntensity: 0, visible: true });
     const active: CastleStatus = { state: "active", sinceTick: 100, lastLeapTick: 100 };
@@ -91,7 +91,7 @@ describe("castleUniforms", () => {
     expect(castleUniforms(fading, 300 + GLOW_RAMP_TICKS)).toEqual({ opacity: IDLE_OPACITY, glowIntensity: 0, visible: true });
   });
 
-  it("property: opacity in [0.25, 1] and glow in [0, 1] for any status while visible", () => {
+  it("property: opacity in [IDLE_OPACITY = 0.4, 1] and glow in [0, 1] for any status while visible", () => {
     fc.assert(
       fc.property(
         fc.constantFrom("idle", "active"), fc.integer({ min: 0, max: 1000 }), fc.integer({ min: -1, max: 1000 }),
@@ -110,7 +110,7 @@ describe("castleUniforms", () => {
 });
 
 describe("castle state in updateScene (live path)", () => {
-  it("writes opacity and emissiveIntensity: idle 0.25 / 0, active 1 / ramping, scripted anyLeapActive", () => {
+  it("writes opacity and emissiveIntensity: idle 0.4 / 0 (Forest, 2026-11-24; was 0.25), active 1 / ramping, scripted anyLeapActive", () => {
     const h = buildScene(maze, syntheticCity(maze));
     const mat = h.castle.mesh.material as MeshStandardMaterial;
     const at = (tick: number, screen: GameState["screen"] = "playing"): GameState => ({ ...round, screen, tick });

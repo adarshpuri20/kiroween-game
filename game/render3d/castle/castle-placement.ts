@@ -22,8 +22,11 @@ export const LEAP_HOP_M = 40;
 export const CASTLE_SCALE_REF_M = 600;
 /** Smallest castle scale: tiny mazes still get a readable castle. */
 export const CASTLE_SCALE_MIN = 0.25;
-/** Local bounding box of the castle mesh at scale 1 (keep, towers, battlements); a test checks it holds the geometry. */
-export const CASTLE_BOX = { halfX: 38, halfZ: 15.5, minY: -25, maxY: 35 } as const;
+/**
+ * Local bounding box of the castle mesh at scale 1, AFTER the 55 degree lean (task 17.2 B) and the 17.2c lowering (needle tip y 45): the top leans
+ * north (-z), so z is asymmetric. A test checks it holds the geometry for several seeds.
+ */
+export const CASTLE_BOX = { halfX: 35.5, minZ: -37, maxZ: 27.5, minY: -24, maxY: 26 } as const;
 
 export type CastlePlacement = {
   position: Vec3;
@@ -45,8 +48,8 @@ export function castleScale(slabBox: SlabBox): number {
 export function castleCorners(position: Vec3, scale: number): Vec3[] {
   const b = CASTLE_BOX;
   const out: Vec3[] = [];
-  for (const sx of [-1, 1]) for (const y of [b.minY, b.maxY]) for (const sz of [-1, 1]) {
-    out.push({ x: position.x + sx * b.halfX * scale, y: position.y + y * scale, z: position.z + sz * b.halfZ * scale });
+  for (const sx of [-1, 1]) for (const y of [b.minY, b.maxY]) for (const z of [b.minZ, b.maxZ]) {
+    out.push({ x: position.x + sx * b.halfX * scale, y: position.y + y * scale, z: position.z + z * scale });
   }
   return out;
 }

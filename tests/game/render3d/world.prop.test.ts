@@ -47,9 +47,9 @@ describe("sky and ground", () => {
         const handle = buildScene(buildSyntheticMaze(params));
         try {
         const sky = handle.scene.getObjectByName("sky")!;
-        const dome = sky.getObjectByName("skyDome") as Mesh;
-        const pos = dome.geometry.getAttribute("position");
-        for (let i = 0; i < pos.count; i++) expect(pos.getY(i)).toBeGreaterThanOrEqual(-1e-9);
+        // Task 17.4: the dome is gone; the backdrop is one clip-space triangle with no world geometry to check.
+        expect(sky.getObjectByName("skyDome")).toBeUndefined();
+        expect(sky.getObjectByName("skyBackdrop")).toBeDefined();
 
         const ground = handle.scene.getObjectByName("deck") as Mesh;
         // Task 6.1: the ground is a lit Lambert material that reads its baked colour from vertex colours.

@@ -2,7 +2,6 @@
 // Actors and pickups use fog: false so they never fade into the fog. No GL context is needed to construct these.
 import {
   AdditiveBlending,
-  BackSide,
   Color,
   DataTexture,
   DoubleSide,
@@ -27,6 +26,7 @@ import type { WindowTable } from "./city/windows";
 import { patchRoofFade, type FadeUniform } from "./fade-material";
 import { createMoonMaterials } from "./world/moon-sphere";
 import { createStarMaterial } from "./world/star-field";
+import { createSkyBackdropMaterial } from "./world/sky-backdrop";
 
 /** Treat bloom emissive intensity relative to the full bone colour. */
 export const TREAT_BLOOM_INTENSITY = 0.03;
@@ -72,10 +72,10 @@ export type Materials = {
   pumpkinFace: MeshBasicMaterial;
   treatProxy: MeshBasicMaterial;
   bat: MeshBasicMaterial;
-  sky: MeshBasicMaterial;
+  sky: ShaderMaterial;
   stars: ShaderMaterial;
   moon: MeshStandardMaterial;
-  moonHalo: MeshBasicMaterial;
+  moonArt: ShaderMaterial; // task 17.3: painted billboard with its own glow (replaces the halo material)
 };
 
 const actor = (colour: string, emissive = "#000000"): MeshLambertMaterial =>
@@ -122,9 +122,9 @@ export function createMaterials(seed = 0): Materials {
     // 0.024 with them out of bloom) and failed FC1/FC2 at High and Medium, so it is now 0.03 (design.md, Measured results).
     treatProxy: new MeshBasicMaterial({ color: new Color(palette.bone).multiplyScalar(TREAT_BLOOM_INTENSITY), fog: false }),
     bat: new MeshBasicMaterial({ color: "#0a0414", side: DoubleSide, fog: false }),
-    sky: new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }),
+    sky: createSkyBackdropMaterial(), // task 17.4: painted screen-space backdrop in the old dome's slot
     stars: createStarMaterial(), // task 5.5: instanced billboard stars (viewport shared by buildScene)
-    ...createMoonMaterials(seed), // task 5.3: lit, textured moon sphere and its halo
+    ...createMoonMaterials(seed), // task 5.3: lit, textured moon sphere and the painted billboard
   };
 }
 

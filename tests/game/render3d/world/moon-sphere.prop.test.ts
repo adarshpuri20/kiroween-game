@@ -23,12 +23,12 @@ describe("moon sphere properties", () => {
         const bytesA = Array.from((materials.moon.map!.image as { data: Uint8Array }).data);
         const bytesB = Array.from((again.moon.map!.image as { data: Uint8Array }).data);
         const tris = triangles(parts.sphere);
-        for (const m of [parts.sphere, parts.halo, parts.bloomProxy]) m.geometry.dispose();
+        for (const m of [parts.sphere, parts.billboard, parts.bloomProxy]) m.geometry.dispose();
         parts.bloomProxy.material instanceof Object && (parts.bloomProxy.material as MeshStandardMaterial).dispose();
         for (const mat of [materials, again]) {
           mat.moon.map?.dispose();
           mat.moon.dispose();
-          mat.moonHalo.dispose();
+          mat.moonArt.dispose(); // task 17.3: the halo material is gone; the painted billboard's shader replaces it
         }
         expect(tris).toBeLessThanOrEqual(600);
         expect(bytesA).toEqual(bytesB);
