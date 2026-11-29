@@ -2,6 +2,8 @@
 import { createBubbleLayer } from "./agents/bubble-layer";
 import { createBubbleWiring } from "./agents/bubble-wiring";
 import { createMcpClient } from "./agents/mcp-client";
+import { createWarmState } from "./agents/warm-up-state";
+import { warmUp } from "./agents/warm-up";
 import { createFaceLayer } from "./ui/face-pop/face-pop-layer";
 import { createFacePopWiring } from "./ui/face-pop/face-pop-wiring";
 import { createApp, type App } from "./app";
@@ -104,6 +106,11 @@ function boot(): void {
   }
 
   const mcpUrl = import.meta.env.VITE_MCP_URL;
+  // Wake the MCP server once at boot; only an "ok" answer flips the badge. Empty URL: no request.
+  const mcpWarm = createWarmState();
+  void warmUp({ mcpUrl }).then((result) => {
+    if (result === "ok") mcpWarm.set(true);
+  });
   const { DEV: isDevBuild } = import.meta.env; // Vite's built-in flag, not a user variable
   let app: App | null = null;
   const make2d = (options: RendererOptions): Renderer => createRenderer(options);
@@ -167,6 +174,7 @@ function boot(): void {
       reduceMotion.get,
     ),
     mcpUrlSet: Boolean(mcpUrl),
+    mcpWarm,
     agents: {
       // Unset URL: no client, so no request is ever sent.
       client: mcpUrl ? createMcpClient({ url: mcpUrl }) : null,

@@ -1,0 +1,230 @@
+{
+  "pbtResults": {
+    "2.1 Add the `VITE_BASE` base path": {
+      "status": "passed",
+      "lastRunTimestamp": 1795993024442
+    }
+  },
+  "executionHistory": {
+    "1.1 Run the baseline checks and record each result": [
+      {
+        "executionId": "aa1c183a-1b25-4d1c-8a2f-fef9259a6f85",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795992946102
+      },
+      {
+        "executionId": "aa1c183a-1b25-4d1c-8a2f-fef9259a6f85",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795992993247
+      }
+    ],
+    "1. Final checkpoint part 1: baseline (characters-feel-world task 6)": [
+      {
+        "executionId": "aa1c183a-1b25-4d1c-8a2f-fef9259a6f85",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795992993319
+      }
+    ],
+    "2.1 Add the `VITE_BASE` base path": [
+      {
+        "executionId": "aa1c183a-1b25-4d1c-8a2f-fef9259a6f85",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795992993457
+      },
+      {
+        "executionId": "aa1c183a-1b25-4d1c-8a2f-fef9259a6f85",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993036630
+      }
+    ],
+    "2.2 Create the web key art and switch the loader": [
+      {
+        "executionId": "aa1c183a-1b25-4d1c-8a2f-fef9259a6f85",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993036837
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993508706
+      }
+    ],
+    "2.3 Add the Pages workflow": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993508859
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993607980
+      }
+    ],
+    "2.4 Base-path asset audit": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993608109
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993677607
+      }
+    ],
+    "2. Static hosting": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993677694
+      }
+    ],
+    "7.1 Add the `/health` route and CORS methods": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993677828
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993729920
+      }
+    ],
+    "7.2 Add the Space Dockerfile and Space README": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993733308
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993800813
+      }
+    ],
+    "7.3 Add the game warm-up and the badge `warm` state": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993800952
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993941286
+      }
+    ],
+    "7.4 Add the Pages MCP variable and the keepalive workflow": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993944909
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993994906
+      }
+    ],
+    "7. MCP Space (task f): public MCP server, warm-up and keepalive": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993994989
+      }
+    ],
+    "3.1 Add the screenshot, LICENSE and README": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795993995251
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994076707
+      },
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795995438071
+      },
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795995495089
+      }
+    ],
+    "3. README": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994076825
+      }
+    ],
+    "4.1 Write `docs/KIRO.md`": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994076942
+      },
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994219455
+      }
+    ],
+    "4. Kiro write-up": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994220316
+      }
+    ],
+    "5.1 Write `docs/demo-script.md`": [
+      {
+        "executionId": "4b14c550-4ef1-474d-9b52-ace7c813b43a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994220777
+      },
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994407821
+      },
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994461610
+      }
+    ],
+    "5. Demo script": [
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994461769
+      }
+    ],
+    "6.1 Run the final checks and report": [
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795994461988
+      },
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795995980682
+      }
+    ],
+    "6. Final checkpoint part 2": [
+      {
+        "executionId": "478d4f09-e8d5-4432-a803-3d188acc8273",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1795995980964
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 // Small pure helpers for app.ts, split out to keep that file under the size limit.
+import { badgeView, type BadgeSource, type BadgeView } from "./agents/badge-model";
 import type { BuildingsFile } from "../maze/buildings-file";
 import type { SoundAdapter } from "./audio/sound-adapter";
 import type { FrameStats, GameLoopOptions } from "./loop/game-loop";
@@ -7,6 +8,26 @@ import type { Renderer } from "./render/renderer";
 import type { ReduceMotion } from "./settings/reduce-motion";
 import type { StageEntry } from "./stages";
 import type { DocumentLike } from "./ui/shell";
+
+export type McpWarm = { get(): boolean; subscribe(cb: () => void): () => void };
+
+/** Builds the badge sync used by app.ts: reads the URL flag, the warm flag and the round's plan sources. */
+export function makeSyncBadge(
+  deps: { mcpUrlSet?: boolean; agents?: { client: unknown } | undefined; mcpWarm?: McpWarm | undefined },
+  getShell: () => { setBadge(view: BadgeView): void } | null,
+  getCoordinator: () => { lastSources(): readonly (BadgeSource | null)[] } | null,
+): () => void {
+  const urlSet = deps.mcpUrlSet ?? Boolean(deps.agents?.client);
+  return () =>
+    getShell()?.setBadge(
+      badgeView({ urlSet, sources: getCoordinator()?.lastSources() ?? [], warm: deps.mcpWarm?.get() ?? false }),
+    );
+}
+
+/** Re-syncs the badge when the warm store changes. Returns unsubscribe (a no-op without a store). */
+export function bindWarmBadge(warm: McpWarm | undefined, sync: () => void): () => void {
+  return warm ? warm.subscribe(sync) : () => undefined;
+}
 
 export type DevAidsGetter = () => import("./dev/dev-aids").DevAids | null;
 

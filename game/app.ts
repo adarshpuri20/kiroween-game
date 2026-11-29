@@ -3,12 +3,11 @@
 import type { LabelLookup } from "../planner";
 import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../planner/maze-index";
 import { buildStageLabels } from "./stage-labels";
-import { badgeView } from "./agents/badge-model";
 import { createCoordinator, type Coordinator } from "./agents/coordinator";
 import type { BubbleWiring } from "./agents/bubble-wiring";
 import type { FacePopWiring } from "./ui/face-pop/face-pop-wiring";
 import type { McpClient } from "./agents/mcp-client";
-import { bindReduceMotion, type DevAidsGetter, devLoopOptions, disposeOf, isThenable, loadCityThen, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
+import { bindReduceMotion, bindWarmBadge, type DevAidsGetter, makeSyncBadge, type McpWarm, devLoopOptions, disposeOf, isThenable, loadCityThen, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
 import { DEFAULT_CONFIG } from "./config";
 import type { BuildingsFile } from "../maze/buildings-file";
 import { createKeyboard, type KeyLike, type KeyTarget } from "./input/keyboard";
@@ -44,6 +43,7 @@ export type AppDeps = {
   agents?: { client: McpClient | null; now: () => number; isDev: boolean; warn: (line: string) => void };
   /** Whether VITE_MCP_URL is set (Agents badge); defaults to a non-null `agents.client`. */
   mcpUrlSet?: boolean;
+  mcpWarm?: McpWarm; // set once the boot warm-up got /health; the badge reads MCP before the first plan
   /** Receives the Coordinator of each round (for the badge, task 8.2); null when a round ends. */
   onCoordinator?: (coordinator: Coordinator | null) => void;
   bubbles?: BubbleWiring; // intent bubbles over #bubble-layer (main.ts); absent: none
@@ -136,9 +136,8 @@ export function createApp(deps: AppDeps): App | null {
     getScreen: () => (appState.screen === "running" && round ? round.loop.getState().screen : "gameOver"),
   });
 
-  const urlSet = deps.mcpUrlSet ?? Boolean(deps.agents?.client);
-  const syncBadge = (): void =>
-    shell?.setBadge(badgeView({ urlSet, sources: round?.coordinator?.lastSources() ?? [] }));
+  const syncBadge = makeSyncBadge(deps, () => shell, () => round?.coordinator ?? null);
+  const unsubscribeWarm = bindWarmBadge(deps.mcpWarm, syncBadge);
 
   function refresh(): void {
     syncBadge();
@@ -318,7 +317,7 @@ export function createApp(deps: AppDeps): App | null {
       syncIdle();
       deps.releasePreview?.();
       unsubscribeVisibility?.();
-      unsubscribeMotion(); deps.facePop?.dispose();
+      unsubscribeMotion(); unsubscribeWarm(); deps.facePop?.dispose();
       round?.loop.stop();
       round?.coordinator?.dispose();
       if (round) discard(round.renderer);

@@ -8,7 +8,7 @@ export function corsHeaders(
   return {
     "Access-Control-Allow-Origin": allowed,
     Vary: "Origin",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "content-type, accept, mcp-protocol-version",
   };
 }

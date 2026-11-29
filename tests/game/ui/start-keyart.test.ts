@@ -2,9 +2,10 @@
 // text contrast over the real art pixels behind the panel. Measured from assets-src/theme/start-keyart_1904.png with
 // the CSS scrim of styles.css (`.panel.has-keyart`) composited on top.
 // **Validates: Requirements 33.1, 33.3, 26.1**
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import fc from "fast-check";
+import { describe, expect, it, vi } from "vitest";
 import { contrastRatio } from "../../../game/render/palette";
 import {
   keyArtUrlFromGlob, loadStartKeyArt, START_KEYART_CLASS, START_KEYART_SCRIM_ALPHA, START_KEYART_SCRIM_RGB, START_KEYART_URL,
@@ -33,9 +34,48 @@ describe("start key art loader", () => {
     expect(keyArtUrlFromGlob({ b: "/x/b.png", a: "/x/a.png" })).toBe("/x/a.png");
   });
 
-  it("the real file exists and the glob finds it", () => {
+  it("an ordered list prefers the web copy, falls through to later entries, and gives null when none is a string", () => {
+    expect(keyArtUrlFromGlob([{ "/w.webp": "/w.webp" }, { "/p.png": "/p.png" }])).toBe("/w.webp");
+    expect(keyArtUrlFromGlob([{}, { "/p.png": "/p.png" }])).toBe("/p.png");
+    expect(keyArtUrlFromGlob([{ a: 1 }, {}])).toBeNull();
+    expect(keyArtUrlFromGlob([])).toBeNull();
+  });
+
+  it("the web copy exists under 300,000 bytes, the original PNG is still present, and the glob finds the web copy", () => {
+    const web = join(process.cwd(), "game", "assets", "start-keyart.webp");
+    expect(existsSync(web)).toBe(true);
+    expect(statSync(web).size).toBeLessThan(300_000);
     expect(existsSync(join(process.cwd(), "assets-src", "theme", "start-keyart_1904.png"))).toBe(true);
     expect(START_KEYART_URL).toBeTruthy();
+    expect(START_KEYART_URL).toContain("start-keyart");
+    expect(START_KEYART_URL).not.toContain("1904");
+  });
+
+  it("load error logs nothing", () => {
+    const spies = (["log", "warn", "error", "info", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => undefined));
+    const panel = fakePanel();
+    let img!: KeyArtImage;
+    loadStartKeyArt(panel, () => (img = { onload: null, onerror: null, src: "" }), "/a.webp");
+    (img.onerror as unknown as () => void)();
+    expect(spies.every((s) => s.mock.calls.length === 0)).toBe(true);
+    spies.forEach((s) => s.mockRestore());
+  });
+
+  // **Property 2: Key-art URL selection**
+  // **Validates: Requirements 4.3, 4.4**
+  it("Property 2: the first string URL in preferred order wins, null when there is none", () => {
+    const value = fc.oneof(fc.string({ minLength: 1 }), fc.constant(""), fc.integer(), fc.constant(null), fc.constant(undefined));
+    const globResult = fc.dictionary(fc.string({ minLength: 1, maxLength: 6 }), value, { maxKeys: 4 });
+    fc.assert(fc.property(fc.array(globResult, { maxLength: 4 }), (list) => {
+      let expected: string | null = null;
+      outer: for (const one of list) {
+        for (const k of Object.keys(one).sort()) {
+          const v = one[k];
+          if (typeof v === "string" && v.length > 0) { expected = v; break outer; }
+        }
+      }
+      expect(keyArtUrlFromGlob(list)).toBe(expected);
+    }));
   });
 
   it("missing file: no image is created, the panel is untouched", () => {

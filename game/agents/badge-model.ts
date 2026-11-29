@@ -22,9 +22,13 @@ export const BADGE_LABEL_LOCAL = "Agents: local, monsters plan in the browser";
 export function badgeView(args: {
   urlSet: boolean;
   sources: readonly (BadgeSource | null)[];
+  /** The server answered the boot warm-up; counts as MCP only while no monster has been released. */
+  warm?: boolean;
 }): BadgeView {
   const released = args.sources.filter((s): s is BadgeSource => s !== null);
-  const mcp = args.urlSet && released.length > 0 && released.every((s) => s === "server");
+  const mcp =
+    args.urlSet &&
+    (released.length > 0 ? released.every((s) => s === "server") : args.warm === true);
   return mcp
     ? { text: "Agents: MCP", tone: "green", label: BADGE_LABEL_MCP }
     : { text: "Agents: local", tone: "amber", label: BADGE_LABEL_LOCAL };

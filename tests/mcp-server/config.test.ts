@@ -48,7 +48,7 @@ describe("corsHeaders", () => {
     const allowed = "http://localhost:5173";
     const h = corsHeaders(allowed, allowed);
     expect(h["Access-Control-Allow-Origin"]).toBe(allowed);
-    expect(h["Access-Control-Allow-Methods"]).toBe("POST, OPTIONS");
+    expect(h["Access-Control-Allow-Methods"]).toBe("GET, POST, OPTIONS");
     expect(corsHeaders("http://evil.test", allowed)).toEqual({});
     expect(corsHeaders(undefined, allowed)).toEqual({});
   });

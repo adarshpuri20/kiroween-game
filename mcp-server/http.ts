@@ -9,6 +9,7 @@ import { corsHeaders } from "./cors";
 import { createServer } from "./server";
 
 export const MCP_PATH = "/mcp";
+export const HEALTH_PATH = "/health";
 
 export interface RunningHttpServer {
   readonly server: Server;
@@ -54,6 +55,15 @@ function makeHandler(allowedOrigin: string) {
     const cors = corsHeaders(origin, allowedOrigin);
     for (const [name, value] of Object.entries(cors)) res.setHeader(name, value);
     const path = (req.url ?? "").split("?")[0];
+    if (path === HEALTH_PATH) {
+      if (req.method === "OPTIONS") {
+        if (Object.keys(cors).length > 0) return reply(res, 204, {});
+        return reply(res, 405, { Allow: "GET, OPTIONS" });
+      }
+      if (req.method !== "GET") return reply(res, 405, { Allow: "GET, OPTIONS" });
+      res.writeHead(200, { "Content-Type": "application/json" });
+      return void res.end('{"status":"ok"}');
+    }
     if (path !== MCP_PATH) return reply(res, 404, {});
     if (req.method === "OPTIONS") {
       if (Object.keys(cors).length > 0) return reply(res, 204, {});
