@@ -42,7 +42,7 @@ A dev container is in `.devcontainer/`.
 
 ## Hosting
 
-The game is a static build on GitHub Pages. The MCP server runs as a free Render web service, built from this repo ([`render.yaml`](render.yaml)). It has a `/health` route, the game wakes it on the start screen, and a scheduled workflow pings it every 10 minutes so it stays awake. If it is asleep or down, the badge shows "Agents: local" and the monsters plan in the browser until it answers. `deploy/mcp-space/` holds the same server as a Docker image for any Docker host. Both are free to test until 2027-01-29, with no per-player billing and no AWS credits.
+The game is a static build on GitHub Pages. The MCP server runs as a free Render web service, built from this repo ([`render.yaml`](render.yaml)). It has a `/health` route and the game wakes it on the start screen. An UptimeRobot monitor checks `/health` every 5 minutes, which keeps the free instance awake (Render sleeps it after 15 idle minutes); a scheduled GitHub workflow pings it too, as a backup. If it is asleep or down, the badge shows "Agents: local" and the monsters plan in the browser until it answers. `deploy/mcp-space/` holds the same server as a Docker image for any Docker host. Both are free to test until 2027-01-29, with no per-player billing and no AWS credits.
 
 ## Built with Kiro
 
