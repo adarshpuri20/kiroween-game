@@ -72,6 +72,19 @@ There are 122 `*.prop.test.ts` files under [`tests/`](../tests/), covering the m
 - **Determinism:** the same preset and seed give byte-identical output ([`tests/maze/determinism.prop.test.ts`](../tests/maze/determinism.prop.test.ts)); the planner gives equal plans on repeated calls and for any permutation of the maze arrays ([`tests/planner/plan-route.determinism.prop.test.ts`](../tests/planner/plan-route.determinism.prop.test.ts)).
 - **Castle off the slab:** "castle is off-slab for any valid maze" ([`tests/game/render3d/castle/castle-placement.test.ts`](../tests/game/render3d/castle/castle-placement.test.ts)).
 
+What the properties caught:
+
+- **Dual carriageways in the real street data.** The bug-condition property failed on the unfixed generator with concrete Gaslamp counterexamples: two one-way carriageway pairs drawn as separate corridors, three junction pairs closer than 12 m (one at 11.05 m) and unpaired edge ends. After the fix the same property passes and the counterexamples are recorded as absent ([`tests/maze/dual-carriageway.prop.test.ts`](../tests/maze/dual-carriageway.prop.test.ts), [`tasks.md`](../.kiro/specs/maze-dual-carriageway-and-wraps/tasks.md)).
+- **A foot that could not reach the ground.** The gait property "never clamps" found that Drac's frightened run (20.96 m/s) landed the swing foot out of reach of a 2.0 m leg. The leg became 2.6 m and the property holds ([`tests/game/render3d/characters/gait/legs-ik.prop.test.ts`](../tests/game/render3d/characters/gait/legs-ik.prop.test.ts)).
+- **Local and server plans that disagreed.** The street-names bugfix property showed that the browser planner said "tracking scent to the next junction" while the MCP server named the real streets, because the game never passed street labels to its coordinator ([`tests/game/street-names-parity.test.ts`](../tests/game/street-names-parity.test.ts)).
+- **A wrong test, not a wrong game.** A frightened-catch property failed on seed 1776253171. Replaying it showed the game followed the requirement and the test's oracle was wrong; the oracle was corrected with every assertion kept, and the seed is pinned as a regression test ([`tests/game/sim/catch-frightened.regression.test.ts`](../tests/game/sim/catch-frightened.regression.test.ts)).
+
+## Kiro surfaces, powers and other tools
+
+- **Surfaces:** one surface, the Kiro IDE, with its modes used for different jobs. Spec mode (requirements-first, and Quick Spec for faster iterations) wrote requirements, design and tasks. The Bug Fix workflow handled playtest bugs: a bug-condition test that must fail on the unfixed code, preservation tests that must pass, then the fix. "Run all required tasks" executed whole task lists with the hooks running after each task, and "Approve for me" ran long, pre-reviewed batches. Separate chat sessions held separate specs; one agent runs per window, so specs queued. We did not use the Kiro CLI, Kiro Web or Kiro Crew.
+- **Kiro powers:** not used.
+- **Other tools:** Claude (Anthropic) worked alongside Kiro as orchestrator: it drafted spec inputs, reviewed Kiro's specs, play-tested in the browser, ran independent checks on Linux and Docker, and made a small number of hand edits, each listed in [`kiro-usage-log.md`](kiro-usage-log.md). The monster face images were generated outside the repository with the Apache-2.0 FLUX.1-schnell model from original prompts ([`face-assets.md`](face-assets.md)). Hosting is GitHub Pages and Render; UptimeRobot keeps the MCP server awake.
+
 ## What spec-driven development changed
 
 - **Decisions have dates and owners.** Rules such as the B3 castle placement, the 12 m junction merge and the art-direction changes carry a date and the person who decided them, so a later change replaces a recorded rule instead of silently drifting.
