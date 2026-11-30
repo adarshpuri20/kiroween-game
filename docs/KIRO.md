@@ -7,7 +7,7 @@ Woody's maze-chase game is a Frankenstein build: real OpenStreetMap streets stit
 [`mcp-server/`](../mcp-server/) exposes the deterministic monster planner as three tools: `list_monsters`, `describe_maze` and `plan_move` ([`mcp-server/tools.ts`](../mcp-server/tools.ts)).
 
 - **Kiro:** [`.kiro/settings/mcp.json`](../.kiro/settings/mcp.json) registers a server named `monster-agents` that runs `npm run --silent mcp`, the stdio entry ([`mcp-server/stdio.ts`](../mcp-server/stdio.ts)).
-- **The public game:** `npm run mcp:http` runs the Streamable HTTP entry ([`mcp-server/http.ts`](../mcp-server/http.ts)): stateless `POST /mcp` with JSON responses, plus a cheap `GET /health`. The files for the free Hugging Face Space that hosts it are in [`deploy/mcp-space/`](../deploy/mcp-space/).
+- **The public game:** `npm run mcp:http` runs the Streamable HTTP entry ([`mcp-server/http.ts`](../mcp-server/http.ts)): stateless `POST /mcp` with JSON responses, plus a cheap `GET /health`. A free Render web service hosts it ([`render.yaml`](../render.yaml)); [`deploy/mcp-space/`](../deploy/mcp-space/) packages the same server as a Docker image.
 - **Offline:** the planner lives in one module, [`planner/`](../planner/), used by the MCP server and by the browser. When the server is off, slow or broken, the game plans locally and the plans are identical (see [`game/agents/mcp-client.ts`](../game/agents/mcp-client.ts) and [`game/agents/coordinator.ts`](../game/agents/coordinator.ts)).
 
 ## Specs
@@ -31,7 +31,7 @@ Every piece of work went through a Kiro spec (requirements, design, tasks; bugfi
 | [characters-feel-world](../.kiro/specs/characters-feel-world/) | Characters, pickups, edge wrap, the castle home, chase tension and sound, and the world around the map. |
 | [maze-dual-carriageway-and-wraps](../.kiro/specs/maze-dual-carriageway-and-wraps/) | Bugfix: parallel one-way streets collapse into one corridor, and every edge road wraps. |
 | [readability-occlusion-test-timeout-fix](../.kiro/specs/readability-occlusion-test-timeout-fix/) | Bugfix: a property test was too slow in the Docker reference image; the test, not the renderer, was the defect. |
-| [submission](../.kiro/specs/submission/) | This submission: Pages hosting, the public MCP Space, README, this write-up and the demo script. |
+| [submission](../.kiro/specs/submission/) | This submission: Pages hosting, the public MCP server, README, this write-up and the demo script. |
 
 ### Examples of spec-driven changes
 

@@ -142,6 +142,7 @@ Configuration and documents for the Devpost submission, in this order: baseline,
 ## Notes
 
 - No optional tasks. Property tests exist for `resolveBase` (Property 1), `keyArtUrlFromGlob` (Property 2) and `healthUrlFor` (Property 3).
+- Hosting change (2026-11-29, orchestrator, Forest's decision): Hugging Face now requires a paid plan to create Docker Spaces, so the public MCP server runs on a free Render web service instead (`render.yaml`, test `tests/deploy/render-blueprint.test.ts`). The keepalive cron moved from every 6 hours to every 10 minutes because Render's free instance sleeps after 15 idle minutes. `deploy/mcp-space/` stays as the Docker image recipe. The repository variable keeps its name, `MCP_SPACE_URL`, and holds the Render `/mcp` URL.
 - Group 7 keeps its number so existing ids stay unchanged; it runs before the README, write-up and demo script so they can describe it.
 - Open questions for Forest: the `VITE_BASE` name, YouTube host settings, the MIT license showing in the GitHub About panel, the Space URL, and whether `MCP_CORS_ORIGIN` should also allow `http://localhost:5173`.
 

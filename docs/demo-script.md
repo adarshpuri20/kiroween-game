@@ -45,7 +45,7 @@ Lengths are in seconds. They sum to 165.
 - **On screen:**
   1. Zoom on the top badge: **"Agents: MCP"** (green). Point out that it reads "Agents: local" (amber) when the server is not reachable.
   2. Show the four monsters changing direction on the replan beat (about once a second); Wolfy follows Woody's trail, Drac heads where he is going, Mummie cuts off a junction, Franky charges when close.
-  3. Open a second browser tab on the MCP Space `/health` URL (Forest supplies it: `https://<user>-<space>.hf.space/health`). It shows `{"status":"ok"}`. Do not show any host logo or account page; crop to the address bar and the JSON.
+  3. Open a second browser tab on the MCP server's `/health` URL (`https://woody-mcp.onrender.com/health`). It shows `{"status":"ok"}`. Do not show any host logo or account page; crop to the address bar and the JSON.
   4. Back in the game, briefly say what happens offline: close the tab on the server or disconnect the network and the badge turns to "Agents: local", the same shared planner runs in the browser, and the game keeps playing.
 - **Voice-over:** "Look at the badge: Agents MCP. Wolfy tracks the scent trail. Drac heads where Woody is going. Mummie is slow but cuts him off at junctions. Franky wanders, then charges. Every beat, the game asks the server for a plan. The server's health check answers okay. If the server is down, the same planner runs in the browser, so the game never stops."
 
@@ -86,9 +86,9 @@ Lengths are in seconds. They sum to 165.
 
 - Resolution: 1920×1080, 30 fps or 60 fps, recorded at 100% browser zoom.
 - Browser: one current Chromium-based browser with WebGL on. The 3D renderer needs WebGL; the 2D fallback is not what the video should show.
-- Reduce clutter: close other tabs and windows, hide bookmarks and extensions, turn on Do Not Disturb, use a clean browser profile, hide the desktop and taskbar, no personal data or tokens on screen (do not show the Hugging Face or GitHub account pages).
+- Reduce clutter: close other tabs and windows, hide bookmarks and extensions, turn on Do Not Disturb, use a clean browser profile, hide the desktop and taskbar, no personal data or tokens on screen (do not show the Render or GitHub account pages).
 - Keep the dev server on a spare port if recording locally; use the live URL when it is up.
-- Game state: sound ticked on, reduce motion off, a fresh round on the Gaslamp stage, "Agents: MCP" showing (wait for the Space to wake: open `/health` first).
+- Game state: sound ticked on, reduce motion off, a fresh round on the Gaslamp stage, "Agents: MCP" showing (wait for the server to wake: open `/health` first).
 - Rehearse once with a timer. Each segment must fit its length; trim the voice-over before extending a segment.
 - Audio: voice-over only, recorded clean. Do not add a music track. Game sound effects may be heard at low level under the voice.
 - No trademarked names or material, no third-party logos; check the final cut frame by frame near each caption.
@@ -100,4 +100,3 @@ Lengths are in seconds. They sum to 165.
 - Video title and description (and whether to put the live URL and repository link in the description)?
 - Does the video need captions? If so, upload an `.srt` made from the voice-over lines above.
 - Which person records the voice-over?
-- What is the Space URL for the `/health` shot in segment 3?

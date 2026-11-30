@@ -1,0 +1,21 @@
+# Render web service for the public MCP server (free instance, no card).
+# Builds from this public repository and runs the same Streamable HTTP entry as `npm run mcp:http` locally.
+services:
+  - type: web
+    name: woody-mcp
+    runtime: node
+    plan: free
+    repo: https://github.com/adarshpuri20/kiroween-game
+    branch: main
+    buildCommand: npm ci --include=dev
+    startCommand: npm run mcp:http
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.11.1
+      - key: MCP_HOST
+        value: 0.0.0.0
+      - key: MCP_PORT
+        value: "10000"
+      - key: MCP_CORS_ORIGIN
+        value: https://adarshpuri20.github.io

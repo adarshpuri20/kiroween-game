@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 const text = readFileSync(".github/workflows/mcp-keepalive.yml", "utf8");
 
 describe("mcp keepalive workflow", () => {
-  it("runs every 6 hours and on manual dispatch", () => {
-    expect(text).toContain('- cron: "0 */6 * * *"');
+  it("runs every 10 minutes (Render free sleeps after 15 idle minutes) and on manual dispatch", () => {
+    expect(text).toContain('- cron: "*/10 * * * *"');
     expect(text).toContain("workflow_dispatch:");
   });
 

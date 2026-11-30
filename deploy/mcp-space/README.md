@@ -8,6 +8,8 @@ pinned: false
 
 # Woody MCP
 
+> The live server for the game runs on a free Render web service (see `render.yaml` at the repository root). Hugging Face now requires a paid plan for Docker Spaces, so these files are kept as a Docker image recipe that also runs on any Docker host.
+
 This Space runs the monster planner MCP server for Woody's maze-chase game. The game (hosted on GitHub Pages) calls `POST /mcp` for the four monster agents' plans and `GET /health` to wake the Space. The server code is not in this Space. The `Dockerfile` downloads the public GitHub repository `adarshpuri20/kiroween-game` at build time (`REPO_REF`, default `main`; edit the `ARG` line to pin a tag or commit).
 
 Hosting is free to test until 2027-01-29, does not bill per player, and uses no AWS credits.

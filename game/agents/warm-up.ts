@@ -1,4 +1,4 @@
-// Wakes the public MCP server (a free Space may be asleep) with one GET /health at boot. Never throws, never logs.
+// Wakes the public MCP server (a free host may be asleep) with one GET /health at boot. Never throws, never logs.
 
 export const WARM_UP_TIMEOUT_MS = 10_000;
 
