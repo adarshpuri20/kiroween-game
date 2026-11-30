@@ -64,7 +64,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   mummieSpeedRatio: 0.8,
   chargeBoost: 1.1,
   points: { treat: 10, powerUp: 50, catchChain: [200, 400, 800, 1600] },
-  planDeadlineMs: 150,
+  planDeadlineMs: 600,
   planner: { chargeRange: 120, chargeStopRange: 180, lookAhead: 60, trailReach: 8, wanderEpochBeats: 6 },
   trail: { everyTicks: 15, max: 8 },
   seed: 0,

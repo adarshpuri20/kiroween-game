@@ -25,7 +25,7 @@ describe("game config", () => {
     expect(DEFAULT_CONFIG.seconds.releaseInterval).toBe(2);
     expect(DEFAULT_CONFIG.mummieSpeedRatio).toBe(0.8);
     expect(DEFAULT_CONFIG.chargeBoost).toBe(1.1);
-    expect(DEFAULT_CONFIG.planDeadlineMs).toBe(150);
+    expect(DEFAULT_CONFIG.planDeadlineMs).toBe(600);
     expect(DEFAULT_CONFIG.planner).toEqual({
       chargeRange: 120, chargeStopRange: 180, lookAhead: 60, trailReach: 8, wanderEpochBeats: 6,
     });

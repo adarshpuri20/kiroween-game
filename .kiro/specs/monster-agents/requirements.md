@@ -49,7 +49,7 @@ Out of scope: typed addresses (`any-address`), hosting (`ship`), any LLM text or
 - **Stdio_Transport**: The MCP transport over standard input and output, used by Kiro and local tools.
 - **Http_Transport**: The MCP Streamable HTTP transport, used by the browser Game, run in stateless mode.
 - **MCP_Client**: The browser module that calls `plan_move` over the Http_Transport.
-- **Plan_Deadline**: The time allowed for a Server_Plan to arrive, measured from the start of the Beat in which the request was sent. The default is 150 ms.
+- **Plan_Deadline**: The time allowed for a Server_Plan to arrive, measured from the start of the Beat in which the request was sent. The default is 600 ms (was 150 ms until 2026-11-29; raised by Forest for the public host, see the note under Requirement 11).
 - **Agents_Badge**: The HTML element in the HUD band that shows "Agents: MCP" or "Agents: local".
 - **Bubble_Layer**: The HTML container, stacked over the canvas, that holds the Intent_Bubbles.
 - **Intent_Bubble**: One HTML speech-bubble element that shows the Intent of one Monster.
@@ -240,7 +240,7 @@ Out of scope: typed addresses (`any-address`), hosting (`ship`), any LLM text or
 5. WHERE the build is a Dev_Build, WHEN a Server_Plan that arrived in time differs from the Local_Plan of the same Monster, THE Game SHALL write one `console.warn` line that names the Monster and the Beat_Index.
 6. THE Simulation SHALL receive the applied Monster_Plans as data and SHALL perform no network call, wait or timer read.
 7. WHEN the same Maze, seed and Input_Events are given with the server on, the server off and the server slower than the Plan_Deadline, THE Game SHALL produce equal Game_States after every Tick.
-8. THE Game configuration SHALL hold the Plan_Deadline with the default 150 ms.
+8. THE Game configuration SHALL hold the Plan_Deadline with the default 600 ms. (Changed from 150 ms on 2026-11-29, Forest's decision: on the free public host, plan_move answers took 100 to 730 ms and network round trips from outside the US West Coast exceed 150 ms. A Server_Plan is applied only at the start of the next Beat, 1 s after the request, so 600 ms leaves 400 ms spare and does not change determinism.)
 9. IF the MCP_Server is unreachable, returns an error or returns an invalid Plan, THEN THE Game SHALL apply the Local_Plan for that Monster in that Beat and SHALL continue the round.
 10. WHEN a mode change happens off the Beat (a Power_Up is taken, the Frightened_Timer ends, a Monster is released, a Den_Wait ends or a reset happens), THE Game SHALL compute the Local_Plan from the Game_State of that Tick and apply it at once, without a server call.
 11. IF a Monster has no Monster_Plan from an earlier Beat and no off-Beat Local_Plan, THEN THE Simulation SHALL keep that Monster at its current Position until a Monster_Plan is applied.

@@ -6,7 +6,9 @@ import { pathToFileURL } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { readConfig } from "./config";
 import { corsHeaders } from "./cors";
+import { createPresetSource } from "./presets";
 import { createServer } from "./server";
+import type { ToolDeps } from "./tools";
 
 export const MCP_PATH = "/mcp";
 export const HEALTH_PATH = "/health";
@@ -30,8 +32,10 @@ function reply(res: ServerResponse, status: number, headers: Record<string, stri
   res.end();
 }
 
-async function handleMcp(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const server = createServer();
+// One McpServer per request (stateless transport), but one ToolDeps per HTTP server: the preset cache must outlive
+// a request, or every plan_move rebuilds the maze from its JSON file (100-700 ms on a small free host).
+async function handleMcp(req: IncomingMessage, res: ServerResponse, deps: ToolDeps): Promise<void> {
+  const server = createServer(deps);
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -49,7 +53,7 @@ async function handleMcp(req: IncomingMessage, res: ServerResponse): Promise<voi
   }
 }
 
-function makeHandler(allowedOrigin: string) {
+function makeHandler(allowedOrigin: string, deps: ToolDeps) {
   return (req: IncomingMessage, res: ServerResponse): void => {
     const origin = req.headers.origin;
     const cors = corsHeaders(origin, allowedOrigin);
@@ -70,15 +74,18 @@ function makeHandler(allowedOrigin: string) {
       return reply(res, 405, { Allow: "POST, OPTIONS" });
     }
     if (req.method !== "POST") return reply(res, 405, { Allow: "POST, OPTIONS" });
-    void handleMcp(req, res);
+    void handleMcp(req, res, deps);
   };
 }
 
-/** Starts the server. Never exits the process; failures come back as `{ ok: false }`. */
-export function startHttpServer(env: Env): Promise<StartResult> {
+/**
+ * Starts the server. Never exits the process; failures come back as `{ ok: false }`.
+ * `deps` is shared by every request; the default builds one cached preset source for this server.
+ */
+export function startHttpServer(env: Env, deps: ToolDeps = { presets: createPresetSource() }): Promise<StartResult> {
   const config = readConfig(env);
   if (!config.ok) return Promise.resolve({ ok: false, error: config.error });
-  const http = createHttpServer(makeHandler(config.origin));
+  const http = createHttpServer(makeHandler(config.origin, deps));
   return new Promise((resolve) => {
     http.once("error", (error: NodeJS.ErrnoException) => {
       const error_ =

@@ -22,7 +22,7 @@ flowchart LR
   subgraph Browser
     Loop[game-loop / app] -->|beat start| Coord[Coordinator]
     Coord -->|snapshot + predicted starts| Local[planMonster local]
-    Coord -->|plan_move fetch, 150 ms| Client[McpClient]
+    Coord -->|plan_move fetch, 600 ms| Client[McpClient]
     Coord -->|BeatPlans as data| Sim[step]
     Sim -->|off-beat| Local
     Sim --> State[(GameState)]
@@ -52,7 +52,7 @@ sequenceDiagram
   M-->>C: applyPlans on a copy, then predict 60 ticks ahead
   C->>C: build S_k, Local_Plan per released monster
   C->>S: plan_move per monster (one in flight each)
-  S-->>C: Server_Plan (kept if within 150 ms and equal)
+  S-->>C: Server_Plan (kept if within 600 ms and equal)
   L->>M: step(state, events, BeatPlans for k)
   Note over L,M: Beat k+1 starts; chosen plans from S_k are applied
 ```
@@ -415,7 +415,7 @@ Designs (original, built from `box`, `sphere`, `cone`, `cylinder` parts, authore
 |---|---|
 | Unknown reference in snapshot or monster | `planMonster` returns `PlannerError`; the Simulation keeps the monster's old plan for that Beat and the Coordinator marks the source `local`. Never thrown. |
 | Server unreachable, HTTP error, bad JSON, invalid plan | `McpClient` returns `null`; the Local_Plan is applied; badge shows `Agents: local`. |
-| Server slower than 150 ms | The response is dropped when it arrives; Local_Plan applied. |
+| Server slower than 600 ms (the Plan_Deadline; 150 ms before 2026-11-29) | The response is dropped when it arrives; Local_Plan applied. |
 | Server plan differs from local | Local plan applied; `console.warn` in a Dev_Build only. |
 | Plan does not start at the monster's Position (an off-beat event happened) | `applyBeatPlans` rejects it and the Simulation computes an off-beat Local_Plan from the current state. |
 | Reset while requests are in flight | Pending entries and late responses are dropped by `resetEpoch`. |
