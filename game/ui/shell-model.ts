@@ -7,7 +7,8 @@ import type { StageEntry } from "../stages";
 import type { GameState } from "../sim/state";
 
 export type AppState = {
-  screen: "start" | "running";
+  /** `loading`: Play was pressed and the city is being built behind the loading panel. */
+  screen: "start" | "loading" | "running";
   selectedStageId: string;
   startError: string | null;
   sim: GameState | null;
@@ -33,10 +34,18 @@ export type PanelModel = {
   visible: boolean;
   title: string;
   resultLines: readonly string[];
+  /** Shows the loading spinner. */
+  loading?: boolean;
 };
 
 const HIDDEN_PANEL: PanelModel = { visible: false, title: "", resultLines: [] };
 const START_TITLE = "Woody's Maze Chase";
+export const LOADING_LINE = "Building the city and waking the monsters";
+
+/** Title of the loading panel, naming the Stage when it is known. */
+export function loadingTitle(label: string | undefined): string {
+  return label ? `Loading ${label}…` : "Loading…";
+}
 
 export type ShellModel = {
   panel: PanelModel;
@@ -88,6 +97,19 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
       options,
       highScoreLine,
       badgeVisible,
+    };
+  }
+
+  if (appState.screen === "loading") {
+    return {
+      panel: { visible: true, title: loadingTitle(selected?.label), resultLines: [LOADING_LINE], loading: true },
+      visibleControls: [],
+      focusTarget: null,
+      liveMessage: loadingTitle(selected?.label),
+      errorMessage: "",
+      options,
+      highScoreLine,
+      badgeVisible: false,
     };
   }
 

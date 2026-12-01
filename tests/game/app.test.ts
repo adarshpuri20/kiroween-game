@@ -144,7 +144,8 @@ describe("app", () => {
     expect(t.isScheduled()).toBe(true);
     expect(t.resizes).toEqual([[960, 640, 2]]);
     t.frames(2);
-    expect(t.draws.length).toBe(2);
+    // One warm-up draw of the initial state under the loading panel, then one per frame.
+    expect(t.draws.length).toBe(3);
     expect(t.els["attribution"]!.hidden).toBe(false);
   });
 

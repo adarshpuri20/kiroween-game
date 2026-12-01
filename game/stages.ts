@@ -117,8 +117,22 @@ function describe(error: { kind: string; cause?: unknown; junctionCount?: unknow
   return "Could not build the maze";
 }
 
-/** Parses the entry's preset text and computes the stable Stage id. Never throws. */
+/**
+ * Resolved Stages, one per registry entry. Preset texts are fixed at build time, so the result for an entry never
+ * changes; caching it stops the start screen (which lists every Stage on every frame) from re-parsing every preset.
+ */
+const RESOLVED = new WeakMap<StageEntry, StageResult<ResolvedStage>>();
+
+/** Parses the entry's preset text and computes the stable Stage id, once per entry. Never throws. */
 export function resolveStage(entry: StageEntry): StageResult<ResolvedStage> {
+  const hit = RESOLVED.get(entry);
+  if (hit) return hit;
+  const result = resolveStageUncached(entry);
+  RESOLVED.set(entry, result);
+  return result;
+}
+
+function resolveStageUncached(entry: StageEntry): StageResult<ResolvedStage> {
   let text: string;
   try {
     text = entry.loadPresetText();

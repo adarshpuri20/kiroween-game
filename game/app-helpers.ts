@@ -134,3 +134,9 @@ export function loadCityThen(
   if (!load) return next(null);
   load(shortName).then(next, () => next(null));
 }
+
+/** Runs `fn` after the next two frames, so a panel change is on screen first; at once without a scheduler. */
+export function afterPaint(sched: { request(cb: () => void): unknown } | undefined, fn: () => void): void {
+  if (!sched) return fn();
+  sched.request(() => { sched.request(fn); });
+}

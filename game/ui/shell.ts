@@ -11,6 +11,8 @@ export interface ElementLike {
   value?: string;
   /** Present on checkbox inputs. */
   checked?: boolean;
+  /** Optional so test fakes stay small; the panel uses it for the loading spinner. */
+  classList?: { toggle(name: string, force?: boolean): unknown };
   focus(): void;
   setAttribute(name: string, value: string): void;
   appendChild(child: ElementLike): unknown;
@@ -152,6 +154,7 @@ export function createShell(doc: DocumentLike, handlers: ShellHandlers): Shell |
       if (badge) badge.hidden = !model.badgeVisible;
       renderOptions(model);
       panel.hidden = !model.panel.visible;
+      panel.classList?.toggle("is-loading", model.panel.loading === true);
       panelTitle.textContent = model.panel.title;
       renderResultLines(model.panel.resultLines);
       const selected = model.options.find((o) => o.selected);

@@ -4,7 +4,7 @@ import type { GameConfig } from "../config";
 import { ticks } from "../config";
 import type { GameState } from "../sim/state";
 import { palette } from "./palette";
-import type { CanvasSize } from "./layout";
+import { COMPACT_HUD, heartCapacity, isCompactHud, type CanvasSize } from "./layout";
 
 export const HUD_FONT = "18px sans-serif";
 const HEART_COLOUR = "#ff6f91";
@@ -32,6 +32,14 @@ function drawHeart(ctx: CanvasRenderingContext2D, x: number, y: number, size: nu
   ctx.fill();
 }
 
+/** `text`, cut with an ellipsis when it is wider than `maxWidth` (CSS px). */
+function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 0 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1);
+  return `${cut}…`;
+}
+
 /**
  * Draws the HUD. Lives show as hearts plus the number, so the count is
  * readable without colour. The frightened text and bar appear only while
@@ -53,12 +61,17 @@ export function drawHud(
   ctx.fillText(`Score ${state.score}`, 16, 12);
   ctx.fillText(`High score ${state.highScore}`, 16, 36);
 
+  const compact = isCompactHud(size);
   ctx.textAlign = "center";
-  ctx.fillText(stageName, size.width / 2, 12);
+  if (compact) {
+    ctx.fillText(fitText(ctx, stageName, Math.max(0, size.width - 32)), size.width / 2, COMPACT_HUD.STAGE_NAME_Y);
+  } else {
+    ctx.fillText(stageName, size.width / 2, 12);
+  }
 
   ctx.textAlign = "right";
   ctx.fillText(`Lives ${state.lives}`, size.width - 16, 12);
-  const shown = Math.max(0, Math.min(state.lives, 10));
+  const shown = Math.max(0, Math.min(state.lives, heartCapacity(size)));
   for (let i = 0; i < shown; i++) {
     drawHeart(ctx, size.width - 20 - i * 22, 54, 18);
   }
@@ -67,7 +80,7 @@ export function drawHud(
     const barW = 160;
     const barH = 10;
     const x = size.width / 2 - barW / 2;
-    const y = 40;
+    const y = compact ? COMPACT_HUD.TIMERS_Y + 2 : 40;
     ctx.fillStyle = palette.text;
     ctx.textAlign = "center";
     ctx.fillText(`Frightened ${frightenedSecondsLeft(state, config)}s`, size.width / 2, y - 2 + 0);

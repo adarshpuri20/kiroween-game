@@ -181,7 +181,8 @@ describe("castle key-art card layout (Gate H finding 2)", () => {
   it("the card CSS is built from the same box numbers", () => {
     const b = CASTLE_CARD_BOX;
     expect(castleCardRect({ width: 1000, height: 800 })).toEqual({ x: b.left, y: b.top, width: 120, height: 120 });
-    expect(castleCardRect({ width: 400, height: 800 }).width).toBe(b.minSide);
+    expect(castleCardRect({ width: 760, height: 800 }).width).toBe(b.minSide);
+    expect(castleCardRect({ width: 400, height: 800 }).width).toBe(0); // compact layout: the card is hidden
     expect(castleCardRect({ width: 3000, height: 800 }).width).toBe(b.maxSide);
     // It sits below the score rows and left of the centred stage name.
     const hud = hudRects({ width: 1536, height: 864 });

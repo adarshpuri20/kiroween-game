@@ -23,7 +23,9 @@ describe("MAX_HEIGHT and margins", () => {
   });
   it("slabFitMargins follows the formula", () => {
     expect(slabFitMargins({ width: 1920, height: 1080 })).toEqual({ side: 41, top: 84, bottom: 32 });
-    expect(slabFitMargins({ width: 400, height: 300 })).toEqual({ side: 16, top: 84, bottom: 32 });
+    expect(slabFitMargins({ width: 720, height: 300 })).toEqual({ side: 17, top: 84, bottom: 32 });
+    // Below 720 px wide the compact HUD is four rows deep, so the map starts below it.
+    expect(slabFitMargins({ width: 400, height: 300 })).toEqual({ side: 16, top: 166, bottom: 32 });
   });
 });
 

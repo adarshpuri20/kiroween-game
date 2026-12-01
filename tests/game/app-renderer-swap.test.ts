@@ -186,7 +186,7 @@ describe("async start", () => {
     t.app.startRound();
     t.key("Enter");
     expect(t.calls()).toBe(1);
-    expect(t.app.getAppState().screen).toBe("start");
+    expect(t.app.getAppState().screen).toBe("loading");
   });
 
   it("starts the round once the renderer resolves", async () => {
@@ -207,14 +207,16 @@ describe("async start", () => {
     t.resolve(t.gl);
     await Promise.resolve();
     expect(t.gl.disposed).toBe(1);
-    expect(t.app.getAppState().screen).toBe("start");
+    expect(t.app.getAppState().screen).toBe("loading");
     expect(t.isScheduled()).toBe(false);
   });
 
-  it("keeps the start panel keyboard-responsive while loading", () => {
+  it("shows the loading panel while loading and ignores Enter there", () => {
     const t = setup();
     t.setAsync(true);
     t.app.startRound();
-    expect(t.key("Enter")).toBe(true);
+    expect(t.app.getAppState().screen).toBe("loading");
+    expect(t.key("Enter")).toBe(false);
+    expect(t.calls()).toBe(1);
   });
 });

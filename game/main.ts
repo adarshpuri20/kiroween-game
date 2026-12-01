@@ -199,6 +199,7 @@ function boot(): void {
     unmountGlCanvas,
     doc: document as unknown as Parameters<typeof createApp>[0]["doc"],
     eventTarget: window as unknown as Parameters<typeof createApp>[0]["eventTarget"],
+    ...(stage ? { touchTarget: stage as unknown as NonNullable<Parameters<typeof createApp>[0]["touchTarget"]> } : {}),
     getStorage: () => window.localStorage,
     scheduler: {
       request: (callback) => window.requestAnimationFrame(callback),

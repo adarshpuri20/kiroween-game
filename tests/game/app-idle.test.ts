@@ -140,6 +140,11 @@ describe("start-screen idle loop", () => {
     const t = setup();
     t.runFrame();
     t.els[SHELL_IDS.play]!.listeners["click"]!();
+    // The loading panel is shown first; the round is built two frames later, once the panel has been painted.
+    expect(t.app.getAppState().screen).toBe("loading");
+    t.runFrame();
+    t.runFrame();
+    expect(t.ticks).toEqual([1]);
     expect(t.app.getAppState().screen).toBe("running");
     expect(t.live.size).toBe(0);
     const sim = t.app.getAppState().sim;

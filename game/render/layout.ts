@@ -45,8 +45,32 @@ export function fitTransform(extent: Extent, canvasCss: CanvasSize, margin: Marg
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-/** Agents badge rectangle (CSS px): second HUD row, right of the centre timer, left of the hearts. */
+/**
+ * Below this canvas width (CSS px) the HUD switches to its compact layout: score and lives on the first two rows,
+ * then the Stage name, the agents badge and the frightened timer each on their own centred row, so nothing sits side
+ * by side in the middle of a narrow window. styles.css has the matching `@media (max-width: 719.98px)` block.
+ */
+export const COMPACT_HUD_MAX_WIDTH = 720;
+/** Row tops (CSS px) of the compact layout; styles.css repeats BADGE_Y, BANNER_Y and INTRO_Y. */
+export const COMPACT_HUD = { STAGE_NAME_Y: 66, BADGE_Y: 94, TIMERS_Y: 124, BANNER_Y: 166, INTRO_Y: 222 } as const;
+/** Left edge of the lives block in the compact layout: just right of the 190 px high-score row. */
+const COMPACT_LIVES_X = 210;
+
+/** True when the canvas is narrow enough for the compact HUD. Pure. */
+export function isCompactHud(canvas: CanvasSize): boolean {
+  return canvas.width < COMPACT_HUD_MAX_WIDTH;
+}
+
+/** Most hearts that fit in the lives block (never fewer than 1; 10 in the wide layout). Pure. */
+export function heartCapacity(canvas: CanvasSize): number {
+  if (!isCompactHud(canvas)) return 10;
+  // Heart i is centred at width - 20 - 22 i and is about 26 px wide; keep its left edge right of COMPACT_LIVES_X.
+  return Math.max(1, Math.min(10, Math.floor((canvas.width - 20 - 13 - COMPACT_LIVES_X) / 22) + 1));
+}
+
+/** Agents badge rectangle (CSS px): second HUD row, right of the centre timer (compact: its own centred row). */
 export function badgeRect(canvas: CanvasSize): Rect {
+  if (isCompactHud(canvas)) return { x: canvas.width / 2 - 70, y: COMPACT_HUD.BADGE_Y, width: 140, height: 24 };
   return { x: canvas.width / 2 + 100, y: 38, width: 140, height: 24 };
 }
 
@@ -55,6 +79,10 @@ export function badgeRect(canvas: CanvasSize): Rect {
  * y = 118), at most 40% of the stage width (so it stays clear of the 25%-wide face cards at the edges), 64 px high.
  */
 export function introPromptRect(canvas: CanvasSize): Rect {
+  if (isCompactHud(canvas)) {
+    const width = canvas.width * 0.8;
+    return { x: (canvas.width - width) / 2, y: COMPACT_HUD.INTRO_Y, width, height: 64 };
+  }
   const width = canvas.width * 0.4;
   return { x: (canvas.width - width) / 2, y: 128, width, height: 64 };
 }
@@ -68,6 +96,8 @@ export const CASTLE_CARD_BOX = { left: 16, top: 72, widthShare: 0.12, minSide: 9
 
 export function castleCardRect(canvas: CanvasSize): Rect {
   const b = CASTLE_CARD_BOX;
+  // The compact layout hides the decorative card (styles.css), so it takes no room.
+  if (isCompactHud(canvas)) return { x: b.left, y: b.top, width: 0, height: 0 };
   const side = Math.min(b.maxSide, Math.max(b.minSide, canvas.width * b.widthShare));
   return { x: b.left, y: b.top, width: side, height: side };
 }
@@ -81,6 +111,15 @@ export function hudRects(canvas: CanvasSize): {
   lives: Rect;
 } {
   const w = canvas.width;
+  if (isCompactHud(canvas)) {
+    return {
+      score: { x: 16, y: 12, width: 150, height: 22 },
+      highScore: { x: 16, y: 36, width: 190, height: 22 },
+      stageName: { x: 16, y: COMPACT_HUD.STAGE_NAME_Y, width: Math.max(0, w - 32), height: 22 },
+      timers: { x: w / 2 - 80, y: COMPACT_HUD.TIMERS_Y, width: 160, height: 34 },
+      lives: { x: COMPACT_LIVES_X, y: 12, width: Math.max(0, w - 16 - COMPACT_LIVES_X), height: 54 },
+    };
+  }
   return {
     score: { x: 16, y: 12, width: 150, height: 22 },
     highScore: { x: 16, y: 36, width: 190, height: 22 },

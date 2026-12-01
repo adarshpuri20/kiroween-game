@@ -1,26 +1,26 @@
-// App wiring: composes the Stage registry, storage, keyboard, loop, renderer and HTML shell. Every browser
+// App wiring: composes the Stage registry, storage, player input (keys and swipes), loop, renderer and HTML shell. Every browser
 // global is injected, so this runs under Node in tests; main.ts is the only place that touches the real ones.
 import type { LabelLookup } from "../planner";
-import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../planner/maze-index";
-import { buildStageLabels } from "./stage-labels";
 import { createCoordinator, type Coordinator } from "./agents/coordinator";
 import type { BubbleWiring } from "./agents/bubble-wiring";
 import type { FacePopWiring } from "./ui/face-pop/face-pop-wiring";
 import type { McpClient } from "./agents/mcp-client";
-import { bindReduceMotion, bindWarmBadge, type DevAidsGetter, makeSyncBadge, type McpWarm, devLoopOptions, disposeOf, isThenable, loadCityThen, safeNamesText, targetHandlesKey, withRendererStats } from "./app-helpers";
-import { DEFAULT_CONFIG } from "./config";
+import { afterPaint, bindReduceMotion, bindWarmBadge, type DevAidsGetter, makeSyncBadge, type McpWarm, devLoopOptions, disposeOf, isThenable, loadCityThen, targetHandlesKey, withRendererStats } from "./app-helpers";
 import type { BuildingsFile } from "../maze/buildings-file";
-import { createKeyboard, type KeyLike, type KeyTarget } from "./input/keyboard";
+import type { KeyLike, KeyTarget } from "./input/keyboard";
+import { createPlayerInput } from "./input/input";
+import { prepareRound } from "./round-prep";
+import type { PointerTarget } from "./input/touch";
 import { createGameLoop, isFpsMeterEnabled, type FrameStats, type GameLoop, type Scheduler } from "./loop/game-loop";
 import { createRenderer, type Renderer, type RendererOptions } from "./render/renderer";
 import type { RendererFactory } from "./render-select";
 import { createReduceMotion, type ReduceMotion } from "./settings/reduce-motion";
 import type { SoundAdapter } from "./audio/sound-adapter";
 import { createRound, type Effect, type GameState, type SimContext } from "./sim/state";
-import { buildStageMaze, resolveStage, STAGE_REGISTRY, type StageEntry } from "./stages";
+import { STAGE_REGISTRY, type StageEntry } from "./stages";
 import { createHighScoreStore, type KeyValueStorage } from "./storage/high-score-store";
 import { createShell, type DocumentLike, type Shell } from "./ui/shell";
-import { shellModel, stageOptions, type AppState } from "./ui/shell-model";
+import { shellModel, type AppState } from "./ui/shell-model";
 
 export type CanvasMeasure = { cssWidth: number; cssHeight: number; dpr: number };
 
@@ -28,6 +28,8 @@ export type AppDeps = {
   doc: DocumentLike;
   /** The window: receives keydown, blur and resize listeners. */
   eventTarget: KeyTarget;
+  /** The game area: receives pointer listeners, so a swipe steers like an arrow key. Absent: keyboard only. */
+  touchTarget?: PointerTarget;
   getStorage: () => KeyValueStorage;
   scheduler: Scheduler;
   ctx2d: CanvasRenderingContext2D;
@@ -131,8 +133,9 @@ export function createApp(deps: AppDeps): App | null {
   let starting = false;
   let disposed = false;
 
-  const keyboard = createKeyboard({
-    target: deps.eventTarget,
+  const input = createPlayerInput({
+    keyTarget: deps.eventTarget,
+    touchTarget: deps.touchTarget,
     getScreen: () => (appState.screen === "running" && round ? round.loop.getState().screen : "gameOver"),
   });
 
@@ -163,35 +166,30 @@ export function createApp(deps: AppDeps): App | null {
 
   function startRound(): void {
     if (appState.screen !== "start" || starting || disposed) return;
-    const stageOptionList = stageOptions(registry, appState.selectedStageId);
-    const at = Math.max(0, stageOptionList.findIndex((o) => o.selected));
-    const entry = registry[at];
-    if (!entry) return fail("No neighbourhood is available");
-    const resolved = resolveStage(entry);
-    if (!resolved.ok) return fail(resolved.error.message);
-    const built = buildStageMaze(resolved.value.preset);
-    if (!built.ok) return fail(built.error.message);
-
-    const maze = built.value;
-    const labels = buildStageLabels(maze, safeNamesText(entry));
-    const index = buildMazeIndex(maze, { portals: PORTALS_IN_GAME_PLANS }); // 8.11 flips the flag
-    const ctx: SimContext = { maze, index, config: DEFAULT_CONFIG };
-    const stageId = resolved.value.stageId;
-    const options: RendererOptions = { maze, index, config: DEFAULT_CONFIG, stageName: entry.displayName, reduceMotion: reduceMotion.get };
+    const prepared = prepareRound(registry, appState.selectedStageId, reduceMotion.get);
+    if (!prepared.ok) return fail(prepared.message);
+    const { ctx, stageId, shortName, seed, options, labels } = prepared.value;
     deps.releasePreview?.();
     starting = true; // also covers the building-file load, so a second start is ignored
-    // The building file is awaited before the renderer exists and handed to the scene build.
-    loadCityThen(deps.loadCity, resolved.value.preset.shortName, (city) => {
-      starting = false;
-      if (disposed || appState.screen !== "start") return;
-      const made = makeRenderer(options, maze.seed, city);
-      if (!isThenable(made)) return finishStart(made, ctx, stageId, options, labels);
-      starting = true;
-      const done = (): void => { starting = false; };
-      made.then(
-        (renderer) => { done(); if (disposed || appState.screen !== "start") return discard(renderer); finishStart(renderer, ctx, stageId, options, labels); },
-        () => { done(); if (!disposed) fail("Could not start the game"); },
-      );
+    // The loading panel goes up first (this also stops the start-screen preview loop), and the heavy work waits
+    // until the browser has painted it: building the city and the first frame stalls the main thread for a moment.
+    appState = { ...appState, screen: "loading", selectedStageId: stageId, startError: null };
+    refresh();
+    afterPaint(deps.idleScheduler, () => {
+      if (disposed || appState.screen !== "loading") { starting = false; return; }
+      // The building file is awaited before the renderer exists and handed to the scene build.
+      loadCityThen(deps.loadCity, shortName, (city) => {
+        starting = false;
+        if (disposed || appState.screen !== "loading") return;
+        const made = makeRenderer(options, seed, city);
+        if (!isThenable(made)) return finishStart(made, ctx, stageId, options, labels);
+        starting = true;
+        const done = (): void => { starting = false; };
+        made.then(
+          (renderer) => { done(); if (disposed || appState.screen !== "loading") return discard(renderer); finishStart(renderer, ctx, stageId, options, labels); },
+          () => { done(); if (!disposed) fail("Could not start the game"); },
+        );
+      });
     });
   }
 
@@ -200,19 +198,13 @@ export function createApp(deps: AppDeps): App | null {
     deps.unmountGlCanvas?.();
   }
 
-  function finishStart(
-    renderer: Renderer,
-    ctx: SimContext,
-    stageId: string,
-    options: RendererOptions,
-    labels: LabelLookup,
-  ): void {
+  function finishStart(renderer: Renderer, ctx: SimContext, stageId: string, options: RendererOptions, labels: LabelLookup): void {
     const size = deps.measure();
     renderer.resize(deps.ctx2d, size.cssWidth, size.cssHeight, size.dpr);
 
     round?.loop.stop();
     round?.coordinator?.dispose();
-    keyboard.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
+    input.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
     const initial = createRound(ctx, store.read(stageId));
     const coordinator = deps.agents ? createCoordinator({ ctx, labels, ...deps.agents }) : null;
     deps.onCoordinator?.(coordinator);
@@ -223,13 +215,16 @@ export function createApp(deps: AppDeps): App | null {
       ...devLoopOptions(deps.devAids, deps.audio, ctx, initial), // audio tap plus the dev-only aids (task 6.4)
       scheduler: deps.scheduler,
       store,
-      drain: keyboard.drain,
+      drain: input.drain,
       draw: onDraw,
       ...(meterOn && deps.onFrameStats
         ? { onFrameStats: withRendererStats(deps.onFrameStats, () => round?.renderer) }
         : {}),
     });
     round = { ctx, stageId, loop, renderer, options, coordinator };
+    // First draw while the loading panel is still up: the first frame of a new scene compiles its materials,
+    // which would otherwise freeze the countdown. Drawing the initial state twice is harmless (no state changes).
+    onDraw(initial, initial, 0);
     appState = { screen: "running", selectedStageId: stageId, startError: null, sim: initial };
     refresh();
     loop.start();
@@ -238,7 +233,7 @@ export function createApp(deps: AppDeps): App | null {
   function playAgain(): void {
     if (appState.screen !== "running" || !round) return;
     const next = createRound(round.ctx, store.read(round.stageId));
-    keyboard.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
+    input.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
     round.coordinator?.reset();
     round.loop.setState(next); deps.devAids?.()?.reset(round.ctx, next);
     appState = { ...appState, sim: next };
@@ -256,7 +251,7 @@ export function createApp(deps: AppDeps): App | null {
     const old = round.renderer;
     round = null;
     discard(old);
-    keyboard.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
+    input.drain(); deps.bubbles?.clear(); deps.facePop?.clear();
     refresh();
   }
 
@@ -299,7 +294,7 @@ export function createApp(deps: AppDeps): App | null {
     },
   });
   if (!shell) {
-    keyboard.dispose();
+    input.dispose();
     deps.eventTarget.removeEventListener("keydown", onKeyDown as (e: never) => void);
     deps.eventTarget.removeEventListener("resize", onResize as (e: never) => void);
     return null;
@@ -321,7 +316,7 @@ export function createApp(deps: AppDeps): App | null {
       round?.loop.stop();
       round?.coordinator?.dispose();
       if (round) discard(round.renderer);
-      keyboard.dispose();
+      input.dispose();
       deps.eventTarget.removeEventListener("keydown", onKeyDown as (e: never) => void);
       deps.eventTarget.removeEventListener("resize", onResize as (e: never) => void);
     },

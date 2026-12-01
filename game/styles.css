@@ -59,6 +59,12 @@ canvas {
   z-index: 1;
 }
 
+/* Swipes on the map steer Woody (game/input/touch.ts), so the browser must not scroll or zoom there. Panels keep
+   their own touch scrolling. */
+.stage > canvas {
+  touch-action: none;
+}
+
 .stage.is-3d #game {
   background: transparent;
 }
@@ -84,6 +90,32 @@ canvas {
   border-radius: 8px;
   box-shadow: 0 0 24px rgba(255, 154, 60, 0.35);
   z-index: 2;
+}
+
+/* Loading panel: a spinner drawn with a transform animation, which the compositor keeps running while the main
+   thread builds the 3D scene. Reduced motion shows a still ring. */
+.panel.is-loading::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 4px solid rgba(255, 154, 60, 0.25);
+  border-top-color: var(--pumpkin);
+  border-radius: 50%;
+  animation: panel-spin 0.9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes panel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.is-loading::before {
+    animation: none;
+  }
 }
 
 /* Start-screen key art (task 5.8): the painterly-neon image under a 78% dark scrim, so text keeps at least 4.5:1.
@@ -385,4 +417,33 @@ input[type="range"]:focus-visible {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Compact HUD for narrow windows. The breakpoint and the numbers match COMPACT_HUD_MAX_WIDTH and COMPACT_HUD in
+   game/render/layout.ts: the badge gets its own centred row, the banner and the intro prompt move below the HUD
+   rows, panels may use almost the full width, and the decorative castle card is hidden. */
+@media (max-width: 719.98px) {
+  .agents-badge {
+    left: calc(50% - 70px);
+    top: 94px;
+  }
+
+  .announcer-banner {
+    top: 166px;
+    max-width: 92%;
+  }
+
+  .intro-prompt {
+    top: 222px;
+    max-width: 80%;
+  }
+
+  .panel {
+    max-width: 92%;
+    max-height: 86%;
+  }
+
+  #castle-card {
+    display: none;
+  }
 }

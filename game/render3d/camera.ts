@@ -1,6 +1,6 @@
 // Pure camera pose, fit, projection and idle drift. No Three.js, no I/O.
 // Scene_Space: x east, y up, z south. The camera sits south of its target and looks north and down.
-import type { CanvasSize, Extent } from "../render/layout";
+import { COMPACT_HUD, COMPACT_HUD_MAX_WIDTH, type CanvasSize, type Extent } from "../render/layout";
 import type { Vec3 } from "./world";
 
 export const TILT_DEG = 35;
@@ -244,7 +244,8 @@ export function fitCamera(extent: Extent, canvas: CanvasSize, margins: Margins, 
 export function slabFitMargins(canvas: CanvasSize): Margins {
   return {
     side: Math.max(16, Math.ceil(0.02 * canvas.width) + 2),
-    top: 84,
+    // The compact HUD (narrow windows) is four rows deep; keep the map below it.
+    top: canvas.width < COMPACT_HUD_MAX_WIDTH ? COMPACT_HUD.TIMERS_Y + 42 : 84,
     bottom: Math.max(32, Math.ceil(0.02 * canvas.height) + 2),
   };
 }
