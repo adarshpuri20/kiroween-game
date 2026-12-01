@@ -16,7 +16,7 @@ Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an
 
 ## How to play
 
-Arrow keys (or W, A, S, D) move Woody. Eat every treat, and use the power-up to chase the monsters. P (or Esc) pauses. Enter or Space starts a game from the start screen.
+Arrow keys (or W, A, S, D) move Woody; on a phone or tablet, swipe. Eat every treat, and use the power-up to chase the monsters. P (or Esc) pauses. Enter or Space starts a game from the start screen.
 
 ## Your own neighbourhood
 
