@@ -10,7 +10,7 @@ import { drawHudLayer } from "../render/hud-layer";
 import type { CanvasSize } from "../render/layout";
 import type { Renderer, RendererOptions } from "../render/renderer";
 import type { GameState } from "../sim/state";
-import { bufferRatio, fitCameraToPoints, FOV_DEG, idleDrift, slabFitMargins, TILT_DEG, type CameraPose } from "./camera";
+import { bufferRatio, clipPlanes, fitCameraToPoints, frameRadius, FOV_DEG, idleDrift, slabFitMargins, TILT_DEG, type CameraPose } from "./camera";
 import { validateCity } from "./city/loader";
 import type { BuildingsFile } from "../../maze/buildings-file";
 import { monsterAnchors3d, woodyRect3d } from "./anchors";
@@ -112,6 +112,9 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     const t = pose.target;
     const p = pose.position;
     distance = Math.hypot(p.x - t.x, p.y - t.y, p.z - t.z);
+    const planes = clipPlanes(distance, frameRadius(handle.data.framePoints, t));
+    camera.near = planes.near;
+    camera.far = planes.far;
     camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
     applyFog(handle, distance);

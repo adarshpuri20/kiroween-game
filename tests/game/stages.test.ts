@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { neighbourhoodId } from "../../maze";
-import { buildStageMaze, resolveStage, STAGE_REGISTRY } from "../../game/stages";
+import { buildStageMaze, resolveStage, STAGE_LIST, STAGE_REGISTRY } from "../../game/stages";
 import type { StageEntry } from "../../game/stages";
 
 const bbox = { south: 32.7, west: -117.17, north: 32.72, east: -117.15 };
@@ -13,8 +13,8 @@ const entry = (text: string | (() => string)): StageEntry => ({
 });
 
 describe("stages", () => {
-  it("registry has exactly one Stage, Gaslamp", () => {
-    expect(STAGE_REGISTRY).toHaveLength(1);
+  it("registry has one entry per bundled Stage, Gaslamp first", () => {
+    expect(STAGE_REGISTRY).toHaveLength(STAGE_LIST.length);
     expect(STAGE_REGISTRY[0]?.displayName).toContain("Gaslamp");
   });
 

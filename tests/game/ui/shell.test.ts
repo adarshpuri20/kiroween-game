@@ -1,3 +1,4 @@
+import { STAGE_LIST } from "../../../game/stages";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "../../../game/render/palette";
@@ -80,7 +81,7 @@ describe("shell", () => {
     expect(els[SHELL_IDS.errorArea]!.hidden).toBe(true);
     expect(els[SHELL_IDS.play]!.focused).toBe(1);
     expect(els[SHELL_IDS.highScoreLine]!.textContent).toBe("High score: 120");
-    expect(els[SHELL_IDS.stageSelect]!.children.length).toBe(1);
+    expect(els[SHELL_IDS.stageSelect]!.children.length).toBe(STAGE_LIST.length);
   });
 
   it("names the Stage in the canvas label", () => {

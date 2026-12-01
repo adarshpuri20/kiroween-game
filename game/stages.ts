@@ -18,34 +18,39 @@ export type ResolvedStage = { stageId: string; displayName: string; preset: Pres
 /** The seed used for every Stage Maze (Requirement 1.6). */
 export const STAGE_SEED = 0;
 
-const GASLAMP_PATH = "../maze/presets/gaslamp.json";
-
 /**
- * Loads the preset text with an eager `?raw` glob. A missing file gives an empty
- * record instead of a failed import, so the page still loads and shows a StageError.
- * Vite only transforms the literal `import.meta.glob("<literal>", {...})` call.
+ * Every bundled street preset and street-names file, as raw text. Eager `?raw` globs, so a missing file
+ * gives an empty record instead of a failed import and the page still loads. Vite only transforms literal
+ * `import.meta.glob(...)` calls. Building files are excluded here; they are served as URLs (below).
  */
-function loadGaslampText(): string {
-  const found: Record<string, unknown> = import.meta.glob("../maze/presets/gaslamp.json", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  });
-  const text = found[GASLAMP_PATH];
+const PRESET_TEXTS: Record<string, unknown> = import.meta.glob(
+  ["../maze/presets/*.json", "!../maze/presets/*.buildings.json", "!../maze/presets/*.names.json"],
+  { query: "?raw", import: "default", eager: true },
+);
+const NAMES_TEXTS: Record<string, unknown> = import.meta.glob("../maze/presets/*.names.json", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+function textAt(record: Record<string, unknown>, path: string): string {
+  const text = record[path];
   return typeof text === "string" ? text : "";
 }
 
-const GASLAMP_NAMES_PATH = "../maze/presets/gaslamp.names.json";
+/** Raw preset text of a bundled Stage, or "" when the file is missing. */
+export function loadPresetTextFor(shortName: string): string {
+  return textAt(PRESET_TEXTS, `../maze/presets/${shortName}.json`);
+}
 
-/** Same eager `?raw` glob as the preset; a missing names file gives "" (labels fall back). */
+/** Raw street-names text of a bundled Stage, or "" when it has none (labels fall back). */
+export function loadNamesTextFor(shortName: string): string {
+  return textAt(NAMES_TEXTS, `../maze/presets/${shortName}.names.json`);
+}
+
+/** Same as `loadNamesTextFor("gaslamp")`; kept for existing callers. */
 export function loadGaslampNames(): string {
-  const found: Record<string, unknown> = import.meta.glob("../maze/presets/gaslamp.names.json", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  });
-  const text = found[GASLAMP_NAMES_PATH];
-  return typeof text === "string" ? text : "";
+  return loadNamesTextFor("gaslamp");
 }
 
 /**
@@ -66,9 +71,26 @@ export function buildingsUrlFor(shortName: string): string | undefined {
   return typeof url === "string" ? url : undefined;
 }
 
-export const STAGE_REGISTRY: readonly StageEntry[] = [
-  { displayName: "Gaslamp Quarter, San Diego", loadPresetText: loadGaslampText, loadNamesText: loadGaslampNames },
+/**
+ * The bundled Stages in picker order. Gaslamp stays first: it is the default Stage. Each entry is a
+ * cached OpenStreetMap preset in `maze/presets/` (fetched once with `npm run fetch:preset`), so the
+ * game makes no map request at run time. Order and content are fixed, so Stage ids are deterministic.
+ */
+export const STAGE_LIST: readonly { shortName: string; displayName: string }[] = [
+  { shortName: "gaslamp", displayName: "Gaslamp Quarter, San Diego" },
+  { shortName: "manhattan", displayName: "Midtown Manhattan, New York" },
+  { shortName: "marais", displayName: "Le Marais, Paris" },
+  { shortName: "soho", displayName: "Soho, London" },
+  { shortName: "shibuya", displayName: "Shibuya, Tokyo" },
+  { shortName: "eixample", displayName: "Eixample, Barcelona" },
+  { shortName: "venice", displayName: "San Marco, Venice" },
 ];
+
+export const STAGE_REGISTRY: readonly StageEntry[] = STAGE_LIST.map(({ shortName, displayName }) => ({
+  displayName,
+  loadPresetText: () => loadPresetTextFor(shortName),
+  loadNamesText: () => loadNamesTextFor(shortName),
+}));
 
 function stageError(message: string): { ok: false; error: StageError } {
   return { ok: false, error: { kind: "stage", message } };

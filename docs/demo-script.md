@@ -51,8 +51,8 @@ Lengths are in seconds. They sum to 165.
 
 ### 4. The street maze (1:05–1:25, 20 s)
 
-- **On screen:** the full tilted 3D view of the maze. Open the neighbourhood picker on the start screen (Gaslamp is the built-in stage) and show the maze drawn from real streets; hold on the "© OpenStreetMap contributors" credit for at least 3 seconds. Show the Sound checkbox, tick it, and play a few seconds so the viewer sees the effect without any music.
-- **Voice-over:** "The maze is made from real streets: Downtown San Diego's Gaslamp Quarter, from OpenStreetMap data. Each neighbourhood is its own stage with its own high score. Turn on the sound with the on-screen toggle. Every sound is generated live with WebAudio, and the monsters announce themselves with browser speech."
+- **On screen:** the full tilted 3D view of the maze. Open the neighbourhood picker on the start screen (seven real neighbourhoods; Gaslamp is the default) and flick through two or three so the maze reshapes from real streets; hold on the "© OpenStreetMap contributors" credit for at least 3 seconds. Show the Sound checkbox, tick it, and play a few seconds so the viewer sees the effect without any music.
+- **Voice-over:** "The maze is made from real streets, from OpenStreetMap: San Diego, Manhattan, Paris, London, Tokyo, Barcelona, Venice. Each neighbourhood is its own stage with its own high score. Turn on the sound with the on-screen toggle. Every sound is generated live with WebAudio, and the monsters announce themselves with browser speech."
 
 ### 5. One spec on screen (1:25–1:55, 30 s)
 

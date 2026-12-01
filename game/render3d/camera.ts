@@ -18,6 +18,31 @@ export const RENDER3D_MARGIN = { side: 16, top: 84, bottom: 32 } as const;
 export const DRIFT_YAW_DEG = 2;
 export const DRIFT_SCALE = 0.01;
 
+/** The renderer's original fixed far plane (m); the fitted far plane never goes below it. */
+export const MIN_FAR_M = 2000;
+/** The far plane reaches this factor past the farthest frame point; the near plane sits at NEAR_SHARE of the gap to the nearest one. */
+export const FAR_MARGIN = 1.3;
+export const NEAR_SHARE = 0.3;
+
+/** Largest 3D distance (m) from `target` to any of `points`; 0 for no points. Pure. */
+export function frameRadius(points: readonly Vec3[], target: Vec3): number {
+  let r = 0;
+  for (const p of points) r = Math.max(r, Math.hypot(p.x - target.x, p.y - target.y, p.z - target.z));
+  return r;
+}
+
+/**
+ * Near and far clip planes for a camera `distance` metres from its target when every frame point lies within
+ * `radius` metres of that target. A fixed 2,000 m far plane cut the whole map off on phones and portrait
+ * screens (the fit puts the camera 2.3 km away there) and on neighbourhoods over about 1 km. Fitting both
+ * planes keeps the scene inside the frustum at any canvas size and keeps depth precision. Pure.
+ */
+export function clipPlanes(distance: number, radius: number): { near: number; far: number } {
+  const near = Math.max(1, (distance - radius) * NEAR_SHARE);
+  const far = Math.max(MIN_FAR_M, (distance + radius) * FAR_MARGIN, near + 1);
+  return { near, far };
+}
+
 export type CameraPose = {
   position: Vec3;
   target: Vec3;

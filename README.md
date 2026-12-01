@@ -9,7 +9,7 @@ Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an
 ## The stitch
 
 - Four monster AI agents plan through an MCP server, inside a 60 Hz game loop. A local copy of the same planner runs when the server is down.
-- Real OpenStreetMap streets are stitched into an arcade maze (the setting, Gaslamp in Downtown San Diego).
+- Real OpenStreetMap streets are stitched into an arcade maze. Seven neighbourhoods ship: Gaslamp (San Diego), Midtown Manhattan, Le Marais (Paris), Soho (London), Shibuya (Tokyo), Eixample (Barcelona) and San Marco (Venice).
 - Three.js draws the maze as a tilted 3D night diorama.
 - All sound is synthesised with WebAudio, and the announcer uses speech synthesis.
 - Kiro is wired to the same MCP server the game calls.
@@ -17,6 +17,17 @@ Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an
 ## How to play
 
 Arrow keys (or W, A, S, D) move Woody. Eat every treat, and use the power-up to chase the monsters. P (or Esc) pauses. Enter or Space starts a game from the start screen.
+
+## Your own neighbourhood
+
+Any OpenStreetMap area with at least 20 street junctions works (about 600 m square in a city; a suburb needs about 1 km, and a side may be at most 1,500 m). Run each line on its own, then add one line to `STAGE_LIST` in `game/stages.ts`:
+
+```
+npm run fetch:preset -- --name mytown --bbox 40.7522,-73.98756,40.7576,-73.98044
+npm run names:export -- mytown
+```
+
+If the public Overpass server is busy, add `--endpoint <another Overpass mirror>`. An area that is too small is refused with a clear message.
 
 ## Run it
 
@@ -50,7 +61,7 @@ Specs, steering, hooks and a custom agent drove the build. See [docs/KIRO.md](do
 
 ## Attribution
 
-Map data © OpenStreetMap contributors, available under the Open Database License (ODbL). The cached Gaslamp preset and the building and park outlines in `maze/presets/` (including `gaslamp.buildings.json`) are derived from that data (ODbL), so the game makes no map request at run time.
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL). The cached street presets and the building and park outlines in `maze/presets/` (for example `gaslamp.buildings.json`) are derived from that data (ODbL), so the game makes no map request at run time.
 
 ## Original art and audio
 
