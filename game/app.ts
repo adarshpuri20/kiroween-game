@@ -81,6 +81,8 @@ export type App = {
   playAgain(): void;
   changeNeighbourhood(): void;
   getAppState(): AppState;
+  /** Selects a Stage on the start screen (the custom-map field uses it after adding a Stage). */
+  selectStage(stageId: string): void;
   dispose(): void;
 };
 
@@ -146,6 +148,12 @@ export function createApp(deps: AppDeps): App | null {
     syncBadge();
     shell?.apply(shellModel(appState, { registry, highScoreOf: (id) => store.read(id) }));
     syncIdle();
+  }
+
+  function selectStage(stageId: string): void {
+    if (appState.screen !== "start") return;
+    appState = { ...appState, selectedStageId: stageId, startError: null };
+    refresh();
   }
 
   function fail(message: string): void {
@@ -287,11 +295,7 @@ export function createApp(deps: AppDeps): App | null {
     onPlay: startRound,
     onPlayAgain: playAgain,
     onChangeNeighbourhood: changeNeighbourhood,
-    onSelectStage: (stageId) => {
-      if (appState.screen !== "start") return;
-      appState = { ...appState, selectedStageId: stageId, startError: null };
-      refresh();
-    },
+    onSelectStage: selectStage,
   });
   if (!shell) {
     input.dispose();
@@ -307,6 +311,7 @@ export function createApp(deps: AppDeps): App | null {
     playAgain,
     changeNeighbourhood,
     getAppState: () => appState,
+    selectStage,
     dispose() {
       disposed = true;
       syncIdle();

@@ -208,6 +208,52 @@ h1 {
   color: var(--error);
 }
 
+/* "Your own neighbourhood" (game/ui/custom-map-field.ts): only beside the stage picker, so only on the start screen. */
+#stage-picker-group[hidden] + .custom-map {
+  display: none;
+}
+
+.custom-map-row {
+  display: flex;
+  gap: 8px;
+}
+
+.custom-map-row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 8px 10px;
+  color: var(--bone);
+  background: var(--bg);
+  border: 2px solid var(--bone);
+  border-radius: 6px;
+}
+
+.custom-map-row input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.custom-map-row button {
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.custom-map-status {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.custom-map-status.is-error {
+  color: var(--error);
+  opacity: 1;
+}
+
+.custom-map-status.is-ok {
+  opacity: 1;
+}
+
 button,
 select {
   font: inherit;

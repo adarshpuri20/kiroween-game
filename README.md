@@ -9,7 +9,7 @@ Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an
 ## The stitch
 
 - Four monster AI agents plan through an MCP server, inside a 60 Hz game loop. A local copy of the same planner runs when the server is down.
-- Real OpenStreetMap streets are stitched into an arcade maze. Seven neighbourhoods ship: Gaslamp (San Diego), Midtown Manhattan, Le Marais (Paris), Soho (London), Shibuya (Tokyo), Eixample (Barcelona) and San Marco (Venice).
+- Real OpenStreetMap streets are stitched into an arcade maze. Seven neighbourhoods ship (Gaslamp, Midtown Manhattan, Le Marais, Soho, Shibuya, Eixample, San Marco), and any other spot loads in the browser from a pasted coordinate.
 - Three.js draws the maze as a tilted 3D night diorama.
 - All sound is synthesised with WebAudio, and the announcer uses speech synthesis.
 - Kiro is wired to the same MCP server the game calls.
@@ -20,7 +20,9 @@ Arrow keys (or W, A, S, D) move Woody; on a phone or tablet, swipe. Eat every tr
 
 ## Your own neighbourhood
 
-Any OpenStreetMap area with at least 20 street junctions works (about 600 m square in a city; a suburb needs about 1 km, and a side may be at most 1,500 m). Run each line on its own, then add one line to `STAGE_LIST` in `game/stages.ts`:
+In the game: paste a coordinate into "Your own neighbourhood" on the start panel (in Google Maps, right-click a street and click the numbers) and press Fetch map. The game downloads a 600 m square from the OpenStreetMap API (1,100 m if 600 m has fewer than 20 junctions), builds the maze, street names and buildings in the browser, and selects it. Monsters on a custom map plan in the browser; the MCP server knows the built-in maps.
+
+To bundle a map with the game instead, run each line on its own, then add one line to `STAGE_LIST` in `game/stages.ts`:
 
 ```
 npm run fetch:preset -- --name mytown --bbox 40.7522,-73.98756,40.7576,-73.98044
@@ -61,7 +63,7 @@ Specs, steering, hooks and a custom agent drove the build. See [docs/KIRO.md](do
 
 ## Attribution
 
-Map data © OpenStreetMap contributors, available under the Open Database License (ODbL). The cached street presets and the building and park outlines in `maze/presets/` (for example `gaslamp.buildings.json`) are derived from that data (ODbL), so the game makes no map request at run time.
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL). The cached street presets and the building and park outlines in `maze/presets/` (for example `gaslamp.buildings.json`) are derived from that data (ODbL). The game makes a map request only when the player fetches their own neighbourhood.
 
 ## Original art and audio
 

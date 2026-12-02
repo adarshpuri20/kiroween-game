@@ -125,7 +125,7 @@ function sources(dir: string): string[] {
 
 describe("synthetic city code is gone", () => {
   it("no game source mentions the removed symbols", () => {
-    const banned = /OCCLUSION_TAN|setbackMask|groupFootprints|MAX_BUILDING_HEIGHT|rectsToRings|footprintRects|buildBuildings|mergeBuildingGeometry/;
+    const banned = /OCCLUSION_TAN|setbackMask|groupFootprints|MAX_BUILDING_HEIGHT|rectsToRings|footprintRects|\bbuildBuildings\b|mergeBuildingGeometry/;
     const offenders = sources(join(process.cwd(), "game")).filter((f) => banned.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
   });

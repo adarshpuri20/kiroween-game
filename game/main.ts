@@ -21,7 +21,9 @@ import { bindAnnouncerBanner, bindAnnouncerToggle } from "./audio/announcer-bann
 import { createAnnouncerSettings } from "./settings/announcer-settings";
 import { createReduceMotion } from "./settings/reduce-motion";
 import { createSoundSettings } from "./settings/sound-settings";
-import { buildingsUrlFor, STAGE_REGISTRY } from "./stages";
+import type { BuildingsFile } from "../maze/buildings-file";
+import { buildingsUrlFor, STAGE_REGISTRY, type StageEntry } from "./stages";
+import { bindCustomMapField } from "./ui/custom-map-field";
 import { createStartPreview } from "./start-preview";
 import { loadStartKeyArt } from "./ui/start-keyart";
 
@@ -113,6 +115,9 @@ function boot(): void {
   });
   const { DEV: isDevBuild } = import.meta.env; // Vite's built-in flag, not a user variable
   let app: App | null = null;
+  // The built-in Stages plus at most one "Your own neighbourhood" Stage added from the start panel.
+  const registry: StageEntry[] = [...STAGE_REGISTRY];
+  const customCities = new Map<string, BuildingsFile>();
   const make2d = (options: RendererOptions): Renderer => createRenderer(options);
   const makeRenderer = createRendererFactory({
     search,
@@ -132,7 +137,7 @@ function boot(): void {
   const preview =
     choice === "3d"
       ? createStartPreview({
-          registry: STAGE_REGISTRY,
+          registry,
           getSelectedStageId: () => app?.getAppState().selectedStageId ?? "",
           makeRenderer,
           ctx2d,
@@ -145,6 +150,7 @@ function boot(): void {
       : null;
 
   app = createApp({
+    registry,
     devAids: () => devAids,
     ...(preview
       ? {
@@ -189,7 +195,7 @@ function boot(): void {
     ...(choice === "3d"
       ? {
           loadCity: (shortName: string) =>
-            load3d().then(
+            customCities.has(shortName) ? Promise.resolve(customCities.get(shortName) ?? null) : load3d().then(
               (mod) => mod.loadCityFile(shortName, { urlFor: buildingsUrlFor }),
               () => null,
             ),
@@ -217,6 +223,19 @@ function boot(): void {
         ? `${base}, ${stats.renderer.drawCalls} calls, ${stats.renderer.triangles} tris` +
           (stats.renderer.tier ? `, ${stats.renderer.tier}` : "")
         : base;
+    },
+  });
+
+  const fetchFn = globalThis.fetch.bind(globalThis);
+  bindCustomMapField({
+    doc: document,
+    registry,
+    cities: customCities,
+    select: (stageId) => app?.selectStage(stageId),
+    // The one map download the game makes, and only when the player asks for it.
+    fetchText: async (url) => {
+      const res = await fetchFn(url, { headers: { Accept: "application/json" } });
+      return { ok: res.ok, status: res.status, text: res.ok ? await res.text() : "" };
     },
   });
 }
