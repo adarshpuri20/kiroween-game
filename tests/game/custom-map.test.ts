@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  bboxAround, CUSTOM_SIZES_M, customShortName, HOW_TO, loadCustomStage, mapUrl, parseLatLon, splitOsm, stageFromOsm,
+  bboxAround, CUSTOM_SIZES_M, customShortName, HOW_TO, loadCustomStage, mapUrl, noMazeMessage, parseLatLon, placeText,
+  splitOsm, stageFromOsm,
   type FetchText,
 } from "../../game/custom-map";
 import { buildStageMaze, resolveStage } from "../../game/stages";
@@ -103,7 +104,7 @@ describe("stageFromOsm and loadCustomStage", () => {
     expect(urls).toEqual(CUSTOM_SIZES_M.map((s) => mapUrl(bboxAround(CENTRE, s))));
     if (r.ok) expect(r.value.sizeM).toBe(1100);
     const none = await loadCustomStage(CENTRE, async () => ok(tiny));
-    expect(none).toEqual({ ok: false, message: expect.stringMatching(/no streets/) });
+    expect(none).toEqual({ ok: false, message: expect.stringMatching(/no streets there within 1,100 m/) });
   });
 
   it("turns download problems into plain messages and never throws", async () => {
@@ -115,6 +116,22 @@ describe("stageFromOsm and loadCustomStage", () => {
     expect(offline).toEqual({ ok: false, message: expect.stringMatching(/Could not reach OpenStreetMap/) });
     const junk = await loadCustomStage(CENTRE, async () => ({ ok: true, status: 200, text: "<html>" }));
     expect(junk.ok).toBe(false);
+  });
+});
+
+describe("no-maze message", () => {
+  it("says where it looked and, for an east longitude, shows the minus sign the Americas need", async () => {
+    // Forest typed San Diego as "32.7753, 117.1526" (no minus): that is farmland in eastern China.
+    const r = await loadCustomStage({ lat: 32.7753, lon: 117.1526 }, async () => ok([]));
+    expect(r).toEqual({
+      ok: false,
+      message: "No maze at 32.7753° N, 117.1526° E: OpenStreetMap has no streets there within 1,100 m. "
+        + "If you meant the Americas, the second number needs a minus: 32.7753, -117.1526.",
+    });
+  });
+  it("west and south points get the plain hint", () => {
+    expect(noMazeMessage({ lat: -33.9, lon: -70.6 }, "x")).toBe("No maze at 33.9000° S, 70.6000° W: x. Try a spot with more streets.");
+    expect(placeText({ lat: 51.5136, lon: -0.134 })).toBe("51.5136° N, 0.1340° W");
   });
 });
 

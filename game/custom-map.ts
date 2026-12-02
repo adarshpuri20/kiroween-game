@@ -105,7 +105,7 @@ export function stageFromOsm(elements: readonly unknown[], p: LatLon, sizeM: num
   const bbox = bboxAround(p, sizeM);
   const shortName = customShortName(p, sizeM);
   const { streets, withGeometry } = splitOsm(elements);
-  if (streets.length === 0) return { ok: false, message: "OpenStreetMap has no streets there. Try a spot in a town or city.", tooSmall: true };
+  if (streets.length === 0) return { ok: false, message: "OpenStreetMap has no streets there", tooSmall: true };
   const presetText = buildPresetJson({ elements: streets }, { shortName, bbox, query: mapUrl(bbox), fetchTime: "in-browser" });
   const parsed = parsePreset(presetText);
   if (!parsed.ok) return { ok: false, message: "The map data for that spot could not be read." };
@@ -120,6 +120,22 @@ export function stageFromOsm(elements: readonly unknown[], p: LatLon, sizeM: num
     ok: true,
     value: { entry, shortName, stageId: resolved.value.stageId, city: buildings.ok ? buildings.value : null, sizeM },
   };
+}
+
+/** "32.7753° N, 117.1526° E": where the game looked, so a missing minus sign shows. */
+export function placeText(p: LatLon): string {
+  return `${Math.abs(p.lat).toFixed(4)}° ${p.lat < 0 ? "S" : "N"}, ${Math.abs(p.lon).toFixed(4)}° ${p.lon < 0 ? "W" : "E"}`;
+}
+
+/**
+ * Message when no maze fits at a point. Says where the game looked, and for an east longitude points out the
+ * minus sign the Americas need (typing "32.7753, 117.1526" for San Diego lands in eastern China).
+ */
+export function noMazeMessage(p: LatLon, reason: string): string {
+  const hint = p.lon > 0
+    ? ` If you meant the Americas, the second number needs a minus: ${p.lat.toFixed(4)}, ${(-p.lon).toFixed(4)}.`
+    : " Try a spot with more streets.";
+  return `No maze at ${placeText(p)}: ${reason}.${hint}`;
 }
 
 /** Plain message for a failed download. */
@@ -152,7 +168,8 @@ export async function loadCustomStage(p: LatLon, fetchText: FetchText): Promise<
     }
     const built = stageFromOsm(elements, p, sizeM);
     if (built.ok || !built.tooSmall) return built.ok ? built : { ok: false, message: built.message };
-    last = { ok: false, message: `${built.message}. Try a spot with more streets.` };
+    const reason = built.message.replace(/^Could not build the maze: /, "");
+    last = { ok: false, message: noMazeMessage(p, `${reason} within ${sizeM.toLocaleString("en-US")} m`) };
   }
   return last;
 }
