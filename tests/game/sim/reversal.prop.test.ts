@@ -15,6 +15,8 @@ import { syntheticMazeArb } from "../../support/synthetic-maze";
 
 const DIRS: readonly Dir[] = ["up", "down", "left", "right"];
 const LIMIT = Math.cos((DEFAULT_CONFIG.turnToleranceDeg * Math.PI) / 180);
+// This property pins the angle rule used without the screen compass; the compass rule is pinned in compass.test.ts.
+const NO_COMPASS = { ...DEFAULT_CONFIG, compassNorthScale: null };
 const BOUNDARY_MARGIN = 1e-6;
 
 const scenarioArb = syntheticMazeArb.chain((maze) =>
@@ -32,7 +34,7 @@ describe("Property 4: Opposite press reverses at once", () => {
   it("reverses on the same Corridor and distance when the press is within 60 degrees of the reverse Heading", () => {
     fc.assert(
       fc.property(scenarioArb, ({ maze, ci, frac, dir, press }) => {
-        const ctx: SimContext = { maze, index: buildMazeIndex(maze), config: DEFAULT_CONFIG };
+        const ctx: SimContext = { maze, index: buildMazeIndex(maze), config: NO_COMPASS };
         const corridor = maze.corridors[ci]!;
         const distance = corridor.length * frac;
         const indexed = ctx.index.corridors.get(corridor.id)!;

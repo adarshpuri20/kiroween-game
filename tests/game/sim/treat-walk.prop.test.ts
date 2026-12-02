@@ -8,6 +8,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../game/config";
 import { applyEvents } from "../../../game/sim/apply-events";
+import { nearestArrows, toScreen } from "../../../game/sim/compass";
 import { type Dir, dirVector } from "../../../game/sim/events";
 import { createRound, type GameState, type SimContext, type WoodyState } from "../../../game/sim/state";
 import { advanceWoody } from "../../../game/sim/woody";
@@ -69,8 +70,10 @@ function treatsBetween(maze: Maze, c: Corridor, lo: number, hi: number): number[
   return out;
 }
 
-/** The arrow key that reverses a heading (the one pointing most against it). */
+/** The arrow key that reverses a heading: the one nearest straight back as seen on screen (the screen compass). */
 function reverseKey(heading: { x: number; y: number }): Dir {
+  const scale = DEFAULT_CONFIG.compassNorthScale;
+  if (scale !== null) return nearestArrows(toScreen({ x: -heading.x, y: -heading.y }, scale))[0]!;
   const keys: Dir[] = ["up", "down", "left", "right"];
   return keys.reduce((best, k) => {
     const d = (v: { x: number; y: number }) => v.x * heading.x + v.y * heading.y;

@@ -2,6 +2,7 @@
 // Pure: no time passes and the inputs are never mutated.
 import { headingAt } from "../../planner/geometry";
 import type { Vec } from "../../planner/types";
+import { nearestArrows, toScreen } from "./compass";
 import { type Dir, type InputEvent, dirVector } from "./events";
 import { type GameState, type SimContext, createRound } from "./state";
 
@@ -11,12 +12,22 @@ function dot(a: Vec, b: Vec): number {
   return a.x * b.x + a.y * b.y;
 }
 
-/** Reverses Woody on his Corridor if the press is within the tolerance of the reverse Heading. */
+/**
+ * Reverses Woody on his Corridor when the press means "back". With the screen compass, only the arrow nearest to
+ * straight back as seen on screen (two on an exact diagonal) reverses, so a sideways press on a diagonal street waits
+ * for the next Junction. Without it, any press within the Turn_Tolerance of the reverse Heading reverses.
+ */
+function isBackPress(dir: Dir, heading: Vec, ctx: SimContext): boolean {
+  const scale = ctx.config.compassNorthScale;
+  if (scale !== null) return nearestArrows(toScreen({ x: -heading.x, y: -heading.y }, scale)).includes(dir);
+  const limit = Math.cos((ctx.config.turnToleranceDeg * Math.PI) / 180);
+  return dot(dirVector(dir), heading) <= -limit + COS_EPSILON;
+}
+
 function tryReverse(state: GameState, ctx: SimContext, dir: Dir): GameState | null {
   const { pos, heading } = state.woody;
   if (pos.kind !== "corridor") return null;
-  const limit = Math.cos((ctx.config.turnToleranceDeg * Math.PI) / 180);
-  if (dot(dirVector(dir), heading) > -limit + COS_EPSILON) return null;
+  if (!isBackPress(dir, heading, ctx)) return null;
   const indexed = ctx.index.corridors.get(pos.corridorId);
   if (indexed === undefined) return null;
   const newDir: 1 | -1 = state.woody.dir === 1 ? -1 : 1;

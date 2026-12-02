@@ -22,6 +22,12 @@ export type GameConfig = {
   frightenedSpeedRatio: number; // Wolfy Frightened speed as a fraction of woodySpeed
   catchRadius: number; // metres
   turnToleranceDeg: number; // degrees
+  /**
+   * Screen compass (game/sim/compass.ts): how much shorter a north-south street looks than an east-west one on
+   * screen, cos of the camera tilt (TILT_DEG 35 in game/render3d/camera.ts; a test keeps the two equal). Arrows are
+   * matched to streets as they look on screen. Null: the older angle rule (turnToleranceDeg) with no compass.
+   */
+  compassNorthScale: number | null;
   lives: number;
   seconds: {
     countdownStep: number;
@@ -50,6 +56,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   frightenedSpeedRatio: 0.5,
   catchRadius: 3.0,
   turnToleranceDeg: 60,
+  compassNorthScale: 0.8191520442889918, // Math.cos(35 degrees)
   lives: 3,
   seconds: {
     countdownStep: 1,

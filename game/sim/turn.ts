@@ -1,6 +1,7 @@
 // Junction turn choice for Woody. Pure; no I/O, no randomness.
 import type { Incidence } from "../../planner/maze-index";
 import type { Vec } from "../../planner/types";
+import { arrowOf, assignArrows } from "./compass";
 
 /** The Incidence Woody arrived through. */
 export type Arrival = { corridorId: string; end: "start" | "end" };
@@ -36,6 +37,8 @@ function best(candidates: readonly Incidence[], toward: Vec): Incidence | null {
  * With a press, every Incidence (the arrival one too) qualifies when its cosine to the press
  * is at least `toleranceCos`. Otherwise the arrival Incidence is excluded and the Incidences
  * are ranked against `heading`. Returns null when Woody must stop (Dead_End, Requirement 4.7).
+ * With `northScale` (the screen compass), an arrow press takes the street the compass assigns to that arrow at this
+ * Junction (game/sim/compass.ts) instead of the angle rule; an arrow with no street stays buffered.
  */
 export function chooseOutgoing(
   incidences: readonly Incidence[],
@@ -43,8 +46,13 @@ export function chooseOutgoing(
   heading: Vec,
   arrivedBy: Arrival | null,
   toleranceCos: number,
+  northScale: number | null = null,
 ): TurnChoice | null {
-  if (pressed !== null) {
+  const arrow = pressed === null || northScale === null ? null : arrowOf(pressed);
+  if (arrow !== null && northScale !== null) {
+    const pick = assignArrows(incidences, arrivedBy, northScale, toleranceCos).get(arrow);
+    if (pick !== undefined) return { incidence: pick, usedPressed: true };
+  } else if (pressed !== null) {
     const qualifying = incidences.filter((i) => dot(pressed, i.heading) >= toleranceCos - TIE_EPSILON);
     const pick = best(qualifying, pressed);
     if (pick !== null) return { incidence: pick, usedPressed: true };

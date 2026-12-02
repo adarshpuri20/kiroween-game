@@ -106,6 +106,7 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
         woody.heading,
         woody.arrivedBy,
         toleranceCos,
+        config.compassNorthScale,
       );
       const stoppedAtStart = woody.heading.x === 0 && woody.heading.y === 0;
       if (choice === null || (stoppedAtStart && !choice.usedPressed)) break; // stopped; leftover discarded
