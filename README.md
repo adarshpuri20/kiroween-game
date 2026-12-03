@@ -18,7 +18,7 @@ Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an
 
 Arrow keys (or W, A, S, D) move Woody; on a phone or tablet, swipe. Eat every treat, and use the power-up to chase the monsters. P (or Esc) pauses. Enter or Space starts a game from the start screen.
 
-Steering: each arrow always means that direction on your screen, whichever way Woody is running. The camera turns each map so its main streets run straight across and up the screen, and as Woody nears a junction, small arrow-key caps show which key takes which street (the key you've pressed lights up; untick "Show turn hints" to hide them). If you prefer, tick "Steer from Woody's view": then Up keeps him going, Down turns him round, and Left and Right are his own. Press P or Esc for Resume or Main menu.
+Steering: each arrow always means that direction on your screen, whichever way Woody is running. On maps with a street grid, the camera turns so the main streets run straight across and up the screen (Shibuya has no clear grid and stays north-up; Venice's winding lanes line up less), and as Woody nears a junction, small arrow-key caps show which key takes which street (the key you've pressed lights up; untick "Show turn hints" to hide them). If you prefer, tick "Steer from Woody's view": then Up keeps him going, Down turns him round, and Left and Right are his own. At the rare junction with five or more streets, four keys cannot reach every street from every side; come at it from another street. Press P or Esc for Resume or Main menu.
 
 ## Your own neighbourhood
 

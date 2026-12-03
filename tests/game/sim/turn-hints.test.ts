@@ -5,7 +5,7 @@ import { DEFAULT_CONFIG } from "../../../game/config";
 import type { Dir } from "../../../game/sim/events";
 import { gridYawDeg } from "../../../game/sim/grid-yaw";
 import { createRound, type GameState, type SimContext } from "../../../game/sim/state";
-import { turnHints } from "../../../game/sim/turn-hints";
+import { HINT_OFFSET_M, hintPoint, turnHints } from "../../../game/sim/turn-hints";
 import { advanceWoody } from "../../../game/sim/woody";
 import { buildStageMaze, resolveStage, STAGE_LIST, STAGE_REGISTRY } from "../../../game/stages";
 import { isPortalIncidence, buildMazeIndex } from "../../../planner/maze-index";
@@ -84,6 +84,15 @@ describe("turnHints", () => {
       }
     }
     expect(marked).toBeGreaterThan(20);
+  });
+
+  it("a hint on a portal street sits by its junction, not at the map origin (Claude Code pass)", () => {
+    const ctx = stage(0, "screen");
+    const j = ctx.maze.junctions[5]!;
+    const portal = { corridorId: "portal:none", end: "start" as const, other: -1, length: 0, lengthMm: 0, heading: { x: 0.6, y: 0.8 } };
+    const p = hintPoint(ctx, j.id, portal);
+    expect(p.x).toBeCloseTo(j.x + HINT_OFFSET_M * 0.6);
+    expect(p.y).toBeCloseTo(j.y + HINT_OFFSET_M * 0.8);
   });
 
   it("is deterministic and does not change the state", () => {

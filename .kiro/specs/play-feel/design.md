@@ -1,5 +1,16 @@
 # Design: play-feel
 
+## As built (2026-12-03), where the code differs from the plan below
+
+A read-only Claude Code pass compared this design with the code. These are the differences:
+- **Sound:** the listeners stay for the whole session; a gesture resumes the context whenever it is not running, and `play` skips while the context is suspended (Requirement 1.2 as amended).
+- **Camera:** `fitCameraToPoints` is unchanged. The yaw goes through `fitCameraToPointsYawed` in `game/render3d/camera-yaw.ts`, which fits the turned points and turns the pose back. The camera's up vector is `cameraUp(yaw)`; a fixed north-up vector made `lookAt` roll the view back and undo the turn.
+- **2D fallback:** points turn about the Local_Plane origin in `toScreen` (`game/render/layout.ts`), and the extent is measured after turning (`game/render/extent.ts`), not about the maze centre.
+- **Key tests:** the projection test and the 85% test are in `tests/game/sim/grid-yaw.test.ts`, together with a test that three.js's camera projects like `projectToCanvas` at every yaw.
+- **Turn hints:** `turnHints(state: GameState, ctx)` returns `HintModel | null`. The key-caps are drawn on the HUD canvas by `game/render/turn-hints-draw.ts` in both renderers; there is no `render3d/turn-hints.ts` or `turn-hints-2d.ts`. A hint on a portal street sits beside its junction (`hintPoint`).
+- **Hint property test:** runs on the seven stages in both modes (not random mazes) and skips portal streets, whose step continues past the wrap.
+- **Known limit:** at junctions with five or more streets, four arrow keys cannot reach every street from every approach (Eixample, Venice, Shibuya). Those streets are reached from another side. This predates play-feel.
+
 ## 1. Sound unlock (`game/audio/audio-engine.ts`)
 
 Today `unlock()` calls `stopListening()` first and returns early if `this.ctx` exists. Change it:

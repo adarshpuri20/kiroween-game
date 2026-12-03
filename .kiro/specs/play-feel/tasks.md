@@ -15,7 +15,7 @@ Rules for every task:
 
 ## Tasks
 
-Kiro's credits ran out at 22:25 PT on 2026-12-02, before this spec started. Forest asked Claude to build it from this spec the same night; every task below was done by Claude, test-first where the task names a test. One change from the design: the key-caps are drawn on the HUD canvas at the projected 3D point (both renderers share `game/render/turn-hints-draw.ts`) instead of as 3D sprites, which keeps them a fixed pixel size and sharp at every zoom.
+File names below are from the plan; see "As built" at the top of design.md for where the code ended up. Kiro's credits ran out at 22:25 PT on 2026-12-02, before this spec started. Forest asked Claude to build it from this spec the same night; every task below was done by Claude, test-first where the task names a test. One change from the design: the key-caps are drawn on the HUD canvas at the projected 3D point (both renderers share `game/render/turn-hints-draw.ts`) instead of as 3D sprites, which keeps them a fixed pixel size and sharp at every zoom.
 
 - [x] 0. Name
   - [x] 0.1 Rename the game to **Woody's Haunted Run** as in Requirement 0: the game page title, `#panel-title`, `START_TITLE`, the README heading and text, `docs/KIRO.md`, `docs/demo-script.md`, `deploy/mcp-space/README.md`, `.kiro/steering/product.md`, the `package.json` and devcontainer names and the Docker tag (then `npm install --package-lock-only`). Leave the dated logs and finished specs alone. Update the tests that assert the title, and add the name test from 0.5

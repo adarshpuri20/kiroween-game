@@ -67,16 +67,24 @@ export function turnHints(state: GameState, ctx: SimContext): HintModel | null {
   for (const inc of incidences) {
     const arrows = byStreet.get(inc);
     if (arrows === undefined) continue;
-    hints.push({ incidence: inc, arrows, at: pointDown(ctx, inc) });
+    hints.push({ incidence: inc, arrows, at: hintPoint(ctx, junctionId, inc) });
   }
   const buffered = state.input !== null && hints.some((h) => h.arrows.includes(state.input as Arrow)) ? (state.input as Arrow) : null;
   return { junctionId, hints, buffered };
 }
 
-/** A point HINT_OFFSET_M (at most half the street) down `inc` from its junction. */
-function pointDown(ctx: SimContext, inc: Incidence): Vec {
+/**
+ * A point HINT_OFFSET_M (at most half the street) down `inc` from its junction. A portal street has no corridor in the
+ * index, so its hint goes HINT_OFFSET_M from the junction along the street's heading.
+ */
+export function hintPoint(ctx: SimContext, junctionId: number, inc: Incidence): Vec {
   const ic = ctx.index.corridors.get(inc.corridorId);
-  if (ic === undefined) return { x: 0, y: 0 };
+  if (ic === undefined) {
+    const j = ctx.maze.junctions.find((x) => x.id === junctionId);
+    const x = j?.x ?? 0;
+    const y = j?.y ?? 0;
+    return { x: x + HINT_OFFSET_M * inc.heading.x, y: y + HINT_OFFSET_M * inc.heading.y };
+  }
   const total = ic.cum[ic.cum.length - 1] ?? 0;
   const d = Math.min(HINT_OFFSET_M, total / 2);
   return interpolate(ic.corridor.polyline, ic.cum, inc.end === "start" ? d : total - d);

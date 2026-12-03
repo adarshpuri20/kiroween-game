@@ -36,7 +36,7 @@ Play-test feedback from Forest on 2026-12-02. Everything here ships tonight, in 
 ## Requirement 1: Sound always starts on a real gesture
 
 1. WHEN a gesture event fires and the AudioContext is missing or not `running`, THE AudioEngine SHALL create the context (if missing) and call `resume()`.
-2. THE AudioEngine SHALL keep listening for gestures until the context reports `running` (through `statechange` or after `resume()` resolves). Only then SHALL it remove its gesture listeners.
+2. THE AudioEngine SHALL keep listening for gestures for the whole session, and SHALL resume the context on any gesture while it is not `running`, so a context the browser suspends later (a hidden tab, an iOS interruption) also comes back. (Changed 2026-12-03 after the Claude Code pass; the first version stopped listening once the context ran.) While the context is suspended, `play` SHALL start no sound, so nothing plays late in a burst on resume.
 3. A context left `suspended` by an early, untrusted event SHALL resume on the next real click or key press, with no reload.
 4. THE AudioEngine SHALL never throw, and SHALL stay silent when the browser has no AudioContext (existing behaviour).
 

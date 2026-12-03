@@ -19,16 +19,18 @@ describe("AudioEngine", () => {
     expect(engine.isUnlocked()).toBe(false);
   });
 
-  it("creates the AudioContext on the first pointerdown or keydown, then stops listening", () => {
+  it("creates the AudioContext on the first pointerdown or keydown, once, and keeps listening until dispose", () => {
     const w = fakeAudioWorld();
     const engine = new AudioEngine(w.env);
     expect(w.listenerCount()).toBe(2);
     w.fire("keydown");
     expect(w.contexts()).toBe(1);
     expect(engine.isUnlocked()).toBe(true);
-    expect(w.listenerCount()).toBe(0);
+    expect(w.listenerCount()).toBe(2);
     w.fire("pointerdown");
     expect(w.contexts()).toBe(1);
+    engine.dispose();
+    expect(w.listenerCount()).toBe(0);
   });
 
   it("a context left suspended by an untrusted first gesture resumes on the next real gesture (play-feel 1.1-1.3)", async () => {
@@ -44,7 +46,6 @@ describe("AudioEngine", () => {
     await flush();
     expect(w.contexts()).toBe(1); // the same context, resumed
     expect(w.contextState()).toBe("running");
-    expect(w.listenerCount()).toBe(0);
     engine.setMute(false);
     engine.play("treatPickup");
     await flush();
@@ -60,6 +61,34 @@ describe("AudioEngine", () => {
     }
     expect(w.contexts()).toBe(1);
     expect(w.listenerCount()).toBe(2);
+  });
+
+  it("a context the browser suspends later (hidden tab, iOS interruption) resumes on the next gesture", async () => {
+    const w = fakeAudioWorld();
+    new AudioEngine(w.env);
+    w.fire("pointerdown");
+    expect(w.contextState()).toBe("running");
+    w.suspend(); // the browser suspends it
+    w.fire("keydown");
+    await flush();
+    expect(w.contextState()).toBe("running");
+  });
+
+  it("plays nothing while the context is suspended, so no burst of late sounds on resume", async () => {
+    const w = fakeAudioWorld({ startSuspended: true });
+    const engine = new AudioEngine(w.env);
+    w.fire("keydown"); // untrusted: stays suspended
+    engine.setMute(false);
+    engine.play("treatPickup");
+    engine.play("catch");
+    await flush();
+    expect(w.started).toHaveLength(0);
+    w.allowResume();
+    w.fire("pointerdown");
+    await flush();
+    engine.play("treatPickup");
+    await flush();
+    expect(w.started).toHaveLength(1);
   });
 
   it("plays nothing while muted, even after the gesture", async () => {

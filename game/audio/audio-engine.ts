@@ -85,6 +85,8 @@ export class AudioEngine implements SoundOutput {
   play(event: SoundEvent, intensity = 1): void {
     const ctx = this.ctx;
     if (!ctx || !this.master || this.muted) return;
+    // A suspended context would hold the voice and play it late, in a burst with the others, once it resumes.
+    if (ctx.state === "suspended" || (ctx.state as string) === "interrupted") return;
     const level = clamp01(intensity);
     if (level <= 0 || this.voices.size >= MAX_VOICES) return;
     this.render(event).then(
@@ -124,9 +126,10 @@ export class AudioEngine implements SoundOutput {
   }
 
   /**
-   * Runs on every gesture until the AudioContext is running (play-feel Requirement 1). The first gesture creates the
-   * context; every gesture asks it to resume. A gesture without user activation (a synthetic event) can leave the
-   * context suspended, so the listeners stay until the context reports "running". Any failure leaves the engine silent.
+   * Runs on every gesture for the whole session (play-feel Requirement 1). The first gesture creates the context; any
+   * gesture while it is not running asks it to resume. A gesture without user activation (a synthetic event) can leave
+   * the context suspended, and the browser can suspend it again later (a hidden tab, an iOS interruption), so the
+   * listeners stay until dispose. On a running context a gesture does nothing. Any failure leaves the engine silent.
    */
   private unlock(): void {
     if (!this.ctx) {
@@ -139,13 +142,6 @@ export class AudioEngine implements SoundOutput {
         master.connect(ctx.destination);
         this.ctx = ctx;
         this.master = master;
-        try {
-          ctx.addEventListener?.("statechange", () => {
-            if (ctx.state === "running") this.stopListening();
-          });
-        } catch {
-          // Without statechange the resume promise below still stops the listeners.
-        }
       } catch {
         this.ctx = null;
         this.master = null;
@@ -154,17 +150,9 @@ export class AudioEngine implements SoundOutput {
       if (!this.muted) this.prewarm();
     }
     const ctx = this.ctx;
-    if (ctx.state === "running") {
-      this.stopListening();
-      return;
-    }
+    if (ctx.state === "running") return;
     try {
-      void ctx
-        .resume?.()
-        ?.then?.(() => {
-          if (ctx.state === "running") this.stopListening();
-        })
-        ?.catch?.(() => undefined);
+      void ctx.resume?.()?.catch?.(() => undefined);
     } catch {
       // Resume is best effort; the next gesture tries again.
     }

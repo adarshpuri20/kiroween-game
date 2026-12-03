@@ -81,6 +81,8 @@ export type FakeAudioWorld = {
   allowResume: () => void;
   /** State of the live context, or null before it exists. */
   contextState: () => string | null;
+  /** The browser suspends the live context (a hidden tab, an iOS interruption). */
+  suspend: () => void;
 };
 
 /**
@@ -170,6 +172,9 @@ export function fakeAudioWorld(opts: { supported?: boolean; startSuspended?: boo
       resumeAllowed = true;
     },
     contextState: () => (live ? live.state : null),
+    suspend: () => {
+      if (live) live.state = "suspended";
+    },
   };
 }
 
