@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build the first playable version of Woody's maze-chase game in TypeScript, bottom-up: the pure planner in `/planner` first, then the pure simulation in `/game/sim`, then the edges (storage, loop, input, renderer, HTML shell) and the final wiring. Each group builds on the one before it, and each module is covered by its tests in the same group. The scope is the MVP: every task below is required, including every property test (Properties 1 to 28 of the design).
+Build the first playable version of Woody's Haunted Run in TypeScript, bottom-up: the pure planner in `/planner` first, then the pure simulation in `/game/sim`, then the edges (storage, loop, input, renderer, HTML shell) and the final wiring. Each group builds on the one before it, and each module is covered by its tests in the same group. The scope is the MVP: every task below is required, including every property test (Properties 1 to 28 of the design).
 
 Rules for every task:
 

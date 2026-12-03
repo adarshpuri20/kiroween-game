@@ -4,7 +4,7 @@
 
 Play-test feedback from Forest on 2026-12-02. Everything here ships tonight, in this order: the name, then sound, then movement, then turn hints.
 
-0. **Name (21:14):** the team chose the final name **Woody's Haunted Run** (decided by Yanmiao Du). The game page, README and docs still say "Woody's Maze Chase" or "Woody's maze-chase".
+0. **Name (21:14):** the team chose the final name **Woody's Haunted Run** (decided by Yanmiao Du). The game page, README and docs still carried the earlier working titles at that time; the `play-feel-review` spec finishes renaming them in every living document.
 
 1. **Sound (20:16):** sound sometimes never starts. `AudioEngine.unlock()` runs on the first `pointerdown`/`keydown`, even one without user activation (for example a synthetic key event). The AudioContext then stays `suspended`, and because the gesture listeners have already been removed, sound never starts.
 2. **Left and Right flip (21:02):** "For Woody going top to bottom, Right makes Woody go left and Left makes him go right. Remember the user's point of view does not change." Woody's-view steering (spec `steering-and-home`) turns Left and Right into Woody's own sides, so they flip on screen when he runs downward.

@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The `characters-feel-world` spec covers these groups of work for Woody's maze-chase game (Kiroween 2026). The order of work (Forest, 2026-11-17) is **C, M, P, R, H, S, W**. Group C is done and has passed gate C.
+The `characters-feel-world` spec covers these groups of work for Woody's Haunted Run (Kiroween 2026). The order of work (Forest, 2026-11-17) is **C, M, P, R, H, S, W**. Group C is done and has passed gate C.
 
 - **C – Characters (done, gated):** redesign all five actors to be menacing, full-body, and readable at gameplay zoom, absorbing the unfinished Drac work from Spec C (tasks 13–15).
 - **M – Motion and death:** starts with bigger characters (M0), then smooth turning (M1, M2; top priority, Forest's "choppy turning" complaint) with arc cornering, then the distance-driven walk cycle (M4), measured smoothness (M5), and last the readable death beat (M3).

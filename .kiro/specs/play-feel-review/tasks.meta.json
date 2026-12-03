@@ -1,0 +1,61 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Rename the Product name to \"Woody's Haunted Run\", and package, container or Docker names to `woodys-haunted-run`, in every Living document listed in the design, including `.devcontainer/devcontainer.json`. Add the note line to `docs/dev-env-checks.md`. Add the row for this spec to `docs/KIRO.md`. Extend `tests/docs/game-name.test.ts` as in Requirement 1.5, then run `npx vitest run tests/docs`.": [
+      {
+        "executionId": "e5cbe2b6-d337-42cf-9112-29da77657361",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796284049064
+      },
+      {
+        "executionId": "e5cbe2b6-d337-42cf-9112-29da77657361",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796284052502
+      },
+      {
+        "executionId": "1f394a8b-f291-4116-aa8d-245169524c91",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796284207638
+      },
+      {
+        "executionId": "9a88c485-5a58-4094-abfa-a3e5d4c4f96a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796285062675
+      }
+    ],
+    "2.1 Review the areas in Requirement 2.2 and write `docs/reviews/play-feel-review_2026.12.03.md` (findings P-1 onward, with a count by severity at the end). No source or test edits.": [
+      {
+        "executionId": "e5cbe2b6-d337-42cf-9112-29da77657361",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796284049312
+      },
+      {
+        "executionId": "4531a53a-0b67-4b31-a7f7-40acda07442f",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796285864856
+      },
+      {
+        "executionId": "91125efc-6e27-4dd7-85c4-9b0daf434228",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796286560211
+      },
+      {
+        "executionId": "83aba145-64bd-4faa-bbcd-448544b3b256",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796286787630
+      },
+      {
+        "executionId": "6807a325-c392-4d32-bbf7-d169a08b67ea",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796286867399
+      }
+    ],
+    "1. One name everywhere": [
+      {
+        "executionId": "9a88c485-5a58-4094-abfa-a3e5d4c4f96a",
+        "chatSessionId": "sess_44ed78e9-5141-4e56-ad8b-4da32f071efd",
+        "timestamp": 1796285062821
+      }
+    ]
+  }
+}

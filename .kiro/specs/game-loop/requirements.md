@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The `game-loop` feature is the first playable version of Woody's maze-chase game. A player opens the game on localhost, picks a neighbourhood on a start screen, and plays a full round as Woody the puppy against one monster, Wolfy, on the Maze that `maze-core` builds from the cached Gaslamp preset. The player eats treats, grabs power-ups, loses lives, reaches game over and sees the score and the per-neighbourhood high score. The high score persists in the browser across reloads.
+The `game-loop` feature is the first playable version of Woody's Haunted Run. A player opens the game on localhost, picks a neighbourhood on a start screen, and plays a full round as Woody the puppy against one monster, Wolfy, on the Maze that `maze-core` builds from the cached Gaslamp preset. The player eats treats, grabs power-ups, loses lives, reaches game over and sees the score and the per-neighbourhood high score. The high score persists in the browser across reloads.
 
 The feature covers the start screen with a stage picker, the stage and high-score model, Woody's movement and input, treats, power-ups, lives, Wolfy and its planner in `/planner`, canvas rendering, the HUD, the fixed-timestep loop, polish and tests.
 

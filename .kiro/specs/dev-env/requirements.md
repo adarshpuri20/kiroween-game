@@ -16,7 +16,7 @@ This spec pins Node and npm, fixes the lock file, adds a Docker image and dev co
 
 ## Glossary
 
-- **Project**: the repository "Woody's maze-chase game".
+- **Project**: the repository "Woody's Haunted Run".
 - **Node_Pin**: the one exact Node version string (`24.11.1`) used in `.nvmrc`, `package.json` `engines.node`, and the Docker base image tag.
 - **Lock_File**: `package-lock.json`.
 - **Container_Image**: the image built from the root `Dockerfile`.

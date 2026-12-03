@@ -85,7 +85,7 @@ Rule for every Check_Record entry: write the exact command, the environment, the
 
 - [x] 9. README "Run it"
   - [x] 9.1 Add the "Run it" section
-    - Read `README.md` first. Add a "Run it" section with two subsections. Native: install the Node version in `.nvmrc`, `npm ci`, `npm test`. Docker: `docker build -t woodys-maze-chase .` then `docker run --rm woodys-maze-chase`, ending with tests passing.
+    - Read `README.md` first. Add a "Run it" section with two subsections. Native: install the Node version in `.nvmrc`, `npm ci`, `npm test`. Docker: `docker build -t woodys-haunted-run .` then `docker run --rm woodys-haunted-run`, ending with tests passing.
     - Use only commands that run unchanged on Windows, macOS and Linux. No global installs. Keep the existing "© OpenStreetMap contributors" attribution.
     - Run `npm test`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 2.7_
@@ -93,14 +93,14 @@ Rule for every Check_Record entry: write the exact command, the environment, the
 - [x] 10. Docker verification
   - [x] 10.1 Build the image and run the tests in it
     - First run `docker --version` and `docker info`. If Docker is not installed or the daemon is not running, STOP this task. Do not skip it, do not mark it done and do not mark later tasks done. Write "not run: Docker not available" with the error text in `docs/dev-env-checks.md`, report the situation to Forest and wait for him to start Docker.
-    - If Docker is available, run `docker build -t woodys-maze-chase .` and then `docker run --rm woodys-maze-chase`. Both must succeed, with all tests passing.
+    - If Docker is available, run `docker build -t woodys-haunted-run .` and then `docker run --rm woodys-haunted-run`. Both must succeed, with all tests passing.
     - Record `docker build` (this covers container `npm ci`) and `docker run` in `docs/dev-env-checks.md` with the command, environment, date and real outcome. If either fails, record the failure, fix the cause in the Dockerfile or lock file, and run again.
     - _Requirements: 2.5, 3.7, 8.1, 8.3_
 
   - [x] 10.2 Check npm version and `verify` inside the container
     - Same Docker rule as 10.1: if Docker is not available, stop and report to Forest instead of skipping.
-    - Run `docker run --rm woodys-maze-chase npm --version`; it must print `11.6.2`. If it differs, add a Dockerfile step that installs the pinned npm locally in the image (not a global tool install in project scripts), rebuild, and rerun.
-    - Run `docker run --rm woodys-maze-chase npm run verify`; it must exit 0.
+    - Run `docker run --rm woodys-haunted-run npm --version`; it must print `11.6.2`. If it differs, add a Dockerfile step that installs the pinned npm locally in the image (not a global tool install in project scripts), rebuild, and rerun.
+    - Run `docker run --rm woodys-haunted-run npm run verify`; it must exit 0.
     - Record both checks in `docs/dev-env-checks.md`.
     - _Requirements: 4.3, 6.5, 8.1, 8.3_
 

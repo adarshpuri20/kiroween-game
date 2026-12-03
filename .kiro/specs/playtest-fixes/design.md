@@ -110,7 +110,7 @@ Assuming the root cause analysis holds:
 
 **Specific Changes**:
 1. **Add `PanelModel`**: `{ visible: boolean; title: string; resultLines: readonly string[] }`, and add `panel: PanelModel` to `ShellModel`.
-2. **Start screen**: `visible: true`, title "Woody's Maze Chase", no result lines. `visibleControls` is unchanged.
+2. **Start screen**: `visible: true`, title "Woody's Haunted Run", no result lines. `visibleControls` is unchanged.
 3. **Game over**: `visible: true`, title "Game over", result lines `Final score N`, `High score M` (M = `max(highScore, score)`, the same rule as `shownHighScore`), and "New high score!" when `score > highScoreAtStart`. `visibleControls` stays `playAgain`, `changeNeighbourhood`. The model reads `sim.score`, `sim.highScore` and `sim.highScoreAtStart` and does not import from `game/render`; the shared text constant "New high score!" is moved to a place both can import if needed (decision for the task list).
 4. **Stage cleared**: `visible: true`, title "Stage cleared!", result lines `Score N` and the selected stage label. `visibleControls` is empty, so the picker is hidden. The model does not decide what happens next, so no button is added (see Open Questions).
 5. **Countdown, playing, paused**: `visible: false`, empty title and lines.

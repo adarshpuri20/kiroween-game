@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This spec prepares Woody's maze-chase game for the Kiroween 2026 Devpost submission (Frankenstein category, deadline Friday December 4, 2026, 2:00 PM PT). The Devpost rules require a public GitHub repository with an open source license, `/.kiro` at the root and not ignored, all source and setup instructions, a working live URL, a demo video under 3 minutes on YouTube, and a Kiro write-up. This spec covers the repository, hosting configuration, README, write-up and video script. Forest completes the steps that need his accounts.
+This spec prepares Woody's Haunted Run for the Kiroween 2026 Devpost submission (Frankenstein category, deadline Friday December 4, 2026, 2:00 PM PT). The Devpost rules require a public GitHub repository with an open source license, `/.kiro` at the root and not ignored, all source and setup instructions, a working live URL, a demo video under 3 minutes on YouTube, and a Kiro write-up. This spec covers the repository, hosting configuration, README, write-up and video script. Forest completes the steps that need his accounts.
 
 Out of scope: committing, merging to main, making the repository public, enabling GitHub Pages, and editing `docs/kiro-usage-log.md`.
 

@@ -78,7 +78,7 @@ _to_delete
 
 ```json
 {
-  "name": "woodys-maze-chase",
+  "name": "woodys-haunted-run",
   "build": { "dockerfile": "../Dockerfile", "context": ".." },
   "forwardPorts": [5173],
   "remoteUser": "node"
@@ -167,7 +167,7 @@ Running `node <npm-cli.js>` through `process.execPath` needs no shell, so it beh
 Two subsections under "Run it", using only commands that are identical on every OS:
 
 - Native: install the Node version in `.nvmrc`, `npm ci`, `npm test`.
-- Docker: `docker build -t woodys-maze-chase .` then `docker run --rm woodys-maze-chase`.
+- Docker: `docker build -t woodys-haunted-run .` then `docker run --rm woodys-haunted-run`.
 
 The existing "© OpenStreetMap contributors" attribution stays.
 
@@ -196,7 +196,7 @@ Tests live in `tests/dev-env/` and run under `npm test`. Property tests use fast
   - `pin.test.ts`: `.nvmrc`, `engines.node` and the Dockerfile `FROM` tag carry the same version, and `packageManager` is `npm@11.6.2` (Req 1.2, 1.4, 1.6).
   - `env-example.test.ts`: every `process.env.NAME` or `process.env["NAME"]` in `**/*.ts` outside `node_modules` and `tests` is listed in `.env.example`; the file lists `OVERPASS_ENDPOINT` with the default; no listed value looks like a secret (Req 5.1, 5.2, 5.5, 5.7).
   - `scripts.test.ts`: no `package.json` script contains `&&` or a backslash; every dependency version is exact; `.gitignore` and `.dockerignore` contain the required entries; the Dockerfile has no `npm install -g` or `npm i -g` (Req 2.2, 2.7, 3.5, 3.6, 5.6, 6.2, 6.3).
-- **Manual checks, recorded in the Check_Record (not automatable here):** native `npm ci` and `npm run verify`, `docker build`, `docker run`, container `npm run verify` (via `docker run --rm woodys-maze-chase npm run verify`), the Linux lock-file check, and the Independent_Linux_Check.
+- **Manual checks, recorded in the Check_Record (not automatable here):** native `npm ci` and `npm run verify`, `docker build`, `docker run`, container `npm run verify` (via `docker run --rm woodys-haunted-run npm run verify`), the Linux lock-file check, and the Independent_Linux_Check.
 - Existing maze tests must keep passing (Req 2.6, 6.6).
 
 ## Correctness Properties

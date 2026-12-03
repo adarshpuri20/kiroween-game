@@ -2,7 +2,7 @@
 
 ## Overview
 
-`game-loop` is the first playable version of Woody's maze-chase game. It runs in the browser (TypeScript, HTML5 canvas, Vite) and plays one round on the Gaslamp Maze that `maze-core` builds from the cached preset. Woody eats treats, takes power-ups, loses lives and reaches game over, while one monster, Wolfy, hunts Woody with routes from a pure planner in `/planner`.
+`game-loop` is the first playable version of Woody's Haunted Run. It runs in the browser (TypeScript, HTML5 canvas, Vite) and plays one round on the Gaslamp Maze that `maze-core` builds from the cached preset. Woody eats treats, takes power-ups, loses lives and reaches game over, while one monster, Wolfy, hunts Woody with routes from a pure planner in `/planner`.
 
 The design splits into a pure core and thin edges:
 

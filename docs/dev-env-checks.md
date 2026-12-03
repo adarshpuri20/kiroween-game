@@ -1,5 +1,7 @@
 # Dev environment checks
 
+> **Note:** The Docker image was tagged `woodys-maze-chase` when the checks below ran; the current name is `woodys-haunted-run`.
+
 ## Pin record
 
 - **Node:** 24.11.1 (recorded in `.nvmrc`, `package.json` `engines.node`, and the Docker base image tag `node:24.11.1-slim`).

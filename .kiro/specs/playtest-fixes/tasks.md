@@ -78,7 +78,7 @@ Conventions for every task:
 
   - [x] 3.3 Add the panel model
     - `game/ui/shell-model.ts`: add `PanelModel { visible; title; resultLines }` and `panel: PanelModel` on `ShellModel`. Import `NEW_HIGH_SCORE_TEXT` from `../messages`. Do not import from `game/render`.
-    - Start: visible, title "Woody's Maze Chase", no lines. Game over: visible, title "Game over", `Final score N`, `High score max(highScore, score)`, and `NEW_HIGH_SCORE_TEXT` when `score > highScoreAtStart`. Stage cleared: visible, title "Stage cleared!", `Score N` and the stage label, `visibleControls` empty. Countdown, playing, paused: not visible, empty title and lines.
+    - Start: visible, title "Woody's Haunted Run", no lines. Game over: visible, title "Game over", `Final score N`, `High score max(highScore, score)`, and `NEW_HIGH_SCORE_TEXT` when `score > highScoreAtStart`. Stage cleared: visible, title "Stage cleared!", `Score N` and the stage label, `visibleControls` empty. Countdown, playing, paused: not visible, empty title and lines.
     - Leave `visibleControls`, `focusTarget`, `liveMessage`, `options`, `highScoreLine` and `errorMessage` as they are.
     - _Bug_Condition: isBugCondition(input) where screen is countdown, playing, paused, gameOver or stageCleared and the panel or result text is wrong_
     - _Expected_Behavior: expectedBehavior(result) from design_
