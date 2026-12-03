@@ -7,8 +7,8 @@ import type { Position } from "../../planner/types";
 import type { Dir } from "./events";
 import { dirVector } from "./events";
 import type { SimContext, WoodyState } from "./state";
-import { chooseOutgoing, TIE_EPSILON } from "./turn";
-import { chooseInWoodyFrame } from "./woody-frame";
+import { TIE_EPSILON } from "./turn";
+import { chooseAtJunction } from "./turn-hints";
 
 export type WoodyInput = {
   woody: WoodyState;
@@ -101,15 +101,7 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
     if (woody.pos.kind === "junction") {
       const junctionId = woody.pos.junctionId;
       takePowerUp(junctionId);
-      const choose = config.steering === "woody" ? chooseInWoodyFrame : chooseOutgoing;
-      const choice = choose(
-        index.incident.get(junctionId) ?? [],
-        input === null ? null : dirVector(input),
-        woody.heading,
-        woody.arrivedBy,
-        toleranceCos,
-        config.compassNorthScale as number, // chooseInWoodyFrame needs a number; null only in the old angle-rule mode
-      );
+      const choice = chooseAtJunction(ctx, junctionId, input === null ? null : dirVector(input), woody.heading, woody.arrivedBy);
       const stoppedAtStart = woody.heading.x === 0 && woody.heading.y === 0;
       if (choice === null || (stoppedAtStart && !choice.usedPressed)) break; // stopped; leftover discarded
       const inc: Incidence = choice.incidence;

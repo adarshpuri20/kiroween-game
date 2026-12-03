@@ -41,7 +41,7 @@ export type PanelModel = {
 };
 
 const HIDDEN_PANEL: PanelModel = { visible: false, title: "", resultLines: [] };
-const START_TITLE = "Woody's Maze Chase";
+const START_TITLE = "Woody's Haunted Run";
 export const PAUSED_TITLE = "Paused";
 export const PAUSED_HINT = "Press P or Esc to resume.";
 export const LOADING_LINE = "Building the city and waking the monsters";

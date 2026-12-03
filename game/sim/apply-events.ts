@@ -21,7 +21,7 @@ function isBackPress(dir: Dir, heading: Vec, ctx: SimContext): boolean {
   // Woody's view: Up is forward, so only Down means back, whatever the street's heading on screen.
   if (ctx.config.steering === "woody") return dir === "down";
   const scale = ctx.config.compassNorthScale;
-  if (scale !== null) return nearestArrows(toScreen({ x: -heading.x, y: -heading.y }, scale)).includes(dir);
+  if (scale !== null) return nearestArrows(toScreen({ x: -heading.x, y: -heading.y }, scale, ctx.config.gridYawDeg)).includes(dir);
   const limit = Math.cos((ctx.config.turnToleranceDeg * Math.PI) / 180);
   return dot(dirVector(dir), heading) <= -limit + COS_EPSILON;
 }

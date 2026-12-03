@@ -26,7 +26,7 @@ describe("prepareRound steering", () => {
 
 describe("start panel markup", () => {
   const html = readFileSync(new URL("../../game/index.html", import.meta.url), "utf8");
-  it("has the Woody's view checkbox, checked by default, with its label", () => {
-    expect(html).toMatch(/<label for="steering-woody"><input type="checkbox" id="steering-woody" checked \/> Steer from Woody's view \(Up = forward\)<\/label>/);
+  it("has the Woody's view checkbox, unticked by default (play-feel 2.2), with its label", () => {
+    expect(html).toMatch(/<label for="steering-woody"><input type="checkbox" id="steering-woody" \/> Steer from Woody's view \(Up = forward\)<\/label>/);
   });
 });

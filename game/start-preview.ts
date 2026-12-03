@@ -2,6 +2,7 @@
 // neighbourhood, drawn with idle camera drift (4.8). Never part of round state. In 2D mode it does nothing.
 import { buildMazeIndex } from "../planner/maze-index";
 import { DEFAULT_CONFIG } from "./config";
+import { gridYawDeg } from "./sim/grid-yaw";
 import type { Renderer, RendererOptions } from "./render/renderer";
 import type { RendererFactory } from "./render-select";
 import { createRound, type GameState } from "./sim/state";
@@ -60,15 +61,16 @@ export function createStartPreview(deps: StartPreviewDeps): StartPreview {
     if (!built.ok) return;
     const maze = built.value;
     const index = buildMazeIndex(maze);
+    const config = { ...DEFAULT_CONFIG, gridYawDeg: gridYawDeg(maze) }; // the preview turns the same way as the round
     const options: RendererOptions = {
-      maze, index, config: DEFAULT_CONFIG, stageName: entry.displayName, reduceMotion: deps.reduceMotion,
+      maze, index, config, stageName: entry.displayName, reduceMotion: deps.reduceMotion,
     };
     const ready = (r: Renderer): void => {
       if (mine !== generation) return disposeQuietly(r);
       if (!isIdle(r)) return disposeQuietly(r); // 2D: no drift, nothing to preview
       const size = deps.measure();
       r.resize(deps.ctx2d, size.cssWidth, size.cssHeight, size.dpr);
-      mySlot.state = createRound({ maze, index, config: DEFAULT_CONFIG }, 0);
+      mySlot.state = createRound({ maze, index, config }, 0);
       mySlot.renderer = r;
     };
     try {

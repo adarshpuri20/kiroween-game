@@ -8,7 +8,8 @@ export type CanvasSize = { width: number; height: number };
 /** A single number is the margin on all sides; an object sets the top separately (room for the HUD). */
 export type Margin = number | { side: number; top: number; bottom?: number };
 
-export type FitTransform = { scale: number; offsetX: number; offsetY: number };
+/** `yawDeg` (play-feel 3.3): points are first turned into the screen axes of a camera at that Grid_Yaw. */
+export type FitTransform = { scale: number; offsetX: number; offsetY: number; yawDeg?: number };
 
 function resolveMargin(margin: Margin): { side: number; top: number; bottom: number } {
   if (typeof margin === 'number') return { side: margin, top: margin, bottom: margin };
@@ -137,5 +138,13 @@ export function rectsOverlap(a: Rect, b: Rect): boolean {
 
 /** Map a Local_Plane point to canvas CSS pixels. */
 export function toScreen(t: FitTransform, x: number, y: number): { x: number; y: number } {
+  if (t.yawDeg) {
+    const a = (t.yawDeg * Math.PI) / 180;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const rx = x * c + y * s;
+    y = -x * s + y * c;
+    x = rx;
+  }
   return { x: x * t.scale + t.offsetX, y: t.offsetY - y * t.scale };
 }

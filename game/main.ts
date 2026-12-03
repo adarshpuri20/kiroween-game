@@ -21,6 +21,7 @@ import { bindAnnouncerBanner, bindAnnouncerToggle } from "./audio/announcer-bann
 import { createAnnouncerSettings } from "./settings/announcer-settings";
 import { createReduceMotion } from "./settings/reduce-motion";
 import { bindSteering, createSteering } from "./settings/steering";
+import { bindTurnHints, createTurnHints } from "./settings/turn-hints";
 import { createSoundSettings } from "./settings/sound-settings";
 import type { BuildingsFile } from "../maze/buildings-file";
 import { buildingsUrlFor, STAGE_REGISTRY, type StageEntry } from "./stages";
@@ -48,6 +49,8 @@ function boot(): void {
 
   const steering = createSteering({ getStorage: () => window.localStorage });
   bindSteering(document as unknown as Parameters<typeof bindSteering>[0], steering);
+  const turnHintsSetting = createTurnHints({ getStorage: () => window.localStorage });
+  bindTurnHints(document as unknown as Parameters<typeof bindTurnHints>[0], turnHintsSetting);
 
   // Sound is off until the player turns it on; the AudioContext waits for the first gesture.
   const audioEngine = getAudioEngine();
@@ -122,8 +125,8 @@ function boot(): void {
   // The built-in Stages plus at most one "Your own neighbourhood" Stage added from the start panel.
   const registry: StageEntry[] = [...STAGE_REGISTRY];
   const customCities = new Map<string, BuildingsFile>();
-  const make2d = (options: RendererOptions): Renderer => createRenderer(options);
-  const makeRenderer = createRendererFactory({
+  const make2d = (options: RendererOptions): Renderer => createRenderer({ ...options, turnHints: turnHintsSetting.get });
+  const makeRendererBase = createRendererFactory({
     search,
     webglAvailable,
     load3d: load3d as () => Promise<Render3dModuleLike>,
@@ -136,6 +139,8 @@ function boot(): void {
     // Pipeline fallback warning (one call at most per failed build).
     warn: (message, error) => console.warn(message, error),
   });
+  // play-feel 4.6: every round's renderer reads the "Show turn hints" setting.
+  const makeRenderer: typeof makeRendererBase = (options, seed, city) => makeRendererBase({ ...options, turnHints: turnHintsSetting.get }, seed, city);
 
   // Start-screen camera drift (4.8) exists only in 3D; in 2D no idle loop is wired.
   const preview =

@@ -47,10 +47,11 @@ export function chooseOutgoing(
   arrivedBy: Arrival | null,
   toleranceCos: number,
   northScale: number | null = null,
+  yawDeg = 0,
 ): TurnChoice | null {
   const arrow = pressed === null || northScale === null ? null : arrowOf(pressed);
   if (arrow !== null && northScale !== null) {
-    const pick = assignArrows(incidences, arrivedBy, northScale, toleranceCos).get(arrow);
+    const pick = assignArrows(incidences, arrivedBy, northScale, toleranceCos, yawDeg).get(arrow);
     if (pick !== undefined) return { incidence: pick, usedPressed: true };
   } else if (pressed !== null) {
     const qualifying = incidences.filter((i) => dot(pressed, i.heading) >= toleranceCos - TIE_EPSILON);

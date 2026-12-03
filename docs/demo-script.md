@@ -1,6 +1,6 @@
 # Demo video script
 
-Woody's maze-chase game, Kiroween 2026, **Category: Frankenstein**. Team: Adarsh Puri and Yanmiao Du.
+Woody's Haunted Run, Kiroween 2026, **Category: Frankenstein**. Team: Adarsh Puri and Yanmiao Du.
 
 Total length: 2:45 (165 s), under the 3-minute limit. The video is published on YouTube. Host settings are open questions for Forest (see the end).
 
@@ -80,7 +80,7 @@ Lengths are in seconds. They sum to 165.
 ### 8. Close (2:35–2:45, 10 s)
 
 - **On screen:** the game, then a plain text card with the live URL, the GitHub repository and "Category: Frankenstein". Add "Adarsh Puri and Yanmiao Du". No logos.
-- **Voice-over:** "Woody's maze chase, by Adarsh Puri and Yanmiao Du, for the Frankenstein category. Play it at the link below."
+- **Voice-over:** "Woody's Haunted Run, by Adarsh Puri and Yanmiao Du, for the Frankenstein category. Play it at the link below."
 
 ## Recording checklist
 

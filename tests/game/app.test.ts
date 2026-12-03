@@ -296,10 +296,10 @@ describe("createApp steering setting (steering-and-home 1.4)", () => {
     expect(t.rendererOptions[0]!.config.steering).toBe("woody");
   });
 
-  it("uses woody when no steering getter is passed", () => {
+  it("uses screen steering when no steering getter is passed (play-feel 2.1)", () => {
     const t = setup();
     t.els[SHELL_IDS.play]!.listeners["click"]!();
-    expect(t.rendererOptions[0]!.config.steering).toBe("woody");
+    expect(t.rendererOptions[0]!.config.steering).toBe("screen");
   });
 });
 

@@ -30,6 +30,10 @@ export type GameConfig = {
   compassNorthScale: number | null;
   /** Steering: "screen" arrows match the screen; "woody" turns are relative to Woody's own heading. */
   steering: "screen" | "woody";
+  /** Grid_Yaw (play-feel 3): camera yaw in degrees that lines the stage's main streets up with the screen; set per round. */
+  gridYawDeg: number;
+  /** Turn_Hints (play-feel 4) show when Woody is this many metres of path from the next junction. */
+  turnHintDistance: number;
   lives: number;
   seconds: {
     countdownStep: number;
@@ -60,6 +64,8 @@ export const DEFAULT_CONFIG: GameConfig = {
   turnToleranceDeg: 60,
   compassNorthScale: 0.8191520442889918, // Math.cos(35 degrees)
   steering: "screen",
+  gridYawDeg: 0,
+  turnHintDistance: 30,
   lives: 3,
   seconds: {
     countdownStep: 1,

@@ -3,7 +3,8 @@ import type { DocumentLike } from '../ui/shell';
 import type { KeyValueStorage } from '../storage/high-score-store';
 import type { GameConfig } from '../config';
 
-export const STEERING_KEY = 'woody.steering';
+/** v2 (play-feel 2.1): everyone starts on screen steering once; the old `woody.steering` value is ignored. */
+export const STEERING_KEY = 'woody.steering.v2';
 export const STEERING_CHECKBOX_ID = 'steering-woody';
 
 export type SteeringMode = GameConfig['steering'];
@@ -30,7 +31,7 @@ function readSaved(getStorage: () => KeyValueStorage): SteeringMode | null {
 }
 
 export function createSteering(deps: SteeringDeps): Steering {
-  let value: SteeringMode = readSaved(deps.getStorage) ?? 'woody';
+  let value: SteeringMode = readSaved(deps.getStorage) ?? 'screen';
   const listeners = new Set<(value: SteeringMode) => void>();
 
   return {

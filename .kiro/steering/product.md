@@ -3,7 +3,7 @@ inclusion: always
 ---
 # Product
 
-**Working title:** Woody's maze-chase game. The puppy is named **Woody**.
+**Title:** Woody's Haunted Run (final, chosen by Yanmiao Du on 2026-12-02; earlier working titles: "Woody's maze-chase game", "Woody's Maze Chase"). The puppy is named **Woody**.
 **Hackathon:** Kiroween 2026 (Devpost). **Category: Frankenstein** — "Stitch together a chimera of technologies into one app."
 
 ## One-line pitch

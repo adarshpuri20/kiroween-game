@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   assertNoTunnelling,
@@ -73,5 +74,12 @@ describe("game config", () => {
     const clearSeconds = (1.25 * total) / WOODY_SPEED;
     expect(clearSeconds).toBeGreaterThanOrEqual(120);
     expect(clearSeconds).toBeLessThanOrEqual(180);
+  });
+
+  // R-1: the design doc must name the current deadline, not the stale 150 ms value.
+  it("monster-agents design.md planDeadlineMs matches DEFAULT_CONFIG.planDeadlineMs", () => {
+    const design = readFileSync(".kiro/specs/monster-agents/design.md", "utf8");
+    expect(design).toContain(`planDeadlineMs = ${DEFAULT_CONFIG.planDeadlineMs}`);
+    expect(design).not.toMatch(/planDeadlineMs\s*=\s*150(?!\s*ms\s*before)/);
   });
 });

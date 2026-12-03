@@ -123,25 +123,51 @@ export class AudioEngine implements SoundOutput {
     this.listening = false;
   }
 
-  /** Creates the AudioContext on the first gesture. Any failure leaves the engine silent. */
+  /**
+   * Runs on every gesture until the AudioContext is running (play-feel Requirement 1). The first gesture creates the
+   * context; every gesture asks it to resume. A gesture without user activation (a synthetic event) can leave the
+   * context suspended, so the listeners stay until the context reports "running". Any failure leaves the engine silent.
+   */
   private unlock(): void {
-    this.stopListening();
-    const Ctor = this.platform.AudioContextCtor;
-    if (this.ctx || !Ctor) return;
-    try {
-      const ctx = new Ctor();
-      const master = ctx.createGain();
-      master.gain.value = this.muted ? 0 : this.volume;
-      master.connect(ctx.destination);
-      this.ctx = ctx;
-      this.master = master;
-      void ctx.resume?.()?.catch?.(() => undefined);
-    } catch {
-      this.ctx = null;
-      this.master = null;
+    if (!this.ctx) {
+      const Ctor = this.platform.AudioContextCtor;
+      if (!Ctor) return;
+      try {
+        const ctx = new Ctor();
+        const master = ctx.createGain();
+        master.gain.value = this.muted ? 0 : this.volume;
+        master.connect(ctx.destination);
+        this.ctx = ctx;
+        this.master = master;
+        try {
+          ctx.addEventListener?.("statechange", () => {
+            if (ctx.state === "running") this.stopListening();
+          });
+        } catch {
+          // Without statechange the resume promise below still stops the listeners.
+        }
+      } catch {
+        this.ctx = null;
+        this.master = null;
+        return;
+      }
+      if (!this.muted) this.prewarm();
+    }
+    const ctx = this.ctx;
+    if (ctx.state === "running") {
+      this.stopListening();
       return;
     }
-    if (!this.muted) this.prewarm();
+    try {
+      void ctx
+        .resume?.()
+        ?.then?.(() => {
+          if (ctx.state === "running") this.stopListening();
+        })
+        ?.catch?.(() => undefined);
+    } catch {
+      // Resume is best effort; the next gesture tries again.
+    }
   }
 
   private host(): SynthHost | null {

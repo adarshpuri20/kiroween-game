@@ -99,6 +99,7 @@ describe("Streamable HTTP transport", () => {
     expect(res.status).toBe(204);
     expect(res.headers.get("access-control-allow-methods")).toContain("POST");
     expect(res.headers.get("access-control-allow-headers")).toContain("content-type");
+    expect(res.headers.get("access-control-max-age")).toBe("86400"); // R-2
     expect(await res.text()).toBe("");
   });
 

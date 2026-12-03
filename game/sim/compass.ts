@@ -13,6 +13,7 @@
 import type { Incidence } from "../../planner/maze-index";
 import type { Vec } from "../../planner/types";
 import type { Arrival } from "./turn";
+import { intoScreenAxes } from "./grid-yaw";
 
 export const ARROWS = ["up", "down", "left", "right"] as const;
 export type Arrow = (typeof ARROWS)[number];
@@ -31,10 +32,14 @@ const EPS = 1e-9;
 
 const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y;
 
-/** How a Local_Plane direction looks on screen: north-south shortened by `northScale`, then unit length. */
-export function toScreen(v: Vec, northScale: number): Vec {
-  const x = v.x;
-  const y = v.y * northScale;
+/**
+ * How a Local_Plane direction looks on screen: turned into the camera's axes for its Grid_Yaw (play-feel 3.4), then
+ * the screen's up-down shortened by `northScale`, then unit length.
+ */
+export function toScreen(v: Vec, northScale: number, yawDeg = 0): Vec {
+  const a = intoScreenAxes(v, yawDeg);
+  const x = a.x;
+  const y = a.y * northScale;
   const n = Math.hypot(x, y);
   return n > 0 ? { x: x / n, y: y / n } : { x: 0, y: 0 };
 }
@@ -64,9 +69,10 @@ export function assignArrows(
   arrivedBy: Arrival | null,
   northScale: number,
   toleranceCos: number,
+  yawDeg = 0,
 ): Map<Arrow, Incidence> {
   const out = new Map<Arrow, Incidence>();
-  const screen = new Map(incidences.map((i) => [i, toScreen(i.heading, northScale)] as const));
+  const screen = new Map(incidences.map((i) => [i, toScreen(i.heading, northScale, yawDeg)] as const));
   const back = incidences.find((i) => isArrival(i, arrivedBy));
   // Going back: every arrow nearest to straight back (two only on an exact diagonal).
   if (back !== undefined) for (const a of nearestArrows(screen.get(back)!)) out.set(a, back);

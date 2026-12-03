@@ -1,5 +1,5 @@
 {
-  "name": "woodys-maze-chase",
+  "name": "woodys-haunted-run",
   "build": { "dockerfile": "../Dockerfile", "context": ".." },
   "forwardPorts": [5173],
   "remoteUser": "node"

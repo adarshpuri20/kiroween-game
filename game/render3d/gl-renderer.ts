@@ -10,7 +10,11 @@ import { drawHudLayer } from "../render/hud-layer";
 import type { CanvasSize } from "../render/layout";
 import type { Renderer, RendererOptions } from "../render/renderer";
 import type { GameState } from "../sim/state";
-import { bufferRatio, clipPlanes, fitCameraToPoints, frameRadius, FOV_DEG, idleDrift, slabFitMargins, TILT_DEG, type CameraPose } from "./camera";
+import { bufferRatio, clipPlanes, frameRadius, FOV_DEG, idleDrift, projectToCanvas, slabFitMargins, TILT_DEG, type CameraPose } from "./camera";
+import { cameraUp, fitCameraToPointsYawed, orbitPosition } from "./camera-yaw";
+import { createHintFader, drawTurnHints } from "../render/turn-hints-draw";
+import { turnHints } from "../sim/turn-hints";
+import { toScene } from "./world";
 import { validateCity } from "./city/loader";
 import type { BuildingsFile } from "../../maze/buildings-file";
 import { monsterAnchors3d, woodyRect3d } from "./anchors";
@@ -71,7 +75,6 @@ export type Renderer3D = Renderer & {
   dispose(): void;
 };
 
-const DEG = Math.PI / 180;
 
 export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   const { maze, config, stageName, glCanvas, reduceMotion } = options;
@@ -87,7 +90,9 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   const vignette = createVignette();
   const swap = new MaterialSwap(handle.occluders, handle.bloomUniforms);
   const camera = new PerspectiveCamera(FOV_DEG, 4 / 3, 1, 2000);
-  camera.up.set(0, 0, -1);
+  const yaw = config.gridYawDeg ?? 0; // play-feel 3.3: the stage's Grid_Yaw
+  const up = cameraUp(yaw); // north turned by the Grid_Yaw, so lookAt keeps the turn
+  camera.up.set(up.x, up.y, up.z);
   const stats: RenderStats = { drawCalls: 0, triangles: 0 };
   const unwatch = watchContext(glCanvas, options.onContextLost, () => {});
   const controller = createTierController({ override: parseQualityOverride(options.search ?? ""), nowMs });
@@ -95,7 +100,7 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
 
   let size: CanvasSize = { width: 800, height: 600 };
   let dpr = 1;
-  let pose: CameraPose = fitCameraToPoints(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG);
+  let pose: CameraPose = fitCameraToPointsYawed(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG, yaw);
   let distance = 1;
   let disposed = false;
   let lastPrev: GameState | null = null;
@@ -106,9 +111,11 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   let atlasCanvas: unknown = null; // the packed face atlas canvas, shared with the 2D face cards
   let vectorFaces: HTMLCanvasElement | null | undefined; // built on first use while the atlas is not packed
   let lastDraw: LastDraw | null = null; // dev only: read by the frame-check actorsOut probe
+  const hintFader = createHintFader(); // play-feel 4: key-caps at the junction ahead
+  const simCtx = { maze, index: options.index, config };
 
   function refit(): void {
-    pose = fitCameraToPoints(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG);
+    pose = fitCameraToPointsYawed(handle.data.framePoints, size, slabFitMargins(size), TILT_DEG, yaw);
     const t = pose.target;
     const p = pose.position;
     distance = Math.hypot(p.x - t.x, p.y - t.y, p.z - t.z);
@@ -128,8 +135,8 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
     if (tiltDeg === TILT_DEG) {
       camera.position.set(pose.position.x, pose.position.y, pose.position.z);
     } else {
-      const a = tiltDeg * DEG;
-      camera.position.set(t.x, t.y + Math.cos(a) * distance, t.z + Math.sin(a) * distance);
+      const p = orbitPosition(t, distance, tiltDeg, yaw);
+      camera.position.set(p.x, p.y, p.z);
     }
     camera.lookAt(t.x, t.y, t.z);
   }
@@ -267,6 +274,9 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
       renderFrame();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size.width, size.height);
+      const live = progress >= 1 && state.screen === "playing" && options.turnHints?.() === true;
+      const hints = hintFader.step(live ? turnHints(state, simCtx) : null, (state.tick + alpha) / config.tickRate, rm);
+      if (hints.model) drawTurnHints(ctx, hints.model, hints.opacity, (v) => projectToCanvas(pose, size, toScene(v.x, v.y, 1.2)));
       drawHudLayer(ctx, state, stageName, size, config, true);
     },
     drawIdle(ctx, state, driftTick) {

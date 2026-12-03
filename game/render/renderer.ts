@@ -14,6 +14,8 @@ import { actorRadius, streetCoreWidth } from "./sizes";
 import { drawMonsterSprite } from "./monster-sprites";
 import { drawBone, drawPumpkin, drawWoody } from "./sprites";
 import { type CanvasFactory, type StaticLayer, buildStaticLayer, drawStaticLayer } from "./static-layer";
+import { createHintFader, drawTurnHints } from "./turn-hints-draw";
+import { turnHints } from "../sim/turn-hints";
 
 export { RENDER_MARGIN, mazeExtent };
 
@@ -26,6 +28,8 @@ export type RendererOptions = {
   createCanvas?: CanvasFactory;
   /** Shared Reduce_Motion setting, read every frame. Defaults to off. */
   reduceMotion?: () => boolean;
+  /** "Show turn hints" setting (play-feel 4.6), read every frame. Absent: off. */
+  turnHints?: () => boolean;
 };
 
 export type Renderer = {
@@ -67,7 +71,8 @@ export function createRenderer(options: RendererOptions): Renderer {
   const { maze, index, config, stageName } = options;
   const createCanvas = options.createCanvas ?? defaultCanvasFactory;
   const reduceMotion = options.reduceMotion ?? (() => false);
-  const extent = mazeExtent(maze);
+  const yawDeg = config.gridYawDeg ?? 0; // play-feel 3.3: the 2D view turns like the 3D camera
+  const extent = mazeExtent(maze, yawDeg);
   const treatXY: XY[] = maze.treats.map((t) =>
     positionToXY(index, { kind: "corridor", corridorId: t.corridorId, distance: t.distance }),
   );
@@ -77,13 +82,14 @@ export function createRenderer(options: RendererOptions): Renderer {
 
   let size: CanvasSize = { width: 800, height: 600 };
   let dpr = 1;
-  let fit: FitTransform = fitTransform(extent, size, RENDER_MARGIN);
+  let fit: FitTransform = { ...fitTransform(extent, size, RENDER_MARGIN), yawDeg };
   let layer: StaticLayer | null = null;
   let lastPrev: GameState | null = null;
   const flash = createPortalFlash(index);
+  const hintFader = createHintFader();
 
   function rebuild(): void {
-    fit = fitTransform(extent, size, RENDER_MARGIN);
+    fit = { ...fitTransform(extent, size, RENDER_MARGIN), yawDeg };
     layer = buildStaticLayer(maze, fit, size.width, size.height, dpr, createCanvas);
   }
 
@@ -176,6 +182,9 @@ export function createRenderer(options: RendererOptions): Renderer {
       updatePortalFlash(flash, index, prev, state, config.tickRate, reduceMotion());
       drawPortalFlash(ctx, flash, (p) => screenOf(p), (state.tick + alpha) / config.tickRate, reduceMotion(), actorRadius(fit.scale));
       drawActors(ctx, prev, state, alpha);
+      const live = state.screen === "playing" && options.turnHints?.() === true; // play-feel 4.7
+      const hints = hintFader.step(live ? turnHints(state, { maze, index, config }) : null, (state.tick + alpha) / config.tickRate, reduceMotion());
+      if (hints.model) drawTurnHints(ctx, hints.model, hints.opacity, (v) => screenOf(v));
       drawHudLayer(ctx, state, stageName, size, config);
     },
   };

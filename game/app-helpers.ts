@@ -125,14 +125,19 @@ export function bindReduceMotion(doc: DocumentLike, reduceMotion: ReduceMotion, 
 /**
  * Loads a Stage's Buildings_File, then calls `next(city)`; `city` is null when there is no loader or
  * the load fails. Without a loader `next` runs synchronously, so the start path stays synchronous.
+ * Any synchronous throw inside `next` calls `onError` instead of propagating as an unhandled rejection.
  */
 export function loadCityThen(
   load: ((shortName: string) => Promise<BuildingsFile | null>) | undefined,
   shortName: string,
   next: (city: BuildingsFile | null) => void,
+  onError?: () => void,
 ): void {
-  if (!load) return next(null);
-  load(shortName).then(next, () => next(null));
+  const safeNext = (city: BuildingsFile | null): void => {
+    try { next(city); } catch { onError?.(); }
+  };
+  if (!load) return safeNext(null);
+  load(shortName).then(safeNext, () => safeNext(null));
 }
 
 /** Runs `fn` after the next two frames, so a panel change is on screen first; at once without a scheduler. */

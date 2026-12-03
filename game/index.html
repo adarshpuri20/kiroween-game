@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Woody's Maze Chase</title>
+    <title>Woody's Haunted Run</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -17,7 +17,7 @@
         <div id="bubble-layer" aria-hidden="true"></div>
         <div id="face-pop-layer" aria-hidden="true"></div>
         <div class="panel" id="panel">
-          <h1 id="panel-title">Woody's Maze Chase</h1>
+          <h1 id="panel-title">Woody's Haunted Run</h1>
           <div id="result-lines" class="result-lines"></div>
           <div id="stage-picker-group" class="field">
             <label for="stage-select">Neighbourhood</label>
@@ -35,7 +35,10 @@
             <label for="reduce-motion"><input type="checkbox" id="reduce-motion" /> Reduce motion</label>
           </div>
           <div class="field">
-            <label for="steering-woody"><input type="checkbox" id="steering-woody" checked /> Steer from Woody's view (Up = forward)</label>
+            <label for="steering-woody"><input type="checkbox" id="steering-woody" /> Steer from Woody's view (Up = forward)</label>
+          </div>
+          <div class="field">
+            <label for="turn-hints"><input type="checkbox" id="turn-hints" checked /> Show turn hints</label>
           </div>
           <div class="field sound-field">
             <label for="sound-on"><input type="checkbox" id="sound-on" /> Sound</label>

@@ -7,6 +7,7 @@ import { DEFAULT_CONFIG, type GameConfig } from "./config";
 import type { RendererOptions } from "./render/renderer";
 import type { SimContext } from "./sim/state";
 import { buildStageLabels } from "./stage-labels";
+import { gridYawDeg } from "./sim/grid-yaw";
 import { buildStageMaze, resolveStage, type StageEntry } from "./stages";
 import { stageOptions } from "./ui/shell-model";
 
@@ -34,7 +35,7 @@ export function prepareRound(
   const maze = built.value;
   const labels = buildStageLabels(maze, safeNamesText(entry));
   const index = buildMazeIndex(maze, { portals: PORTALS_IN_GAME_PLANS }); // 8.11 flips the flag
-  const config: GameConfig = { ...DEFAULT_CONFIG, steering }; // fixed for the whole round (1.4)
+  const config: GameConfig = { ...DEFAULT_CONFIG, steering, gridYawDeg: gridYawDeg(maze) }; // fixed for the whole round (1.4)
   const ctx: SimContext = { maze, index, config };
   const options: RendererOptions = { maze, index, config, stageName: entry.displayName, reduceMotion };
   return {

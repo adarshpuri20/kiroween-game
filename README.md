@@ -1,4 +1,4 @@
-# Woody's maze-chase (Kiroween 2026)
+# Woody's Haunted Run (Kiroween 2026)
 
 Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an MCP server to hunt Woody the puppy through a maze built from real city streets.
 
@@ -18,7 +18,7 @@ Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an
 
 Arrow keys (or W, A, S, D) move Woody; on a phone or tablet, swipe. Eat every treat, and use the power-up to chase the monsters. P (or Esc) pauses. Enter or Space starts a game from the start screen.
 
-Steering: Up keeps Woody going, Down turns him round, Left and Right are his own left and right (switch to screen arrows on the start panel). Press P or Esc for Resume or Main menu.
+Steering: each arrow always means that direction on your screen, whichever way Woody is running. The camera turns each map so its main streets run straight across and up the screen, and as Woody nears a junction, small arrow-key caps show which key takes which street (the key you've pressed lights up; untick "Show turn hints" to hide them). If you prefer, tick "Steer from Woody's view": then Up keeps him going, Down turns him round, and Left and Right are his own. Press P or Esc for Resume or Main menu.
 
 ## Your own neighbourhood
 
@@ -49,8 +49,8 @@ npm run mcp:http
 `npm run dev` prints a local address. `npm run mcp:http` starts the MCP server over HTTP (`npm run mcp` is the stdio entry for Kiro). Docker runs the same checks:
 
 ```
-docker build -t woodys-maze-chase .
-docker run --rm woodys-maze-chase
+docker build -t woodys-haunted-run .
+docker run --rm woodys-haunted-run
 ```
 
 A dev container is in `.devcontainer/`.

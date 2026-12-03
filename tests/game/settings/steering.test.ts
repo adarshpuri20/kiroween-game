@@ -28,14 +28,19 @@ function fakeCheckbox() {
 }
 
 describe("createSteering", () => {
-  it("defaults to woody when nothing is saved", () => {
-    expect(make(createFakeStorage()).get()).toBe("woody");
+  it("defaults to screen when nothing is saved (play-feel 2.1)", () => {
+    expect(make(createFakeStorage()).get()).toBe("screen");
+  });
+
+  it("uses the v2 key and ignores a value saved under the old key", () => {
+    expect(STEERING_KEY).toBe("woody.steering.v2");
+    expect(make(createFakeStorage(new Map([["woody.steering", "woody"]]))).get()).toBe("screen");
   });
 
   it("reads a saved value, and ignores invalid text", () => {
     expect(make(createFakeStorage(new Map([[STEERING_KEY, "screen"]]))).get()).toBe("screen");
     expect(make(createFakeStorage(new Map([[STEERING_KEY, "woody"]]))).get()).toBe("woody");
-    expect(make(createFakeStorage(new Map([[STEERING_KEY, "left"]]))).get()).toBe("woody");
+    expect(make(createFakeStorage(new Map([[STEERING_KEY, "left"]]))).get()).toBe("screen");
   });
 
   it("set persists and notifies subscribers until unsubscribed", () => {
@@ -50,23 +55,23 @@ describe("createSteering", () => {
     expect(fake.data.get(STEERING_KEY)).toBe("woody");
   });
 
-  it("uses woody and keeps the session value when storage throws", () => {
+  it("uses screen and keeps the session value when storage throws", () => {
     const fake = createFakeStorage();
     fake.failGet = true;
     fake.failSet = true;
     const setting = make(fake);
-    expect(setting.get()).toBe("woody");
-    expect(() => setting.set("screen")).not.toThrow();
     expect(setting.get()).toBe("screen");
+    expect(() => setting.set("woody")).not.toThrow();
+    expect(setting.get()).toBe("woody");
   });
 
-  it("uses woody and keeps the session value when storage access throws", () => {
+  it("uses screen and keeps the session value when storage access throws", () => {
     const fake = createFakeStorage();
     fake.failAccess = true;
     const setting = make(fake);
-    expect(setting.get()).toBe("woody");
-    expect(() => setting.set("screen")).not.toThrow();
     expect(setting.get()).toBe("screen");
+    expect(() => setting.set("woody")).not.toThrow();
+    expect(setting.get()).toBe("woody");
   });
 });
 
@@ -87,9 +92,9 @@ describe("bindSteering", () => {
     const setting = make(createFakeStorage());
     const { el, doc } = fakeCheckbox();
     bindSteering(doc, setting);
-    expect(el.checked).toBe(true);
-    setting.set("screen");
     expect(el.checked).toBe(false);
+    setting.set("woody");
+    expect(el.checked).toBe(true);
   });
 
   it("does nothing when the checkbox is missing", () => {

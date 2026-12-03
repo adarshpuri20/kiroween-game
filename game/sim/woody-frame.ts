@@ -25,11 +25,22 @@ export function chooseInWoodyFrame(
   arrivedBy: Arrival | null,
   toleranceCos: number,
   northScale: number,
+  yawDeg = 0,
 ): TurnChoice | null {
+  // Dead_End (claude-work-review Requirement 4, finding R-31): one street, and it is the one Woody came by, or he is
+  // standing still there at the round start. Any arrow takes it.
+  const only = incidences.length === 1 ? incidences[0] : undefined;
+  if (
+    only !== undefined &&
+    pressed !== null &&
+    (arrivedBy === null || (only.corridorId === arrivedBy.corridorId && only.end === arrivedBy.end))
+  ) {
+    return { incidence: only, usedPressed: true };
+  }
   const framed: Incidence[] = [];
   for (const inc of incidences) {
     const h = intoWoodyFrame(inc.heading, heading);
-    if (h === null) return chooseOutgoing(incidences, pressed, heading, arrivedBy, toleranceCos, northScale);
+    if (h === null) return chooseOutgoing(incidences, pressed, heading, arrivedBy, toleranceCos, northScale, yawDeg);
     framed.push({ ...inc, heading: h });
   }
   const choice = chooseOutgoing(framed, pressed, { x: 0, y: 1 }, arrivedBy, toleranceCos, 1);

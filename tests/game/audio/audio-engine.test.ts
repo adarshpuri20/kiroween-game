@@ -31,6 +31,37 @@ describe("AudioEngine", () => {
     expect(w.contexts()).toBe(1);
   });
 
+  it("a context left suspended by an untrusted first gesture resumes on the next real gesture (play-feel 1.1-1.3)", async () => {
+    const w = fakeAudioWorld({ startSuspended: true });
+    const engine = new AudioEngine(w.env);
+    w.fire("keydown"); // synthetic: creates the context, but the browser keeps it suspended
+    await flush();
+    expect(w.contexts()).toBe(1);
+    expect(w.contextState()).toBe("suspended");
+    expect(w.listenerCount()).toBe(2); // still listening
+    w.allowResume(); // the player now clicks for real
+    w.fire("pointerdown");
+    await flush();
+    expect(w.contexts()).toBe(1); // the same context, resumed
+    expect(w.contextState()).toBe("running");
+    expect(w.listenerCount()).toBe(0);
+    engine.setMute(false);
+    engine.play("treatPickup");
+    await flush();
+    expect(w.started).toHaveLength(1);
+  });
+
+  it("keeps listening while every gesture leaves the context suspended, and never throws", async () => {
+    const w = fakeAudioWorld({ startSuspended: true });
+    new AudioEngine(w.env);
+    for (let i = 0; i < 4; i++) {
+      expect(() => w.fire(i % 2 === 0 ? "keydown" : "pointerdown")).not.toThrow();
+      await flush();
+    }
+    expect(w.contexts()).toBe(1);
+    expect(w.listenerCount()).toBe(2);
+  });
+
   it("plays nothing while muted, even after the gesture", async () => {
     const w = fakeAudioWorld();
     const engine = new AudioEngine(w.env);

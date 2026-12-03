@@ -26,10 +26,11 @@ export function parseHost(value: string | undefined): string {
   return trimmed === "" ? DEFAULT_HOST : trimmed;
 }
 
-/** Unset, empty or blank gives the Vite dev origin; otherwise the trimmed value. */
+/** Unset, empty or blank gives the Vite dev origin; otherwise the trimmed value with any trailing slash removed. */
 export function parseOrigin(value: string | undefined): string {
   const trimmed = value?.trim() ?? "";
-  return trimmed === "" ? DEFAULT_ORIGIN : trimmed;
+  const origin = trimmed === "" ? DEFAULT_ORIGIN : trimmed;
+  return origin.endsWith("/") ? origin.slice(0, -1) : origin;
 }
 
 export type ServerConfig =

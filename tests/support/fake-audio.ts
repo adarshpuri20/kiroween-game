@@ -77,10 +77,20 @@ export type FakeAudioWorld = {
   /** Fires a gesture event on the page. */
   fire: (type: string) => void;
   listenerCount: () => number;
+  /** Lets the next `resume()` call succeed (the browser saw a real user gesture). */
+  allowResume: () => void;
+  /** State of the live context, or null before it exists. */
+  contextState: () => string | null;
 };
 
-export function fakeAudioWorld(opts: { supported?: boolean } = {}): FakeAudioWorld {
+/**
+ * `startSuspended`: the context starts "suspended" and `resume()` leaves it suspended until `allowResume()` is called,
+ * as a browser does when the gesture that created it had no user activation.
+ */
+export function fakeAudioWorld(opts: { supported?: boolean; startSuspended?: boolean } = {}): FakeAudioWorld {
   const supported = opts.supported ?? true;
+  let resumeAllowed = !(opts.startSuspended ?? false);
+  let live: { state: string } | null = null;
   const listeners = new Map<string, Set<() => void>>();
   const gestureTarget: GestureTarget = {
     addEventListener: (type, l) => void (listeners.get(type) ?? listeners.set(type, new Set()).get(type)!).add(l),
@@ -95,8 +105,14 @@ export function fakeAudioWorld(opts: { supported?: boolean } = {}): FakeAudioWor
   class FakeContext {
     sampleRate = 44100;
     destination = {};
+    state: string = resumeAllowed ? "running" : "suspended";
+    private readonly stateListeners: (() => void)[] = [];
     constructor() {
       contexts++;
+      live = this;
+    }
+    addEventListener(type: string, l: () => void): void {
+      if (type === "statechange") this.stateListeners.push(l);
     }
     createGain() {
       const n = { gain: { value: 1 }, connect: (): void => undefined };
@@ -116,6 +132,10 @@ export function fakeAudioWorld(opts: { supported?: boolean } = {}): FakeAudioWor
       return src;
     }
     resume(): Promise<void> {
+      if (resumeAllowed && this.state !== "running") {
+        this.state = "running";
+        for (const l of this.stateListeners) l();
+      }
       return Promise.resolve();
     }
     close(): Promise<void> {
@@ -146,6 +166,10 @@ export function fakeAudioWorld(opts: { supported?: boolean } = {}): FakeAudioWor
       for (const l of [...(listeners.get(type) ?? [])]) l();
     },
     listenerCount: () => [...listeners.values()].reduce((n, s) => n + s.size, 0),
+    allowResume: () => {
+      resumeAllowed = true;
+    },
+    contextState: () => (live ? live.state : null),
   };
 }
 
