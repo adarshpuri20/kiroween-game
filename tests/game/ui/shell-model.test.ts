@@ -86,7 +86,7 @@ describe("shellModel", () => {
     expect(m.focusTarget).toBeNull();
   });
 
-  it.each(["countdown", "playing", "paused"] as const)("%s has no controls, focus or message", (s) => {
+  it.each(["countdown", "playing"] as const)("%s has no controls, focus or message", (s) => {
     const m = shellModel(running(s), { registry });
     expect(m.visibleControls).toEqual([]);
     expect(m.focusTarget).toBeNull();

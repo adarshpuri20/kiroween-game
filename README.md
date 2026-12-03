@@ -18,6 +18,8 @@ Four monster AI agents (Wolfy, Drac, Mummie, Franky) plan their moves through an
 
 Arrow keys (or W, A, S, D) move Woody; on a phone or tablet, swipe. Eat every treat, and use the power-up to chase the monsters. P (or Esc) pauses. Enter or Space starts a game from the start screen.
 
+Steering: Up keeps Woody going, Down turns him round, Left and Right are his own left and right (switch to screen arrows on the start panel). Press P or Esc for Resume or Main menu.
+
 ## Your own neighbourhood
 
 In the game: paste a coordinate into "Your own neighbourhood" on the start panel (in Google Maps, right-click a street and click the numbers) and press Fetch map. The game downloads a 600 m square from the OpenStreetMap API (1,100 m if 600 m has fewer than 20 junctions), builds the maze, street names and buildings in the browser, and selects it. Monsters on a custom map plan in the browser; the MCP server knows the built-in maps.

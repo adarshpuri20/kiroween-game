@@ -28,9 +28,9 @@ const running = (sim: Partial<GameState>): AppState => ({
 });
 
 describe("shellModel panel (bug condition)", () => {
-  it("hides the panel on countdown, playing and paused", () => {
+  it("hides the panel on countdown and playing", () => {
     fc.assert(
-      fc.property(fc.constantFrom("countdown", "playing", "paused"), fc.nat(), (screen, score) => {
+      fc.property(fc.constantFrom("countdown", "playing"), fc.nat(), (screen, score) => {
         const p = panelOf(running({ screen: screen as GameState["screen"], score }), registry);
         return p !== undefined && p.visible === false && p.title === "" && p.resultLines.length === 0;
       }),

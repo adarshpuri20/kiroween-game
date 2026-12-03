@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../game/config";
 import {
   NEW_HIGH_SCORE_TEXT,
-  PAUSED_TEXT,
   drawGameOver,
   drawOverlay,
   drawStageCleared,
@@ -74,10 +73,10 @@ describe("overlay preservation", () => {
     }
   });
 
-  it("drawOverlay paused draws the dim layer and the paused text", () => {
+  it("drawOverlay paused draws the dim layer only (steering-and-home 3.3)", () => {
     const ctx = createRecordingCtx();
     drawOverlay(ctx, makeState({ screen: "paused" }), "Gaslamp", size, DEFAULT_CONFIG);
-    expect(ctx.texts()).toEqual([PAUSED_TEXT]);
+    expect(ctx.texts()).toEqual([]);
     expect(ctx.named("fillRect").length).toBe(1);
   });
 

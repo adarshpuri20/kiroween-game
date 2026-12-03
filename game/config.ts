@@ -28,6 +28,8 @@ export type GameConfig = {
    * matched to streets as they look on screen. Null: the older angle rule (turnToleranceDeg) with no compass.
    */
   compassNorthScale: number | null;
+  /** Steering: "screen" arrows match the screen; "woody" turns are relative to Woody's own heading. */
+  steering: "screen" | "woody";
   lives: number;
   seconds: {
     countdownStep: number;
@@ -57,6 +59,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   catchRadius: 3.0,
   turnToleranceDeg: 60,
   compassNorthScale: 0.8191520442889918, // Math.cos(35 degrees)
+  steering: "screen",
   lives: 3,
   seconds: {
     countdownStep: 1,

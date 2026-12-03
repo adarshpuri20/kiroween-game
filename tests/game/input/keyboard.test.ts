@@ -72,6 +72,24 @@ describe("keyboard edge", () => {
     expect(arrow.state.prevented).toBe(false);
   });
 
+  it("P and Esc still pause and resume while the Resume button has focus; Space and Enter on it do not map", () => {
+    let screen: Screen = "playing";
+    const f = fakeTarget();
+    const kb = createKeyboard({ target: f.target, getScreen: () => screen });
+    const button = { tagName: "BUTTON" };
+    for (const code of ["KeyP", "Escape"]) {
+      screen = "playing";
+      f.fire("keydown", key(code, { target: button }).ev);
+      screen = "paused";
+      f.fire("keydown", key(code, { target: button }).ev);
+      expect(kb.drain(), code).toEqual([{ type: "pause" }, { type: "pause" }]);
+    }
+    for (const code of ["Space", "Enter"]) {
+      f.fire("keydown", key(code, { target: button }).ev);
+    }
+    expect(kb.drain()).toEqual([]);
+  });
+
   it("ignores keys when the Game lacks focus", () => {
     const f = fakeTarget();
     const kb = createKeyboard({ target: f.target, getScreen: () => "playing", hasFocus: () => false });

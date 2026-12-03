@@ -20,6 +20,7 @@ import { bindIntroPrompt } from "./ui/intro-prompt/intro-prompt-layer";
 import { bindAnnouncerBanner, bindAnnouncerToggle } from "./audio/announcer-banner";
 import { createAnnouncerSettings } from "./settings/announcer-settings";
 import { createReduceMotion } from "./settings/reduce-motion";
+import { bindSteering, createSteering } from "./settings/steering";
 import { createSoundSettings } from "./settings/sound-settings";
 import type { BuildingsFile } from "../maze/buildings-file";
 import { buildingsUrlFor, STAGE_REGISTRY, type StageEntry } from "./stages";
@@ -44,6 +45,9 @@ function boot(): void {
     getStorage: () => window.localStorage,
     prefersReduced: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
+
+  const steering = createSteering({ getStorage: () => window.localStorage });
+  bindSteering(document as unknown as Parameters<typeof bindSteering>[0], steering);
 
   // Sound is off until the player turns it on; the AudioContext waits for the first gesture.
   const audioEngine = getAudioEngine();
@@ -170,6 +174,7 @@ function boot(): void {
         }
       : {}),
     reduceMotion,
+    steering: steering.get,
     audio,
     bubbles: createBubbleWiring(
       createBubbleLayer(document, document.getElementById("bubble-layer") as HTMLDivElement | null),

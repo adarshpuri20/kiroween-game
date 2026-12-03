@@ -12,7 +12,7 @@ Woody's maze-chase game is a Frankenstein build: real OpenStreetMap streets stit
 
 ## Specs
 
-Every piece of work went through a Kiro spec (requirements, design, tasks; bugfix specs use `bugfix.md`). There are 16 folders under `.kiro/specs/`, in rough build order:
+Every piece of work went through a Kiro spec (requirements, design, tasks; bugfix specs use `bugfix.md`). There are 17 folders under `.kiro/specs/`, in rough build order:
 
 | Spec | What it covers |
 | --- | --- |
@@ -32,6 +32,7 @@ Every piece of work went through a Kiro spec (requirements, design, tasks; bugfi
 | [maze-dual-carriageway-and-wraps](../.kiro/specs/maze-dual-carriageway-and-wraps/) | Bugfix: parallel one-way streets collapse into one corridor, and every edge road wraps. |
 | [readability-occlusion-test-timeout-fix](../.kiro/specs/readability-occlusion-test-timeout-fix/) | Bugfix: a property test was too slow in the Docker reference image; the test, not the renderer, was the defect. |
 | [submission](../.kiro/specs/submission/) | This submission: Pages hosting, the public MCP server, README, this write-up and the demo script. |
+| [steering-and-home](../.kiro/specs/steering-and-home/) | Woody's-view steering (Up is forward, Left and Right are his own) and a clean way back to the start screen from the pause panel. |
 
 ### Examples of spec-driven changes
 
@@ -66,7 +67,7 @@ Seven files in `.kiro/steering/` are loaded into every session.
 
 ## Property-based testing with fast-check
 
-There are 122 `*.prop.test.ts` files under [`tests/`](../tests/), covering the maze, planner, simulation, renderer maths and MCP server. Examples:
+There are 123 `*.prop.test.ts` files under [`tests/`](../tests/), covering the maze, planner, simulation, renderer maths and MCP server. Examples:
 
 - **Maze connectivity:** "Maze graph is connected" holds for synthetic presets and for the Gaslamp preset under any seed ([`tests/maze/connected.prop.test.ts`](../tests/maze/connected.prop.test.ts)).
 - **Determinism:** the same preset and seed give byte-identical output ([`tests/maze/determinism.prop.test.ts`](../tests/maze/determinism.prop.test.ts)); the planner gives equal plans on repeated calls and for any permutation of the maze arrays ([`tests/planner/plan-route.determinism.prop.test.ts`](../tests/planner/plan-route.determinism.prop.test.ts)).

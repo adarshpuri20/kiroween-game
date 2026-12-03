@@ -8,7 +8,6 @@ import { palette } from "./palette";
 export { NEW_HIGH_SCORE_TEXT } from "../messages";
 
 export const ATTRIBUTION_TEXT = "\u00a9 OpenStreetMap contributors";
-export const PAUSED_TEXT = "Paused. Press P or Esc to resume.";
 
 export function drawDim(ctx: CanvasRenderingContext2D, size: CanvasSize): void {
   ctx.fillStyle = "rgba(26, 11, 46, 0.72)";
@@ -61,10 +60,10 @@ export function drawRespawn(ctx: CanvasRenderingContext2D, state: GameState, siz
   ctx.restore();
 }
 
+/** Dims only. The HTML pause panel shows the title, the hint and the buttons. */
 export function drawPaused(ctx: CanvasRenderingContext2D, size: CanvasSize): void {
   ctx.save();
   drawDim(ctx, size);
-  lines(ctx, size, [{ text: PAUSED_TEXT, font: "bold 28px sans-serif" }]);
   ctx.restore();
 }
 

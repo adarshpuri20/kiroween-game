@@ -85,9 +85,9 @@ describe("shellModel running screens preservation", () => {
     );
   });
 
-  it("countdown, playing and paused keep no controls and no focus target", () => {
+  it("countdown and playing keep no controls and no focus target", () => {
     fc.assert(
-      fc.property(stageArb, fc.constantFrom("countdown", "playing", "paused"), (registry, screen) => {
+      fc.property(stageArb, fc.constantFrom("countdown", "playing"), (registry, screen) => {
         const m = shellModel(running(screen as GameState["screen"], idsOf(registry)[0]!), { registry });
         expect(m.visibleControls).toEqual([]);
         expect(m.focusTarget).toBeNull();

@@ -114,7 +114,13 @@ describe("shell", () => {
     const { doc, els } = makeDoc();
     const shell = createShell(doc, handlers)!;
     shell.apply(shellModel(running("playing")));
-    for (const id of [SHELL_IDS.play, SHELL_IDS.playAgain, SHELL_IDS.changeNeighbourhood]) {
+    for (const id of [
+      SHELL_IDS.play,
+      SHELL_IDS.playAgain,
+      SHELL_IDS.changeNeighbourhood,
+      SHELL_IDS.resume,
+      SHELL_IDS.mainMenu,
+    ]) {
       expect(els[id]!.hidden).toBe(true);
     }
     expect(els[SHELL_IDS.liveRegion]!.textContent).toBe("");

@@ -4,7 +4,6 @@ import { drawHud } from "../../../game/render/hud";
 import {
   ATTRIBUTION_TEXT,
   NEW_HIGH_SCORE_TEXT,
-  PAUSED_TEXT,
   drawAttribution,
   drawCountdown,
   drawGameOver,
@@ -53,11 +52,11 @@ describe("overlays", () => {
     expect(seen).toEqual(["3", "2", "1", "1"]);
   });
 
-  it("draws the paused text", () => {
+  it("the paused overlay dims only and draws no text (the HTML panel has the words)", () => {
     const ctx = createRecordingCtx();
     drawPaused(ctx, size);
-    expect(ctx.texts()).toContain(PAUSED_TEXT);
-    expect(PAUSED_TEXT).toBe("Paused. Press P or Esc to resume.");
+    expect(ctx.texts()).toEqual([]);
+    expect(ctx.named("fillRect").length).toBe(1);
   });
 
   it("draws stage cleared with score and Stage name", () => {

@@ -57,8 +57,8 @@ function applyScreen(sim: Partial<GameState> | null, screen: AppState["screen"] 
 }
 
 describe("HTML shell on the real page", () => {
-  it("hides the whole panel and the picker during countdown, playing and paused", () => {
-    for (const screen of ["countdown", "playing", "paused"] as const) {
+  it("hides the whole panel and the picker during countdown and playing", () => {
+    for (const screen of ["countdown", "playing"] as const) {
       applyScreen({ screen });
       expect(displayed(byId("panel")), `panel on ${screen}`).toBe(false);
       expect(displayed(byId("stage-picker-group")), `picker on ${screen}`).toBe(false);

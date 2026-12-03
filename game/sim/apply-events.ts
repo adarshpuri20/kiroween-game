@@ -15,9 +15,11 @@ function dot(a: Vec, b: Vec): number {
 /**
  * Reverses Woody on his Corridor when the press means "back". With the screen compass, only the arrow nearest to
  * straight back as seen on screen (two on an exact diagonal) reverses, so a sideways press on a diagonal street waits
- * for the next Junction. Without it, any press within the Turn_Tolerance of the reverse Heading reverses.
+ * for the next Junction. In Woody's view (steering "woody") only Down reverses. Without the compass, any press within the Turn_Tolerance of the reverse Heading reverses.
  */
 function isBackPress(dir: Dir, heading: Vec, ctx: SimContext): boolean {
+  // Woody's view: Up is forward, so only Down means back, whatever the street's heading on screen.
+  if (ctx.config.steering === "woody") return dir === "down";
   const scale = ctx.config.compassNorthScale;
   if (scale !== null) return nearestArrows(toScreen({ x: -heading.x, y: -heading.y }, scale)).includes(dir);
   const limit = Math.cos((ctx.config.turnToleranceDeg * Math.PI) / 180);

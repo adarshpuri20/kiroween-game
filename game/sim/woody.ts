@@ -8,6 +8,7 @@ import type { Dir } from "./events";
 import { dirVector } from "./events";
 import type { SimContext, WoodyState } from "./state";
 import { chooseOutgoing, TIE_EPSILON } from "./turn";
+import { chooseInWoodyFrame } from "./woody-frame";
 
 export type WoodyInput = {
   woody: WoodyState;
@@ -100,13 +101,14 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
     if (woody.pos.kind === "junction") {
       const junctionId = woody.pos.junctionId;
       takePowerUp(junctionId);
-      const choice = chooseOutgoing(
+      const choose = config.steering === "woody" ? chooseInWoodyFrame : chooseOutgoing;
+      const choice = choose(
         index.incident.get(junctionId) ?? [],
         input === null ? null : dirVector(input),
         woody.heading,
         woody.arrivedBy,
         toleranceCos,
-        config.compassNorthScale,
+        config.compassNorthScale as number, // chooseInWoodyFrame needs a number; null only in the old angle-rule mode
       );
       const stoppedAtStart = woody.heading.x === 0 && woody.heading.y === 0;
       if (choice === null || (stoppedAtStart && !choice.usedPressed)) break; // stopped; leftover discarded
@@ -128,7 +130,8 @@ export function advanceWoody(s: WoodyInput, ctx: SimContext, budget: number): Wo
         };
         // A press that points back out through the arrival portal was made before the wrap (criterion 2.18).
         // Drop it now, or it would stay buffered and turn Woody around at the next junction. Other presses stay.
-        if (input !== null) {
+        // Woody's view skips this: a back press never stays buffered there (requirement 2.5).
+        if (input !== null && config.steering === "screen") {
           const v = dirVector(input);
           if (v.x * partner.heading.x + v.y * partner.heading.y >= toleranceCos - TIE_EPSILON) input = null;
         }

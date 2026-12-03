@@ -19,6 +19,7 @@ describe("game config", () => {
     expect(WOODY_SPEED_IS_PROVISIONAL).toBe(false);
     expect(DEFAULT_CONFIG.catchRadius).toBe(3.0);
     expect(DEFAULT_CONFIG.turnToleranceDeg).toBe(60);
+    expect(DEFAULT_CONFIG.steering).toBe("screen");
     expect(DEFAULT_CONFIG.lives).toBe(3);
     expect(DEFAULT_CONFIG.seed).toBe(0);
     expect(DEFAULT_CONFIG.points).toEqual({ treat: 10, powerUp: 50, catchChain: [200, 400, 800, 1600] });

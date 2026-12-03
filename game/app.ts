@@ -53,6 +53,7 @@ export type AppDeps = {
   audio?: SoundAdapter; // built in main.ts; absent: no sound; read-only on the sim
   /** Shared Reduce_Motion setting. Created from `getStorage` when absent. */
   reduceMotion?: ReduceMotion;
+  steering?: () => import("./config").GameConfig["steering"]; // read at each round start; absent: "woody"
   /** Renderer factory; may return a Promise while the 3D chunk loads. Defaults to Renderer_2D. */
   makeRenderer?: RendererFactory;
   /** Builds the Renderer_2D fallback used by the context-loss swap. */
@@ -174,7 +175,7 @@ export function createApp(deps: AppDeps): App | null {
 
   function startRound(): void {
     if (appState.screen !== "start" || starting || disposed) return;
-    const prepared = prepareRound(registry, appState.selectedStageId, reduceMotion.get);
+    const prepared = prepareRound(registry, appState.selectedStageId, reduceMotion.get, deps.steering?.() ?? "woody");
     if (!prepared.ok) return fail(prepared.message);
     const { ctx, stageId, shortName, seed, options, labels } = prepared.value;
     deps.releasePreview?.();
@@ -292,10 +293,9 @@ export function createApp(deps: AppDeps): App | null {
   deps.eventTarget.addEventListener("resize", onResize as (e: never) => void);
 
   shell = createShell(deps.doc, {
-    onPlay: startRound,
-    onPlayAgain: playAgain,
-    onChangeNeighbourhood: changeNeighbourhood,
-    onSelectStage: selectStage,
+    onPlay: startRound, onPlayAgain: playAgain, onChangeNeighbourhood: changeNeighbourhood, onSelectStage: selectStage,
+    onResume: () => { if (round?.loop.getState().screen === "paused") input.push({ type: "pause" }); }, // same event as P and Esc
+    onMainMenu: changeNeighbourhood,
   });
   if (!shell) {
     input.dispose();

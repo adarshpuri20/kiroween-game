@@ -3,7 +3,7 @@
 import type { LabelLookup } from "../planner";
 import { buildMazeIndex, PORTALS_IN_GAME_PLANS } from "../planner/maze-index";
 import { safeNamesText } from "./app-helpers";
-import { DEFAULT_CONFIG } from "./config";
+import { DEFAULT_CONFIG, type GameConfig } from "./config";
 import type { RendererOptions } from "./render/renderer";
 import type { SimContext } from "./sim/state";
 import { buildStageLabels } from "./stage-labels";
@@ -22,6 +22,7 @@ export type PreparedRound = {
 /** The round for the selected Stage, or the message to show on the start screen. */
 export function prepareRound(
   registry: readonly StageEntry[], selectedStageId: string, reduceMotion: () => boolean,
+  steering: GameConfig["steering"] = DEFAULT_CONFIG.steering,
 ): { ok: true; value: PreparedRound } | { ok: false; message: string } {
   const list = stageOptions(registry, selectedStageId);
   const entry = registry[Math.max(0, list.findIndex((o) => o.selected))];
@@ -33,8 +34,9 @@ export function prepareRound(
   const maze = built.value;
   const labels = buildStageLabels(maze, safeNamesText(entry));
   const index = buildMazeIndex(maze, { portals: PORTALS_IN_GAME_PLANS }); // 8.11 flips the flag
-  const ctx: SimContext = { maze, index, config: DEFAULT_CONFIG };
-  const options: RendererOptions = { maze, index, config: DEFAULT_CONFIG, stageName: entry.displayName, reduceMotion };
+  const config: GameConfig = { ...DEFAULT_CONFIG, steering }; // fixed for the whole round (1.4)
+  const ctx: SimContext = { maze, index, config };
+  const options: RendererOptions = { maze, index, config, stageName: entry.displayName, reduceMotion };
   return {
     ok: true,
     value: { ctx, stageId: resolved.value.stageId, shortName: resolved.value.preset.shortName, seed: maze.seed, options, labels },

@@ -286,3 +286,64 @@ describe("app", () => {
     expect(t.resizes.length).toBe(2);
   });
 });
+
+describe("createApp steering setting (steering-and-home 1.4)", () => {
+  it("puts the steering read at round start into the round config", () => {
+    let mode: "screen" | "woody" = "screen";
+    const t = setup(goodRegistry, undefined, { steering: () => mode });
+    mode = "woody";
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    expect(t.rendererOptions[0]!.config.steering).toBe("woody");
+  });
+
+  it("uses woody when no steering getter is passed", () => {
+    const t = setup();
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    expect(t.rendererOptions[0]!.config.steering).toBe("woody");
+  });
+});
+
+describe("createApp pause panel buttons (steering-and-home 3.2)", () => {
+  function pausedRound() {
+    const t = setup();
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    for (let i = 0; i < 40 && t.app.getAppState().sim?.screen !== "playing"; i++) t.frames(30);
+    expect(t.app.getAppState().sim?.screen).toBe("playing");
+    t.key("KeyP");
+    t.frames(2);
+    expect(t.app.getAppState().sim?.screen).toBe("paused");
+    return t;
+  }
+
+  it("Resume pushes the pause event and the round plays again", () => {
+    const t = pausedRound();
+    t.els[SHELL_IDS.resume]!.listeners["click"]!();
+    t.frames(2);
+    expect(t.app.getAppState().sim?.screen).toBe("playing");
+  });
+
+  it("Resume does nothing when the round is not paused", () => {
+    const t = pausedRound();
+    t.els[SHELL_IDS.resume]!.listeners["click"]!();
+    t.frames(2);
+    t.els[SHELL_IDS.resume]!.listeners["click"]!(); // stale click while playing must not pause
+    t.frames(2);
+    expect(t.app.getAppState().sim?.screen).toBe("playing");
+  });
+
+  it("Main menu returns to the start screen on the same Stage, and Play starts a fresh round", () => {
+    const t = pausedRound();
+    const stageId = t.app.getAppState().selectedStageId;
+    t.els[SHELL_IDS.mainMenu]!.listeners["click"]!();
+    const s = t.app.getAppState();
+    expect(s.screen).toBe("start");
+    expect(s.selectedStageId).toBe(stageId);
+    t.els[SHELL_IDS.play]!.listeners["click"]!();
+    const fresh = t.app.getAppState().sim!;
+    expect(t.app.getAppState().screen).toBe("running");
+    expect(fresh.screen).toBe("countdown");
+    expect(fresh.tick).toBe(0);
+    t.frames(2);
+    expect(t.app.getAppState().sim?.screen).toBe("countdown");
+  });
+});

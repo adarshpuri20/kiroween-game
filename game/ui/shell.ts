@@ -31,6 +31,9 @@ export type ShellHandlers = {
   onPlayAgain: () => void;
   onChangeNeighbourhood: () => void;
   onSelectStage: (stageId: string) => void;
+  /** Pause panel buttons; wired in app.ts. */
+  onResume?: () => void;
+  onMainMenu?: () => void;
 };
 
 export type Shell = {
@@ -50,6 +53,8 @@ export const SHELL_IDS = {
   play: "play",
   playAgain: "play-again",
   changeNeighbourhood: "change-neighbourhood",
+  resume: "resume",
+  mainMenu: "main-menu",
   highScoreLine: "high-score-line",
   errorArea: "error-area",
   liveRegion: "live-region",
@@ -62,6 +67,8 @@ const VISIBILITY_ID: Record<ControlId, string> = {
   play: SHELL_IDS.play,
   playAgain: SHELL_IDS.playAgain,
   changeNeighbourhood: SHELL_IDS.changeNeighbourhood,
+  resume: SHELL_IDS.resume,
+  mainMenu: SHELL_IDS.mainMenu,
   highScoreLine: SHELL_IDS.highScoreLine,
   errorArea: SHELL_IDS.errorArea,
 };
@@ -102,6 +109,9 @@ export function createShell(doc: DocumentLike, handlers: ShellHandlers): Shell |
   focusable.get("play")?.addEventListener("click", handlers.onPlay);
   focusable.get("playAgain")?.addEventListener("click", handlers.onPlayAgain);
   focusable.get("changeNeighbourhood")?.addEventListener("click", handlers.onChangeNeighbourhood);
+  const { onResume, onMainMenu } = handlers;
+  if (onResume) focusable.get("resume")?.addEventListener("click", onResume);
+  if (onMainMenu) focusable.get("mainMenu")?.addEventListener("click", onMainMenu);
   select.addEventListener("change", () => {
     handlers.onSelectStage(select.value ?? "");
   });

@@ -19,6 +19,8 @@ export type ControlId =
   | "play"
   | "playAgain"
   | "changeNeighbourhood"
+  | "resume"
+  | "mainMenu"
   | "highScoreLine"
   | "errorArea";
 
@@ -40,6 +42,8 @@ export type PanelModel = {
 
 const HIDDEN_PANEL: PanelModel = { visible: false, title: "", resultLines: [] };
 const START_TITLE = "Woody's Maze Chase";
+export const PAUSED_TITLE = "Paused";
+export const PAUSED_HINT = "Press P or Esc to resume.";
 export const LOADING_LINE = "Building the city and waking the monsters";
 
 /** Title of the loading panel, naming the Stage when it is known. */
@@ -123,6 +127,18 @@ export function shellModel(appState: AppState, deps: ShellDeps = {}): ShellModel
       visibleControls: ["playAgain", "changeNeighbourhood"],
       focusTarget: "playAgain",
       liveMessage: "Game over",
+      errorMessage: "",
+      options,
+      highScoreLine,
+      badgeVisible,
+    };
+  }
+  if (screen === "paused") {
+    return {
+      panel: { visible: true, title: PAUSED_TITLE, resultLines: [PAUSED_HINT] },
+      visibleControls: ["resume", "mainMenu"],
+      focusTarget: "resume",
+      liveMessage: "Paused",
       errorMessage: "",
       options,
       highScoreLine,
