@@ -12,7 +12,7 @@ Woody's Haunted Run is a Frankenstein build: real OpenStreetMap streets stitched
 
 ## Specs
 
-Every piece of work went through a Kiro spec (requirements, design, tasks; bugfix specs use `bugfix.md`). There are 20 folders under `.kiro/specs/`, in rough build order:
+Every piece of work went through a Kiro spec (requirements, design, tasks; bugfix specs use `bugfix.md`). There are 21 folders under `.kiro/specs/`, in rough build order:
 
 | Spec | What it covers |
 | --- | --- |
@@ -36,6 +36,7 @@ Every piece of work went through a Kiro spec (requirements, design, tasks; bugfi
 | [claude-work-review](../.kiro/specs/claude-work-review/) | Kiro reviews and fixes the changes Claude made directly (Nov 29 to Dec 2), and adds the dead-end rule for Woody's view. |
 | [play-feel](../.kiro/specs/play-feel/) | The final name (Woody's Haunted Run); sound always starts on a real gesture; screen arrows are the default again; the camera turns each map so its main streets line up with the screen (Manhattan: 10% of street length within 15° of an arrow before, 96% after); key-cap turn hints at the next junction. Kiro's credits ran out before this spec started, so Claude built it from the spec; see the usage log. |
 | [play-feel-review](../.kiro/specs/play-feel-review/) | Rename every living document to Woody's Haunted Run (including the dev container and Docker tags), and Kiro's read-only review of Claude's commit 31f7911. |
+| [claude-code-pass-fixes](../.kiro/specs/claude-code-pass-fixes/) | Fixes from the read-only Claude Code pass (sound after a later suspend, portal hint placement, docs that match the code). Written after the code, which is why Forest asked for spec-first work from here on. |
 
 ### Examples of spec-driven changes
 
