@@ -11,7 +11,7 @@ import type { CanvasSize } from "../render/layout";
 import type { Renderer, RendererOptions } from "../render/renderer";
 import type { GameState } from "../sim/state";
 import { bufferRatio, clipPlanes, frameRadius, FOV_DEG, idleDrift, projectToCanvas, slabFitMargins, TILT_DEG, type CameraPose } from "./camera";
-import { cameraUp, fitCameraToPointsYawed, orbitPosition } from "./camera-yaw";
+import { cameraUp, fitCameraToPointsYawed, nudgeOffset, orbitPosition } from "./camera-yaw";
 import { createHintFader, drawTurnHints } from "../render/turn-hints-draw";
 import { turnHints } from "../sim/turn-hints";
 import { toScene } from "./world";
@@ -144,8 +144,10 @@ export function createRenderer3D(options: Renderer3DOptions): Renderer3D {
   /** Death beat camera nudge: slides camera and target together by `m` metres along x (no turn). */
   function nudgeCamera(m: number): void {
     if (m === 0) return;
-    camera.position.x += m;
-    camera.lookAt(pose.target.x + m, pose.target.y, pose.target.z);
+    const d = nudgeOffset(m, yaw); // along the turned screen's right (kiro-review-fixes 3)
+    camera.position.x += d.x;
+    camera.position.z += d.z;
+    camera.lookAt(pose.target.x + d.x, pose.target.y, pose.target.z + d.z);
   }
 
   function wantedTier(): QualityTier {

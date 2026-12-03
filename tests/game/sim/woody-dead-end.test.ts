@@ -57,11 +57,28 @@ describe("Dead_End in Woody's view", () => {
     expect(r.woody.pos.kind).toBe("junction");
   });
 
-  it("screen mode is unchanged: only the arrow nearest straight back on screen turns him round", () => {
-    const maze = deadEnd(90); // arrived heading up the screen, so the way back is down
-    const moved = ARROWS.filter((press) => step(maze, "screen", atDeadEnd(90), press).woody.pos.kind === "corridor");
-    expect(moved).toEqual(["down"]);
-  });
+});
+
+describe("Dead_End in screen steering (kiro-review-fixes 2, Kiro's review P-2)", () => {
+  for (const h of [0, 37, 90, 180, 233, 300]) {
+    for (const press of ARROWS) {
+      it(`heading ${h}°, ${press} turns Woody round and is used`, () => {
+        const maze = deadEnd(h);
+        const r = step(maze, "screen", atDeadEnd(h), press);
+        expect(r.woody.pos.kind).toBe("corridor");
+        if (r.woody.pos.kind === "corridor") expect(r.woody.pos.corridorId).toBe("a");
+        expect(r.input).toBeNull();
+      });
+    }
+  }
+
+  for (const press of ARROWS) {
+    it(`round start, ${press} sets Woody off along the only street`, () => {
+      const maze = deadEnd(90);
+      const still: WoodyState = { ...atDeadEnd(90), heading: { x: 0, y: 0 }, arrivedBy: null };
+      expect(step(maze, "screen", still, press).woody.pos.kind).toBe("corridor");
+    });
+  }
 });
 
 describe("round start on a Dead_End (finding R-31)", () => {
@@ -85,4 +102,20 @@ describe("Soho start junction 25502540 is a Dead_End", () => {
     const index = buildMazeIndex(b.value);
     expect(index.incident.get(25502540)?.length).toBe(1);
   });
+
+  for (const steering of ["screen", "woody"] as const) {
+    it(`any arrow starts the round from Soho's start junction (${steering} steering)`, () => {
+      const i = STAGE_LIST.findIndex((s) => s.displayName.startsWith("Soho"));
+      const r = resolveStage(STAGE_REGISTRY[i]!);
+      if (!r.ok) throw new Error(r.error.message);
+      const b = buildStageMaze(r.value.preset);
+      if (!b.ok) throw new Error(b.error.message);
+      const maze = b.value;
+      const still: WoodyState = { pos: { kind: "junction", junctionId: 25502540 }, dir: 1, heading: { x: 0, y: 0 }, arrivedBy: null, trail: [] };
+      for (const press of ARROWS) {
+        const res = advanceWoody({ woody: still, input: press, treatsEaten: maze.treats.map(() => false), powerUpsTaken: maze.powerUps.map(() => false) }, ctxOf(maze, steering), 1);
+        expect(res.woody.pos.kind, press).toBe("corridor");
+      }
+    });
+  }
 });

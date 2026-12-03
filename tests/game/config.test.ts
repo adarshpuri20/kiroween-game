@@ -82,4 +82,9 @@ describe("game config", () => {
     expect(design).toContain(`planDeadlineMs = ${DEFAULT_CONFIG.planDeadlineMs}`);
     expect(design).not.toMatch(/planDeadlineMs\s*=\s*150(?!\s*ms\s*before)/);
   });
+
+  // kiro-review-fixes 1.2 (Kiro's review P-1): turn hints must show well before the junction at Woody's real speed.
+  it("turn hints appear at least 2.5 s before the junction", () => {
+    expect(DEFAULT_CONFIG.turnHintDistance / DEFAULT_CONFIG.woodySpeed).toBeGreaterThanOrEqual(2.5);
+  });
 });

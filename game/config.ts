@@ -65,7 +65,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   compassNorthScale: 0.8191520442889918, // Math.cos(35 degrees)
   steering: "screen",
   gridYawDeg: 0,
-  turnHintDistance: 30,
+  turnHintDistance: 150, // 3 s at woodySpeed 50 (kiro-review-fixes 1.1; was 30 m = 0.6 s)
   lives: 3,
   seconds: {
     countdownStep: 1,

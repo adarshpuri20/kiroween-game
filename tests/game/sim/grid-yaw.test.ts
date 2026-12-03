@@ -5,7 +5,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../../game/config";
 import { PerspectiveCamera, Vector3 } from "three";
-import { cameraUp, fitCameraToPointsYawed } from "../../../game/render3d/camera-yaw";
+import { cameraUp, fitCameraToPointsYawed, nudgeOffset } from "../../../game/render3d/camera-yaw";
 import { FOV_DEG, projectToCanvas, slabFitMargins, TILT_DEG } from "../../../game/render3d/camera";
 import { buildSceneData } from "../../../game/render3d/scene-data";
 import { toScene } from "../../../game/render3d/world";
@@ -183,6 +183,22 @@ describe("the renderer's three.js camera matches the camera model at every yaw",
         expect(((v.x + 1) / 2) * size.width, `yaw ${yaw}`).toBeCloseTo(q.x, 3);
         expect(((1 - v.y) / 2) * size.height, `yaw ${yaw}`).toBeCloseTo(q.y, 3);
       }
+    }
+  });
+});
+
+describe("the death-beat nudge follows the turned screen (kiro-review-fixes 3)", () => {
+  it("is (m, 0, 0) at yaw 0 and moves along screen-right at any yaw", () => {
+    expect(nudgeOffset(0.5, 0)).toEqual({ x: 0.5, y: 0, z: 0 });
+    const size = { width: 1920, height: 1080 };
+    const pts = [{ x: -300, y: 0, z: -200 }, { x: 300, y: 0, z: 250 }];
+    for (const yaw of [-27.6, 26.7, 44.8]) {
+      const pose = fitCameraToPointsYawed(pts, size, slabFitMargins(size), TILT_DEG, yaw);
+      const d = nudgeOffset(20, yaw);
+      const a = projectToCanvas(pose, size, pose.target)!;
+      const b = projectToCanvas(pose, size, { x: pose.target.x + d.x, y: pose.target.y, z: pose.target.z + d.z })!;
+      expect(b.x - a.x, `yaw ${yaw}`).toBeGreaterThan(0);
+      expect(Math.abs(b.y - a.y), `yaw ${yaw}`).toBeLessThan(1e-6 + Math.abs(b.x - a.x) * 0.01);
     }
   });
 });

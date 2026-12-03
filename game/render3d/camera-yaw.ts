@@ -39,3 +39,9 @@ export function orbitPosition(target: Vec3, distance: number, tiltDeg: number, y
 export function cameraUp(yawDeg: number): Vec3 {
   return rotateY({ x: 0, y: 0, z: -1 }, yawDeg);
 }
+
+/** The death-beat nudge of `m` metres along the turned screen's right (kiro-review-fixes 3); (m, 0, 0) at yaw 0. */
+export function nudgeOffset(m: number, yawDeg: number): Vec3 {
+  const r = rotateY({ x: 1, y: 0, z: 0 }, yawDeg);
+  return { x: r.x * m, y: 0, z: r.z * m };
+}

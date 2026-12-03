@@ -23,7 +23,7 @@ Play-test feedback from Forest on 2026-12-02. Everything here ships tonight, in 
 - **Grid_Yaw:** the camera's yaw for a stage, in degrees in (−45, 45]. It is chosen so the stage's dominant street directions run along the screen's horizontal and vertical axes.
 - **Next_Junction:** the junction at the end of the corridor Woody is on, in his direction of travel.
 - **Turn_Hint:** a key-cap marker (↑ ↓ ← →) drawn a few metres down a street leaving the Next_Junction. It shows the arrow key that takes that street.
-- **Hint_Distance:** 30 m of path distance before the Next_Junction (`turnHintDistance` in `GameConfig`).
+- **Hint_Distance:** 150 m of path distance before the Next_Junction (`turnHintDistance` in `GameConfig`), 3 s at Woody's 50 m/s. Was 30 m (0.6 s) until spec `kiro-review-fixes` (Kiro's review P-1).
 
 ## Requirement 0: One name everywhere
 

@@ -38,7 +38,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - What is wrong: the hint distance was chosen on the assumption that Woody runs at about 10 m/s. He runs at 50 m/s (confirmed by `docs/game-loop-speed-confirmation.md`), so 30 m of path is **0.6 s** (measured: 30 / 50). The caps fade in over 0.2 s (`FADE_S`), so the player has roughly 0.4 s of visible hint before the junction. A player reacting to a new visual needs 0.3 to 0.5 s, so the hint is useless as a decision aid on most streets: by the time it is seen, the junction is passed. Shorter corridors (many are under 40 m) mean the hint can flash for one or two frames only.
 - How found: measurement (`tsx` probe: 30 / 50 = 0.6 s), plus reading `advanceWoody`'s speed and the fade constants.
 - Recommendation: raise `turnHintDistance` to about 150 m (3 s at 50 m/s), or derive it as `3 * woodySpeed`. Also re-check that hints for the *next-next* junction do not crowd (with 150 m, on the longer Manhattan blocks two junctions could both be within range; the model picks only the Next_Junction, so this is fine). The 30 m value is pinned in the play-feel spec's own glossary, so the spec text should change too (Forest's call).
-- Status: open.
+- Status: fixed (spec `kiro-review-fixes` task 1): `turnHintDistance` 150 m (3 s); a test keeps the lead at 2.5 s or more.
 
 ### P-2 (major) Soho's round start is a dead end in the now-default screen steering: only Up starts the round
 
@@ -46,7 +46,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - What is wrong: Soho's start junction 25502540 has exactly one street, heading (-0.41, 0.91) (mostly north). At the round start (`arrivedBy` null, heading zero) the screen compass can only give that street arrows within 90° of it: **Up**. Measured on the real Soho preset: `up` moves Woody, `down`, `left` and `right` leave him stopped. Since screen steering is now the default (play-feel 2.1) and the start requires a press, a first-time player on Soho who presses any arrow but Up sees nothing happen; there is no turn hint either (`turnHints` returns null while he is on the junction), so nothing on screen says which key works. In Woody's view any of the four arrows starts him (same probe). The other six stages' starts have 3 to 6 streets (measured), so this bites Soho only, but Soho is a bundled stage.
 - How found: measurement (probe on `maze/presets/soho.json`, both steering modes), plus reading `chooseOutgoing`/`assignArrows` and `advanceWoody`'s `stoppedAtStart` break.
 - Recommendation: in screen mode too, treat a one-street start junction as a dead end: any arrow takes the only street (the same rule `chooseInWoodyFrame` already has at `game/sim/woody-frame.ts:33-40`, minus the arrival condition for the round start). Add the Soho round start to `tests/game/sim/woody-dead-end.test.ts` in screen mode. Alternatively show a start hint cap on the only street. Forest's call on the behaviour.
-- Status: open.
+- Status: fixed (spec `kiro-review-fixes` task 2, Forest's call: any arrow at every dead end): the rule is in `chooseOutgoing` for both steering modes; tests include the real Soho start in both modes.
 
 ### P-3 (minor) Sound never recovers after the context is first running and then suspends (iOS interruption, device sleep)
 
@@ -54,7 +54,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - What is wrong: the `statechange` listener and the `resume()` promise only ever *stop* listening, and only when `state === "running"`. Once that has happened, the gesture listeners are gone. If iOS later interrupts the context (state "interrupted" then "suspended") or the OS suspends the tab, nothing calls `resume()` again: `play()` does not check `state`, and `unlock()` is no longer wired to anything. Sound stays dead until a reload. Assumption A4 ("iOS reports interrupted, and the engine handles it") fails.
 - How found: read. Device behaviour not reproduced (no iOS device here); the code path is clear.
 - Recommendation: in the `statechange` listener, re-arm the gesture listeners when the state leaves "running" (extract `startListening()`), or keep the listeners for the session (they cost nothing: two no-op listeners, see A2). Add a fake-audio test: fire a state change to "suspended" after "running", then a gesture, expect `resume()` called.
-- Status: open.
+- Status: already fixed in `3d6deb0` (spec `claude-code-pass-fixes`; the laptop tree reviewed here did not have it yet): the listeners stay for the session and any gesture resumes a suspended context.
 
 ### P-4 (minor) `play()` ignores `ctx.state`; sounds during a pending resume are scheduled on a frozen clock
 
@@ -62,7 +62,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - What is wrong: `play` guards only on `ctx` existing, `master` and mute. If the context exists but is still suspended (an untrusted first gesture created it, and the real one is still on its way), `render()` resolves and `start()` calls `src.start()` on a context whose `currentTime` is frozen. Every event during the suspension is scheduled at (nearly) the same frozen timestamp, so when the context resumes they all fire together: the first treat pickups and the round-start announcer line arrive as an overlapping burst. Assumption A3 ("skipping `play` while suspended loses no sound that matters") fails in its premise: nothing is skipped, and the burst is the audible defect.
 - How found: read of `play`/`start`; not reproduced in a browser.
 - Recommendation: in `start()`, if `ctx.state !== "running"`, either drop the event (simplest; the announcer repeats anyway) or schedule at `ctx.currentTime + <resume slack>`. A fake-audio test with a suspended context asserting no source is started (or is scheduled after resume) covers it.
-- Status: open.
+- Status: already fixed in `3d6deb0` (spec `claude-code-pass-fixes`): `play` starts no sound while the context is suspended.
 
 ### P-5 (minor) The death-beat camera nudge slides along world x, not the yawed screen right
 
@@ -70,7 +70,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - What is wrong: the nudge adds `m` to `camera.position.x` and to the look-at x. At yaw 0 world x is screen right, so the beat shakes sideways. On a turned map (Eixample 44.80°, Manhattan -27.63°) the same slide is a diagonal on screen, and on Eixample it is nearly a 45° lurch. The nudge is only 0.5 m (`death-beat.ts:24`), so this is a polish defect, not a break. Related assumption C4.
 - How found: read; yaw values measured.
 - Recommendation: slide along the camera's screen-right vector, `rotateY({x:1,y:0,z:0}, yaw)` (the helper already exists in `camera-yaw.ts`), or accept and close.
-- Status: open.
+- Status: fixed (spec `kiro-review-fixes` task 3): the nudge follows the turned screen's right (`nudgeOffset`), with a projection test.
 
 ### P-6 (minor) The castle still docks to the slab's world west/east; on turned maps it no longer sits at a screen flank
 
@@ -78,7 +78,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - What is wrong: rule B3 places the castle just past the slab's west or east edge (world x) and 25% down from the north edge (world z), written for a north-up camera. The camera now turns up to 44.8°, so on Manhattan or Eixample the castle can end up visually behind or at a corner of the map rather than beside it. It is not cropped: the castle's eight corners are in `framePoints`, and `fitCameraToPointsYawed` fits the rotated set, so it stays in frame and in depth range. Whether it *reads* well at 44.8° is unverified; the readability checks still run on Gaslamp (yaw 0.34°), where the old placement holds.
 - How found: read of the placement rule and the fit; no browser check at high yaw.
 - Recommendation: either accept (Forest's eye) or place the castle relative to the yawed screen axes (beyond the screen-left/right edge of the rotated extent, a quarter down the screen). A frame-check run on Eixample at 44.8° would settle it.
-- Status: open (needs a look in the browser).
+- Status: checked by eye (spec `kiro-review-fixes` task 4): Forest looked at Eixample and Manhattan and said to leave it.
 
 ### P-7 (note) Eixample's yaw sits 0.2° from the wrap edge
 
@@ -94,7 +94,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - The main property skips portal hints, so "the arrow shown on a wrap street really takes it" is unverified; the post-wrap junction and junctions with five or more streets (where `assignArrows` can leave a street with no arrow at all) have no test. Reading `turnHints`, a portal street gets its cap like any other street and the sim's wrap path handles it, and 5+-street junctions simply show fewer caps (the fifth street gets no arrow; pressing goes elsewhere). Both look acceptable by read.
 - How found: read of the test and the model.
 - Recommendation: in the same loop, also verify portal hints by pressing the arrow and asserting Woody lands on the partner junction; count 5+-street junctions once for the record.
-- Status: open (small).
+- Status: fixed (spec `kiro-review-fixes` task 5.1): a sideways-portal maze checks that the hinted arrow wraps; the seven stages have no sideways portal.
 
 ### P-9 (note) The 2D fallback rotation has no test at a non-zero yaw
 
@@ -102,7 +102,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - The 2D renderer rotates by the same `config.gridYawDeg` (the extent is computed on rotated points, and `toScreen` applies the yaw), so by construction the maze fits the margins at any yaw and turns like the 3D view. No test exercises the 2D render path with, say, Manhattan's -27.63°; the extent/fit property tests run at yaw 0.
 - How found: read; the layout property tests read.
 - Recommendation: one unit test: `fitTransform(mazeExtent(maze, -27.63), ...)` plus `toScreen` on all corridor endpoints stays inside the canvas, and a rotated grid map's streets come out axis-aligned on the canvas.
-- Status: open (small).
+- Status: fixed (spec `kiro-review-fixes` task 5.2): `tests/game/render/renderer-yaw.test.ts`.
 
 ### P-10 (note) The frame and readability checks still run at Gaslamp's 0.34°, not at a turned map's yaw
 
@@ -110,7 +110,7 @@ Measurements (all three from the same probe, `npx tsx`, presets at seed 0):
 - Claude's own assumption note (C2) says the checks were never run with a non-zero yaw. That is still true: the FC5/F4 tests use the Gaslamp stage and synthetic mazes. The strongest yaw in the suite is the camera-model test's 45° (projection only, no readability). The `grid-yaw` test does check "what the player sees is what the arrows do" on all seven stages with the real `projectToCanvas`, which covers the compass/camera agreement, but nothing checks castle, moon, key-caps or face readability at 44.8°.
 - How found: read of the test files; grep for the stage fixtures.
 - Recommendation: run `npm run scan:fc5` once with the Eixample stage selected (or add a fixture) before judging. Forest may also just eyeball Eixample and Manhattan in the browser.
-- Status: open (needs a run).
+- Status: checked by eye (task 4).
 
 ### P-11 (note) Key-caps draw over characters, not just the street
 

@@ -141,6 +141,14 @@ export function referenceTurn(
   arrivedBy: { corridorId: string; end: "start" | "end" } | null,
   toleranceDeg: number,
 ): ReferenceTurn {
+  // Dead_End (kiro-review-fixes 2): with one street that is the way he came (or at the round start, arrivedBy null),
+  // any press takes it.
+  if (pressed !== null && options.length === 1) {
+    const only = options[0]!;
+    if (!arrivedBy || (only.corridorId === arrivedBy.corridorId && only.end === arrivedBy.end)) {
+      return { corridorId: only.corridorId, end: only.end, usedPressed: true };
+    }
+  }
   if (pressed !== null) {
     const ok = options.filter((o) => angleDeg(pressed, o.heading) <= toleranceDeg + ANGLE_EPS_DEG);
     const pick = smallestAngle(ok, pressed);

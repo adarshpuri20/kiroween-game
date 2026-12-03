@@ -27,16 +27,7 @@ export function chooseInWoodyFrame(
   northScale: number,
   yawDeg = 0,
 ): TurnChoice | null {
-  // Dead_End (claude-work-review Requirement 4, finding R-31): one street, and it is the one Woody came by, or he is
-  // standing still there at the round start. Any arrow takes it.
-  const only = incidences.length === 1 ? incidences[0] : undefined;
-  if (
-    only !== undefined &&
-    pressed !== null &&
-    (arrivedBy === null || (only.corridorId === arrivedBy.corridorId && only.end === arrivedBy.end))
-  ) {
-    return { incidence: only, usedPressed: true };
-  }
+  // Dead_Ends are handled in chooseOutgoing for both steering modes (kiro-review-fixes 2).
   const framed: Incidence[] = [];
   for (const inc of incidences) {
     const h = intoWoodyFrame(inc.heading, heading);

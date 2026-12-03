@@ -49,6 +49,12 @@ export function chooseOutgoing(
   northScale: number | null = null,
   yawDeg = 0,
 ): TurnChoice | null {
+  // Dead_End (kiro-review-fixes 2): one street, the way he came or (at the round start) the only way out. Any arrow
+  // takes it, in both steering modes.
+  if (incidences.length === 1 && pressed !== null) {
+    const only = incidences[0]!;
+    if (arrivedBy === null || isArrival(only, arrivedBy)) return { incidence: only, usedPressed: true };
+  }
   const arrow = pressed === null || northScale === null ? null : arrowOf(pressed);
   if (arrow !== null && northScale !== null) {
     const pick = assignArrows(incidences, arrivedBy, northScale, toleranceCos, yawDeg).get(arrow);
