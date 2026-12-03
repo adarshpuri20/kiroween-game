@@ -33,6 +33,7 @@ Every piece of work went through a Kiro spec (requirements, design, tasks; bugfi
 | [readability-occlusion-test-timeout-fix](../.kiro/specs/readability-occlusion-test-timeout-fix/) | Bugfix: a property test was too slow in the Docker reference image; the test, not the renderer, was the defect. |
 | [submission](../.kiro/specs/submission/) | This submission: Pages hosting, the public MCP server, README, this write-up and the demo script. |
 | [steering-and-home](../.kiro/specs/steering-and-home/) | Woody's-view steering (Up is forward, Left and Right are his own) and a clean way back to the start screen from the pause panel. |
+| [claude-work-review](../.kiro/specs/claude-work-review/) | Kiro reviews and fixes the changes Claude made directly (Nov 29 to Dec 2), and adds the dead-end rule for Woody's view. |
 
 ### Examples of spec-driven changes
 
