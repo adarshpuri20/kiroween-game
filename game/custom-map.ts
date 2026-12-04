@@ -23,11 +23,11 @@ export type CustomStage = { entry: StageEntry; shortName: string; stageId: strin
 export type CustomResult = { ok: true; value: CustomStage } | { ok: false; message: string };
 export type FetchText = (url: string) => Promise<{ ok: boolean; status: number; text: string }>;
 
-export const HOW_TO = "Paste coordinates like 51.5136, -0.1340. In Google Maps, right-click a street and click the numbers to copy them.";
+export const HOW_TO = "Paste coordinates like 51.5136, -0.1340. Most map apps show them when you press and hold, or right-click, a spot.";
 
 /**
- * The first two numbers in the text as latitude and longitude: "51.5136, -0.1340", "51.5136 -0.1340", or a Google
- * Maps link with "@51.5136,-0.1340,17z" in it. Null when there are not two numbers in range.
+ * The first two numbers in the text as latitude and longitude: "51.5136, -0.1340", "51.5136 -0.1340", or a map
+ * link with "@51.5136,-0.1340,17z" in it. Null when there are not two numbers in range.
  */
 export function parseLatLon(text: string): LatLon | null {
   const at = /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/.exec(text);

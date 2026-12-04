@@ -22,7 +22,7 @@ Steering: each arrow always means that direction on your screen, whichever way W
 
 ## Your own neighbourhood
 
-In the game: paste a coordinate into "Your own neighbourhood" on the start panel (in Google Maps, right-click a street and click the numbers) and press Fetch map. The game downloads a 600 m square from the OpenStreetMap API (1,100 m if 600 m has fewer than 20 junctions), builds the maze, street names and buildings in the browser, and selects it. Monsters on a custom map plan in the browser; the MCP server knows the built-in maps.
+In the game: paste a coordinate into "Your own neighbourhood" on the start panel (most map apps show a spot's latitude and longitude when you press and hold, or right-click, it) and press Fetch map. The game downloads a 600 m square from the OpenStreetMap API (1,100 m if 600 m has fewer than 20 junctions), builds the maze, street names and buildings in the browser, and selects it. Monsters on a custom map plan in the browser; the MCP server knows the built-in maps.
 
 To bundle a map with the game instead, run each line on its own, then add one line to `STAGE_LIST` in `game/stages.ts`:
 

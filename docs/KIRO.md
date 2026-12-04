@@ -12,7 +12,7 @@ Woody's Haunted Run is a Frankenstein build: real OpenStreetMap streets stitched
 
 ## Specs
 
-Every piece of work went through a Kiro spec (requirements, design, tasks; bugfix specs use `bugfix.md`). There are 22 folders under `.kiro/specs/`, in rough build order:
+Every piece of work went through a Kiro spec (requirements, design, tasks; bugfix specs use `bugfix.md`). There are 23 folders under `.kiro/specs/`, in rough build order:
 
 | Spec | What it covers |
 | --- | --- |
@@ -38,6 +38,7 @@ Every piece of work went through a Kiro spec (requirements, design, tasks; bugfi
 | [play-feel-review](../.kiro/specs/play-feel-review/) | Rename every living document to Woody's Haunted Run (including the dev container and Docker tags), and Kiro's read-only review of Claude's commit 31f7911. |
 | [claude-code-pass-fixes](../.kiro/specs/claude-code-pass-fixes/) | Fixes from the read-only Claude Code pass (sound after a later suspend, portal hint placement, docs that match the code). Written after the code, which is why Forest asked for spec-first work from here on. |
 | [kiro-review-fixes](../.kiro/specs/kiro-review-fixes/) | Fixes from Kiro's review of Claude's play-feel work: turn hints 3 s ahead, any arrow at every dead end, the death-beat nudge on turned maps, the castle checked on turned maps, and two test gaps. Written before any code. |
+| [start-hint-text](../.kiro/specs/start-hint-text/) | The start panel's coordinate hint in neutral words (it named a commercial map service), with a test that keeps every player-visible text free of map-service names. Written before any code. |
 
 ### Examples of spec-driven changes
 

@@ -29,7 +29,7 @@ const BUILDING: unknown[] = [
 const ok = (elements: unknown[]): Awaited<ReturnType<FetchText>> => ({ ok: true, status: 200, text: JSON.stringify({ elements }) });
 
 describe("parseLatLon", () => {
-  it("reads a Google Maps copy, a space-separated pair and a Maps link", () => {
+  it("reads a copied pair, a space-separated pair and a map link", () => {
     expect(parseLatLon("51.5136, -0.1340")).toEqual({ lat: 51.5136, lon: -0.134 });
     expect(parseLatLon("  51.5136 -0.1340 ")).toEqual({ lat: 51.5136, lon: -0.134 });
     expect(parseLatLon("https://www.google.com/maps/@40.7505,-73.9934,17z")).toEqual({ lat: 40.7505, lon: -73.9934 });
@@ -38,7 +38,7 @@ describe("parseLatLon", () => {
     expect(parseLatLon("Soho, London")).toBeNull();
     expect(parseLatLon("95, 10")).toBeNull();
     expect(parseLatLon("10, 190")).toBeNull();
-    expect(HOW_TO).toMatch(/Google Maps/);
+    expect(HOW_TO).toMatch(/51\.5136, -0\.1340/);
   });
 });
 
